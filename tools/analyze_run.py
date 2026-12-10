@@ -32,6 +32,8 @@ import csv
 import hashlib
 import io
 import json
+import tempfile
+from contextlib import ExitStack
 import os
 import re
 import sys
@@ -110,8 +112,18 @@ def read_csv(name, blob, header, optional=(), text=PLAIN_TEXT, row_budget=None):
     """Parses verified bytes (never re-opens the file)."""
     if blob is None:
         raise StrictError(f"missing {name}")
+    if hasattr(blob, 'seek'):
+        blob.seek(0)
+        stream=blob
+    else:
+        stream=io.BytesIO(blob)
+    with io.TextIOWrapper(stream,encoding='utf-8',newline='') as lines:
+        return parse_csv_rows(name,lines,header,optional,text,row_budget)
+
+
+def parse_csv_rows(name,lines,header,optional,text,row_budget):
     rows = []
-    reader = csv.reader(io.StringIO(blob.decode("utf-8"), newline=""), strict=True)
+    reader = csv.reader(lines, strict=True)
     try:
         first = next(reader)
     except StopIteration:
@@ -160,7 +172,7 @@ def load_json_blob(name, blob):
         raise StrictError(f"{name}: {exc}")
 
 
-def load_verified(run_dir, mode, allow_incomplete):
+def load_verified(run_dir, mode, allow_incomplete, spools=None, hashes=None):
     """Reads the manifest and every expected file once; returns (manifest, {name: bytes}, problems).
     Integrity problems raise StrictError unless allow_incomplete."""
     problems = []
@@ -177,6 +189,7 @@ def load_verified(run_dir, mode, allow_incomplete):
                 blob = fh.read(MAX_MANIFEST_BYTES + 1)
                 if len(blob) > MAX_MANIFEST_BYTES:
                     raise StrictError("manifest exceeds byte budget")
+                if hashes is not None: hashes["manifest.json"]=hashlib.sha256(blob).hexdigest()
                 manifest = load_json_blob("manifest.json", blob)
         except (OSError, UnicodeDecodeError, ValueError) as exc:
             problems.append(f"manifest.json: {exc}")
@@ -204,24 +217,28 @@ def load_verified(run_dir, mode, allow_incomplete):
         if os.path.getsize(path) > remaining:
             raise StrictError("aggregate input byte budget exceeded; use a smaller run")
         digest = hashlib.sha256()
+        size = 0
+        spool = spools is not None and name.endswith('.csv')
+        target = (spools.enter_context(tempfile.SpooledTemporaryFile(max_size=1048576))
+                  if spool else io.BytesIO())
         with open(path, "rb") as fh:
-            blob = bytearray()
-            while len(blob)<=remaining:
-                part=fh.read(min(65536,remaining+1-len(blob)))
+            while True:
+                part=fh.read(min(65536,remaining+1))
                 if not part: break
+                remaining-=len(part)
+                if remaining<0:
+                    raise StrictError("aggregate input byte budget exceeded; use a smaller run")
+                size+=len(part)
                 digest.update(part)
-                blob.extend(part)
-            blob=bytes(blob)
-        if len(blob) > remaining:
-            raise StrictError("aggregate input byte budget exceeded; use a smaller run")
-        remaining -= len(blob)
-        data[name] = blob
+                target.write(part)
+        if hashes is not None: hashes[name]=digest.hexdigest()
+        data[name] = target if spool else target.getvalue()
         if manifest is not None:
             want_sha = manifest.get(f"file.{name}.sha256")
             want_bytes = manifest.get(f"file.{name}.bytes")
             if want_sha is None or want_bytes is None:
                 problems.append(f"manifest has no entry for {name}")
-            elif type(want_bytes) is not int or len(blob) != want_bytes:
+            elif type(want_bytes) is not int or size != want_bytes:
                 problems.append(f"{name}: size differs from the manifest")
             elif digest.hexdigest() != want_sha:
                 problems.append(f"{name}: SHA-256 differs from the manifest")
@@ -318,7 +335,13 @@ def check_ipc_pairs(batches, ipc):
 
 
 def validate(run_dir, mode, allow_incomplete):
-    manifest, data, problems = load_verified(run_dir, mode, allow_incomplete)
+    with ExitStack() as spools:
+        return validate_snapshot(run_dir,mode,allow_incomplete,spools)
+
+
+def validate_snapshot(run_dir,mode,allow_incomplete,spools):
+    hashes={}
+    manifest, data, problems = load_verified(run_dir, mode, allow_incomplete,spools,hashes)
     server = load_json_blob("server_summary.json", data.get("server_summary.json"))
     client = load_json_blob("client_summary.json", data.get("client_summary.json"))
     for name, summ in (("server", server), ("client", client)):
@@ -349,12 +372,13 @@ def validate(run_dir, mode, allow_incomplete):
         config_hash = hashlib.sha256(data["config.conf"]).hexdigest()
         if any(s.get("config_sha256") != config_hash for s in (server, client)):
             raise StrictError("config.conf hash differs from summaries")
-        if client.get("scenario_sha256") != hashlib.sha256(data["scenario.csv"]).hexdigest():
+        if client.get("scenario_sha256") != hashes["scenario.csv"]:
             raise StrictError("scenario.csv hash differs from client summary")
     # Canonical parsed manifest plus exact supervisor bytes read in this validation.
     # A consistency receipt, not a signature or proof of origin.
     canonical=lambda obj: json.dumps(obj,sort_keys=True,separators=(',',':')).encode()
     receipt={'schema':'chronogate.receipt/1','run_id':run_id,'mode':mode,
+             'manifest_sha256':hashes.get('manifest.json'),
              'canonical_manifest_sha256':hashlib.sha256(canonical(manifest)).hexdigest(),
              'supervisor_sha256':None}
     execution = execution_status(run_dir, run_id, receipt)
