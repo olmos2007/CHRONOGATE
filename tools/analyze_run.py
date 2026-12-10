@@ -173,7 +173,7 @@ def load_json_blob(name, blob):
 
 
 def load_verified(run_dir, mode, allow_incomplete, spools=None, hashes=None):
-    """Reads the manifest and every expected file once; returns (manifest, {name: bytes}, problems).
+    """Read each input once. CSV values are private snapshots when an ExitStack is supplied.
     Integrity problems raise StrictError unless allow_incomplete."""
     problems = []
     manifest = None
@@ -430,7 +430,9 @@ def validate_snapshot(run_dir,mode,allow_incomplete,spools):
     if ipc is not None and not allow_incomplete:
         check_ipc_pairs(batches, ipc)
     config = load_config(data.get("config.conf") or b"")
-    receipt["validation"]="UNVERIFIED" if problems or allow_incomplete else "VERIFIED"
+    if allow_incomplete:
+        problems.append("diagnostic mode skips strict cross-checks")
+    receipt["validation"]="UNVERIFIED" if problems else "VERIFIED"
     receipt["sha256"]=hashlib.sha256(canonical(receipt)).hexdigest()
     return {"receipt":receipt,"manifest": manifest, "problems": problems, "execution_status": execution, "server": server, "client": client, "events": events,
             "windows": windows, "batches": batches, "ipc": ipc, "scenario": scenario, "config": config}
@@ -679,7 +681,7 @@ def main():
         "manifest_status": manifest.get("status") if manifest else "MISSING",
         "execution_status": run["execution_status"], "receipt":run["receipt"],
         "temporal_quality": "ANOMALIES_PRESENT" if any(e["event_type"] not in NOT_ANOMALY for e in events) else "NO_REPORTED_ANOMALIES",
-        "integrity": "VERIFIED" if not problems else "UNVERIFIED",
+        "integrity": run["receipt"]["validation"],
         "integrity_problems": problems,
         "metrics": m,
         "faults": faults_report,
