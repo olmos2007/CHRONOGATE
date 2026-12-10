@@ -491,31 +491,32 @@ int main(int argc, char **argv)
                         e == 0 ? ack.rejected_frames : 0u, e == 0 ? ack.queue_depth : 0u) < 0) {
                 g_cs.ipc_log_ok = 0;
             }
-            if (e != 0) {
+            uint64_t pause = 0;
+            const cg_send_step_t step = cg_after_attempt(&budget, e == 0, kind, !stop_run, te,
+                msg.info.attempt, o.retries, o.busy_deadline_ns, o.retry_sleep_ns, &pause);
+            if (step == CG_SEND_UNKNOWN_OUTCOME) {
                 /* unknown outcome: end the run, do not resend (audit P0-03) */
                 fprintf(stderr, "cg_replay: MsgSend(FRAME_BATCH): %s\n", strerror(e));
                 count_ipc_failure(e);
                 stop_run = 1;
                 break;
             }
-            if (kind == CG_ACK_OK) {
+            if (step == CG_SEND_DONE) {
                 g_cs.frames_sent += n;
                 g_cs.frames_accepted += ack.accepted_frames;
                 g_cs.frames_rejected += ack.rejected_frames;
                 break;
             }
             if (stop_run) break;
-            if (kind != CG_ACK_BUSY) {
+            if (step != CG_SEND_RETRY && step != CG_SEND_EXHAUSTED) {
                 fprintf(stderr, "cg_replay: %s\n", why);
                 g_cs.protocol_errors++;
                 stop_run = 1;
                 break;
             }
             g_cs.busy_retries++;
-            cg_budget_on_busy(&budget, msg.info.attempt, te, o.busy_deadline_ns);
             {
-                uint64_t pause = 0;
-                if (cg_budget_retry(&budget, te, msg.info.attempt, o.retries, o.retry_sleep_ns, &pause) != CG_BUDGET_OK) {
+                if (step == CG_SEND_EXHAUSTED) {
                     if (te >= run_deadline) {
                         g_cs.deadline_exceeded = 1;
                         stop_run = 1;
