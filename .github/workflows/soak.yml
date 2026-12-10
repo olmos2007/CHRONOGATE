@@ -1,0 +1,30 @@
+name: Continuous native C soak
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ci/soak.c', '.github/workflows/soak.yml']
+permissions:
+  contents: read
+jobs:
+  soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release core
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCG_SANITIZE=OFF
+          cmake --build build --target cg_core -j2
+          cc -std=c11 -O2 -Iinclude -Itests/unit ci/soak.c build/libcg_core.a -lm -o build/soak
+      - name: Check short run
+        run: ./build/soak 3
+      - name: Continuous 19800 seconds in one process
+        shell: bash
+        run: |
+          set -o pipefail
+          ./build/soak 19800 2>&1 | tee soak.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-soak
+          path: soak.log
