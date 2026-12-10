@@ -2,7 +2,7 @@ name: Monitor and Intelligence stress agreement
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/dual.yml', 'ci/profile.c', 'core/**', 'include/**', 'tools/**', 'config/**', 'host/**', 'tests/**']
+    paths: ['.github/workflows/dual.yml', 'ci/profile.c', 'core/**', 'include/**', 'tools/**', 'config/**', 'host/**', 'tests/**', 'docs/CHRONOGATE.html']
 permissions:
   contents: read
 jobs:
@@ -81,7 +81,30 @@ jobs:
           print('PASS 16 Monitor/Intelligence comparisons plus strict pressure abort')
           print('\nFAIL means a detected signal violation. UNKNOWN means insufficient evidence. Pressure overlaps the outcome columns.\n\n    '+Path('profile.log').read_text().replace('\n','\n    '),file=summary)
           summary.close()
+      - name: Exercise all jury scenarios in headless Chrome
+        shell: bash
+        run: |
+          set -eu
+          cp docs/CHRONOGATE.html jury.html
+          cat >> jury.html <<'EOF'
+          <script>
+          let answers=new Set();
+          for(const button of document.querySelectorAll('button')){
+            button.click();
+            if(button.getAttribute('aria-pressed')!=='true'||document.querySelectorAll('#bar i').length!==3||
+               document.documentElement.scrollWidth>innerWidth)throw Error('interaction or overflow');
+            answers.add(document.getElementById('answer').textContent);
+          }
+          if(answers.size===4)document.title='JURY_CHECK_PASSED';
+          </script>
+          EOF
+          for width in 390 1280; do
+            google-chrome --headless --disable-gpu --window-size=$width,1000 --dump-dom "file://$PWD/jury.html" > dom.html
+            grep -q '<title>JURY_CHECK_PASSED</title>' dom.html
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: linux-profile
-          path: profile.log
+          path: |
+            profile.log
+            docs/CHRONOGATE.html
