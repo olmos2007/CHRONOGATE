@@ -338,23 +338,24 @@ int main(int argc, char **argv)
             drain_measured();
             kind = cg_check_batch_ack(&reply.batch, res.reply_len, (uint32_t)n, msg.info.request_id, msg.info.attempt,
                                       why, sizeof(why));
-            if (kind == CG_ACK_OK) {
+            uint64_t pause = 0;
+            const cg_send_step_t step = cg_after_attempt(&retry_budget, 1, kind, 1, now,
+                msg.info.attempt, UINT32_MAX, BUSY_DEADLINE_NS, BUSY_RETRY_NS, &pause);
+            if (step == CG_SEND_DONE) {
                 g_cs.frames_sent += n;
                 g_cs.frames_accepted += reply.batch.accepted_frames;
                 g_cs.frames_rejected += reply.batch.rejected_frames;
                 break;
             }
-            if (kind != CG_ACK_BUSY) {
+            if (step != CG_SEND_RETRY && step != CG_SEND_EXHAUSTED) {
                 fprintf(stderr, "BATCH_ACK: %s\n", why);
                 g_cs.protocol_errors++;
                 stop = 1;
                 break;
             }
             {
-                uint64_t pause = 0;
                 g_cs.busy_retries++;
-                cg_budget_on_busy(&retry_budget, msg.info.attempt, now, BUSY_DEADLINE_NS);
-                if (cg_budget_retry(&retry_budget, now, msg.info.attempt, UINT32_MAX, BUSY_RETRY_NS, &pause) != CG_BUDGET_OK) {
+                if (step == CG_SEND_EXHAUSTED) {
                     g_cs.dropped_batches++;
                     if (cfg.overflow_policy == CG_OVERFLOW_STRICT_BACKPRESSURE) {
                         stop = 1; stop_reason = "strict_backpressure_budget_exhausted";
