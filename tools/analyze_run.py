@@ -317,6 +317,33 @@ def execution_status(run_dir, run_id, receipt=None):
     return status
 
 
+def check_attempts(batches,client):
+    """A complete logical request has contiguous BUSY replies then exactly one OK."""
+    pending={}
+    done=set()
+    accepted=rejected=0
+    for row in batches:
+        req=row['request_id']
+        size=row['frames']
+        a,b=row['accepted'],row['rejected']
+        expected,original=pending.get(req,(1,size))
+        if req in done or row['attempt']!=expected or size!=original or size<=0:
+            raise StrictError('invalid retry sequence or changed batch size')
+        if row['status']==2 and a==b==0:
+            pending[req]=(expected+1,size)
+        elif row['status']==0 and min(a,b)>=0 and a+b==size:
+            pending.pop(req,None)
+            done.add(req)
+            accepted+=a
+            rejected+=b
+        else:
+            raise StrictError('inconsistent batch acknowledgement')
+    if pending:
+        raise StrictError('unresolved BUSY in complete run')
+    if (len(batches),accepted,rejected)!=(client['batch_attempts'],client['frames_accepted'],client['frames_rejected']):
+        raise StrictError('batch ledger differs from client summary')
+
+
 def check_ipc_pairs(batches, ipc):
     pending={(b['request_id'],b['attempt']):b for b in batches}
     if len(pending)!=len(batches):
@@ -427,6 +454,8 @@ def validate_snapshot(run_dir,mode,allow_incomplete,spools):
         ikeys = Counter((r["request_id"], r["attempt"]) for r in ipc)
         if any(n > 1 for n in ikeys.values()):
             raise StrictError("ipc.csv (request_id, attempt) is not unique: correlation impossible")
+    if not allow_incomplete:
+        check_attempts(batches,client)
     if ipc is not None and not allow_incomplete:
         check_ipc_pairs(batches, ipc)
     config = load_config(data.get("config.conf") or b"")
@@ -510,6 +539,8 @@ def metrics(mode, server, events, windows, batches, ipc, sources):
     out = {}
     ok = [b for b in batches if b["status"] == 0]
     busy = [b for b in batches if b["status"] == 2]
+    out["busy_replies"]=len(busy)
+    out["retry_attempts_seen_by_monitor"]=sum(b.get("attempt",1)>1 for b in batches)
     out["core_ns_ok_batches"] = pct([b["core_ns"] for b in ok])
     out["core_ns_busy_batches"] = pct([b["core_ns"] for b in busy])
     out["handler_ns"] = pct([b["handler_ns"] for b in ok]) if mode == "qnx" else "N/A (host: no transport)"
