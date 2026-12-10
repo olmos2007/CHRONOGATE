@@ -204,6 +204,7 @@ static int batch_fits(const cg_core_t *c, const cg_frame_wire_t *frames, uint32_
             need_ref[src->group_index]++;
         }
     }
+    if (c->cfg.overflow_policy == CG_OVERFLOW_DROP_OLDEST) return 1;
     for (uint32_t g = 0; g < c->group_count; ++g) {
         if (need_ref[g] > cg_align_pending_free(&c->groups[g])) return 0;
         for (uint32_t m = 0; m < c->groups[g].member_count; ++m) {
@@ -407,7 +408,8 @@ void cg_core_ingest(cg_core_t *c, const cg_frame_wire_t *frames, uint32_t count,
     c->emitter.batch_id = batch_id;
     c->stats.batches++;
 
-    if (c->cfg.overflow_policy != CG_OVERFLOW_DROP_OLDEST && !batch_fits(c, frames, count, arrival_ns, refs, need_ref)) {
+    /* Every policy needs same-batch reference reservations, even when capacity cannot refuse admission. */
+    if (!batch_fits(c, frames, count, arrival_ns, refs, need_ref)) {
         cg_event_t ev;
         cg_event_init(&ev, CG_EV_BACKPRESSURE);
         ev.arrival_ns = arrival_ns;
