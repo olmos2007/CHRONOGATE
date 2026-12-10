@@ -71,3 +71,20 @@ with tempfile.TemporaryDirectory() as t:
     call(sys.executable,tool,bad,'--mode','host','--out',p/'tampered',ok=False)
     assert not (p/'tampered').exists()
 print('intelligence: policy, bounds, trends, graph, repeatability, verified input, rejection and isolation passed')
+
+from analyze_run import pct
+assert pct(range(1,1001))['p99_9']==999
+assert pct([5])['p99_9']==5 and pct([]) is None
+sample=run([])
+sample['config']=({1:{},2:{}},{},{},{1:{'reference':'1','members':'2@5ms','max_skew':'10ns'}})
+w=dict(group_id=1,status='SKEW_EXCEEDED',pressure=1,matched=1,members=1,skew_lower_ns=11,skew_upper_ns=12)
+sample['windows']=[w]
+def group():
+    return diagnostics(sample,{},'host')['observations']['group:1']
+assert group()['skew_contract']['status']=='UNKNOWN' and group()['apparent_violations']==1
+sample['windows'].append(dict(w,pressure=0))
+assert group()['skew_contract']['status']=='FAIL' and group()['skew_contract']['proven_violations']==1
+assert group()['evidence']=='PARTIAL'
+sample['windows']=[]
+assert group()['evidence']=='NO_WINDOWS'
+print('pressure, mixed evidence, empty group and exact tail ranks passed')
