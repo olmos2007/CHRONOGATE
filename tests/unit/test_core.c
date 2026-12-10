@@ -128,8 +128,37 @@ static void test_duplicate_restart_and_disconnect(void)
     CHECK_EQ_U64(g_col.by_type[CG_EV_CLIENT_DISCONNECTED], 1);
 }
 
+/* A late IMU value is still needed by a reference in this very batch.
+ * Both orders must close the same complete, zero-skew window. */
+static void test_drop_reference_order(void)
+{
+    for (unsigned reverse = 0; reverse < 2u; ++reverse) {
+        cg_config_t cfg;
+        cg_ingest_result_t r;
+        cg_flush_result_t fr;
+        cg_frame_wire_t f[3];
+        CHECK(load_config_or_die(k_three_sensor_config, &cfg) == 0);
+        cfg.overflow_policy = CG_OVERFLOW_DROP_OLDEST;
+        collector_reset(&g_col);
+        CHECK(cg_core_init(&g_core, &cfg, collector_sink, &g_col) == 0);
+        cg_core_begin_session(&g_core, 1, T0);
+        const uint64_t now = T0 + cfg.sources[0].retention_ns + 10 * MS;
+        ingest1(mkframe(1, 1, 1, 0, now), now, &r);
+        f[reverse] = mkframe(1, 1, 1, 1, T0);
+        f[1u-reverse] = mkframe(3, 1, 1, 0, T0);
+        f[2] = mkframe(2, 1, 1, 0, T0);
+        cg_core_ingest(&g_core, f, 3, now+1u, 2, &r);
+        CHECK(r.status == CG_STATUS_OK && r.accepted == 3u);
+        cg_core_flush(&g_core, now+2u, &fr);
+        CHECK_EQ_U64(g_core.stats.windows_closed, 1);
+        CHECK_EQ_U64(g_core.stats.windows_by_status[CG_WSTATUS_OK], 1);
+        CHECK_EQ_U64(g_col.by_type[CG_EV_LATE_SAMPLE], 1);
+    }
+}
+
 int main(void)
 {
+    RUN(test_drop_reference_order);
     RUN(test_unknown_clock_and_source);
     RUN(test_age_future_and_max_age);
     RUN(test_backpressure_is_atomic);
