@@ -190,7 +190,7 @@ def diagnostics(run, policy, mode):
         for typ in sorted(types.keys() & DIRECT.keys()):
             name,action=DIRECT[typ]
             hypotheses.append({'observed_signal':typ,'investigation':name,'action':action,'evidence':event_ref(*next((i,e) for i,e in cluster if e['event_type']==typ)), 'causality':'UNCONFIRMED'})
-        incidents.append({'entity':entity,'first_ns':cluster[0][1]['arrival_ns'],'last_ns':cluster[-1][1]['arrival_ns'], 'events':len(cluster),'types':dict(sorted(types.items())), 'evidence':[event_ref(i,e) for i,e in cluster[:MAX_EVIDENCE]],'evidence_truncated':len(cluster)>MAX_EVIDENCE,'investigation_candidates':hypotheses, 'potential_downstream':downstream(nodes,order,[entity]),'if_entity_unavailable':availability_what_if(nodes,order,[entity])})
+        incidents.append({'entity':entity,'first_ns':cluster[0][1]['arrival_ns'],'last_ns':cluster[-1][1]['arrival_ns'], 'events':len(cluster),'types':dict(sorted(types.items())), 'evidence':[event_ref(i,e) for i,e in cluster[:MAX_EVIDENCE]],'evidence_truncated':len(cluster)>MAX_EVIDENCE,'investigation_candidates':hypotheses, 'potential_downstream':downstream(nodes,order,[entity]),'structural_scenario_source':entity if entity in nodes and nodes[entity]['kind']=='source' else None})
     for entity,rows in sorted(buckets.items()):
         cluster=[]
         for item in sorted(rows,key=lambda x:(x[1]['arrival_ns'],x[0])):
@@ -228,6 +228,7 @@ def main():
             if not isinstance(policy,dict) or set(policy)-{'consumers','incident_gap_ns'}: raise StrictError('invalid policy fields')
         run=load_run(a.run_dir,a.mode)
         report=diagnostics(run,policy,a.mode)
+        report['receipt']=run['receipt']
         out=Path(a.out).resolve(); src=Path(a.run_dir).resolve()
         if out==src or src in out.parents or out.exists(): raise StrictError('output must be a new directory outside the sealed run')
         # Prepare both files before publishing the new directory; never change sealed input.
