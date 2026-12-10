@@ -86,6 +86,11 @@ def downstream(nodes, order, initial):
     return sorted(affected - set(initial))
 
 
+def quorum(count, minimum, total):
+    """Support among declared inputs. The caller defines what counts as support."""
+    return 'BELOW' if count < minimum else 'REDUCED' if count < total else 'FULL'
+
+
 def availability_what_if(nodes, order, initial):
     """Binary structural what-if only. Never infer measured consumer health."""
     unavailable = set(initial)
@@ -95,9 +100,10 @@ def availability_what_if(nodes, order, initial):
         deps = nodes[n]['requires']
         minimum = nodes[n].get('min_available', len(deps))
         remaining = sum(d not in unavailable for d in deps)
-        if remaining < minimum:
+        level = quorum(remaining, minimum, len(deps))
+        if level == 'BELOW':
             unavailable.add(n)
-        elif remaining < len(deps):
+        elif level == 'REDUCED':
             reduced.add(n)
     return {'unavailable':sorted(unavailable), 'redundancy_reduced':sorted(reduced),
             'model':'DECLARED_K_OF_N; structural only; all other inputs assumed available'}
@@ -147,16 +153,26 @@ def diagnostics(run, policy, mode):
     for g,conf in sorted(groups.items()):
         ws=by_group[g]; counts=Counter(w['status'] for w in ws); pressure=sum(bool(w['pressure']) for w in ws)
         limit=duration(conf['max_skew']) if 'max_skew' in conf else None
-        violations=sum(w['skew_lower_ns'] is not None and limit is not None and w['skew_lower_ns']>limit for w in ws)
-        fail=violations or counts['SKEW_EXCEEDED']
+        # A discarded candidate can change the selected pair, even for an apparent violation.
+        apparent = sum(w['skew_lower_ns'] is not None and limit is not None and w['skew_lower_ns']>limit for w in ws)
+        violations = sum(not w['pressure'] and w['matched']==w['members'] and
+                         w['skew_lower_ns'] is not None and limit is not None and
+                         w['skew_lower_ns']>limit for w in ws)
+        partial = not ws or pressure or counts['ABORTED'] or counts['INCOMPLETE']
+        fail=violations
         unknown=not ws or limit is None or any(w['status']!='OK' or w['pressure'] or w['matched']!=w['members'] or w['skew_upper_ns'] is None or w['skew_upper_ns']>limit for w in ws)
         results[f'group:{g}']={'status':'DEGRADED' if fail or pressure or counts['INCOMPLETE'] or counts['ABORTED'] else 'UNKNOWN' if unknown else 'NO_REPORTED_VIOLATION',
-            'windows':len(ws),'window_statuses':dict(sorted(counts.items())), 'pressure_windows':pressure,
+            'evidence':'NO_WINDOWS' if not ws else 'PARTIAL' if partial else 'ALL_WINDOWS_MATCHED',
+            'apparent_violations':apparent, 'windows':len(ws),'window_statuses':dict(sorted(counts.items())), 'pressure_windows':pressure,
             'skew_contract':{'status':'FAIL' if fail else 'UNKNOWN' if unknown else 'PASS_OBSERVED','max_skew_ns':limit,'proven_violations':violations}}
     for n in order:
         if nodes[n]['kind']=='consumer':
             ds=[results[d]['status'] for d in nodes[n]['requires']]
-            results[n]={'status':'POTENTIALLY_AFFECTED' if any(x in ('DEGRADED','POTENTIALLY_AFFECTED') for x in ds) else 'UNKNOWN',
+            supported=sum(results[d].get('observed_support',results[d]['status']=='NO_REPORTED_VIOLATION')
+                          for d in nodes[n]['requires'])
+            level=quorum(supported,nodes[n]['min_available'],len(ds))
+            results[n]={'status':'POTENTIALLY_AFFECTED' if level=='BELOW' and any(x in ('DEGRADED','POTENTIALLY_AFFECTED') for x in ds) else 'UNKNOWN',
+                        'observed_support':level!='BELOW','supported_inputs':supported,'support_level':level,
                         'min_available':nodes[n]['min_available'], 'dependency_observations':dict(Counter(ds)),
                         'note':'Derived from declared dependencies; consumer not measured. Redundancy is a structural assumption.'}
     # Incident clusters by entity and fixed gap. No inference of causal order across entities.
@@ -174,7 +190,7 @@ def diagnostics(run, policy, mode):
         for typ in sorted(types.keys() & DIRECT.keys()):
             name,action=DIRECT[typ]
             hypotheses.append({'observed_signal':typ,'investigation':name,'action':action,'evidence':event_ref(*next((i,e) for i,e in cluster if e['event_type']==typ)), 'causality':'UNCONFIRMED'})
-        incidents.append({'entity':entity,'first_ns':cluster[0][1]['arrival_ns'],'last_ns':cluster[-1][1]['arrival_ns'], 'events':len(cluster),'types':dict(sorted(types.items())), 'evidence':[event_ref(i,e) for i,e in cluster[:MAX_EVIDENCE]],'evidence_truncated':len(cluster)>MAX_EVIDENCE,'investigation_candidates':hypotheses, 'potential_downstream':downstream(nodes,order,[entity])})
+        incidents.append({'entity':entity,'first_ns':cluster[0][1]['arrival_ns'],'last_ns':cluster[-1][1]['arrival_ns'], 'events':len(cluster),'types':dict(sorted(types.items())), 'evidence':[event_ref(i,e) for i,e in cluster[:MAX_EVIDENCE]],'evidence_truncated':len(cluster)>MAX_EVIDENCE,'investigation_candidates':hypotheses, 'potential_downstream':downstream(nodes,order,[entity]),'if_entity_unavailable':availability_what_if(nodes,order,[entity])})
     for entity,rows in sorted(buckets.items()):
         cluster=[]
         for item in sorted(rows,key=lambda x:(x[1]['arrival_ns'],x[0])):
