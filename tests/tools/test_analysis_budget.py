@@ -56,3 +56,14 @@ with tempfile.TemporaryDirectory() as tmp:
     import hashlib
     assert receipt['supervisor_sha256']==hashlib.sha256(p.read_bytes()).hexdigest()
     assert receipt['supervisor_fields']['monitor_exit']=='0'
+
+busy=dict(b,status=2,accepted=0)
+done=dict(b,attempt=2)
+client=dict(batch_attempts=2,frames_accepted=3,frames_rejected=0)
+ar.check_attempts([busy,done],client)
+reject(lambda:ar.check_attempts([busy],client),'unresolved')
+reject(lambda:ar.check_attempts([busy,dict(done,attempt=3)],client),'invalid retry')
+reject(lambda:ar.check_attempts([busy,dict(done,frames=4)],client),'changed batch')
+reject(lambda:ar.check_attempts([dict(b,status=2)],client),'inconsistent')
+reject(lambda:ar.check_attempts([b,done],client),'invalid retry')
+reject(lambda:ar.check_attempts([busy,done],dict(client,frames_accepted=2)),'differs')
