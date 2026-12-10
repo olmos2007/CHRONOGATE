@@ -1,3 +1,4 @@
+#include "cg_client.h"
 /* Client deadline decisions (Swiss-clock P0-06, T24/T29 portable part). On revision 8752375 the
  * client slept until a send time before looking at the run deadline (cg_replay.c:365-369), retried
  * BUSY on its own budget and gave control requests a fresh full timeout each. */
@@ -86,8 +87,24 @@ static void test_retry_contract(void)
     CHECK(cg_budget_retry(&b, S, 1, 2, 0, &t) == CG_BUDGET_EXPIRED);
 }
 
+static void test_send_transition(void)
+{
+    cg_budget_t b;
+    uint64_t pause_ns = 99;
+    cg_budget_init(&b, 1000);
+    CHECK(cg_after_attempt(&b,0,CG_ACK_OK,1,1,1,2,10,1,&pause_ns)==CG_SEND_UNKNOWN_OUTCOME);
+    CHECK_EQ_U64(pause_ns,0);
+    CHECK(cg_after_attempt(&b,1,CG_ACK_INVALID,1,1,1,2,10,1,&pause_ns)==CG_SEND_PROTOCOL_ERROR);
+    CHECK(cg_after_attempt(&b,1,CG_ACK_BUSY,0,1,1,2,10,1,&pause_ns)==CG_SEND_CLOCK_ERROR);
+    CHECK(cg_after_attempt(&b,1,CG_ACK_OK,0,1,1,2,10,1,&pause_ns)==CG_SEND_DONE);
+    CHECK(cg_after_attempt(&b,1,CG_ACK_BUSY,1,1,1,2,10,0,&pause_ns)==CG_SEND_RETRY);
+    CHECK(cg_after_attempt(&b,1,CG_ACK_BUSY,1,10,2,2,10,1,&pause_ns)==CG_SEND_EXHAUSTED);
+    CHECK(cg_after_attempt(&b,1,CG_ACK_BUSY,1,10,UINT32_MAX,UINT32_MAX,10,0,&pause_ns)==CG_SEND_EXHAUSTED);
+}
+
 int main(void)
 {
+    RUN(test_send_transition);
     RUN(test_sleep_target_beyond_deadline);
     RUN(test_clip_takes_the_smallest_limit);
     RUN(test_phase_never_extends_the_run);
