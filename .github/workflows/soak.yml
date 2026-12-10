@@ -14,7 +14,8 @@ jobs:
       - name: Build release core
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCG_SANITIZE=OFF
-          cmake --build build --target cg_core -j2
+          cmake --build build --target cg_core test_core -j2
+          ./build/test_core
           cc -std=c11 -O2 -Iinclude -Itests/unit ci/soak.c build/libcg_core.a -lm -o build/soak
       - name: Check short run
         run: ./build/soak 3
@@ -22,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./build/soak 19800 2>&1 | tee soak.log
+          /usr/bin/time -f 'PROCESS peak_kib=%M elapsed_s=%e exit=%x' ./build/soak 19800 2>&1 | tee soak.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
