@@ -59,6 +59,10 @@ with tempfile.TemporaryDirectory() as t:
     assert before==hashes()
     report=json.loads((p/'report/report.json').read_text()); assert report['schema']=='chronogate.intelligence/1'
     assert report==json.loads((p/'repeat/report.json').read_text())
+    receipt=dict(report['receipt'])
+    assert receipt['manifest_sha256']==before['manifest.json']
+    seal=receipt.pop('sha256')
+    assert seal==hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     assert report['observations']['source:4']['status']=='UNKNOWN'
     assert report['observations']['consumer:tracking_example']['status']=='POTENTIALLY_AFFECTED'
     assert len(report['incidents'])>0
@@ -88,3 +92,17 @@ assert group()['evidence']=='PARTIAL'
 sample['windows']=[]
 assert group()['evidence']=='NO_WINDOWS'
 print('pressure, mixed evidence, empty group and exact tail ranks passed')
+
+sample['windows']=[dict(w,status='OK')]
+reject(group)
+sample['windows']=[dict(w,group_id=99)]
+reject(group)
+sample=run([ev(1,1,0)])
+sample['config']=({1:{},2:{}},{},{},{})
+policy={'consumers':{'vote':{'requires':['source:1','source:2'],'min_available':1},'sink':['consumer:vote']}}
+obs=diagnostics(sample,policy,'host')['observations']
+assert obs['consumer:vote']['support_level']=='REDUCED'
+assert obs['consumer:sink']['observed_support']
+assert obs['consumer:sink']['status']=='UNKNOWN'
+policy['consumers']['vote']['min_available']=2
+assert not diagnostics(sample,policy,'host')['observations']['consumer:sink']['observed_support']
