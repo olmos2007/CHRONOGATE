@@ -2,7 +2,7 @@ name: Monitor and Intelligence stress agreement
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/dual.yml']
+    paths: ['.github/workflows/dual.yml', 'ci/profile.c', 'core/**', 'include/**', 'tools/**', 'config/**', 'host/**', 'tests/**']
 permissions:
   contents: read
 jobs:
@@ -14,6 +14,16 @@ jobs:
       - run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCG_SANITIZE=OFF
           cmake --build build --target cg_host_sim cg_runcheck -j2
+      - name: Linux release measurements
+        shell: bash
+        run: |
+          set -eo pipefail
+          cc -O2 -std=c11 -Iinclude -Itests/unit ci/profile.c build/libcg_core.a -lm -o build/profile
+          cc -O2 -std=c11 -Iinclude -Itests/unit ci/soak.c build/libcg_core.a -lm -o build/soak
+          for trial in 1 2 3; do
+            build/profile
+            /usr/bin/time -f 'UNINSTRUMENTED peak_kib=%M' build/soak 5
+          done 2>&1 | tee profile.log
       - name: Compare verified artifacts and independently recompute verdicts
         shell: python
         run: |
@@ -26,6 +36,10 @@ jobs:
           cases={'baseline':normal,'faults':Path('config/demo.conf').read_text(),
                  'overflow':normal.replace('= backpressure','= drop_oldest').replace('rate_hz = 100','rate_hz = 2000').replace('latency = 40ms','latency = 250ms').replace('1@5ms','1@1ms'),
                  'dense':normal.replace('rate_hz = 10\n','rate_hz = 200\n').replace('duration = 10s','duration = 40s')}
+          import os
+          summary=open(os.environ['GITHUB_STEP_SUMMARY'],'a')
+          print('## CHRONOGATE · Linux simulation\\n'.replace('\\n','\n'),file=summary)
+          print('|Scenario|Batch cap|Windows|OK|Exceeded|Incomplete|Pressure|Decision|\n|---|---:|---:|---:|---:|---:|---:|---|',file=summary)
           covered=set()
           for name,config in cases.items():
               for batch in (1,8,16,32):
@@ -51,15 +65,23 @@ jobs:
                               expected='SKEW_EXCEEDED' if lo>20000000 else 'SKEW_UNCERTAIN' if hi>20000000 else 'OK'
                               assert status==expected,w
                           counts[status]+=1
-                      verdict='FAIL' if counts['SKEW_EXCEEDED'] else 'UNKNOWN' if pressure or counts['OK']!=len(rows) else 'PASS_OBSERVED'
+                      proven=sum(w['status']=='SKEW_EXCEEDED' and int(w['pressure'])==0 for w in rows)
+                      verdict='FAIL' if proven else 'UNKNOWN' if pressure or counts['OK']!=len(rows) else 'PASS_OBSERVED'
                       print('CROSSCHECK',name,batch,len(rows),dict(counts),pressure,verdict,flush=True)
                       assert obs['windows']==len(rows) and obs['window_statuses']==counts
                       assert obs['pressure_windows']==pressure
                       assert obs['skew_contract']['status']==verdict,obs
-                      assert obs['skew_contract']['proven_violations']==counts['SKEW_EXCEEDED']
+                      assert obs['skew_contract']['proven_violations']==proven
                       if name=='overflow': assert pressure>0 and verdict!='PASS_OBSERVED'
                       if name=='dense': assert len(rows)>=7900
+                      print(f"|{name}|{batch}|{len(rows)}|{counts['OK']}|{counts['SKEW_EXCEEDED']}|{counts['INCOMPLETE']}|{pressure}|{verdict}|",file=summary)
                       covered.add(verdict)
           assert covered=={'FAIL','UNKNOWN','PASS_OBSERVED'},covered
           call(sys.executable,'tests/tools/test_strict_pressure.py','build/cg_host_sim')
           print('PASS 16 Monitor/Intelligence comparisons plus strict pressure abort')
+          print('\nFAIL means a detected signal violation. UNKNOWN means insufficient evidence. Pressure overlaps the outcome columns.\n\n    '+Path('profile.log').read_text().replace('\n','\n    '),file=summary)
+          summary.close()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-profile
+          path: profile.log
