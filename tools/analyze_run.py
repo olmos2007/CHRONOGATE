@@ -203,8 +203,15 @@ def load_verified(run_dir, mode, allow_incomplete):
             continue
         if os.path.getsize(path) > remaining:
             raise StrictError("aggregate input byte budget exceeded; use a smaller run")
+        digest = hashlib.sha256()
         with open(path, "rb") as fh:
-            blob = fh.read(remaining + 1)
+            blob = bytearray()
+            while len(blob)<=remaining:
+                part=fh.read(min(65536,remaining+1-len(blob)))
+                if not part: break
+                digest.update(part)
+                blob.extend(part)
+            blob=bytes(blob)
         if len(blob) > remaining:
             raise StrictError("aggregate input byte budget exceeded; use a smaller run")
         remaining -= len(blob)
@@ -216,7 +223,7 @@ def load_verified(run_dir, mode, allow_incomplete):
                 problems.append(f"manifest has no entry for {name}")
             elif type(want_bytes) is not int or len(blob) != want_bytes:
                 problems.append(f"{name}: size differs from the manifest")
-            elif hashlib.sha256(blob).hexdigest() != want_sha:
+            elif digest.hexdigest() != want_sha:
                 problems.append(f"{name}: SHA-256 differs from the manifest")
     if problems and not allow_incomplete:
         raise StrictError("; ".join(problems[:4]) + (" ..." if len(problems) > 4 else ""))
@@ -261,7 +268,7 @@ def load_config(blob):
     return sources, domains, faults, groups
 
 
-def execution_status(run_dir, run_id):
+def execution_status(run_dir, run_id, receipt=None):
     """Supervisor outcome is separate from the sealed evidence (manual runs may omit it)."""
     path = os.path.join(run_dir, "run_status.txt")
     if not os.path.lexists(path):
@@ -272,6 +279,8 @@ def execution_status(run_dir, run_id):
         raw = fh.read(16385)
     if len(raw) > 16384:
         raise StrictError("supervisor status exceeds byte budget")
+    if receipt is not None:
+        receipt['supervisor_sha256']=hashlib.sha256(raw).hexdigest()
     fields = {}
     for line in raw.decode("utf-8").splitlines():
         key, sep, value = line.partition("=")
@@ -286,7 +295,26 @@ def execution_status(run_dir, run_id):
     if status == "COMPLETE" and (fields.get("end_phase") != "FINALIZE" or
             any(fields.get(k) != "0" for k in ("replay_exit", "monitor_exit", "runcheck_exit", "signals"))):
         raise StrictError("supervisor COMPLETE contradicts phase or exit codes")
+    if receipt is not None:
+        receipt["supervisor_fields"]=fields
     return status
+
+
+def check_ipc_pairs(batches, ipc):
+    pending={(b['request_id'],b['attempt']):b for b in batches}
+    if len(pending)!=len(batches):
+        raise StrictError('duplicate server attempt')
+    for r in ipc:
+        b=pending.pop((r['request_id'],r['attempt']),None)
+        if b is None or r['status']<0:
+            raise StrictError('unconfirmed IPC attempt in complete run')
+        for client,server in [('frames','frames'),('status','status'),('accepted','accepted'),
+                              ('rejected','rejected'),('server_receive_ns','arrival_ns'),
+                              ('server_core_ns','core_ns')]:
+            if r[client]!=b[server]:
+                raise StrictError(f'IPC and server disagree on {client}')
+    if pending:
+        raise StrictError('missing IPC acknowledgement')
 
 
 def validate(run_dir, mode, allow_incomplete):
@@ -301,8 +329,8 @@ def validate(run_dir, mode, allow_incomplete):
     run_id = server.get("run_id")
     if not run_id or client.get("run_id") != run_id:
         raise StrictError("summaries disagree on run_id")
-    if manifest is not None and manifest.get("run_id") != run_id and not allow_incomplete:
-        raise StrictError("manifest run_id differs from the summaries")
+    if manifest is not None and manifest.get("run_id") != run_id:
+        problems.append("manifest run_id differs from the summaries")
 
     for name, summ in (("server", server), ("client", client)):
         if summ.get("status") != "COMPLETE":
@@ -323,17 +351,24 @@ def validate(run_dir, mode, allow_incomplete):
             raise StrictError("config.conf hash differs from summaries")
         if client.get("scenario_sha256") != hashlib.sha256(data["scenario.csv"]).hexdigest():
             raise StrictError("scenario.csv hash differs from client summary")
-    execution = execution_status(run_dir, run_id)
+    # Canonical parsed manifest plus exact supervisor bytes read in this validation.
+    # A consistency receipt, not a signature or proof of origin.
+    canonical=lambda obj: json.dumps(obj,sort_keys=True,separators=(',',':')).encode()
+    receipt={'schema':'chronogate.receipt/1','run_id':run_id,'mode':mode,
+             'canonical_manifest_sha256':hashlib.sha256(canonical(manifest)).hexdigest(),
+             'supervisor_sha256':None}
+    execution = execution_status(run_dir, run_id, receipt)
+    receipt['execution']=execution
     if execution not in ("COMPLETE", "NOT_RECORDED"):
         problems.append(f"supervisor status is {execution}")
     if problems and not allow_incomplete:
         raise StrictError("; ".join(problems[:4]))
     row_budget = [MAX_TOTAL_ROWS]
-    events = read_csv("events.csv", data.get("events.csv"), EVENTS_HEADER, EVENTS_OPTIONAL, EVENTS_TEXT, row_budget=row_budget)
-    windows = read_csv("windows.csv", data.get("windows.csv"), WINDOWS_HEADER, WINDOWS_OPTIONAL, WINDOWS_TEXT, row_budget=row_budget)
-    batches = read_csv("batches.csv", data.get("batches.csv"), BATCHES_HEADER, row_budget=row_budget)
-    ipc = read_csv("ipc.csv", data.get("ipc.csv"), IPC_HEADER, row_budget=row_budget) if mode == "qnx" else None
-    scenario = read_csv("scenario.csv", data.get("scenario.csv"), SCENARIO_HEADER, text=SCENARIO_TEXT, row_budget=row_budget)
+    events = read_csv("events.csv", data.pop("events.csv", None), EVENTS_HEADER, EVENTS_OPTIONAL, EVENTS_TEXT, row_budget=row_budget)
+    windows = read_csv("windows.csv", data.pop("windows.csv", None), WINDOWS_HEADER, WINDOWS_OPTIONAL, WINDOWS_TEXT, row_budget=row_budget)
+    batches = read_csv("batches.csv", data.pop("batches.csv", None), BATCHES_HEADER, row_budget=row_budget)
+    ipc = read_csv("ipc.csv", data.pop("ipc.csv", None), IPC_HEADER, row_budget=row_budget) if mode == "qnx" else None
+    scenario = read_csv("scenario.csv", data.pop("scenario.csv", None), SCENARIO_HEADER, text=SCENARIO_TEXT, row_budget=row_budget)
     if manifest is not None and not problems:
         for name, rows in (("events.csv", events), ("windows.csv", windows), ("batches.csv", batches),
                            ("ipc.csv", ipc)):
@@ -368,8 +403,12 @@ def validate(run_dir, mode, allow_incomplete):
         ikeys = Counter((r["request_id"], r["attempt"]) for r in ipc)
         if any(n > 1 for n in ikeys.values()):
             raise StrictError("ipc.csv (request_id, attempt) is not unique: correlation impossible")
+    if ipc is not None and not allow_incomplete:
+        check_ipc_pairs(batches, ipc)
     config = load_config(data.get("config.conf") or b"")
-    return {"manifest": manifest, "problems": problems, "execution_status": execution, "server": server, "client": client, "events": events,
+    receipt["validation"]="UNVERIFIED" if problems or allow_incomplete else "VERIFIED"
+    receipt["sha256"]=hashlib.sha256(canonical(receipt)).hexdigest()
+    return {"receipt":receipt,"manifest": manifest, "problems": problems, "execution_status": execution, "server": server, "client": client, "events": events,
             "windows": windows, "batches": batches, "ipc": ipc, "scenario": scenario, "config": config}
 
 
@@ -614,7 +653,7 @@ def main():
         "run_id": server.get("run_id"),
         "mode": args.mode,
         "manifest_status": manifest.get("status") if manifest else "MISSING",
-        "execution_status": run["execution_status"],
+        "execution_status": run["execution_status"], "receipt":run["receipt"],
         "temporal_quality": "ANOMALIES_PRESENT" if any(e["event_type"] not in NOT_ANOMALY for e in events) else "NO_REPORTED_ANOMALIES",
         "integrity": "VERIFIED" if not problems else "UNVERIFIED",
         "integrity_problems": problems,
