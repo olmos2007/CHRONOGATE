@@ -24,7 +24,7 @@ jobs:
               subprocess.run(args,check=True,timeout=120)
           normal=Path('config/normal.conf').read_text()
           cases={'baseline':normal,'faults':Path('config/demo.conf').read_text(),
-                 'overflow':normal.replace('= backpressure','= drop_oldest').replace('rate_hz = 100','rate_hz = 2000').replace('latency = 40ms','latency = 250ms'),
+                 'overflow':normal.replace('= backpressure','= drop_oldest').replace('rate_hz = 100','rate_hz = 2000').replace('latency = 40ms','latency = 250ms').replace('1@5ms','1@1ms'),
                  'dense':normal.replace('rate_hz = 10\n','rate_hz = 200\n').replace('duration = 10s','duration = 40s')}
           covered=set()
           for name,config in cases.items():
