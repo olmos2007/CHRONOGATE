@@ -1,0 +1,65 @@
+name: Monitor and Intelligence stress agreement
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/dual.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCG_SANITIZE=OFF
+          cmake --build build --target cg_host_sim cg_runcheck -j2
+      - name: Compare verified artifacts and independently recompute verdicts
+        shell: python
+        run: |
+          import csv,json,subprocess,sys,tempfile
+          from pathlib import Path
+          from collections import Counter
+          def call(*args):
+              subprocess.run(args,check=True,timeout=120)
+          normal=Path('config/normal.conf').read_text()
+          cases={'baseline':normal,'faults':Path('config/demo.conf').read_text(),
+                 'overflow':normal.replace('= backpressure','= drop_oldest').replace('rate_hz = 100','rate_hz = 2000').replace('latency = 40ms','latency = 250ms'),
+                 'dense':normal.replace('rate_hz = 10\n','rate_hz = 200\n').replace('duration = 10s','duration = 40s')}
+          covered=set()
+          for name,config in cases.items():
+              for batch in (1,8,16,32):
+                  with tempfile.TemporaryDirectory() as tmp:
+                      root=Path(tmp)
+                      d=root/'run'
+                      cfg=root/'case.conf'
+                      cfg.write_text(config)
+                      call('build/cg_host_sim','-c',cfg,'-o',d,'-r',name,'-b',str(batch),'-p','4')
+                      call('build/cg_runcheck',d,'--host')
+                      call(sys.executable,'tools/intelligence_run.py',d,'--mode','host','--out',root/'report')
+                      obs=json.loads((root/'report/report.json').read_text())['observations']['group:1']
+                      rows=list(csv.DictReader((d/'windows.csv').open()))
+                      assert rows and len({(w['session_id'],w['window_id']) for w in rows})==len(rows)
+                      counts=Counter()
+                      pressure=0
+                      for w in rows:
+                          pressure+=int(w['pressure'])
+                          status=w['status']
+                          if status not in ('ABORTED','INCOMPLETE'):
+                              lo,mid,hi=map(int,(w['skew_lower_ns'],w['skew_ns'],w['skew_upper_ns']))
+                              assert 0<=lo<=mid<=hi
+                              expected='SKEW_EXCEEDED' if lo>20000000 else 'SKEW_UNCERTAIN' if hi>20000000 else 'OK'
+                              assert status==expected,w
+                          counts[status]+=1
+                      verdict='FAIL' if counts['SKEW_EXCEEDED'] else 'UNKNOWN' if pressure or counts['OK']!=len(rows) else 'PASS_OBSERVED'
+                      print('CROSSCHECK',name,batch,len(rows),dict(counts),pressure,verdict,flush=True)
+                      assert obs['windows']==len(rows) and obs['window_statuses']==counts
+                      assert obs['pressure_windows']==pressure
+                      assert obs['skew_contract']['status']==verdict,obs
+                      assert obs['skew_contract']['proven_violations']==counts['SKEW_EXCEEDED']
+                      if name=='overflow': assert pressure>0 and verdict!='PASS_OBSERVED'
+                      if name=='dense': assert len(rows)>=7900
+                      covered.add(verdict)
+          assert covered=={'FAIL','UNKNOWN','PASS_OBSERVED'},covered
+          call(sys.executable,'tests/tools/test_strict_pressure.py','build/cg_host_sim')
+          print('PASS 16 Monitor/Intelligence comparisons plus strict pressure abort')
