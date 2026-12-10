@@ -232,7 +232,7 @@ def pct(values):
     def rank(p):
         k = max(1, -(-len(s) * p // 100))  # ceil(n*p/100)
         return s[int(k) - 1]
-    return {"n": len(s), "p50": rank(50), "p95": rank(95), "p99": rank(99), "max": s[-1]}
+    return {"n": len(s), "p50": rank(50), "p95": rank(95), "p99": rank(99), "p99_9": s[(999*len(s)-1)//1000], "max": s[-1]}
 
 
 def load_config(blob):
