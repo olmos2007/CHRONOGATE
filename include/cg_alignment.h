@@ -1,0 +1,137 @@
+/* Alignment Engine: one reference source opens a window per sample; each member source
+ * contributes its nearest sample within tolerance. Matching uses normalised EVENT time only;
+ * arrival time drives timeouts. Memory is bounded: fixed sample buffers and pending windows.
+ *
+ * Uncertainty (audit P1-03): every sample carries its timestamp uncertainty u. A window's skew is
+ * reported with bounds: upper = max(t+u) - min(t-u), lower = max(0, max(t-u) - min(t+u)).
+ * lower > max_skew -> SKEW_EXCEEDED (proven); upper > max_skew >= lower -> SKEW_UNCERTAIN;
+ * upper <= max_skew -> ALIGN_OK. Matching itself uses the nominal times: distance, then earlier time, then lower declared uncertainty.
+ *
+ * Outcome (Swiss-clock P0-04): every window ends exactly once. It gets a status (OK, SKEW_EXCEEDED,
+ * SKEW_UNCERTAIN, INCOMPLETE, ABORTED) and, independently, a close reason (READY, TIMEOUT, FLUSH,
+ * OVERFLOW, RESTART, DISCONNECT). One outcome event (ALIGN_OK / SKEW_EXCEEDED / SKEW_UNCERTAIN /
+ * ALIGN_INCOMPLETE / WINDOW_ABORTED) and one window record are emitted per window, both carrying
+ * window_id and close_reason. Counters by status and by reason each sum to windows_closed.
+ *
+ * Epochs (audit P1-04): when a group source starts a new generation, every open window of the group
+ * ends ABORTED/RESTART and the restarted member's buffered samples are purged.
+ *
+ * Progress under backpressure (Swiss-clock P0-03): a member sample is "reclaimable" when no open
+ * window needs it (no pending reference within its tolerance) and it has waited at least the group
+ * timeout since arrival - the same receive-time budget a window gets to wait for its members. With
+ * overflow_policy = backpressure a full buffer gives up reclaimable samples (oldest first, one
+ * SAMPLE_EVICTED event each) instead of refusing data for ever; the admission dry run credits
+ * exactly those. A window whose span may have lost samples this way (or by drop_oldest overflow) is
+ * marked `pressure` in its record (exact for the last CG_LOST_RING losses, conservative before).
+ * Retention never removes samples needed by open windows; a retention loss that might affect a future
+ * reference is recorded in the same lost ring. Deadline is exclusive: arrival >= deadline is late. */
+#ifndef CG_ALIGNMENT_H
+#define CG_ALIGNMENT_H
+
+#include <stdint.h>
+
+#include "cg_config.h"
+#include "cg_emit.h"
+#include "cg_types.h"
+
+typedef struct {
+    uint64_t t_ns;        /* normalised capture time */
+    uint64_t sequence;
+    uint64_t boot_id;
+    uint64_t arrival_ns;
+    uint32_t unc_ns;      /* timestamp + mapping uncertainty */
+} cg_sample_t;
+
+typedef struct {
+    uint64_t window_id;   /* per group, from 1, never reused within a session */
+    uint64_t t_ref_ns;
+    uint64_t created_arrival_ns;
+    uint64_t ref_sequence;
+    uint64_t ref_boot_id;
+    uint32_t ref_unc_ns;
+} cg_window_t;
+
+#define CG_LOST_RING 32u
+
+typedef struct {
+    uint32_t source_id;
+    uint64_t tolerance_ns;
+    uint64_t max_lateness_ns;
+    uint64_t retention_ns;
+    uint32_t count;
+    cg_sample_t samples[CG_SOURCE_BUFFER_CAPACITY]; /* sorted by t_ns ascending */
+    int      has_latest;
+    uint64_t latest_ns;
+    int      has_closed_horizon;
+    uint64_t closed_horizon_ns; /* max(t_ref + tolerance) over closed windows */
+    /* samples dropped by eviction or overflow: the last CG_LOST_RING times exactly, older ones only
+     * by their maximum (a window is flagged `pressure` if a lost sample may lie in its span) */
+    uint64_t lost_total;
+    uint32_t lost_head;
+    int      has_lost_spill;
+    uint64_t lost_spill_max_ns;
+    uint64_t lost_ring[CG_LOST_RING];
+} cg_align_member_t;
+
+typedef struct {
+    uint32_t group_id;
+    uint32_t reference_source;
+    uint64_t max_skew_ns;
+    uint64_t timeout_ns;
+    int      reclaim_on_full;   /* backpressure policy: evict reclaimable samples; else drop oldest */
+    uint64_t next_window_id;
+    uint32_t member_count;
+    cg_align_member_t members[CG_MAX_GROUP_MEMBERS];
+    uint32_t pending_count;
+    cg_window_t pending[CG_MAX_PENDING_WINDOWS]; /* sorted by t_ref_ns ascending */
+    int      has_closed;
+    uint64_t last_closed_ref_ns;
+    /* statistics (kept across sessions) */
+    uint64_t windows_closed;                       /* every terminal window, ABORTED included */
+    uint64_t windows_timed_out;                    /* == by_reason[CG_CLOSE_TIMEOUT] */
+    uint64_t by_status[CG_WSTATUS_COUNT];
+    uint64_t by_reason[CG_CLOSE_COUNT];
+    uint64_t overflow_count;
+    uint64_t samples_evicted;
+} cg_align_group_t;
+
+typedef struct {
+    uint32_t closed;
+    uint32_t timed_out; /* closed with reason TIMEOUT */
+} cg_align_poll_result_t;
+
+typedef enum {
+    CG_ALIGN_POLL = 0,          /* close READY / TIMEOUT windows only */
+    CG_ALIGN_FORCE_FLUSH,       /* close everything, reason FLUSH */
+    CG_ALIGN_FORCE_DISCONNECT   /* close everything, reason DISCONNECT */
+} cg_align_force_t;
+
+void cg_align_init(cg_align_group_t *g, const cg_group_config_t *gc, const cg_config_t *cfg);
+void cg_align_reset_runtime(cg_align_group_t *g);
+int  cg_align_member_index(const cg_align_group_t *g, uint32_t source_id); /* -1 if not a member */
+uint32_t cg_align_free_slots(const cg_align_group_t *g, int member_index);
+/* Samples of the member that may be evicted at `now` (see "Progress" above). extra_refs: reference
+ * times that will open windows before the samples are needed (the batch under admission). */
+uint32_t cg_align_reclaimable(const cg_align_group_t *g, int member_index, uint64_t now,
+                              const uint64_t *extra_refs, uint32_t n_extra);
+uint32_t cg_align_pending_free(const cg_align_group_t *g);
+uint32_t cg_align_depth(const cg_align_group_t *g);
+uint32_t cg_align_capacity(const cg_align_group_t *g);
+
+void cg_align_add_reference(cg_align_group_t *g, const cg_sample_t *s, cg_emitter_t *em);
+/* now = arrival of the batch (receive time) for the reclaim rule. */
+void cg_align_add_member(cg_align_group_t *g, int member_index, const cg_sample_t *s, uint64_t now,
+                         cg_emitter_t *em);
+/* Commit with the same future-reference reservations used by admission. */
+void cg_align_add_member_reserved(cg_align_group_t *g, int member_index, const cg_sample_t *s, uint64_t now,
+                         cg_emitter_t *em, const uint64_t *refs, uint32_t n_refs);
+/* Close expired windows before admitting new frames; no retention pass. */
+void cg_align_expire(cg_align_group_t *g, uint64_t now, cg_emitter_t *em);
+cg_align_poll_result_t cg_align_poll(cg_align_group_t *g, uint64_t now_arrival_ns, cg_align_force_t force,
+                                     cg_emitter_t *em);
+/* A group source started a new generation: every open window ends ABORTED/RESTART; member_index >= 0
+ * also purges that member's samples and horizons, member_index < 0 (the reference) resets the
+ * closed-window horizon. */
+void cg_align_source_restart(cg_align_group_t *g, int member_index, uint64_t now, cg_emitter_t *em);
+
+#endif /* CG_ALIGNMENT_H */

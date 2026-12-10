@@ -1,0 +1,2 @@
+send_offset_ns,source_id,boot_id,sequence,capture_offset_ns,uncertainty_ns,fault,fault_id
+18446744073709551615,1,1,1,0,0,,0

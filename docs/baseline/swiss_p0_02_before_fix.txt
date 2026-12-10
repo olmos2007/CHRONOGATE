@@ -1,0 +1,42 @@
+# P0-02 on revision 8752375 (git worktree, Release host build)
+$ cg_host_sim -c config/demo.conf -o /tmp/p002 -r p002 && cg_runcheck /tmp/p002 --host
+cg_runcheck: COMPLETE /tmp/p002
+# edit one age_ns cell of events.csv after sealing (same length): 1076848 -> 1076841
+$ python3 tools/analyze_run.py /tmp/p002 --mode host   -> exit 0 (accepted; hashes are not compared)
+$ cg_runcheck /tmp/p002 --host                         -> exit 0, manifest rewritten as COMPLETE over the edited file
+
+# tests/tools/test_manifest_verify.py on the Swiss-clock branch before the P0-02 fix (commit ec02f34):
+ok   host run completes
+ok   cg_runcheck seals the run
+FAIL cg_runcheck refuses to overwrite manifest.json
+FAIL T30 untouched run: cg_runcheck --verify accepts
+ok   T30 untouched run: analyze_run accepts
+FAIL T31 age_ns edited after sealing (same size): cg_runcheck --verify rejects
+FAIL T31 age_ns edited after sealing (same size): analyze_run rejects
+ok   T31 age_ns edited after sealing (same size): manifest left as it was
+FAIL T31 windows.csv matched count edited (same size): cg_runcheck --verify rejects
+FAIL T31 windows.csv matched count edited (same size): analyze_run rejects
+ok   T31 windows.csv matched count edited (same size): manifest left as it was
+FAIL T32 events.csv truncated: cg_runcheck --verify rejects
+ok   T32 events.csv truncated: analyze_run rejects
+ok   T32 events.csv truncated: manifest left as it was
+FAIL T32 config.conf edited: cg_runcheck --verify rejects
+FAIL T32 config.conf edited: analyze_run rejects
+ok   T32 config.conf edited: manifest left as it was
+FAIL T33 manifest.json missing: cg_runcheck --verify rejects
+ok   T33 manifest.json missing: analyze_run rejects
+FAIL T33 manifest without a required file entry: cg_runcheck --verify rejects
+FAIL T33 manifest without a required file entry: analyze_run rejects
+FAIL T33 manifest with a wrong size: cg_runcheck --verify rejects
+FAIL T33 manifest with a wrong size: analyze_run rejects
+FAIL T33 manifest schema unknown: cg_runcheck --verify rejects
+FAIL T33 manifest schema unknown: analyze_run rejects
+FAIL T33 manifest status INCOMPLETE: cg_runcheck --verify rejects
+ok   T33 manifest status INCOMPLETE: analyze_run rejects
+FAIL T35 manifest run_id of another run: cg_runcheck --verify rejects
+FAIL T35 manifest run_id of another run: analyze_run rejects
+FAIL T35 manifest mode qnx for a host run: cg_runcheck --verify rejects
+ok   T35 manifest mode qnx for a host run: analyze_run rejects
+FAIL T33 manifest names an unexpected file: cg_runcheck --verify rejects
+FAIL T33 manifest names an unexpected file: analyze_run rejects
+manifest verification tests: 22 failed

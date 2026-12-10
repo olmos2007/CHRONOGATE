@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/cg32/CHRONOGATE/tests/tools/test_alignment_oracle.py", line 49, in <module>
+    assert actual == expected(case), (i,case,actual,expected(case))
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (0, (50, 0, 10, 5, [(0, 50, 0), (0, 50, 20), (1, 50, 0)]), (2, 1, 2, 1, 0, 0, 40), (0, 1, 2, 1, 0, 0, 0))

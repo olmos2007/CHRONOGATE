@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Offline, observe-only diagnostics over a strictly verified CHRONOGATE run."""
+import argparse
+import hashlib
+import html
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from collections import Counter, defaultdict
+from analyze_run import load_run, load_json_blob, StrictError, NOT_ANOMALY, pct
+
+SCHEMA = 'chronogate.intelligence/1'
+MAX_NODES = 128
+MAX_INCIDENTS = 1000
+MAX_EVIDENCE = 12
+UNCERTAIN = {'CLOCK_DOMAIN_UNKNOWN', 'CLOCK_MAPPING_UNCERTAIN', 'AGE_UNCERTAIN', 'SKEW_UNCERTAIN'}
+DIRECT = {
+    'SOURCE_SILENT': ('SOURCE_AVAILABILITY', 'Check source availability, transport and scheduling.'),
+    'SOURCE_NEVER_SEEN': ('SOURCE_AVAILABILITY', 'Check source startup and transport.'),
+    'SOURCE_RESTART': ('GENERATION_CHANGE', 'Inspect producer restart and generation logs.'),
+    'GAP_CONFIRMED': ('SEQUENCE_DISCONTINUITY', 'Compare producer and receiver sequence logs.'),
+    'CLOCK_DOMAIN_UNKNOWN': ('CLOCK_COMPARABILITY', 'Obtain a calibrated clock mapping.'),
+    'CLOCK_MAPPING_UNCERTAIN': ('CLOCK_COMPARABILITY', 'Obtain independent clock calibration evidence.'),
+    'CLOCK_DOMAIN_MISMATCH': ('CLOCK_COMPARABILITY', 'Check the declared clock domain.'),
+    'AGE_EXCEEDED': ('AGE_VIOLATION', 'Compare capture and arrival timing with an independent clock reference.'),
+    'FUTURE_TIMESTAMP': ('TIMESTAMP_VIOLATION', 'Check clock mapping and capture timestamps.'),
+    'BACKPRESSURE': ('RESOURCE_PRESSURE', 'Inspect queue and service timing.'),
+    'QUEUE_OVERFLOW': ('RESOURCE_PRESSURE', 'Inspect capacity and service timing.'),
+    'SAMPLE_EVICTED': ('RESOURCE_PRESSURE', 'Inspect retention and capacity evidence.'),
+}
+
+
+def duration(v):
+    m = re.fullmatch(r'(\d+)(ns|us|ms|s)?', v.strip())
+    if not m:
+        raise StrictError('unsupported duration in verified configuration')
+    return int(m[1]) * {None:1, 'ns':1, 'us':1000, 'ms':1000000, 's':1000000000}[m[2]]
+
+
+def digest(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def graph_for(sources, groups, policy):
+    nodes = {f'source:{s}': {'kind':'source', 'label':v.get('name', str(s)), 'requires':[]} for s,v in sorted(sources.items())}
+    for g,v in sorted(groups.items()):
+        deps = [f'source:{int(v["reference"])}'] + [f'source:{int(x.split("@")[0])}' for x in v['members'].split(',') if x.strip()]
+        if not all(x in nodes for x in deps):
+            raise StrictError('unknown group dependency')
+        nodes[f'group:{g}'] = {'kind':'group','label':f'Group {g}', 'requires':sorted(set(deps))}
+    consumers = policy.get('consumers', {})
+    if not isinstance(consumers, dict) or len(consumers) + len(nodes) > MAX_NODES:
+        raise StrictError('graph node budget exceeded or invalid consumers')
+    for name, declaration in sorted(consumers.items()):
+        # A legacy list is AND. Object form adds explicit k-of-n redundancy.
+        if isinstance(declaration, dict):
+            if set(declaration) != {'requires', 'min_available'}:
+                raise StrictError('invalid consumer threshold fields')
+            deps, minimum = declaration['requires'], declaration['min_available']
+        else:
+            deps = declaration
+            minimum = len(deps) if isinstance(deps,list) else 0
+        if not re.fullmatch(r'[A-Za-z0-9_-]{1,48}', name) or not isinstance(deps, list) or not deps or len(deps)>MAX_NODES or not all(isinstance(x,str) for x in deps):
+            raise StrictError('invalid consumer declaration')
+        if len(set(deps)) != len(deps) or type(minimum) is not int or not 1 <= minimum <= len(deps):
+            raise StrictError('invalid or duplicate consumer dependencies / threshold')
+        nodes[f'consumer:{name}'] = {'kind':'consumer','label':name,'requires':sorted(deps),'min_available':minimum}
+    order, active, done = [], set(), set()
+    def visit(n):
+        if n in active: raise StrictError('dependency cycle')
+        if n in done: return
+        if n not in nodes: raise StrictError('unknown consumer dependency')
+        active.add(n)
+        for d in nodes[n]['requires']: visit(d)
+        active.remove(n); done.add(n); order.append(n)
+    for n in nodes: visit(n)
+    return nodes, order
+
+
+def downstream(nodes, order, initial):
+    affected = set(initial)
+    for n in order:
+        if any(d in affected for d in nodes[n]['requires']): affected.add(n)
+    return sorted(affected - set(initial))
+
+
+def availability_what_if(nodes, order, initial):
+    """Binary structural what-if only. Never infer measured consumer health."""
+    unavailable = set(initial)
+    reduced = set()
+    for n in order:
+        if n in unavailable: continue
+        deps = nodes[n]['requires']
+        minimum = nodes[n].get('min_available', len(deps))
+        remaining = sum(d not in unavailable for d in deps)
+        if remaining < minimum:
+            unavailable.add(n)
+        elif remaining < len(deps):
+            reduced.add(n)
+    return {'unavailable':sorted(unavailable), 'redundancy_reduced':sorted(reduced),
+            'model':'DECLARED_K_OF_N; structural only; all other inputs assumed available'}
+
+
+def event_ref(i,e):
+    return {'csv_row':i+2,'type':e['event_type'],'arrival_ns':e['arrival_ns'], 'source_id':e['source_id'], 'group_id':e['group_id'], 'window_id':e['window_id']}
+
+
+def diagnostics(run, policy, mode):
+    sources, _, _, groups = run['config'] # deliberately ignore fault labels and scenario rows
+    nodes, order = graph_for(sources, groups, policy)
+    by_source, by_group = defaultdict(list), defaultdict(list)
+    for i,e in enumerate(run['events']):
+        if e['source_id'] in sources: by_source[e['source_id']].append((i,e))
+    for w in run['windows']: by_group[w['group_id']].append(w)
+    results, trends, incidents = {}, [], []
+    # Full-run historical observation, not a live state or safety rating.
+    for s, conf in sorted(sources.items()):
+        rows = by_source[s]
+        accept = [e for _,e in rows if e['event_type']=='ACCEPT']
+        ages = [e for e in accept if e['age_ns'] is not None and e['map_valid'] == 1]
+        limit = duration(conf['max_age']) if 'max_age' in conf else 0
+        # Monitor defines max_age=0 (including the default) as disabled.
+        if limit == 0: limit = None
+        bad = [(i,e) for i,e in rows if e['event_type'] not in NOT_ANOMALY and e['window_id'] is None]
+        types = Counter(e['event_type'] for _,e in bad)
+        proven = sum(e['age_ns']-e['uncertainty_ns'] > limit for e in ages) if limit is not None else 0
+        uncertain = sum(e['age_ns']-e['uncertainty_ns'] <= limit < e['age_ns']+e['uncertainty_ns'] for e in ages) if limit is not None else 0
+        # Distinguish missing evidence from a proven age violation or any other recorded anomaly.
+        age_status = ('DISABLED' if limit is None else 'FAIL' if proven else 'UNKNOWN' if not accept or len(ages)!=len(accept) or uncertain else 'PASS_OBSERVED')
+        status = ('DEGRADED' if any(t not in UNCERTAIN for t in types) or proven else
+                  'UNKNOWN' if not accept or len(ages)!=len(accept) or types or uncertain else 'NO_REPORTED_VIOLATION')
+        results[f'source:{s}'] = {'status':status,'accepted':len(accept),'mapped_age_samples':len(ages), 'events':dict(sorted(types.items())),
+            'age_contract':{'status':age_status,'max_age_ns':limit,'proven_violations':proven,'uncertain':uncertain},
+            'age_ns':pct([e['age_ns'] for e in ages])}
+        # 3 nonoverlapping equal time bins; report an observed trend, not a forecast.
+        if len(ages)>=15 and limit is not None:
+            start=min(e['arrival_ns'] for e in ages); end=max(e['arrival_ns'] for e in ages)
+            if end>start:
+                bins=[[] for _ in range(3)]
+                for e in ages: bins[min(2,(e['arrival_ns']-start)*3//(end-start+1))].append(e['age_ns'])
+                if all(len(b)>=5 for b in bins):
+                    med=[pct(b)['p50'] for b in bins]
+                    if med[0]<med[1]<med[2] and med[2]-med[0]>=max(1,limit//10):
+                        trends.append({'source':f'source:{s}','kind':'OBSERVED_AGE_INCREASE','median_ns':med,'counts':list(map(len,bins)), 'note':'No prediction of failure time or clock drift cause.'})
+    for g,conf in sorted(groups.items()):
+        ws=by_group[g]; counts=Counter(w['status'] for w in ws); pressure=sum(bool(w['pressure']) for w in ws)
+        limit=duration(conf['max_skew']) if 'max_skew' in conf else None
+        violations=sum(w['skew_lower_ns'] is not None and limit is not None and w['skew_lower_ns']>limit for w in ws)
+        fail=violations or counts['SKEW_EXCEEDED']
+        unknown=not ws or limit is None or any(w['status']!='OK' or w['pressure'] or w['matched']!=w['members'] or w['skew_upper_ns'] is None or w['skew_upper_ns']>limit for w in ws)
+        results[f'group:{g}']={'status':'DEGRADED' if fail or pressure or counts['INCOMPLETE'] or counts['ABORTED'] else 'UNKNOWN' if unknown else 'NO_REPORTED_VIOLATION',
+            'windows':len(ws),'window_statuses':dict(sorted(counts.items())), 'pressure_windows':pressure,
+            'skew_contract':{'status':'FAIL' if fail else 'UNKNOWN' if unknown else 'PASS_OBSERVED','max_skew_ns':limit,'proven_violations':violations}}
+    for n in order:
+        if nodes[n]['kind']=='consumer':
+            ds=[results[d]['status'] for d in nodes[n]['requires']]
+            results[n]={'status':'POTENTIALLY_AFFECTED' if any(x in ('DEGRADED','POTENTIALLY_AFFECTED') for x in ds) else 'UNKNOWN',
+                        'min_available':nodes[n]['min_available'], 'dependency_observations':dict(Counter(ds)),
+                        'note':'Derived from declared dependencies; consumer not measured. Redundancy is a structural assumption.'}
+    # Incident clusters by entity and fixed gap. No inference of causal order across entities.
+    buckets=defaultdict(list)
+    for i,e in enumerate(run['events']):
+        if e['event_type'] in NOT_ANOMALY: continue
+        entity=f'group:{e["group_id"]}' if e['window_id'] is not None else f'source:{e["source_id"]}'
+        if entity not in nodes: entity='monitor'
+        buckets[entity].append((i,e))
+    gap=policy.get('incident_gap_ns', 300000000)
+    if type(gap) is not int or not 1<=gap<=60000000000: raise StrictError('invalid incident_gap_ns')
+    def emit(entity, cluster):
+        types=Counter(e['event_type'] for _,e in cluster)
+        hypotheses=[]
+        for typ in sorted(types.keys() & DIRECT.keys()):
+            name,action=DIRECT[typ]
+            hypotheses.append({'observed_signal':typ,'investigation':name,'action':action,'evidence':event_ref(*next((i,e) for i,e in cluster if e['event_type']==typ)), 'causality':'UNCONFIRMED'})
+        incidents.append({'entity':entity,'first_ns':cluster[0][1]['arrival_ns'],'last_ns':cluster[-1][1]['arrival_ns'], 'events':len(cluster),'types':dict(sorted(types.items())), 'evidence':[event_ref(i,e) for i,e in cluster[:MAX_EVIDENCE]],'evidence_truncated':len(cluster)>MAX_EVIDENCE,'investigation_candidates':hypotheses, 'potential_downstream':downstream(nodes,order,[entity])})
+    for entity,rows in sorted(buckets.items()):
+        cluster=[]
+        for item in sorted(rows,key=lambda x:(x[1]['arrival_ns'],x[0])):
+            if cluster and item[1]['arrival_ns']-cluster[-1][1]['arrival_ns']>gap:
+                if len(incidents)>=MAX_INCIDENTS: raise StrictError('incident budget exceeded; use a shorter run')
+                emit(entity,cluster); cluster=[]
+            cluster.append(item)
+        if cluster:
+            if len(incidents)>=MAX_INCIDENTS: raise StrictError('incident budget exceeded; use a shorter run')
+            emit(entity,cluster)
+    incidents.sort(key=lambda x:(x['first_ns'],x['entity']))
+    for i,x in enumerate(incidents,1): x['id']=i
+    return {'schema':SCHEMA,'run_id':run['server']['run_id'],'mode':mode,'integrity':'VERIFIED_MANIFEST_CONSISTENCY','manifest_digest':digest(run['manifest']), 'policy_digest':digest(policy),'execution_status':run['execution_status'],
+            'nodes':nodes,'observations':results,'incidents':incidents,'observed_trends':trends,
+            'what_if_source_unavailable':[{'source':n,**availability_what_if(nodes,order,[n])} for n in order if nodes[n]['kind']=='source'],
+            'limitations':['Offline post-run, not live control.','Hashes are consistency, not authenticity.','No causal proof, physical validity, calibrated failure probabilities or safety certification.','Consumers and what-if results are declared graph assumptions, not measurements.','No independent clock calibration; unknown remains unknown.','No scenario fault labels used.']}
+
+
+def render(report):
+    esc=lambda s:html.escape(str(s),quote=True)
+    rows=''.join(f'<tr><td>{esc(n)}</td><td>{esc(report["nodes"][n]["label"])}</td><td>{esc(v["status"])}</td><td><pre>{esc(json.dumps(v,ensure_ascii=False,indent=2))}</pre></td></tr>' for n,v in report['observations'].items())
+    inc=''.join(f'<details><summary>#{x["id"]} {esc(x["entity"])} — {x["events"]} events</summary><pre>{esc(json.dumps(x,ensure_ascii=False,indent=2))}</pre></details>' for x in report['incidents'])
+    other=esc(json.dumps({'observed_trends':report['observed_trends'],'what_if_source_unavailable':report['what_if_source_unavailable'],'limitations':report['limitations']},ensure_ascii=False,indent=2))
+    return f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CHRONOGATE Intelligence</title><style>body{{font:16px system-ui;max-width:1150px;margin:32px auto;padding:0 18px;color:#17243a}}table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;border-bottom:1px solid #cbd5e1;padding:12px;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}details{{padding:12px;border-bottom:1px solid #cbd5e1}}small{{color:#52647b}}</style><h1>CHRONOGATE — Intelligence &amp; Resilience</h1><p>Run {esc(report["run_id"])} · {esc(report["mode"])} · {esc(report["integrity"])}</p><small>Historical evidence, not a live or safety assessment.</small><h2>Temporal contracts and dependency observations</h2><table><tr><th>Node</th><th>Label</th><th>Status</th><th>Evidence summary</th></tr>{rows}</table><h2>Incident reconstruction</h2>{inc}<h2>Trends and structural what-if</h2><pre>{other}</pre></html>'
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('run_dir'); p.add_argument('--mode',required=True,choices=['host','qnx']); p.add_argument('--policy'); p.add_argument('--out',required=True,help='new output directory outside sealed run'); a=p.parse_args()
+    try:
+        policy={}
+        if a.policy:
+            with open(a.policy,'rb') as f: raw=f.read(65537)
+            if len(raw)>65536: raise StrictError('policy exceeds byte budget')
+            policy=load_json_blob("policy", raw)
+            if not isinstance(policy,dict) or set(policy)-{'consumers','incident_gap_ns'}: raise StrictError('invalid policy fields')
+        run=load_run(a.run_dir,a.mode)
+        report=diagnostics(run,policy,a.mode)
+        out=Path(a.out).resolve(); src=Path(a.run_dir).resolve()
+        if out==src or src in out.parents or out.exists(): raise StrictError('output must be a new directory outside the sealed run')
+        # Prepare both files before publishing the new directory; never change sealed input.
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix='.cg-intel-',dir=out.parent) as tmp:
+            stage=Path(tmp)/'report'; stage.mkdir()
+            (stage/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+            (stage/'index.html').write_text(render(report),encoding='utf-8')
+            os.rename(stage,out)
+        print(f'{report["run_id"]}: {len(report["incidents"])} incident clusters; report {out}')
+        return 0
+    except (StrictError,OSError,ValueError,KeyError,TypeError,MemoryError,RecursionError) as e:
+        print(f'intelligence: REJECTED: {e}',file=sys.stderr); return 2
+
+if __name__=='__main__': sys.exit(main())

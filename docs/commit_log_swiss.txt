@@ -1,0 +1,294 @@
+# Commit log of the Swiss-clock rework: git log base-8752375..HEAD (oldest first), with changed files.
+# The bundle carries files only; this is the history it was built from.
+
+commit 42d91d2  2026-12-09
+
+Regression tests for Swiss-clock P0-01, P0-03, P0-04 (fail on 8752375)
+
+P0-01: generation 1 after 3 is treated as a restart (aborts windows, purges samples);
+       generation counter wrap is accepted as a new epoch.
+P0-03: a member buffer full within retention stays BUSY for ever (144/400 frames refused).
+P0-04: OK window closed by TIMEOUT is not counted; OVERFLOW close reports WINDOW_FLUSHED;
+       aborted windows are not counted as closed.
+Output: docs/baseline/swiss_p0_before_fix.txt
+
+
+
+ CMakeLists.txt                        |   2 +-
+ docs/baseline/swiss_p0_before_fix.txt |  26 ++++
+ tests/unit/test_swiss.c               | 256 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 283 insertions(+), 1 deletion(-)
+commit b33faae  2026-12-09
+
+P0-01: monotonic generation contract for source_boot_id
+
+A smaller generation is STALE_EPOCH (no state change) however many restarts ago it was;
+a greater one is a confirmed restart; the counter never wraps (0 after UINT64_MAX is stale).
+Replaces the single prev_boot_id comparison that turned 1->2->3->1 into a fourth restart.
+Tests: test_swiss test_tracker_old_generation_is_stale, test_tracker_generation_repeat_and_exhaustion,
+test_core_old_generation_keeps_state.
+
+
+
+ core/cg_sequence.c    | 14 +++++---------
+ include/cg_sequence.h | 19 +++++++++++++------
+ 2 files changed, 18 insertions(+), 15 deletions(-)
+commit ec02f34  2026-12-09
+
+P0-03, P0-04: progress under backpressure; one outcome and a counted close reason per window
+
+P0-04: windows get an id, a status (OK/SKEW_EXCEEDED/SKEW_UNCERTAIN/INCOMPLETE/ABORTED) and a
+separate close reason (READY/TIMEOUT/FLUSH/OVERFLOW/RESTART/DISCONNECT); by_status and by_reason
+each sum to windows_closed (aborted included). New windows.csv (one row per window), window_id and
+close_reason columns in events.csv, MEMBER_NOT_READY replaces WINDOW_FLUSHED, server summary
+schema 2 with the ledger; cg_runcheck and analyze_run check the ledger both ways.
+P0-03: under backpressure a full member buffer gives up samples no open window needs that have
+waited the group timeout (SAMPLE_EVICTED, counted); admission credits exactly those; windows whose
+span may have lost samples are flagged pressure=1. Config rejects a rate x tolerance envelope the
+buffer cannot hold. Restart faults must raise the generation (P0-01).
+Tests: test_swiss (14 cases), test_config, updated test_core/test_p1.
+
+
+
+ core/cg_alignment.c         | 219 +++++++++++++++++++++++++++++++++++++-------
+ core/cg_config.c            |  30 ++++++
+ core/cg_core.c              |  82 ++++++++++++++---
+ core/cg_events.c            |  23 ++++-
+ core/cg_log.c               |  65 ++++++++++++-
+ core/cg_summary.c           |  59 +++++++++++-
+ host/cg_host_sim.c          |  14 +--
+ include/cg_alignment.h      |  71 ++++++++++----
+ include/cg_core.h           |  19 +++-
+ include/cg_emit.h           |  10 ++
+ include/cg_log.h            |  17 +++-
+ include/cg_summary.h        |  12 +++
+ include/cg_types.h          |  60 +++++++++++-
+ qnx/cg_monitor/cg_monitor.c |  14 +--
+ tests/unit/test_config.c    |  16 ++++
+ tests/unit/test_core.c      |   6 +-
+ tests/unit/test_p1.c        |   3 +-
+ tests/unit/test_swiss.c     | 204 ++++++++++++++++++++++++++++++++++++++++-
+ tools/analyze_run.py        |  86 ++++++++++++++---
+ tools/cg_runcheck.c         | 176 ++++++++++++++++++++++++++++++++++-
+ 20 files changed, 1056 insertions(+), 130 deletions(-)
+commit e131e5c  2026-12-09
+
+Regression test for Swiss-clock P0-02 (fails before the fix)
+
+One set of damaged run directories judged by cg_runcheck --verify and analyze_run --mode host.
+On 8752375: an age_ns edit after sealing is accepted, and a second cg_runcheck call re-seals it.
+Output: docs/baseline/swiss_p0_02_before_fix.txt
+
+
+
+ CMakeLists.txt                           |   6 ++
+ docs/baseline/swiss_p0_02_before_fix.txt |  42 ++++++++++
+ tests/tools/test_manifest_verify.py      | 138 +++++++++++++++++++++++++++++++
+ 3 files changed, 186 insertions(+)
+commit c401a66  2026-12-09
+
+P0-02: seal once, verify sizes and SHA-256 before analysis; fix manifest byte counts
+
+cg_runcheck never rewrites an existing manifest.json; --verify checks schema/status/mode/run_id,
+the exact file set, every size, SHA-256 and row count, then repeats all checks, writing nothing.
+analyze_run reads each expected file once, compares size and SHA-256 with the manifest before
+parsing, and rejects (exit 2) otherwise; --allow-incomplete marks the report UNVERIFIED.
+Manifest schema chronogate.run_manifest/2 (windows.csv is an expected file).
+Bug found by the new check: cg_sha256_file returned the padded length, so every manifest since
+the previous release recorded wrong byte counts (e.g. 2816 for a 2790-byte file).
+Tests: manifest_verify (13 cases x 2 validators), test_summary test_sha256_file_size.
+
+
+
+ core/cg_sha256.c          |  10 ++-
+ tests/unit/test_summary.c |  26 +++++++
+ tools/analyze_run.py      | 193 ++++++++++++++++++++++++++++++++--------------
+ tools/cg_runcheck.c       | 109 ++++++++++++++++++++++++--
+ 4 files changed, 269 insertions(+), 69 deletions(-)
+commit 0772065  2026-12-09
+
+P0-10, P1-04: protocol 3 - config digest before data, request ids for correlation
+
+P0-10: cg_config_digest() hashes the effective parsed config canonically (fixed order, defaults
+applied, doubles by bit pattern). HELLO carries the client's digest; the monitor answers
+CONFIG_MISMATCH and opens no session if it differs; HELLO_ACK returns the server's digest and the
+client checks it. Both summaries record config_digest; cg_runcheck checks both against the
+config.conf snapshot.
+P1-04: FRAME_BATCH carries request_id/attempt, BATCH_ACK echoes them; batches.csv and ipc.csv
+carry them; the analyzer correlates by (request_id, attempt), refuses ambiguity explicitly. The
+monitor refuses a request_id that goes backwards (EINVAL) and a second commit of an accepted one
+(DUPLICATE, counted, INCOMPLETE).
+Tests: test_dispatch (config mismatch, request ids, canonical digest), test_client, test_protocol,
+runcheck_negative (digest, window ledger), analyze_run (T36 with a synthetic qnx-format fixture).
+
+
+
+ core/cg_client.c                  |  18 ++++++-
+ core/cg_config.c                  |  66 ++++++++++++++++++++++++
+ core/cg_dispatch.c                |  41 +++++++++++++--
+ core/cg_log.c                     |  11 ++--
+ core/cg_summary.c                 |   7 ++-
+ host/cg_host_sim.c                |  32 +++++++++---
+ include/cg_client.h               |   9 ++--
+ include/cg_config.h               |   7 +++
+ include/cg_dispatch.h             |   9 ++++
+ include/cg_log.h                  |   4 +-
+ include/cg_protocol.h             |  62 +++++++++++++++++------
+ include/cg_summary.h              |   6 ++-
+ qnx/cg_monitor/cg_monitor.c       |   5 ++
+ qnx/cg_replay/cg_replay.c         |  23 ++++++---
+ tests/e2e/determinism.cmake       |  10 ++--
+ tests/e2e/runcheck_negative.cmake |  21 ++++++++
+ tests/tools/test_analyze_run.py   |  49 ++++++++++++++++++
+ tests/unit/test_client.c          |  53 ++++++++++++++------
+ tests/unit/test_dispatch.c        | 103 +++++++++++++++++++++++++++++++++++++-
+ tests/unit/test_protocol.c        |  18 +++++--
+ tools/analyze_run.py              |  39 +++++++++------
+ tools/cg_runcheck.c               |  29 +++++++++--
+ 22 files changed, 534 insertions(+), 88 deletions(-)
+commit 4ab255f  2026-12-09
+
+Regression tests for Swiss-clock P0-07 (fail before the fix)
+
+runcheck_hangs: the validator had no watchdog - 64 s wait, then status COMPLETE.
+double_signal: a second TERM during cleanup exited the supervisor and left children running.
+Output: docs/baseline/swiss_p0_07_before_fix.txt
+
+
+
+ docs/baseline/swiss_p0_07_before_fix.txt | 10 +++++++++
+ tests/script/test_run_qnx.sh             | 36 +++++++++++++++++++++++++++++++-
+ 2 files changed, 45 insertions(+), 1 deletion(-)
+commit 596ba9f  2026-12-09
+
+P0-07: supervisor with bounded phases, supervised validation and signal-safe cleanup
+
+run_qnx.sh: phases STARTUP/RUN/STOP/VALIDATE/FINALIZE with their own limits inside a total budget;
+cg_runcheck runs in the background under VALIDATE_TIMEOUT_S; children are stopped by PID only
+(TERM, KILL, then reported, never waited for ever); further signals during cleanup are counted and
+do not abort it; one config snapshot is given to both processes; run_status.txt records the end
+phase, signals and notes; exit 3 if it cannot be written.
+Tests: test_run_qnx.sh runcheck_hangs (TIMEOUT in 5 s, end_phase=VALIDATE), double_signal.
+
+
+
+ scripts/run_qnx.sh           | 220 ++++++++++++++++++++++++++++++++-----------
+ tests/script/test_run_qnx.sh |   4 +
+ 2 files changed, 168 insertions(+), 56 deletions(-)
+commit a93e693  2026-12-09
+
+P0-06: one run deadline plus phase deadlines for every sleep, send and control request
+
+core/cg_budget.c (portable, unit-tested): time left = min(run, phase, local limit); a send time
+beyond the deadline is never slept towards (T24). cg_replay: connect, HELLO, every attempt, every
+BUSY pause and every control request are clipped to the budget; BUSY retries have a per-batch
+phase; control requests share one phase; a failed clock read or sleep is clock_errors (status
+ERROR, ipc.csv status -2), never a 0 measurement; warning if --busy-deadline-ms is below group
+timeout + tick (P0-03). QNX Makefile builds cg_budget and the swiss/budget tests.
+Evidence (static): docs/baseline/swiss_p0_06_static_evidence.txt. Tests: test_budget, test_summary.
+
+
+
+ CMakeLists.txt                                |   3 +-
+ core/cg_budget.c                              |  45 +++++++++
+ core/cg_summary.c                             |   4 +-
+ docs/baseline/swiss_p0_06_static_evidence.txt |   7 ++
+ include/cg_budget.h                           |  32 +++++++
+ include/cg_summary.h                          |   1 +
+ qnx/Makefile                                  |   5 +-
+ qnx/cg_replay/cg_replay.c                     | 133 +++++++++++++++++++++-----
+ tests/unit/test_budget.c                      |  67 +++++++++++++
+ tests/unit/test_summary.c                     |   9 ++
+ 10 files changed, 279 insertions(+), 27 deletions(-)
+commit 86e0d0e  2026-12-09
+
+P0-08: logging cost measured against a budget; visible losses; ADR for the writer decision
+
+[monitor] drain_budget (default 5 ms placeholder, part of the config digest); every drain feeds
+count/total/max, a 6-bucket histogram and drain_over_budget (cg_drain_stats_update, shared by
+cg_monitor and cg_host_sim); a failed clock read is clock_errors (INCOMPLETE), never a 0 duration;
+analyze_run reports the drain next to tick lag. No writer thread: docs/adr/0001-log-writer.md
+records why, the switch criteria and the design if the target measurements require it.
+Tests: test_log (T38 ring overflow -> INCOMPLETE, drain accounting).
+
+
+
+ CMakeLists.txt              |  2 +-
+ core/cg_config.c            |  8 ++--
+ core/cg_summary.c           | 10 +++++
+ docs/adr/0001-log-writer.md | 60 ++++++++++++++++++++++++++++++
+ host/cg_host_sim.c          |  9 ++---
+ include/cg_config.h         |  1 +
+ include/cg_summary.h        | 18 +++++++++
+ qnx/Makefile                |  2 +-
+ qnx/cg_monitor/cg_monitor.c | 13 +++----
+ tests/unit/test_log.c       | 89 +++++++++++++++++++++++++++++++++++++++++++++
+ tools/analyze_run.py        | 14 ++++++-
+ 11 files changed, 208 insertions(+), 18 deletions(-)
+commit b073263  2026-12-09
+
+P1-12: charts and benchmark matrix rebuilt on the current, verified schema
+
+tools/plot_metrics.py: five dependency-free SVG charts + index.html (anomalies over time, window
+close latency by status/reason with pressure outlines, latency percentiles, queue depth and pending
+windows, log drain vs budget) drawn only from analyze_run.load_run() data; refuses unverified runs,
+marks --allow-incomplete output UNVERIFIED; byte-reproducible.
+scripts/run_qnx_bench.sh: SCENARIOS x BATCHES x REPS under run_qnx.sh, every run in an index
+(failures kept), platform and load labels; tools/bench_summary.py keeps every row and takes metrics
+only from VERIFIED qnx reports. analyze_run parses config.conf from verified bytes (no re-read).
+Not built from the v2 bundle (never available here). Tests: plot_metrics, run_qnx_bench (stand-ins),
+analyze_run (bench_summary).
+
+
+
+ CMakeLists.txt                     |  10 ++
+ scripts/run_qnx_bench.sh           | 113 +++++++++++++++
+ tests/script/test_run_qnx_bench.sh |  51 +++++++
+ tests/tools/test_analyze_run.py    |  19 +++
+ tests/tools/test_plot_metrics.py   |  78 +++++++++++
+ tools/analyze_run.py               |  27 +++-
+ tools/bench_summary.py             |  78 +++++++++++
+ tools/plot_metrics.py              | 280 +++++++++++++++++++++++++++++++++++++
+ 8 files changed, 649 insertions(+), 7 deletions(-)
+commit 71e1445  2026-12-09
+
+Tests: mixed batch all-or-nothing (T20), ties and overlapping windows (T15)
+
+
+
+ tests/unit/test_swiss.c | 60 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 60 insertions(+)
+commit dee0249  2026-12-09
+
+Docs for the Swiss-clock rework: protocol 3, run artefacts and counter dictionary, target checklist T41-T48, README, CHANGELOG, AUDIT_RESOLUTION Part 2; regenerated examples
+
+
+
+ AUDIT_RESOLUTION.md                           | 142 +++++++++++++++-
+ CHANGELOG.md                                  |  54 ++++++
+ README.md                                     | 117 +++++++++----
+ docs/examples/client_summary_normal_host.json |   8 +-
+ docs/examples/manifest_normal_host.json       |  27 +--
+ docs/examples/server_summary_normal_host.json |  39 ++++-
+ docs/examples/windows_head_normal_host.csv    |   3 +
+ docs/protocol.md                              | 227 ++++++++++++++++++--------
+ docs/run_artifacts.md                         | 206 ++++++++++++++++-------
+ docs/target_validation.md                     | 122 +++++++++-----
+ 10 files changed, 721 insertions(+), 224 deletions(-)
+commit 1cbb020  2026-12-09
+
+cg_runcheck: check fgets results (Release -Werror=unused-result)
+
+
+
+ tools/cg_runcheck.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit 2d9917e  2026-12-09
+
+Host CI log for the Swiss-clock rework (ASan/UBSan 30/30, Release 28/28, clang 28/28)
+
+
+
+ AUDIT_RESOLUTION.md    |  16 +-
+ docs/host_test_log.txt | 642 +++++++++++++++++++++++++++----------------------
+ 2 files changed, 367 insertions(+), 291 deletions(-)

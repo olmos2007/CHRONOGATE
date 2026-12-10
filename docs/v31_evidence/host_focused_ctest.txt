@@ -1,0 +1,16 @@
+Internal ctest changing into directory: /tmp/cg31build
+Test project /tmp/cg31build
+    Start 30: manifest_verify
+    Start 32: intelligence
+    Start 29: analysis_budget
+    Start  7: config
+    Start 14: budget
+1/5 Test #14: budget ...........................   Passed    0.01 sec
+2/5 Test  #7: config ...........................   Passed    0.02 sec
+3/5 Test #29: analysis_budget ..................   Passed    4.45 sec
+4/5 Test #32: intelligence .....................   Passed    6.52 sec
+5/5 Test #30: manifest_verify ..................   Passed   14.53 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =  14.54 sec

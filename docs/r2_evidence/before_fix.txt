@@ -1,0 +1,4 @@
+/tmp/cgswiss/tests/unit/test_swiss.c:511: g_win[0].matched == 2 failed: 1 != 2
+/tmp/cgswiss/tests/unit/test_swiss.c:528: g_win[0].matched == delta < 0 ? 2 : 1 failed: 2 != 1
+/tmp/cgswiss/tests/unit/test_swiss.c:528: g_win[0].matched == delta < 0 ? 2 : 1 failed: 2 != 1
+test_swiss: 1493 checks, 3 failures

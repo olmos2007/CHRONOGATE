@@ -1,0 +1,71 @@
+Internal ctest changing into directory: /tmp/cgfinal
+Test project /tmp/cgfinal
+      Start 26: run_qnx_script
+      Start 27: run_qnx_bench
+      Start 30: manifest_verify
+      Start 28: analyze_run
+      Start 31: plot_metrics
+      Start 29: analysis_budget
+      Start 24: runcheck_negative
+      Start 25: determinism
+ 1/31 Test #25: determinism ......................   Passed    0.21 sec
+      Start 18: e2e_demo_batched
+ 2/31 Test #18: e2e_demo_batched .................   Passed    0.20 sec
+      Start 17: e2e_demo
+ 3/31 Test #17: e2e_demo .........................   Passed    0.20 sec
+      Start 16: e2e_normal
+ 4/31 Test #24: runcheck_negative ................   Passed    0.74 sec
+      Start 19: e2e_p0_01_capture_before_epoch
+ 5/31 Test #19: e2e_p0_01_capture_before_epoch ...   Passed    0.07 sec
+      Start 23: e2e_p0_06_io_failure_devfull
+ 6/31 Test #23: e2e_p0_06_io_failure_devfull .....   Passed    0.03 sec
+      Start 20: e2e_p0_01_capture_int64_max
+ 7/31 Test #16: e2e_normal .......................   Passed    0.24 sec
+      Start 13: swiss
+ 8/31 Test #20: e2e_p0_01_capture_int64_max ......   Passed    0.06 sec
+      Start 22: e2e_p0_01_send_uint64_max
+ 9/31 Test #22: e2e_p0_01_send_uint64_max ........   Passed    0.02 sec
+      Start 15: log
+10/31 Test #13: swiss ............................   Passed    0.08 sec
+      Start 21: e2e_p0_01_capture_int64_min
+11/31 Test #21: e2e_p0_01_capture_int64_min ......   Passed    0.06 sec
+      Start  6: dispatch
+12/31 Test  #6: dispatch .........................   Passed    0.01 sec
+      Start 12: p1
+13/31 Test #12: p1 ...............................   Passed    0.03 sec
+      Start  7: config
+14/31 Test #15: log ..............................   Passed    0.13 sec
+      Start  8: scenario
+15/31 Test  #7: config ...........................   Passed    0.01 sec
+      Start  5: core
+16/31 Test  #5: core .............................   Passed    0.03 sec
+      Start 14: budget
+17/31 Test  #8: scenario .........................   Passed    0.04 sec
+      Start  9: time
+18/31 Test #14: budget ...........................   Passed    0.01 sec
+      Start  1: protocol
+19/31 Test  #9: time .............................   Passed    0.02 sec
+      Start 10: client
+20/31 Test #10: client ...........................   Passed    0.01 sec
+      Start 11: summary
+21/31 Test  #1: protocol .........................   Passed    0.03 sec
+      Start  2: sequence
+22/31 Test #11: summary ..........................   Passed    0.02 sec
+      Start  4: alignment
+23/31 Test  #2: sequence .........................   Passed    0.02 sec
+      Start  3: clock
+24/31 Test  #3: clock ............................   Passed    0.01 sec
+25/31 Test  #4: alignment ........................   Passed    0.07 sec
+26/31 Test #29: analysis_budget ..................   Passed    5.13 sec
+27/31 Test #31: plot_metrics .....................   Passed    7.73 sec
+28/31 Test #28: analyze_run ......................   Passed   12.93 sec
+29/31 Test #30: manifest_verify ..................   Passed   13.87 sec
+30/31 Test #27: run_qnx_bench ....................   Passed   17.88 sec
+31/31 Test #26: run_qnx_script ...................   Passed   30.78 sec
+
+100% tests passed, 0 tests failed out of 31
+
+Label Time Summary:
+slow    =  48.66 sec*proc (2 tests)
+
+Total Test time (real) =  30.79 sec

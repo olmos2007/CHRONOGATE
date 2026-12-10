@@ -1,0 +1,13 @@
+# P1 regression tests (tests/unit/test_p1.c) against the P0 code, BEFORE the P1 fixes
+# Expected: they do not build - the API/events they check do not exist yet
+tests/unit/test_p1.c:121:32: error: 'CG_EV_SKEW_UNCERTAIN' undeclared (first use in this function)
+tests/unit/test_p1.c:141:32: error: 'CG_EV_WINDOW_ABORTED' undeclared (first use in this function)
+tests/unit/test_p1.c:152:32: error: 'CG_EV_WINDOW_ABORTED' undeclared (first use in this function)
+tests/unit/test_p1.c:164:32: error: 'CG_EV_STALE_EPOCH' undeclared (first use in this function); did you mean 'CG_EV_STALE_SEQUENCE'?
+tests/unit/test_p1.c:17:5: error: too many arguments to function 'cg_core_begin_session'
+tests/unit/test_p1.c:182:32: error: 'CG_EV_WINDOW_FLUSHED' undeclared (first use in this function)
+tests/unit/test_p1.c:46:28: error: 'CG_EV_SOURCE_NEVER_SEEN' undeclared (first use in this function)
+tests/unit/test_p1.c:53:28: error: 'CG_EV_SOURCE_RECOVERED' undeclared (first use in this function); did you mean 'CG_EV_SOURCE_RESTART'?
+tests/unit/test_p1.c:68:32: error: 'CG_EV_SOURCE_NEVER_SEEN' undeclared (first use in this function)
+tests/unit/test_p1.c:80:32: error: 'CG_EV_CLOCK_DOMAIN_MISMATCH' undeclared (first use in this function); did you mean 'CG_EV_CLOCK_DOMAIN_UNKNOWN'?
+tests/unit/test_p1.c:95:32: error: 'CG_EV_AGE_UNCERTAIN' undeclared (first use in this function); did you mean 'CG_MAP_UNCERTAIN'?
