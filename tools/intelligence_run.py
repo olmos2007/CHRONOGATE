@@ -47,6 +47,7 @@ def graph_for(sources, groups, policy):
     nodes = {f'source:{s}': {'kind':'source', 'label':v.get('name', str(s)), 'requires':[]} for s,v in sorted(sources.items())}
     for g,v in sorted(groups.items()):
         deps = [f'source:{int(v["reference"])}'] + [f'source:{int(x.split("@")[0])}' for x in v['members'].split(',') if x.strip()]
+        if len(set(deps))!=len(deps): raise StrictError('duplicate group dependency')
         if not all(x in nodes for x in deps):
             raise StrictError('unknown group dependency')
         nodes[f'group:{g}'] = {'kind':'group','label':f'Group {g}', 'requires':sorted(set(deps))}
@@ -119,7 +120,10 @@ def diagnostics(run, policy, mode):
     by_source, by_group = defaultdict(list), defaultdict(list)
     for i,e in enumerate(run['events']):
         if e['source_id'] in sources: by_source[e['source_id']].append((i,e))
-    for w in run['windows']: by_group[w['group_id']].append(w)
+    for w in run['windows']:
+        if w['group_id'] not in groups:
+            raise StrictError('window refers to undeclared group')
+        by_group[w['group_id']].append(w)
     results, trends, incidents = {}, [], []
     # Full-run historical observation, not a live state or safety rating.
     for s, conf in sorted(sources.items()):
@@ -153,6 +157,13 @@ def diagnostics(run, policy, mode):
     for g,conf in sorted(groups.items()):
         ws=by_group[g]; counts=Counter(w['status'] for w in ws); pressure=sum(bool(w['pressure']) for w in ws)
         limit=duration(conf['max_skew']) if 'max_skew' in conf else None
+        for w in ws:
+            if w['status'] in ('ABORTED','INCOMPLETE') or limit is None:
+                continue
+            lo,hi=w['skew_lower_ns'],w['skew_upper_ns']
+            expected='SKEW_EXCEEDED' if lo>limit else 'SKEW_UNCERTAIN' if hi>limit else 'OK'
+            if expected!=w['status']:
+                raise StrictError('window status contradicts configured skew limit')
         # A discarded candidate can change the selected pair, even for an apparent violation.
         apparent = sum(w['skew_lower_ns'] is not None and limit is not None and w['skew_lower_ns']>limit for w in ws)
         violations = sum(not w['pressure'] and w['matched']==w['members'] and
