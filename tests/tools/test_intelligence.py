@@ -53,6 +53,18 @@ def call(*args,ok=True):
 with tempfile.TemporaryDirectory() as t:
     p=Path(t); d=p/'run'; call(sim,'-c','config/demo.conf','-o',d,'-r','intel_demo'); call(check,d,'--host')
     def hashes(): return {x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in d.iterdir() if x.is_file()}
+    receipt_tool=ROOT/'tools/run_receipt.py'
+    dest=p/'receipt.json'
+    cmd=[sys.executable,receipt_tool,d,'--mode','host']
+    call(*cmd,'--write',dest)
+    call(*cmd,'--verify',dest)
+    call(*cmd,'--write',dest,ok=False)
+    call(*cmd,'--write',d/'receipt.json',ok=False)
+    changed=p/'changed.json'
+    obj=json.loads(dest.read_text())
+    obj['execution']='CHANGED'
+    changed.write_text(json.dumps(obj))
+    call(*cmd,'--verify',changed,ok=False)
     before=hashes()
     for name in ('report','repeat'):
         call(sys.executable,tool,d,'--mode','host','--policy',policy,'--out',p/name)
