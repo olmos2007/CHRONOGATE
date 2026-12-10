@@ -40,3 +40,19 @@ runner = [sys.executable, str(ROOT / 'tools/run_bounded.py')]
 assert subprocess.run(runner + ['0.2', sys.executable, '-c', 'import time; time.sleep(5)'], timeout=4).returncode == 124
 assert subprocess.run(runner + ['2', sys.executable, '-c', 'raise SystemExit(7)'], timeout=4).returncode == 7
 print('analysis budget: PASS')
+
+b=dict(request_id=1,attempt=1,status=0,frames=3,accepted=3,rejected=0,arrival_ns=42,core_ns=123)
+r=dict(b,server_receive_ns=42,server_core_ns=123)
+ar.check_ipc_pairs([b],[r])
+for key in ('status','frames','accepted','rejected','server_receive_ns','server_core_ns'):
+    reject(lambda:ar.check_ipc_pairs([b],[dict(r,**{key:r[key]+1})]),'disagree')
+reject(lambda:ar.check_ipc_pairs([b],[]),'missing')
+reject(lambda:ar.check_ipc_pairs([b],[r,r]),'unconfirmed')
+with tempfile.TemporaryDirectory() as tmp:
+    p=pathlib.Path(tmp)/'run_status.txt'
+    p.write_text('status=COMPLETE\nrun_id=r\nend_phase=FINALIZE\nreplay_exit=0\nmonitor_exit=0\nruncheck_exit=0\nsignals=0\n')
+    receipt={}
+    assert ar.execution_status(tmp,'r',receipt)=='COMPLETE'
+    import hashlib
+    assert receipt['supervisor_sha256']==hashlib.sha256(p.read_bytes()).hexdigest()
+    assert receipt['supervisor_fields']['monitor_exit']=='0'
