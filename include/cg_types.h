@@ -69,6 +69,30 @@ typedef enum {
     CG_WSTATUS_COUNT
 } cg_window_status_t;
 
+/* V3.3 evidence-aware outcome. The window status above is the MEASUREMENT of the selected samples.
+ * Evidence says whether data that could have changed that selection was lost; the contract verdict
+ * follows from both (docs/protocol.md "Window verdict"). */
+typedef enum {
+    CG_EVIDENCE_COMPLETE = 0,    /* no recorded loss could have changed the selection */
+    CG_EVIDENCE_PARTIAL,         /* a recorded loss, a reference contract breach or an early close may have */
+    CG_EVIDENCE_UNKNOWN,         /* not evaluated (aborted window) or not recorded (legacy artefacts) */
+    CG_EVIDENCE_COUNT
+} cg_evidence_t;
+
+typedef enum {
+    CG_VERDICT_PASS = 0,         /* every admissible interpretation satisfies max_skew */
+    CG_VERDICT_FAIL,             /* every admissible interpretation violates it, evidence complete */
+    CG_VERDICT_INDETERMINATE,    /* anything else */
+    CG_VERDICT_COUNT
+} cg_verdict_t;
+
+/* Why evidence is not complete (bit set, windows.csv evidence_flags). */
+#define CG_EVF_LOSS        1u    /* a retention/eviction/overflow loss lies within the selection distance */
+#define CG_EVF_CONTRACT    2u    /* the reference broke its lateness contract and a contract-excluded sample was near */
+#define CG_EVF_MERGED      4u    /* decided on a merged (widened) loss interval: conservative */
+#define CG_EVF_EARLY_CLOSE 8u    /* closed by OVERFLOW/DISCONNECT before a member's watermark passed */
+#define CG_EVF_ALL         15u
+
 typedef enum {
     CG_CLOSE_READY = 0,          /* every member watermark passed the window */
     CG_CLOSE_TIMEOUT,            /* receive-time timeout of the group */
@@ -119,10 +143,13 @@ typedef struct {
     uint32_t members;
     uint32_t matched;
     uint32_t skew_valid;      /* 1 if every member matched: skew fields below are meaningful */
-    uint32_t pressure;        /* 1 if samples this window could have used were dropped (eviction/overflow) */
+    uint32_t pressure;        /* legacy: 1 iff evidence_flags has LOSS or CONTRACT */
     uint64_t skew_ns;         /* nominal */
-    uint64_t skew_lower_ns;   /* bounds from timestamp + mapping uncertainty */
+    uint64_t skew_lower_ns;   /* exact bounds for the interval model of the selected samples */
     uint64_t skew_upper_ns;
+    uint32_t evidence;        /* cg_evidence_t */
+    uint32_t verdict;         /* cg_verdict_t, contract max_skew of the group */
+    uint32_t evidence_flags;  /* CG_EVF_* */
 } cg_window_record_t;
 
 typedef void (*cg_window_sink_fn)(void *ctx, const cg_window_record_t *w);
@@ -132,5 +159,9 @@ int cg_event_from_name(const char *name); /* -1 if unknown */
 int cg_event_is_anomaly(uint32_t type);
 const char *cg_window_status_name(uint32_t status);
 const char *cg_close_reason_name(uint32_t reason);
+const char *cg_evidence_name(uint32_t evidence);
+const char *cg_verdict_name(uint32_t verdict);
+/* The verdict is a function of measurement and evidence only (one rule for C, validators, oracle). */
+uint32_t cg_window_verdict(uint32_t status, uint32_t evidence);
 
 #endif /* CG_TYPES_H */
