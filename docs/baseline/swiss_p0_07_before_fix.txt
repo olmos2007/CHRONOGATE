@@ -1,0 +1,10 @@
+# tests/script/test_run_qnx.sh against scripts/run_qnx.sh of revision 8752375 (stand-in programs, host sh)
+ok   complete: status=COMPLETE exit=0 3s
+ok   replay_fails: status=INCOMPLETE exit=1 3s
+ok   runcheck_fails: status=INCOMPLETE exit=1 4s
+ok   replay_hangs: status=TIMEOUT exit=1 6s
+ok   monitor_stuck: status=TIMEOUT exit=1 8s
+ok   monitor_fails: status=INCOMPLETE exit=1 1s
+FAIL runcheck_hangs: status=COMPLETE (want TIMEOUT) exit=0 (want 1) 64s
+FAIL double_signal: children left running after the second signal
+FAIL leftover child processes

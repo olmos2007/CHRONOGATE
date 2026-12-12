@@ -1,0 +1,71 @@
+Internal ctest changing into directory: /tmp/cgfinal
+Test project /tmp/cgfinal
+      Start  1: protocol
+      Start  2: sequence
+      Start  3: clock
+      Start  4: alignment
+      Start  5: core
+      Start  6: dispatch
+      Start  7: config
+      Start  8: scenario
+ 1/31 Test  #1: protocol .........................   Passed    0.01 sec
+ 2/31 Test  #2: sequence .........................   Passed    0.01 sec
+ 3/31 Test  #3: clock ............................   Passed    0.01 sec
+      Start  9: time
+      Start 10: client
+      Start 11: summary
+ 4/31 Test  #4: alignment ........................   Passed    0.01 sec
+ 5/31 Test  #7: config ...........................   Passed    0.01 sec
+      Start 12: p1
+      Start 13: swiss
+ 6/31 Test  #5: core .............................   Passed    0.02 sec
+ 7/31 Test  #9: time .............................   Passed    0.01 sec
+      Start 14: budget
+      Start 15: log
+ 8/31 Test  #6: dispatch .........................   Passed    0.02 sec
+ 9/31 Test #10: client ...........................   Passed    0.01 sec
+      Start 16: e2e_normal
+      Start 17: e2e_demo
+10/31 Test  #8: scenario .........................   Passed    0.02 sec
+11/31 Test #11: summary ..........................   Passed    0.02 sec
+12/31 Test #12: p1 ...............................   Passed    0.01 sec
+13/31 Test #14: budget ...........................   Passed    0.01 sec
+      Start 18: e2e_demo_batched
+      Start 19: e2e_p0_01_capture_before_epoch
+      Start 20: e2e_p0_01_capture_int64_max
+      Start 21: e2e_p0_01_capture_int64_min
+14/31 Test #13: swiss ............................   Passed    0.03 sec
+      Start 22: e2e_p0_01_send_uint64_max
+15/31 Test #15: log ..............................   Passed    0.04 sec
+      Start 23: e2e_p0_06_io_failure_devfull
+16/31 Test #20: e2e_p0_01_capture_int64_max ......   Passed    0.04 sec
+      Start 24: runcheck_negative
+17/31 Test #21: e2e_p0_01_capture_int64_min ......   Passed    0.05 sec
+      Start 25: determinism
+18/31 Test #19: e2e_p0_01_capture_before_epoch ...   Passed    0.06 sec
+      Start 26: run_qnx_script
+19/31 Test #22: e2e_p0_01_send_uint64_max ........   Passed    0.05 sec
+      Start 27: run_qnx_bench
+20/31 Test #18: e2e_demo_batched .................   Passed    0.09 sec
+      Start 28: analyze_run
+21/31 Test #17: e2e_demo .........................   Passed    0.10 sec
+      Start 29: analysis_budget
+22/31 Test #16: e2e_normal .......................   Passed    0.13 sec
+      Start 30: manifest_verify
+23/31 Test #23: e2e_p0_06_io_failure_devfull .....   Passed    0.10 sec
+      Start 31: plot_metrics
+24/31 Test #25: determinism ......................   Passed    0.29 sec
+25/31 Test #24: runcheck_negative ................   Passed    0.80 sec
+26/31 Test #29: analysis_budget ..................   Passed    5.29 sec
+27/31 Test #31: plot_metrics .....................   Passed    8.06 sec
+28/31 Test #28: analyze_run ......................   Passed   12.66 sec
+29/31 Test #30: manifest_verify ..................   Passed   13.79 sec
+30/31 Test #27: run_qnx_bench ....................   Passed   17.51 sec
+31/31 Test #26: run_qnx_script ...................   Passed   27.80 sec
+
+100% tests passed, 0 tests failed out of 31
+
+Label Time Summary:
+slow    =  45.31 sec*proc (2 tests)
+
+Total Test time (real) =  27.89 sec

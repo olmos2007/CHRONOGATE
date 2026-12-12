@@ -1,0 +1,7 @@
+{
+  "incident_gap_ns": 300000000,
+  "consumers": {
+    "fusion_example": ["group:1"],
+    "tracking_example": ["consumer:fusion_example"]
+  }
+}

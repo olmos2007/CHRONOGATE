@@ -1,0 +1,21 @@
+[  3%] Built target cg_monotime
+[ 37%] Built target cg_core
+[ 40%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+[ 42%] Built target cg_host_sim
+[ 46%] Built target test_clock
+[ 53%] Built target test_protocol
+[ 53%] Built target test_sequence
+[ 57%] Built target test_core
+[ 61%] Built target test_dispatch
+[ 64%] Built target test_alignment
+[ 68%] Built target test_config
+[ 72%] Built target test_scenario
+[ 75%] Built target test_time
+[ 79%] Built target test_summary
+[ 83%] Built target test_client
+[ 87%] Built target test_swiss
+[ 90%] Built target test_p1
+[ 94%] Built target test_log
+[ 98%] Built target test_budget
+[100%] Linking C executable cg_runcheck
+[100%] Built target cg_runcheck

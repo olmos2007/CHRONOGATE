@@ -1,0 +1,10 @@
+build/
+qnx/build/
+logs/
+reports/
+*.o
+*.a
+__pycache__/
+# large external datasets never go into the repository
+datasets/
+build-rel/

@@ -1,0 +1,218 @@
+# V3.2 Dual Engine — verified-core increment
+
+- Fixed same-batch late member reservation; regression fails on V3.1, passes here.
+- Define a deterministic secondary tie-break for distinct samples with the same nominal time (lowest declared uncertainty). Small-case differential oracle: 4,244 cases, conservative interval bounds and exclusive deadlines.
+- New `strict_backpressure` policy: no pressure eviction, bounded retry then controlled stop; Linux test, QNX source pending. Default policy unchanged.
+- Both validators enforce window row semantics, terminal outcome consistency, and window event references; shared negative cases.
+- Intelligence supports explicit k-of-n dependency requirements; legacy lists mean AND. Structural availability what-if only, not measured recovery.
+- See `docs/V3_2_REWORK_RU.md`. Wire protocol unchanged, not a QNX-qualified release.
+
+# V3.1 Dual Engine — host hardening
+
+- Shared portable IPC/retry budget decisions; QNX integration edited but not target-tested.
+- Configuration digest serialization preserves complete bounded fields. Missing declared rate warns; runtime rate enforcement remains open.
+- C/Python validator checks aligned for mixed host artifacts, handler time and several summary checks; full parity is still open.
+- Disabled age check now remains disabled in Intelligence.
+- See `docs/V3_1_HARDENING_RU.md` for scope, remaining risks, compatibility and test results.
+
+# Changelog
+
+## Swiss Clock R2 — local repair of revision 892ebed
+
+- Protect open-window samples from retention and protect later references in the same batch.
+- Close expired windows before ingest; deadline is exclusive. Mark potentially relevant retention losses.
+- Monotonic shell-supervisor timing via `cg_monotime`; bounded Python benchmark analysis.
+- Bound aggregate analyzer input; separate supervisor outcome, evidence integrity and temporal anomalies.
+- See `docs/SWISS_CLOCK_R2_REWORK_RU.md` for independent host tests and pending target gates.
+
+
+## 3.0.0-swiss — "Swiss clock" review rework (branch `swiss-clock`, base `8752375`)
+
+Item-by-item resolution, with the `ID | evidence before | fix | test | actual result | remaining risk` table and the T01–T48 matrix: `AUDIT_RESOLUTION.md`, Part 2. Nothing in this release has been run on QNX; every target gate is BLOCKED.
+
+### Incompatible changes
+
+- **Protocol 3** (`docs/protocol.md`):
+  - HELLO (72 B) and HELLO_ACK (64 B) carry the canonical config digest; new status `CONFIG_MISMATCH` (5);
+  - FRAME_BATCH carries `request_id` and `attempt` (40 + n·48 B); BATCH_ACK (64 B) echoes them; new status `DUPLICATE` (6);
+  - FLUSH_ACK counts are session totals.
+- **Log schema:**
+  - `events.csv` gains `window_id` and `close_reason`;
+  - new `windows.csv`;
+  - `batches.csv` gains `request_id` and `attempt`;
+  - in `ipc.csv`, `client_batch` is renamed `request_id`;
+  - `WINDOW_FLUSHED` is replaced by `MEMBER_NOT_READY`; new event `SAMPLE_EVICTED`.
+- **Summary schemas:** `server_summary/2` and `client_summary/2`; the manifest is `run_manifest/2`.
+- **Generations:** `source_boot_id` is a monotonic generation number. An older generation is always STALE_EPOCH.
+
+### Fixes
+
+- **P0-01:** generation contract; restart faults must raise the generation.
+- **P0-02:**
+  - `cg_runcheck` seals once and adds `--verify`;
+  - `analyze_run` verifies size and SHA-256 before parsing and reads every file once;
+  - bug fix: manifest byte counts were the padded SHA-256 length.
+- **P0-03:** BACKPRESSURE progress:
+  - reclaim of samples no window needs after the group timeout (`SAMPLE_EVICTED`);
+  - admission credits exactly those;
+  - `pressure` flag on windows;
+  - capacity-envelope check in the config.
+- **P0-04:** one outcome per window: a status and an independent close reason (READY, TIMEOUT, FLUSH, OVERFLOW, RESTART, DISCONNECT), a ledger checked by `cg_runcheck` and the analyzer, and aborted windows counted.
+- **P0-06:** `core/cg_budget.c`. One run deadline plus phase deadlines for every sleep, send, retry and control request. Clock and sleep failures are errors, never zero measurements.
+- **P0-07:** `run_qnx.sh`:
+  - phases with their own limits inside a total budget;
+  - validation under a watchdog;
+  - a cleanup that later signals cannot interrupt;
+  - children stopped by PID only, never waited on for ever;
+  - one config snapshot for both processes.
+- **P0-08:** drain budget, histogram and over-budget count; ADR 0001 (no writer thread until the target numbers require one).
+- **P0-10:** configuration identity agreed at HELLO, before any data.
+- **P1-04:** correlation by `(request_id, attempt)`. **P1-05:** a request committed twice is refused. **P1-10:** counter dictionary. **P1-12:** `tools/plot_metrics.py`, `scripts/run_qnx_bench.sh`, `tools/bench_summary.py`.
+
+### Tests
+
+- **New unit tests:** `swiss` (generations, progress, window ledger, ties, mixed batches), `budget`, `log`.
+- **New host tests:** `manifest_verify` (both validators), `plot_metrics`, `run_qnx_bench`.
+- **Updated:** `test_run_qnx.sh` (+ hung validator, double signal), `runcheck_negative` (+ digest, ledger), `analyze_run` (+ T36, bench summary), `dispatch`, `client`, `protocol`, `config`.
+- **Failing evidence before each fix:** `docs/baseline/swiss_*`.
+
+### Documentation
+
+`docs/protocol.md` (protocol 3, bounded critical path, REPLY phase), `docs/run_artifacts.md` (windows.csv, schema 2, counter dictionary), `docs/target_validation.md` (T41–T48, the benchmark matrix, the hackathon gate), `docs/adr/0001-log-writer.md`, README.
+
+## 2.0.0-audit — audit rework (branch `audit-rework`)
+
+Base: v1 (tag `v1-baseline`, 44 files). Item-by-item status, file:line references and tests are in
+`AUDIT_RESOLUTION.md`. Nothing in this release has been run on QNX.
+
+### Protocol (version 2, `docs/protocol.md`) — incompatible with v1
+
+- The reply length is the `MsgReply` status. The client checks that the received length equals
+  the expected size of the reply type; capacity is never used as length.
+- FLUSH_ACK carries `flush_flags`: `CORE_DONE` (0x1), `LOGS_DRAINED` (0x2).
+- STATS_REPLY and BATCH_ACK carry `pending_windows` next to the member queue depth.
+- SHUTDOWN is compiled out by default; when enabled it is accepted only from the session owner.
+- Masks for known state and capability bits; reserved fields must be zero.
+
+### Run artefacts (`docs/run_artifacts.md`)
+
+- `server_summary.json` and `client_summary.json` are written atomically, with an optional `fsync`.
+- Each summary carries a status — COMPLETE, INCOMPLETE, INTERRUPTED, TIMEOUT or ERROR — and the list
+  of reasons.
+- New tool `cg_runcheck` validates a run directory and writes `manifest.json` with the SHA-256 of
+  every file.
+- Run directories are not overwritten without `--overwrite`. A `run_id` is limited to
+  `[A-Za-z0-9._-]{1,63}`.
+- `scripts/run_qnx.sh` (replaces the v2 bench script the audit refers to):
+  - bounded waits, a trap, stopping only its own children;
+  - writes `run_status.txt`;
+  - exits 0 only for COMPLETE.
+
+### Time model
+
+- Checked u64 arithmetic everywhere (`core/cg_time.c`).
+- A scenario horizon (`max_horizon`, default 24 h, hard limit 30 days).
+- The whole scenario is validated before the run.
+- Host catch-up ticks are bounded.
+- `cg_batcher_next` never returns an empty batch.
+
+### QNX programs
+
+- `cg_replay`:
+  - every `MsgSend` is bounded by `TimerTimeout` (SEND and REPLY phases);
+  - a timeout is an unknown outcome and ends the run, with no resend;
+  - retries only after a clean BUSY;
+  - a run deadline;
+  - FLUSH/STATS only after a clean data phase;
+  - `ipc.csv` has one row per attempt, with `server_receive_ns`.
+- `cg_monitor`:
+  - start-up is all-or-nothing (the timer is mandatory);
+  - tick lag and drain cost are measured;
+  - the log barrier runs before the FLUSH reply;
+  - `MsgReply` failures are counted;
+  - stops on an I/O error;
+  - one cleanup path.
+- QNX Makefile:
+  - header dependencies (`-MMD -MP`) and a build-flags stamp;
+  - switches `DEMO_SHUTDOWN`, `ACCEPT_IO_CONNECT`, `TEST_FAIL_TIMER`;
+  - builds `cg_runcheck`.
+
+### Core model
+
+- Source lifecycle NEVER_SEEN / ACTIVE / SILENT / DRAINED, and a `first_arrival_timeout`.
+- A frame whose clock domain differs from its source's is rejected before any state changes.
+- Age and skew are checked against uncertainty bounds; borderline cases give `*_UNCERTAIN` events.
+- A new `boot_id` starts a new epoch:
+  - a reference restart aborts the group's pending windows;
+  - a member restart purges that member's samples;
+  - a packet of the previous boot is `STALE_EPOCH`.
+- Window close reasons READY / TIMEOUT / FORCED (FLUSH) / OVERFLOW.
+- Backpressure counts member slots and pending windows separately. Duplicates and frames that will
+  be rejected need no slot.
+- New events: `SOURCE_NEVER_SEEN`, `SOURCE_RECOVERED`, `CLOCK_DOMAIN_MISMATCH`, `AGE_UNCERTAIN`,
+  `SKEW_UNCERTAIN`, `STALE_EPOCH`, `WINDOW_ABORTED`, `WINDOW_FLUSHED`.
+
+### Input strictness
+
+- Config:
+  - `config_schema = 1` is required;
+  - numbers are decimal only;
+  - group and fault IDs must be unique;
+  - `timeout >= tick`, `retention >= tolerance + max_lateness`, `1 ms <= tick <= 10 s`;
+  - I/O errors are checked on load.
+- Scenario CSV: exact header, strict digits, 8 fields per row, no empty lines, and fault labels that
+  must match a config `[fault]`.
+- `config/demo.conf` and `config/normal.conf` were updated for schema 1.
+
+### Logging
+
+- I/O errors are latched; drain, barrier and close return a status.
+- `batches.csv` gained `pending_windows` and `pending_capacity`.
+- `ref_ns` is printed only for window events.
+
+### Analysis
+
+`tools/analyze_run.py` is rewritten:
+- strict mode with `--mode qnx|host` (exit 2 on any violation) and `--allow-incomplete`;
+- metrics split by mode and by OK/BUSY;
+- `handler` is N/A on the host;
+- the actual frames-per-batch distribution;
+- indexed, single-assignment, provisional fault attribution.
+
+### Tests and CI
+
+- Every e2e test now judges by exit code, sanitizer output and `cg_runcheck`, never by stdout text.
+- Sanitizers run with `halt_on_error=1`.
+- New tests:
+  - unit tests `time`, `client`, `summary`, `p1`;
+  - P0-01 fixtures (`tests/fixtures/`);
+  - a real ENOSPC test via `/dev/full`;
+  - `runcheck_negative`, `determinism`;
+  - `run_qnx_script` (stand-in programs);
+  - `analyze_run`.
+- `ci/host_ci.sh` runs three builds: ASan/UBSan, Release, clang.
+- Logs:
+  - the failing regressions before the fixes: `docs/baseline/`;
+  - the final host run: `docs/host_test_log.txt`.
+
+### Documentation
+
+- README: status, time model, events, configuration, the QNX run, limitations.
+- New: `docs/protocol.md` (rewritten), `docs/run_artifacts.md`, `docs/target_validation.md`,
+  `docs/examples/` (a full manifest and both summaries from a host run).
+
+### Known limitations
+
+- No QNX build or run yet.
+- A REPLY-phase timeout cannot release the client under `_NTO_CHF_UNBLOCK`; the script watchdog
+  covers it.
+- The log drain is synchronous and measured; there is no writer thread.
+- `fflush` is not durability.
+- No `request_id` idempotency.
+- Backpressure is conservative for late samples and restart purges.
+- Fault attribution is provisional.
+
+## 1.0.0 — initial version
+
+44 files: the core, a host simulator, two QNX programs (`cg_monitor`, `cg_replay`), 8 unit tests and
+2 end-to-end tests.

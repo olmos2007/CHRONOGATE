@@ -1,0 +1,7 @@
+# P0-06 evidence on revision 8752375 (STATIC: cg_replay is QNX-only and was never run)
+qnx/cg_replay/cg_replay.c:369  while ((e = cg_qnx_sleep_until(target)) == EINTR && !g_stop) { }   <- sleeps first, any return code but EINTR ignored
+qnx/cg_replay/cg_replay.c:372  if (cg_qnx_now(&now) != 0 || now > run_deadline) ...               <- deadline checked only after the sleep
+qnx/cg_replay/cg_replay.c:397  (void)cg_qnx_now(&ts);  /  :399 (void)cg_qnx_now(&te);              <- a failed clock read gives RTT 0 in ipc.csv
+qnx/cg_replay/cg_replay.c:438  cg_qnx_sleep_ns(o.retry_sleep_ns);                                    <- BUSY pause not limited by the run deadline
+qnx/cg_replay/cg_replay.c:449  control(..., o.ipc_timeout_ns, ...)                                   <- each control request gets a fresh full timeout
+No host test could exercise these lines; the decisions now live in core/cg_budget.c (tests/unit/test_budget.c).

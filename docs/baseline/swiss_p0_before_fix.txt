@@ -1,0 +1,26 @@
+# test_swiss on revision 8752375 (before the Swiss-clock P0 fixes)
+# build: cmake Debug + ASan/UBSan, gcc 13.3.0; command: build/test_swiss
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:89: CHECK failed: u.outcome == CG_SEQT_STALE_EPOCH
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:90: t.boot_id == 3 failed: 1 != 3
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:91: t.high_water == 1 failed: 11 != 1
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:93: CHECK failed: u.outcome == CG_SEQT_STALE_EPOCH
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:94: CHECK failed: cg_seq_tracker_update(&t, 3, 2).outcome == CG_SEQT_IN_ORDER
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:108: CHECK failed: cg_seq_tracker_update(&t, 0, 0).outcome == CG_SEQT_STALE_EPOCH
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:109: CHECK failed: cg_seq_tracker_update(&t, 8, 0).outcome == CG_SEQT_STALE_EPOCH
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:110: t.boot_id == UINT64_MAX failed: 8 != 18446744073709551615
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:133: r.rejected == 1 failed: 0 != 1
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:134: count_type(CG_EV_STALE_EPOCH) == 1 failed: 0 != 1
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:135: count_type(CG_EV_SOURCE_RESTART) == restarts failed: 3 != 2
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:136: count_type(CG_EV_WINDOW_ABORTED) == aborted failed: 1 != 0
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:137: g_core.groups[0].pending_count == 1 failed: 0 != 1
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:139: g_core.sources[1].seq.boot_id == 3 failed: 1 != 3
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:140: g_core.sources[1].seq.high_water == 1 failed: 7 != 1
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:162: busy == 0 failed: 144 != 0
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:163: g_core.stats.frames_accepted == 400 failed: 256 != 400
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:192: CHECK failed: ok_after
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:193: r.accepted == CG_MAX_BATCH failed: 0 != 32
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:214: g_core.groups[0].windows_timed_out == 1 failed: 0 != 1
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:226: count_type(CG_EV_WINDOW_FLUSHED) == 0 failed: 2 != 0
+/home/claude/CHRONOGATE/tests/unit/test_swiss.c:242: g_core.groups[0].windows_closed == outcome_events() failed: 1 != 3
+test_swiss: 84 checks, 22 failures
+exit=1

@@ -1,0 +1,41 @@
+[  3%] Built target cg_monotime
+[  5%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+[  7%] Linking C static library libcg_core.a
+[ 35%] Built target cg_core
+[ 37%] Linking C executable cg_runcheck
+[ 39%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+[ 41%] Linking C executable test_sequence
+[ 42%] Linking C executable test_protocol
+[ 44%] Linking C executable test_core
+[ 46%] Linking C executable test_clock
+[ 48%] Linking C executable test_dispatch
+[ 50%] Linking C executable test_alignment
+[ 51%] Linking C executable cg_host_sim
+[ 53%] Built target test_sequence
+[ 55%] Built target test_alignment
+[ 57%] Built target cg_runcheck
+[ 58%] Built target test_clock
+[ 60%] Linking C executable test_config
+[ 62%] Linking C executable test_time
+[ 64%] Built target test_protocol
+[ 66%] Built target test_core
+[ 67%] Linking C executable test_scenario
+[ 69%] Linking C executable test_p1
+[ 71%] Built target test_dispatch
+[ 73%] Linking C executable test_client
+[ 75%] Linking C executable test_summary
+[ 75%] Built target cg_host_sim
+[ 76%] Linking C executable test_swiss
+[ 78%] Built target test_config
+[ 80%] Linking C executable test_budget
+[ 82%] Linking C executable test_log
+[ 83%] Built target test_p1
+[ 85%] Built target test_time
+[ 87%] Built target test_scenario
+[ 89%] Linking C executable alignment_oracle_driver
+[ 91%] Built target test_client
+[ 92%] Built target test_summary
+[ 94%] Built target test_swiss
+[ 96%] Built target test_budget
+[ 98%] Built target alignment_oracle_driver
+[100%] Built target test_log

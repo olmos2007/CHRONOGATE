@@ -1,0 +1,44 @@
+# Regression tests added on top of v1-baseline, BEFORE any fix (expected to fail)
+ 1/12 Test  #1: protocol .........................   Passed    0.01 sec
+ 2/12 Test  #2: sequence .........................   Passed    0.01 sec
+ 3/12 Test  #3: clock ............................   Passed    0.01 sec
+ 4/12 Test  #4: alignment ........................   Passed    0.01 sec
+ 5/12 Test  #5: core .............................   Passed    0.01 sec
+ 6/12 Test  #6: dispatch .........................   Passed    0.01 sec
+ 7/12 Test  #7: config ...........................   Passed    0.01 sec
+ 8/12 Test  #8: scenario .........................***Failed    0.01 sec
+ 9/12 Test  #9: e2e_p0_01_capture_int64_max ......***Failed    0.17 sec
+10/12 Test #10: e2e_p0_01_capture_int64_min ......***Failed    0.02 sec
+11/12 Test #11: e2e_p0_01_send_uint64_max ........***Failed    0.01 sec
+12/12 Test #12: e2e_p0_06_io_failure_devfull .....***Failed    0.02 sec
+58% tests passed, 5 tests failed out of 12
+
+## test_scenario (P0-02)
+/home/claude/CHRONOGATE/tests/unit/test_scenario.c:133: CHECK failed: t >= f.send_offset_ns
+/home/claude/CHRONOGATE/tests/unit/test_scenario.c:134: CHECK failed: cg_batcher_take(&b, t, out, CG_MAX_BATCH) >= 1u
+/home/claude/CHRONOGATE/tests/unit/test_scenario.c:135: CHECK failed: b.next == 1u
+test_scenario: 3219 checks, 3 failures
+
+## e2e_p0_01_capture_int64_max
+/home/claude/CHRONOGATE/host/cg_host_sim.c:171:71: runtime error: signed integer overflow: 9223372036854775807 + 10000000000 cannot be represented in type 'long int'
+---- exit: 1
+CMake Error at tests/e2e/run_case.cmake:32 (message):
+  sanitizer diagnostic present
+
+## e2e_p0_01_capture_int64_min
+STATS: batches=1 frames=1 rejected=0 anomalies=1
+---- exit: 0
+CMake Error at tests/e2e/run_case.cmake:48 (message):
+  expected a non-zero exit code, got 0
+
+## e2e_p0_01_send_uint64_max
+STATS: batches=1 frames=1 rejected=0 anomalies=1
+---- exit: 0
+CMake Error at tests/e2e/run_case.cmake:48 (message):
+  expected a non-zero exit code, got 0
+
+## e2e_p0_06_io_failure_devfull
+STATS: batches=1601 frames=1601 rejected=0 anomalies=1
+---- exit: 0
+CMake Error at tests/e2e/run_case.cmake:48 (message):
+  expected a non-zero exit code, got 0

@@ -1,0 +1,412 @@
+# Host CI log: sh ci/host_ci.sh, 2026-12-08T20:29Z, gcc 13.3.0, Ubuntu clang version 18.1.3 (1ubuntu1)
+# Swiss-clock rework, sources 1cbb020 (branch swiss-clock). No QNX build or run is included in this log.
+== host CI (Linux x86_64), cmake version 3.28.3
+== sources: 1cbb020
+== 1/3 Debug + ASan + UBSan
+[  3%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+[  1%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+[  7%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+[  5%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+[  9%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+[ 11%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+[ 13%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+[ 15%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+[ 17%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+[ 19%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+[ 21%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+[ 23%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+[ 25%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+[ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+[ 28%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+[ 30%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+[ 32%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+[ 34%] Linking C static library libcg_core.a
+[ 34%] Built target cg_core
+[ 36%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+[ 38%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+[ 42%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+[ 40%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+[ 44%] Linking C executable test_protocol
+[ 46%] Linking C executable test_sequence
+[ 48%] Linking C executable cg_runcheck
+[ 48%] Built target test_protocol
+[ 50%] Linking C executable cg_host_sim
+[ 51%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+[ 51%] Built target cg_runcheck
+[ 53%] Linking C executable test_clock
+[ 53%] Built target test_sequence
+[ 55%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+[ 57%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+[ 55%] Built target cg_host_sim
+[ 59%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+[ 59%] Built target test_clock
+[ 61%] Linking C executable test_alignment
+[ 63%] Linking C executable test_core
+[ 65%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+[ 67%] Linking C executable test_config
+[ 67%] Built target test_alignment
+[ 69%] Linking C executable test_dispatch
+[ 71%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+[ 71%] Built target test_core
+[ 73%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+[ 73%] Built target test_config
+[ 75%] Linking C executable test_time
+[ 75%] Built target test_dispatch
+[ 76%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+[ 78%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+[ 78%] Built target test_time
+[ 80%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+[ 82%] Linking C executable test_client
+[ 84%] Linking C executable test_scenario
+[ 86%] Linking C executable test_summary
+[ 86%] Built target test_scenario
+[ 88%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+[ 88%] Built target test_client
+[ 90%] Linking C executable test_p1
+[ 92%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+[ 92%] Built target test_summary
+[ 94%] Linking C executable test_budget
+[ 96%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+[ 96%] Built target test_budget
+[ 98%] Linking C executable test_log
+[ 98%] Built target test_p1
+[ 98%] Built target test_log
+[100%] Linking C executable test_swiss
+[100%] Built target test_swiss
+Internal ctest changing into directory: /home/claude/CHRONOGATE/build/ci-asan
+Test project /home/claude/CHRONOGATE/build/ci-asan
+      Start  1: protocol
+ 1/30 Test  #1: protocol .........................   Passed    0.01 sec
+      Start  2: sequence
+ 2/30 Test  #2: sequence .........................   Passed    0.01 sec
+      Start  3: clock
+ 3/30 Test  #3: clock ............................   Passed    0.01 sec
+      Start  4: alignment
+ 4/30 Test  #4: alignment ........................   Passed    0.01 sec
+      Start  5: core
+ 5/30 Test  #5: core .............................   Passed    0.01 sec
+      Start  6: dispatch
+ 6/30 Test  #6: dispatch .........................   Passed    0.01 sec
+      Start  7: config
+ 7/30 Test  #7: config ...........................   Passed    0.01 sec
+      Start  8: scenario
+ 8/30 Test  #8: scenario .........................   Passed    0.01 sec
+      Start  9: time
+ 9/30 Test  #9: time .............................   Passed    0.01 sec
+      Start 10: client
+10/30 Test #10: client ...........................   Passed    0.01 sec
+      Start 11: summary
+11/30 Test #11: summary ..........................   Passed    0.01 sec
+      Start 12: p1
+12/30 Test #12: p1 ...............................   Passed    0.02 sec
+      Start 13: swiss
+13/30 Test #13: swiss ............................   Passed    0.02 sec
+      Start 14: budget
+14/30 Test #14: budget ...........................   Passed    0.01 sec
+      Start 15: log
+15/30 Test #15: log ..............................   Passed    0.04 sec
+      Start 16: e2e_normal
+16/30 Test #16: e2e_normal .......................   Passed    0.07 sec
+      Start 17: e2e_demo
+17/30 Test #17: e2e_demo .........................   Passed    0.08 sec
+      Start 18: e2e_demo_batched
+18/30 Test #18: e2e_demo_batched .................   Passed    0.06 sec
+      Start 19: e2e_p0_01_capture_before_epoch
+19/30 Test #19: e2e_p0_01_capture_before_epoch ...   Passed    0.03 sec
+      Start 20: e2e_p0_01_capture_int64_max
+20/30 Test #20: e2e_p0_01_capture_int64_max ......   Passed    0.02 sec
+      Start 21: e2e_p0_01_capture_int64_min
+21/30 Test #21: e2e_p0_01_capture_int64_min ......   Passed    0.02 sec
+      Start 22: e2e_p0_01_send_uint64_max
+22/30 Test #22: e2e_p0_01_send_uint64_max ........   Passed    0.02 sec
+      Start 23: e2e_p0_06_io_failure_devfull
+23/30 Test #23: e2e_p0_06_io_failure_devfull .....   Passed    0.03 sec
+      Start 24: runcheck_negative
+24/30 Test #24: runcheck_negative ................   Passed    0.33 sec
+      Start 25: determinism
+25/30 Test #25: determinism ......................   Passed    0.10 sec
+      Start 26: run_qnx_script
+26/30 Test #26: run_qnx_script ...................   Passed   40.30 sec
+      Start 27: run_qnx_bench
+27/30 Test #27: run_qnx_bench ....................   Passed   11.48 sec
+      Start 28: analyze_run
+28/30 Test #28: analyze_run ......................   Passed    0.74 sec
+      Start 29: manifest_verify
+29/30 Test #29: manifest_verify ..................   Passed    0.93 sec
+      Start 30: plot_metrics
+30/30 Test #30: plot_metrics .....................   Passed    0.40 sec
+
+100% tests passed, 0 tests failed out of 30
+
+Label Time Summary:
+slow    =  51.78 sec*proc (2 tests)
+
+Total Test time (real) =  54.80 sec
+== 2/3 Release, no sanitizers
+[  1%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+[  3%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+[  5%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+[  7%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+[  9%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+[ 11%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+[ 13%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+[ 15%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+[ 17%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+[ 19%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+[ 21%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+[ 23%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+[ 25%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+[ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+[ 28%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+[ 30%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+[ 32%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+[ 34%] Linking C static library libcg_core.a
+[ 34%] Built target cg_core
+[ 36%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+[ 38%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+[ 40%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+[ 42%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+[ 44%] Linking C executable test_protocol
+[ 46%] Linking C executable test_sequence
+[ 46%] Built target test_protocol
+[ 48%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+[ 48%] Built target test_sequence
+[ 51%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+[ 50%] Linking C executable cg_host_sim
+[ 53%] Linking C executable test_clock
+[ 53%] Built target cg_host_sim
+[ 53%] Built target test_clock
+[ 55%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+[ 57%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+[ 59%] Linking C executable test_alignment
+[ 59%] Built target test_alignment
+[ 61%] Linking C executable cg_runcheck
+[ 63%] Linking C executable test_core
+[ 65%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+[ 67%] Linking C executable test_dispatch
+[ 65%] Built target cg_runcheck
+[ 67%] Built target test_core
+[ 69%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+[ 71%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+[ 69%] Built target test_dispatch
+[ 73%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+[ 75%] Linking C executable test_config
+[ 76%] Linking C executable test_client
+[ 76%] Built target test_config
+[ 78%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+[ 80%] Linking C executable test_time
+[ 80%] Built target test_client
+[ 82%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+[ 82%] Built target test_time
+[ 84%] Linking C executable test_scenario
+[ 86%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+[ 86%] Built target test_scenario
+[ 88%] Linking C executable test_summary
+[ 90%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+[ 90%] Built target test_summary
+[ 92%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+[ 94%] Linking C executable test_budget
+[ 94%] Built target test_budget
+[ 96%] Linking C executable test_p1
+[ 98%] Linking C executable test_log
+[ 98%] Built target test_p1
+[ 98%] Built target test_log
+[100%] Linking C executable test_swiss
+[100%] Built target test_swiss
+Internal ctest changing into directory: /home/claude/CHRONOGATE/build/ci-release
+Test project /home/claude/CHRONOGATE/build/ci-release
+      Start  1: protocol
+ 1/28 Test  #1: protocol .........................   Passed    0.00 sec
+      Start  2: sequence
+ 2/28 Test  #2: sequence .........................   Passed    0.00 sec
+      Start  3: clock
+ 3/28 Test  #3: clock ............................   Passed    0.00 sec
+      Start  4: alignment
+ 4/28 Test  #4: alignment ........................   Passed    0.00 sec
+      Start  5: core
+ 5/28 Test  #5: core .............................   Passed    0.00 sec
+      Start  6: dispatch
+ 6/28 Test  #6: dispatch .........................   Passed    0.00 sec
+      Start  7: config
+ 7/28 Test  #7: config ...........................   Passed    0.00 sec
+      Start  8: scenario
+ 8/28 Test  #8: scenario .........................   Passed    0.00 sec
+      Start  9: time
+ 9/28 Test  #9: time .............................   Passed    0.00 sec
+      Start 10: client
+10/28 Test #10: client ...........................   Passed    0.00 sec
+      Start 11: summary
+11/28 Test #11: summary ..........................   Passed    0.00 sec
+      Start 12: p1
+12/28 Test #12: p1 ...............................   Passed    0.00 sec
+      Start 13: swiss
+13/28 Test #13: swiss ............................   Passed    0.00 sec
+      Start 14: budget
+14/28 Test #14: budget ...........................   Passed    0.00 sec
+      Start 15: log
+15/28 Test #15: log ..............................   Passed    0.01 sec
+      Start 16: e2e_normal
+16/28 Test #16: e2e_normal .......................   Passed    0.02 sec
+      Start 17: e2e_demo
+17/28 Test #17: e2e_demo .........................   Passed    0.02 sec
+      Start 18: e2e_demo_batched
+18/28 Test #18: e2e_demo_batched .................   Passed    0.02 sec
+      Start 19: e2e_p0_01_capture_before_epoch
+19/28 Test #19: e2e_p0_01_capture_before_epoch ...   Passed    0.01 sec
+      Start 20: e2e_p0_01_capture_int64_max
+20/28 Test #20: e2e_p0_01_capture_int64_max ......   Passed    0.01 sec
+      Start 21: e2e_p0_01_capture_int64_min
+21/28 Test #21: e2e_p0_01_capture_int64_min ......   Passed    0.01 sec
+      Start 22: e2e_p0_01_send_uint64_max
+22/28 Test #22: e2e_p0_01_send_uint64_max ........   Passed    0.01 sec
+      Start 23: e2e_p0_06_io_failure_devfull
+23/28 Test #23: e2e_p0_06_io_failure_devfull .....   Passed    0.01 sec
+      Start 24: runcheck_negative
+24/28 Test #24: runcheck_negative ................   Passed    0.06 sec
+      Start 25: determinism
+25/28 Test #25: determinism ......................   Passed    0.05 sec
+      Start 28: analyze_run
+26/28 Test #28: analyze_run ......................   Passed    0.60 sec
+      Start 29: manifest_verify
+27/28 Test #29: manifest_verify ..................   Passed    0.52 sec
+      Start 30: plot_metrics
+28/28 Test #30: plot_metrics .....................   Passed    0.33 sec
+
+100% tests passed, 0 tests failed out of 28
+
+Total Test time (real) =   1.70 sec
+== 3/3 clang
+[  1%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+[  3%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+[  5%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+[  7%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+[  9%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+[ 11%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+[ 13%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+[ 15%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+[ 17%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+[ 19%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+[ 21%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+[ 23%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+[ 25%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+[ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+[ 28%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+[ 30%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+[ 32%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+[ 34%] Linking C static library libcg_core.a
+[ 34%] Built target cg_core
+[ 36%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+[ 38%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+[ 40%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+[ 42%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+[ 44%] Linking C executable test_sequence
+[ 46%] Linking C executable test_protocol
+[ 48%] Linking C executable cg_runcheck
+[ 50%] Linking C executable cg_host_sim
+[ 50%] Built target test_protocol
+[ 50%] Built target test_sequence
+[ 50%] Built target cg_runcheck
+[ 51%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+[ 50%] Built target cg_host_sim
+[ 53%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+[ 55%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+[ 57%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+[ 59%] Linking C executable test_clock
+[ 61%] Linking C executable test_alignment
+[ 63%] Linking C executable test_dispatch
+[ 65%] Linking C executable test_core
+[ 65%] Built target test_clock
+[ 65%] Built target test_core
+[ 67%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+[ 67%] Built target test_alignment
+[ 67%] Built target test_dispatch
+[ 69%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+[ 71%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+[ 73%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+[ 75%] Linking C executable test_config
+[ 76%] Linking C executable test_time
+[ 76%] Built target test_config
+[ 78%] Linking C executable test_client
+[ 80%] Linking C executable test_scenario
+[ 82%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+[ 82%] Built target test_time
+[ 82%] Built target test_scenario
+[ 82%] Built target test_client
+[ 84%] Linking C executable test_summary
+[ 86%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+[ 88%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+[ 90%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+[ 92%] Linking C executable test_p1
+[ 90%] Built target test_summary
+[ 94%] Linking C executable test_budget
+[ 96%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+[ 98%] Linking C executable test_log
+[ 96%] Built target test_budget
+[ 98%] Built target test_p1
+[100%] Linking C executable test_swiss
+[100%] Built target test_log
+[100%] Built target test_swiss
+Internal ctest changing into directory: /home/claude/CHRONOGATE/build/ci-clang
+Test project /home/claude/CHRONOGATE/build/ci-clang
+      Start  1: protocol
+ 1/28 Test  #1: protocol .........................   Passed    0.00 sec
+      Start  2: sequence
+ 2/28 Test  #2: sequence .........................   Passed    0.00 sec
+      Start  3: clock
+ 3/28 Test  #3: clock ............................   Passed    0.00 sec
+      Start  4: alignment
+ 4/28 Test  #4: alignment ........................   Passed    0.00 sec
+      Start  5: core
+ 5/28 Test  #5: core .............................   Passed    0.00 sec
+      Start  6: dispatch
+ 6/28 Test  #6: dispatch .........................   Passed    0.00 sec
+      Start  7: config
+ 7/28 Test  #7: config ...........................   Passed    0.00 sec
+      Start  8: scenario
+ 8/28 Test  #8: scenario .........................   Passed    0.00 sec
+      Start  9: time
+ 9/28 Test  #9: time .............................   Passed    0.00 sec
+      Start 10: client
+10/28 Test #10: client ...........................   Passed    0.00 sec
+      Start 11: summary
+11/28 Test #11: summary ..........................   Passed    0.00 sec
+      Start 12: p1
+12/28 Test #12: p1 ...............................   Passed    0.00 sec
+      Start 13: swiss
+13/28 Test #13: swiss ............................   Passed    0.00 sec
+      Start 14: budget
+14/28 Test #14: budget ...........................   Passed    0.00 sec
+      Start 15: log
+15/28 Test #15: log ..............................   Passed    0.01 sec
+      Start 16: e2e_normal
+16/28 Test #16: e2e_normal .......................   Passed    0.03 sec
+      Start 17: e2e_demo
+17/28 Test #17: e2e_demo .........................   Passed    0.02 sec
+      Start 18: e2e_demo_batched
+18/28 Test #18: e2e_demo_batched .................   Passed    0.02 sec
+      Start 19: e2e_p0_01_capture_before_epoch
+19/28 Test #19: e2e_p0_01_capture_before_epoch ...   Passed    0.01 sec
+      Start 20: e2e_p0_01_capture_int64_max
+20/28 Test #20: e2e_p0_01_capture_int64_max ......   Passed    0.01 sec
+      Start 21: e2e_p0_01_capture_int64_min
+21/28 Test #21: e2e_p0_01_capture_int64_min ......   Passed    0.01 sec
+      Start 22: e2e_p0_01_send_uint64_max
+22/28 Test #22: e2e_p0_01_send_uint64_max ........   Passed    0.01 sec
+      Start 23: e2e_p0_06_io_failure_devfull
+23/28 Test #23: e2e_p0_06_io_failure_devfull .....   Passed    0.01 sec
+      Start 24: runcheck_negative
+24/28 Test #24: runcheck_negative ................   Passed    0.10 sec
+      Start 25: determinism
+25/28 Test #25: determinism ......................   Passed    0.05 sec
+      Start 28: analyze_run
+26/28 Test #28: analyze_run ......................   Passed    0.72 sec
+      Start 29: manifest_verify
+27/28 Test #29: manifest_verify ..................   Passed    0.64 sec
+      Start 30: plot_metrics
+28/28 Test #30: plot_metrics .....................   Passed    0.37 sec
+
+100% tests passed, 0 tests failed out of 28
+
+Total Test time (real) =   2.04 sec
+== host CI passed
+exit=0

@@ -1,0 +1,73 @@
+# Builds cg_monitor, cg_replay, cg_runcheck and the unit tests for QNX SDP 8.0 with qcc.
+# NOT yet run with a real SDP: see docs/target_validation.md.
+#
+#   source ~/qnx800/qnxsdp-env.sh            # Linux/macOS host (qnxsdp-env.bat on Windows)
+#   make -C qnx                              # x86_64 target (QEMU / x86 board)
+#   make -C qnx VARIANT=gcc_ntoaarch64le     # aarch64 target (e.g. Raspberry Pi 4)
+#   make -C qnx tests                        # unit tests for the target
+#   make -C qnx DEMO_SHUTDOWN=1              # accept SHUTDOWN from the session owner (isolated tests)
+#   make -C qnx ACCEPT_IO_CONNECT=1          # only if the day-1 probe shows name_open needs it
+#   make -C qnx TEST_FAIL_TIMER=1            # test build: start-up must fail without a timer (T04)
+#
+# Changing a flag rebuilds everything: the flags are recorded in $(OUT)/build.flags and every object
+# depends on that file; header dependencies are generated with -MMD -MP.
+
+VARIANT ?= gcc_ntox86_64
+DEMO_SHUTDOWN ?= 0
+ACCEPT_IO_CONNECT ?= 0
+TEST_FAIL_TIMER ?= 0
+
+CC := qcc -V$(VARIANT)
+OUT := build/$(VARIANT)
+
+CFLAGS ?= -O2 -g
+# project flags are kept apart so that `make CFLAGS=...` cannot drop the include path
+CG_CFLAGS := -std=gnu11 -Wall -Wextra -Wshadow -D_QNX_SOURCE -I../include -MMD -MP
+ALL_CFLAGS = $(CFLAGS) $(CG_CFLAGS)
+MONITOR_DEFS := -DCG_ENABLE_DEMO_SHUTDOWN=$(DEMO_SHUTDOWN) -DCG_ACCEPT_IO_CONNECT=$(ACCEPT_IO_CONNECT) \
+                -DCG_TEST_FAIL_TIMER=$(TEST_FAIL_TIMER)
+
+CORE_SRCS := ../core/cg_events.c ../core/cg_sequence.c ../core/cg_clock.c ../core/cg_config.c \
+             ../core/cg_alignment.c ../core/cg_core.c ../core/cg_dispatch.c ../core/cg_log.c \
+             ../core/cg_time.c ../core/cg_sha256.c ../core/cg_summary.c ../core/cg_runio.c \
+             ../core/cg_client.c ../core/cg_budget.c ../simulator/cg_scenario.c ../replay/cg_scenario_io.c \
+             ../replay/cg_batcher.c
+CORE_OBJS := $(patsubst ../%.c,$(OUT)/obj/%.o,$(CORE_SRCS))
+STAMP := $(OUT)/build.flags
+
+TESTS := protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log
+TEST_BINS := $(addprefix $(OUT)/test_,$(TESTS))
+
+.PHONY: all tests clean FORCE
+all: $(OUT)/cg_monitor $(OUT)/cg_replay $(OUT)/cg_runcheck $(OUT)/cg_monotime
+tests: $(TEST_BINS)
+
+# rewritten only when the flags actually change
+$(STAMP): FORCE
+	@mkdir -p $(OUT)
+	@echo '$(CC) $(ALL_CFLAGS) $(MONITOR_DEFS)' > $(STAMP).new
+	@if cmp -s $(STAMP).new $(STAMP); then rm -f $(STAMP).new; else mv $(STAMP).new $(STAMP); fi
+
+$(OUT)/obj/%.o: ../%.c $(STAMP)
+	@mkdir -p $(dir $@)
+	$(CC) $(ALL_CFLAGS) -c $< -o $@
+
+$(OUT)/cg_monitor: cg_monitor/cg_monitor.c $(CORE_OBJS) $(STAMP)
+	$(CC) $(ALL_CFLAGS) $(MONITOR_DEFS) cg_monitor/cg_monitor.c $(CORE_OBJS) -o $@
+
+$(OUT)/cg_replay: cg_replay/cg_replay.c $(CORE_OBJS) $(STAMP)
+	$(CC) $(ALL_CFLAGS) cg_replay/cg_replay.c $(CORE_OBJS) -o $@
+
+$(OUT)/cg_runcheck: ../tools/cg_runcheck.c $(CORE_OBJS) $(STAMP)
+	$(CC) $(ALL_CFLAGS) ../tools/cg_runcheck.c $(CORE_OBJS) -o $@
+
+$(OUT)/cg_monotime: ../tools/cg_monotime.c $(STAMP)
+	$(CC) $(ALL_CFLAGS) $< -o $@
+
+$(OUT)/test_%: ../tests/unit/test_%.c $(CORE_OBJS) $(STAMP)
+	$(CC) $(ALL_CFLAGS) -I../tests/unit $< $(CORE_OBJS) -o $@
+
+-include $(CORE_OBJS:.o=.d)
+
+clean:
+	rm -rf build

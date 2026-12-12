@@ -1,0 +1,6 @@
+  case 6 ref=+54.000 ms batched: OK m=2 skew=10000 us p=0 | split: OK m=2 skew=15000 us p=0
+  case 7 ref=+558.000 ms batched: OK m=2 skew=1000 us p=0 | split: OK m=2 skew=11000 us p=0
+  case 8 ref=+256.000 ms batched: SKEW_EXCEEDED m=2 skew=16000 us p=0 | split: SKEW_EXCEEDED m=2 skew=14000 us p=0
+  case 23 ref=+147.000 ms batched: OK m=2 skew=7000 us p=0 | split: OK m=2 skew=15000 us p=0
+late member samples dropped although a later-opened window lies within tolerance: batched 37 (37 with pressure=0, 24 of those windows SKEW_EXCEEDED/INCOMPLETE), split 157 (157 pressure=0, 75 bad status)
+split fuzz: 3000 cases, 3000 compared (no BUSY), 0 skipped (BUSY), 742 differing windows, 742 of them without pressure flag

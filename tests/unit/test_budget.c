@@ -1,0 +1,96 @@
+/* Client deadline decisions (Swiss-clock P0-06, T24/T29 portable part). On revision 8752375 the
+ * client slept until a send time before looking at the run deadline (cg_replay.c:365-369), retried
+ * BUSY on its own budget and gave control requests a fresh full timeout each. */
+#include "cg_budget.h"
+#include "cg_test.h"
+
+#define S UINT64_C(1000000000)
+#define MS UINT64_C(1000000)
+
+static void test_sleep_target_beyond_deadline(void)
+{
+    cg_budget_t b;
+    cg_budget_init(&b, 100 * S);
+    CHECK(cg_budget_sleep_target(&b, 10 * S, 50 * S) == CG_BUDGET_OK);
+    CHECK(cg_budget_sleep_target(&b, 10 * S, 5 * S) == CG_BUDGET_OK);      /* late already: send now */
+    CHECK(cg_budget_sleep_target(&b, 10 * S, 100 * S) == CG_BUDGET_EXPIRED); /* T24: do not start the sleep */
+    CHECK(cg_budget_sleep_target(&b, 10 * S, 101 * S) == CG_BUDGET_EXPIRED);
+    CHECK(cg_budget_sleep_target(&b, 100 * S, 50 * S) == CG_BUDGET_EXPIRED); /* nothing left at all */
+    /* a phase deadline (e.g. BUSY retries of one batch) counts too */
+    cg_budget_set_phase(&b, 10 * S, 2 * S);
+    CHECK(cg_budget_sleep_target(&b, 10 * S, 13 * S) == CG_BUDGET_EXPIRED);
+    cg_budget_clear_phase(&b);
+    CHECK(cg_budget_sleep_target(&b, 10 * S, 13 * S) == CG_BUDGET_OK);
+}
+
+static void test_clip_takes_the_smallest_limit(void)
+{
+    cg_budget_t b;
+    uint64_t t = 0;
+    cg_budget_init(&b, 100 * S);
+    CHECK(cg_budget_clip(&b, 10 * S, 2 * S, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, 2 * S);                                   /* the operation's own limit */
+    CHECK(cg_budget_clip(&b, 99 * S, 2 * S, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, 1 * S);                                   /* what is left of the run */
+    cg_budget_set_phase(&b, 10 * S, 500 * MS);
+    CHECK(cg_budget_clip(&b, 10 * S, 2 * S, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, 500 * MS);                                /* what is left of the phase */
+    CHECK(cg_budget_clip(&b, 10 * S + 500 * MS, 2 * S, &t) == CG_BUDGET_EXPIRED);
+    CHECK_EQ_U64(t, 0);
+    cg_budget_clear_phase(&b);
+    CHECK(cg_budget_clip(&b, 100 * S, 2 * S, &t) == CG_BUDGET_EXPIRED);
+    CHECK(cg_budget_clip(&b, 10 * S, 0, &t) == CG_BUDGET_EXPIRED); /* a zero limit is not a budget */
+}
+
+static void test_phase_never_extends_the_run(void)
+{
+    cg_budget_t b;
+    uint64_t t = 0;
+    cg_budget_init(&b, 100 * S);
+    cg_budget_set_phase(&b, 99 * S, 30 * S);
+    CHECK_EQ_U64(b.phase_deadline_ns, 100 * S);
+    cg_budget_set_phase(&b, UINT64_MAX - 5u, 30 * S);         /* saturates, no wrap */
+    CHECK_EQ_U64(b.phase_deadline_ns, 100 * S);
+    cg_budget_set_phase(&b, 10 * S, 0);                       /* 0 = no phase limit */
+    CHECK_EQ_U64(b.phase_deadline_ns, UINT64_MAX);
+    cg_budget_init(&b, UINT64_MAX);
+    CHECK(cg_budget_clip(&b, UINT64_MAX - 1u, 2 * S, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, 1);
+}
+
+static void test_retry_contract(void)
+{
+    cg_budget_t b;
+    uint64_t t = 0;
+    cg_budget_init(&b, 10 * S);
+    CHECK(cg_budget_ipc(&b, S, 2 * S, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, 2 * S);
+    cg_budget_on_busy(&b, 1, 2 * S, S);
+    CHECK(cg_budget_ipc(&b, 2 * S, 2 * S, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, S);
+    cg_budget_on_busy(&b, 2, 2 * S + 500 * MS, S);
+    CHECK_EQ_U64(b.phase_deadline_ns, 3 * S);
+    CHECK(cg_budget_retry(&b, 2 * S, 1, 2, 0, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, 0);
+    CHECK(cg_budget_retry(&b, 2 * S, 1, 2, 1, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, 1);
+    CHECK(cg_budget_retry(&b, 2 * S, 1, 2, UINT64_MAX, &t) == CG_BUDGET_EXPIRED);
+    CHECK(cg_budget_retry(&b, 2 * S, 3, 2, 0, &t) == CG_BUDGET_EXPIRED);
+    CHECK(cg_budget_retry(&b, 3 * S, 1, 2, 0, &t) == CG_BUDGET_EXPIRED);
+    CHECK(cg_budget_retry(&b, 2 * S, 1, 2, S, &t) == CG_BUDGET_EXPIRED);
+    CHECK(cg_budget_ipc(&b, 3 * S - 1, S, &t) == CG_BUDGET_EXPIRED);
+    CHECK(cg_budget_ipc(&b, 3 * S - MS, S, &t) == CG_BUDGET_OK);
+    CHECK_EQ_U64(t, MS);
+    cg_budget_clear_phase(&b);
+    cg_budget_on_busy(&b, 1, S, 0);
+    CHECK(cg_budget_retry(&b, S, 1, 2, 0, &t) == CG_BUDGET_EXPIRED);
+}
+
+int main(void)
+{
+    RUN(test_sleep_target_beyond_deadline);
+    RUN(test_clip_takes_the_smallest_limit);
+    RUN(test_phase_never_extends_the_run);
+    RUN(test_retry_contract);
+    TEST_MAIN_END("test_budget");
+}

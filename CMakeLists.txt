@@ -1,0 +1,177 @@
+# Host build: portable core, unit tests and the host simulation tool.
+# The QNX processes are built with qnx/Makefile (qcc), not with this file.
+cmake_minimum_required(VERSION 3.16)
+project(chronogate C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug)
+endif()
+
+add_compile_definitions(_POSIX_C_SOURCE=200809L)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-sign-conversion -Werror)
+endif()
+
+option(CG_SANITIZE "Build tests with address/undefined sanitizers" ON)
+
+add_library(cg_core STATIC
+  core/cg_events.c
+  core/cg_sequence.c
+  core/cg_clock.c
+  core/cg_config.c
+  core/cg_alignment.c
+  core/cg_core.c
+  core/cg_dispatch.c
+  core/cg_log.c
+  core/cg_time.c
+  core/cg_sha256.c
+  core/cg_summary.c
+  core/cg_runio.c
+  core/cg_client.c
+  core/cg_budget.c
+  simulator/cg_scenario.c
+  replay/cg_scenario_io.c
+  replay/cg_batcher.c
+)
+target_include_directories(cg_core PUBLIC include)
+
+if(CG_SANITIZE AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(cg_core PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_options(cg_core PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_executable(cg_host_sim host/cg_host_sim.c)
+target_link_libraries(cg_host_sim PRIVATE cg_core)
+add_executable(cg_runcheck tools/cg_runcheck.c)
+target_link_libraries(cg_runcheck PRIVATE cg_core)
+
+add_executable(cg_monotime tools/cg_monotime.c)
+
+enable_testing()
+foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log)
+  add_executable(test_${t} tests/unit/test_${t}.c)
+  target_link_libraries(test_${t} PRIVATE cg_core)
+  target_include_directories(test_${t} PRIVATE tests/unit)
+  add_test(NAME ${t} COMMAND test_${t} WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+endforeach()
+
+# ---------------------------------------------------------------------------
+# End-to-end host cases (tests/e2e/run_case.cmake): pass/fail is decided by the exit code,
+# sanitizer output and cg_runcheck - never by matching text on stdout (audit P0-07).
+set(CG_SAN_ENV "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1;ASAN_OPTIONS=halt_on_error=1:detect_leaks=1")
+
+function(cg_add_e2e name expect)
+  cmake_parse_arguments(E "" "PREP;EXPECT_STDERR;ANOMALIES" "ARGS" ${ARGN})
+  set(out ${CMAKE_BINARY_DIR}/e2e/${name})
+  # ';' would split the -D argument inside add_test(); pass lists with '|' instead
+  string(REPLACE ";" "|" args "${E_ARGS};-o;${out};-r;${name}")
+  set(check_args "--host")
+  if(DEFINED E_ANOMALIES)
+    set(check_args "--host|--expect-anomalies|${E_ANOMALIES}")
+  endif()
+  set(cmd ${CMAKE_COMMAND} -DSIM=$<TARGET_FILE:cg_host_sim> "-DARGS=${args}" -DOUT=${out} -DEXPECT=${expect}
+          -DCHECK=$<TARGET_FILE:cg_runcheck> "-DCHECK_ARGS=${check_args}")
+  if(E_PREP)
+    list(APPEND cmd -DPREP=${E_PREP})
+  endif()
+  if(E_EXPECT_STDERR)
+    list(APPEND cmd "-DEXPECT_STDERR=${E_EXPECT_STDERR}")
+  endif()
+  list(APPEND cmd -P ${CMAKE_SOURCE_DIR}/tests/e2e/run_case.cmake)
+  add_test(NAME e2e_${name} COMMAND ${cmd} WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(e2e_${name} PROPERTIES ENVIRONMENT "${CG_SAN_ENV}")
+endfunction()
+
+# Positive runs: exit 0, COMPLETE summaries, cg_runcheck accepts, exact anomaly count.
+cg_add_e2e(normal success ARGS -c config/normal.conf ANOMALIES 1)
+cg_add_e2e(demo success ARGS -c config/demo.conf ANOMALIES 31)
+cg_add_e2e(demo_batched success ARGS -c config/demo.conf -p 20 -b 8)
+# A capture 20 s before the run start is anomalous but representable: the run completes.
+cg_add_e2e(p0_01_capture_before_epoch success ARGS -c config/normal.conf -s tests/fixtures/p0_01_capture_before_epoch.csv)
+
+# P0-01: unrepresentable scenario times stop the run before it starts, without UB.
+cg_add_e2e(p0_01_capture_int64_max failure ARGS -c config/normal.conf -s tests/fixtures/p0_01_capture_int64_max.csv
+           EXPECT_STDERR "capture_offset")
+cg_add_e2e(p0_01_capture_int64_min failure ARGS -c config/normal.conf -s tests/fixtures/p0_01_capture_int64_min.csv
+           EXPECT_STDERR "capture_offset")
+cg_add_e2e(p0_01_send_uint64_max failure ARGS -c config/normal.conf -s tests/fixtures/p0_01_send_uint64_max.csv
+           EXPECT_STDERR "send_offset")
+# P0-06/P0-07: a real write error (ENOSPC) must fail the run although STATS is printed.
+if(EXISTS /dev/full)
+  cg_add_e2e(p0_06_io_failure_devfull failure PREP devfull ARGS -c config/normal.conf)
+endif()
+
+# cg_runcheck must reject damaged or inconsistent run directories (T12, T18).
+add_test(NAME runcheck_negative
+         COMMAND ${CMAKE_COMMAND} -DSIM=$<TARGET_FILE:cg_host_sim> -DCHECK=$<TARGET_FILE:cg_runcheck>
+                 -DWORK=${CMAKE_BINARY_DIR}/e2e/runcheck_negative -P ${CMAKE_SOURCE_DIR}/tests/e2e/runcheck_negative.cmake
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(runcheck_negative PROPERTIES ENVIRONMENT "${CG_SAN_ENV}")
+# Two runs of the same scenario give the same logical results (T16).
+add_test(NAME determinism
+         COMMAND ${CMAKE_COMMAND} -DSIM=$<TARGET_FILE:cg_host_sim> -DWORK=${CMAKE_BINARY_DIR}/e2e/determinism
+                 -P ${CMAKE_SOURCE_DIR}/tests/e2e/determinism.cmake
+         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(determinism PROPERTIES ENVIRONMENT "${CG_SAN_ENV}")
+
+# scripts/run_qnx.sh watchdogs, exercised with stand-in programs (POSIX sh; ~30 s).
+find_program(CG_SH sh)
+if(CG_SH)
+  add_test(NAME run_qnx_script COMMAND ${CG_SH} ${CMAKE_SOURCE_DIR}/tests/script/test_run_qnx.sh
+           ${CMAKE_BINARY_DIR}/script_test WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(run_qnx_script PROPERTIES TIMEOUT 120 LABELS slow ENVIRONMENT "CG_MONOTIME=$<TARGET_FILE:cg_monotime>")
+  # scripts/run_qnx_bench.sh matrix runner with stand-in programs (records every cell)
+  add_test(NAME run_qnx_bench COMMAND ${CG_SH} ${CMAKE_SOURCE_DIR}/tests/script/test_run_qnx_bench.sh
+           ${CMAKE_BINARY_DIR}/bench_test WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(run_qnx_bench PROPERTIES TIMEOUT 180 LABELS slow ENVIRONMENT "CG_MONOTIME=$<TARGET_FILE:cg_monotime>")
+endif()
+
+# tools/analyze_run.py: strict mode and provisional fault attribution on real host runs (T18, T19)
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME analyze_run
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_analyze_run.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/analyze
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(analyze_run PROPERTIES ENVIRONMENT "${CG_SAN_ENV}")
+  add_test(NAME analysis_budget COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_analysis_budget.py)
+  set_tests_properties(analysis_budget PROPERTIES TIMEOUT 10)
+  # P0-02: the same damaged run directories must be rejected by cg_runcheck --verify and analyze_run
+  add_test(NAME manifest_verify
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_manifest_verify.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/manifest_verify
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(manifest_verify PROPERTIES ENVIRONMENT "${CG_SAN_ENV}")
+  # P1-12: charts only from verified runs
+  add_test(NAME plot_metrics
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_plot_metrics.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/plot_metrics
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(plot_metrics PROPERTIES ENVIRONMENT "${CG_SAN_ENV}")
+endif()
+
+# Optional offline intelligence layer: no link or runtime dependency from the Monitor.
+if(Python3_Interpreter_FOUND)
+  add_test(NAME intelligence COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_intelligence.py
+           $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck>)
+  set_tests_properties(intelligence PROPERTIES TIMEOUT 90 ENVIRONMENT "${CG_SAN_ENV}")
+endif()
+
+# Independent host-only reference model (no production parser or scenario generator).
+if(Python3_Interpreter_FOUND)
+  add_executable(alignment_oracle_driver tests/unit/alignment_oracle_driver.c)
+  target_link_libraries(alignment_oracle_driver PRIVATE cg_core)
+  add_test(NAME alignment_oracle COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_alignment_oracle.py $<TARGET_FILE:alignment_oracle_driver>)
+  set_tests_properties(alignment_oracle PROPERTIES TIMEOUT 45 ENVIRONMENT "${CG_SAN_ENV}")
+  # Optional formal oracle (z3-solver). Exit 77 = SKIPPED, reported as such, never as PASS.
+  add_test(NAME skew_bounds_smt COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_skew_bounds_smt.py $<TARGET_FILE:alignment_oracle_driver>)
+  set_tests_properties(skew_bounds_smt PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 LABELS formal ENVIRONMENT "${CG_SAN_ENV}")
+endif()
+if(Python3_Interpreter_FOUND)
+  add_test(NAME strict_pressure COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_strict_pressure.py $<TARGET_FILE:cg_host_sim>)
+  set_tests_properties(strict_pressure PROPERTIES TIMEOUT 20 ENVIRONMENT "${CG_SAN_ENV}")
+endif()
