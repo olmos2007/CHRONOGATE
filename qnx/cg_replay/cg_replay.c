@@ -12,6 +12,14 @@
  * clock domain. Every offset is validated and every rebased time computed with checked arithmetic
  * BEFORE the first message is sent (audit P0-01).
  *
+ * Catch-up batching (default; --no-catch-up turns it off): a frame is never sent before its send
+ * instant, but when the client is behind its schedule (a slow target, an emulator, a long round trip)
+ * every frame already due goes into the next message, up to max_batch, instead of one message per
+ * instant (cg_batcher_next_due). Only the grouping into messages changes, never the order or the
+ * content of the frames; the sample lifecycle keeps late but useful samples whatever the batch
+ * boundaries (B2; split_fuzz checks 3,000 batch splits). On time, the batches are exactly those of
+ * the plain schedule.
+ *
  * Bounded execution (audit P0-03):
  *   - every MsgSend() is preceded by TimerTimeout(CLOCK_MONOTONIC, SEND|REPLY, --ipc-timeout-ms);
  *   - a timeout or transport error ends the run as INCOMPLETE; the batch is NOT resent, because a
@@ -80,6 +88,7 @@ typedef struct {
     uint32_t connect_retries;
     int      overwrite;
     int      do_fsync;
+    int      catch_up;       /* paced runs: behind the schedule, send every due frame in one message */
 } options_t;
 
 static cg_client_summary_t g_cs;
@@ -93,6 +102,8 @@ static void usage(void)
             "  -p MS                  batch period in ms (0 = each frame at its own time)\n"
             "  -b N                   max frames per batch (1..%u)\n"
             "  -x SPEED               time scale %.2f..%.0f, or 0 = flood (IPC benchmark only)\n"
+            "  --no-catch-up          one batch per send instant even when behind the schedule\n"
+            "                         (default: a late client sends every frame already due in one message)\n"
             "  --ipc-timeout-ms N     deadline of every MsgSend (default 2000)\n"
             "  --run-deadline-s N     deadline of the whole run (default: duration/speed + 30 s)\n"
             "  --retries N            BUSY retries per batch (default 20)\n"
@@ -129,11 +140,13 @@ static int parse_args(int argc, char **argv, options_t *o)
     o->busy_deadline = cg_limit_after(1000u * MS);
     o->ipc_timeout_ns = 2000u * MS;
     o->connect_retries = 50;
+    o->catch_up = 1;
     for (int i = 1; i < argc; ++i) {
         const char *a = argv[i];
         if (strcmp(a, "--shutdown") == 0) { o->send_shutdown = 1; continue; }
         if (strcmp(a, "--overwrite") == 0) { o->overwrite = 1; continue; }
         if (strcmp(a, "--fsync") == 0) { o->do_fsync = 1; continue; }
+        if (strcmp(a, "--no-catch-up") == 0) { o->catch_up = 0; continue; }
         if (i + 1 >= argc) return -1;
         const char *val = argv[++i];
         if (strcmp(a, "-c") == 0) o->config_path = val;
@@ -178,7 +191,21 @@ typedef struct {
     int coid;
     FILE *log;
     uint64_t last_send_offset;   /* unscaled offset of the current batch, for ipc.csv */
+    uint64_t catch_up_batches;   /* batches that took frames only because the client was late */
+    uint64_t catch_up_frames;    /* frames those batches took beyond the plain schedule */
 } qnx_client_t;
+
+/* (now - t0) * speed: the instant of the scenario the client has reached (the inverse of cg_scale_offset). */
+static int scenario_offset_at(uint64_t t0, uint64_t now, double speed, uint64_t *out)
+{
+    double q;
+    const uint64_t elapsed = now > t0 ? now - t0 : 0u;
+    if (speed == 1.0) { *out = elapsed; return 0; }
+    q = (double)elapsed * speed;
+    if (!(q >= 0.0) || q >= 1.8e19) return -1;
+    *out = (uint64_t)q;
+    return 0;
+}
 
 static int qc_now(void *ctx, uint64_t *now_ns)
 {
@@ -249,7 +276,22 @@ static int qc_next_batch(void *ctx, cg_frame_batch_wire_t *msg, uint32_t *n, uin
         printf("cg_replay: connected, max_batch %" PRIu32 ", %zu frames to send\n", mb, q->count);
         fflush(stdout);
     }
-    st = cg_batcher_next(&q->batcher, &offset, picked, CG_MAX_BATCH, &k);
+    if (q->o->catch_up && q->o->speed > 0.0) {
+        /* where the client is now, on the scenario's time scale; without a clock, plain batching */
+        uint64_t now = 0, now_offset = 0;
+        size_t extra = 0;
+        if (cg_qnx_now(&now) == 0 && scenario_offset_at(q->t0, now, q->o->speed, &now_offset) == 0) {
+            st = cg_batcher_next_due(&q->batcher, now_offset, &offset, picked, CG_MAX_BATCH, &k, &extra);
+            if (st == CG_BATCH_READY && extra > 0u) {
+                q->catch_up_batches++;
+                q->catch_up_frames += extra;
+            }
+        } else {
+            st = cg_batcher_next(&q->batcher, &offset, picked, CG_MAX_BATCH, &k);
+        }
+    } else {
+        st = cg_batcher_next(&q->batcher, &offset, picked, CG_MAX_BATCH, &k);
+    }
     if (st == CG_BATCH_EOF) return 0;
     if (st != CG_BATCH_READY) { fprintf(stderr, "cg_replay: batcher error\n"); return -1; }
     for (size_t i = 0; i < k; ++i) {
@@ -515,6 +557,8 @@ int main(int argc, char **argv)
                    g_cs.flush_logs_drained);
         printf("cg_replay: automaton outcome %s after %" PRIu32 " state entries\n", cg_client_outcome_name(out),
                client.trace_len);
+        printf("cg_replay: catch-up %s: %" PRIu64 " late batches carried %" PRIu64 " frames ahead of the plain schedule\n",
+               o.catch_up && o.speed > 0.0 ? "on" : "off", qc.catch_up_batches, qc.catch_up_frames);
         if (out == CG_OUT_COMPLETE && o.send_shutdown && !g_stop) {
             cg_shutdown_ack_wire_t sd;
             size_t len = 0;

@@ -71,6 +71,14 @@ int cg_batcher_init(cg_batcher_t *b, const cg_scenario_frame_t *frames, size_t c
                     uint64_t batch_period_ns, uint32_t max_batch);
 cg_batch_status_t cg_batcher_next(cg_batcher_t *b, uint64_t *send_offset_ns,
                                   const cg_scenario_frame_t **out, size_t cap, size_t *n);
+/* Catch-up batching for a sender that runs on a real clock (cg_replay). now_offset_ns is that clock on the
+ * scenario's time scale. On time (now_offset_ns <= the next send instant) it is exactly cg_batcher_next.
+ * Behind the schedule, the batch also takes every later frame that is already due (send offset <=
+ * now_offset_ns), in order and up to max_batch, and its send instant becomes the last frame's send offset
+ * (rounded up to the period), so no frame is ever sent before its own send instant. Only the grouping of
+ * frames into messages changes, never their order or content. *extra counts the frames added. */
+cg_batch_status_t cg_batcher_next_due(cg_batcher_t *b, uint64_t now_offset_ns, uint64_t *send_offset_ns,
+                                      const cg_scenario_frame_t **out, size_t cap, size_t *n, size_t *extra);
 
 /* Builds a wire frame. capture_common_ns is the event time already rebased on the monitor's
  * CLOCK_MONOTONIC; the raw value is derived from the source's clock domain. Returns 0 on success. */
