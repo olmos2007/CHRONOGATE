@@ -1,0 +1,29 @@
+{
+  "canonical_manifest_sha256": "3f883256d9bd8311e11103804185bee27100fa96d771592579c28577160922b9",
+  "client_outcome": "COMPLETE",
+  "client_schema": "chronogate.client_summary/3",
+  "client_status": "COMPLETE",
+  "execution": "COMPLETE",
+  "manifest_sha256": "74c3de2b7d92daae882de3d5da09d3322017c7f3b814bf0975594c5253cc81db",
+  "manifest_status": "COMPLETE",
+  "mode": "qnx",
+  "run_id": "microgrid",
+  "schema": "chronogate.receipt/1",
+  "server_schema": "chronogate.server_summary/3",
+  "server_status": "COMPLETE",
+  "sha256": "4a0c18182ca8d77e0b8f804ee83c1028492bd88b436eae3d4118f5aaa50926b5",
+  "supervisor_fields": {
+    "elapsed_s": "8",
+    "end_phase": "FINALIZE",
+    "monitor_exit": "0",
+    "notes": "",
+    "replay_exit": "0",
+    "run_id": "microgrid",
+    "runcheck_exit": "0",
+    "signals": "0",
+    "status": "COMPLETE"
+  },
+  "supervisor_sha256": "a3f179b78de010686a398a78b5016c8d46923e94a59e127afaf357a18a48f382",
+  "terminal_status": "COMPLETE",
+  "validation": "VERIFIED"
+}

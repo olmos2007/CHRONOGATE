@@ -1,0 +1,10 @@
+{
+ "schema": "chronogate.arbiter_summary/1",
+ "status": "COMPLETE",
+ "frames": 1500,
+ "protocol_errors": 0,
+ "lane_switches": 7,
+ "decisions": {"ACCEPT": 649, "CLAMP": 723, "FALLBACK": 128},
+ "modes": {"NORMAL": 917, "ALTERNATE": 455, "FALLBACK": 128},
+ "reasons": {"BOX": 552, "ALPHA": 348, "SPEED": 21, "BANK": 33, "EXPOSURE": 33, "SLEW": 719, "NO_STATE": 53, "CMD_INVALID": 5, "CMD_STALE": 23, "CMD_REPLAY": 25, "DWELL": 45, "CLOCK": 0, "LANE_SWITCH": 7}
+}

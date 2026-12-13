@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Avionics demonstrations driven by a verified CHRONOGATE run (host, virtual time, synthetic physics).
 
-    avionics_sim.py autopilot RUN_DIR --arbiter BIN --arbiter-config CONF -o RESULT.json
-    avionics_sim.py twin RUN_DIR -o RESULT.json
+    avionics_sim.py autopilot RUN_DIR --arbiter BIN --arbiter-config CONF -o RESULT.json [--mode host|qnx]
+    avionics_sim.py twin RUN_DIR -o RESULT.json [--mode host|qnx]
 
 The run (config/avionics/autopilot.conf or twin.conf through cg_host_sim, sealed by cg_runcheck) is read
-through analyze_run.load_run, so only verified evidence is used. The run fixes WHEN every sensor sample
+through analyze_run.load_run, so only verified evidence is used (--mode qnx reads a run made on the target by
+scripts/run_qnx.sh). The run fixes WHEN every sensor sample
 was captured, stamped, delivered or lost, and which window verdict was available when. This script adds
 the physics: a simplified aircraft or engine model computes each sample's value at its TRUE capture time
 (a clock fault moves the stamp, not the measurement).
@@ -27,7 +28,7 @@ twin       An engine health twin beside a synthetic turbofan: fan speed N1 follo
              latest     pairs the latest received value of each sensor at each ECU frame;
              gated      uses only windows with a PASS verdict (complete evidence, skew proven within its
                         limit) and the samples they selected; other windows are "no judgement".
-No result here says anything about a real aircraft, a real engine or a QNX target.
+No result here says anything about a real aircraft, a real engine or timing on a QNX target.
 """
 import argparse
 import json
@@ -55,8 +56,8 @@ def parse_duration_ns(text):
 class Run:
     """The verified run, indexed for the simulations. Times are in the scenario's base (0 = run start)."""
 
-    def __init__(self, run_dir):
-        self.data = ar.load_run(run_dir, "host")
+    def __init__(self, run_dir, mode="host"):
+        self.data = ar.load_run(run_dir, mode)
         sources, _domains, faults, groups = self.data["config"]
         self.sources, self.faults, self.groups = sources, faults, groups
         self.by_name = {v["name"]: k for k, v in sources.items()}
@@ -370,7 +371,7 @@ def episode_stats(frames):
 
 
 def run_autopilot(args):
-    run = Run(args.run_dir)
+    run = Run(args.run_dir, args.mode)
     result = {"schema": "chronogate.avionics_autopilot/1", "run_id": run.data["receipt"].get("run_id"),
               "receipt_sha256": run.data["receipt"]["sha256"], "terminal_status": run.data["receipt"]["terminal_status"],
               "episodes": [{"episode": n, "start_s": a, "end_s": b, "what": w} for n, a, b, w in EPISODES],
@@ -491,7 +492,7 @@ class Twin:
 
 
 def run_twin(args):
-    run = Run(args.run_dir)
+    run = Run(args.run_dir, args.mode)
     ecu, ff_id, egt_id = run.by_name["ECU"], run.by_name["FUEL_FLOW"], run.by_name["EGT"]
     eng = Engine()
     dt = MS
@@ -567,9 +568,11 @@ def main():
     a.add_argument("--arbiter", required=True)
     a.add_argument("--arbiter-config", required=True)
     a.add_argument("-o", "--output", required=True)
+    a.add_argument("--mode", choices=("host", "qnx"), default="host")
     t = sub.add_parser("twin")
     t.add_argument("run_dir")
     t.add_argument("-o", "--output", required=True)
+    t.add_argument("--mode", choices=("host", "qnx"), default="host")
     args = ap.parse_args()
     try:
         res = run_autopilot(args) if args.cmd == "autopilot" else run_twin(args)

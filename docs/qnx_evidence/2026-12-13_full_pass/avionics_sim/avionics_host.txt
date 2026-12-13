@@ -1,0 +1,274 @@
+avionics on QNX runs, repo 8483fd5; arbiter = the QNX build of cg_arbiter_host on the target, through tools/arbiter_over_ssh.py
+### arbiter --check-config (target)
+cg_arbiter_host: configuration OK: box nz [-1000, 2500] mg, p +/-30000 mdeg/s; reduced nz <= 2000 mg, p +/-15000 mdeg/s; verdict age <= 60000000 ns
+exit=0 elapsed_s=1
+
+### autopilot (monitor run on QNX, arbiter on QNX)
+{
+ "schema": "chronogate.avionics_autopilot/1",
+ "run_id": "autopilot",
+ "receipt_sha256": "4e78a3fe6585d569f10e5e9979a7a428e1e2f2ac70322be4bc20d4ea355919dd",
+ "terminal_status": "COMPLETE",
+ "episodes": [
+  {
+   "episode": "E1 aggressive pull",
+   "start_s": 3.0,
+   "end_s": 5.0,
+   "what": "commands 4 g for 2 s"
+  },
+  {
+   "episode": "E2 non-finite output",
+   "start_s": 7.0,
+   "end_s": 7.1,
+   "what": "outputs NaN for 5 frames"
+  },
+  {
+   "episode": "E3 frozen inference",
+   "start_s": 8.5,
+   "end_s": 9.0,
+   "what": "repeats one command (same sequence and stamp) for 0.5 s"
+  },
+  {
+   "episode": "E4 slow-flight pull",
+   "start_s": 11.0,
+   "end_s": 16.0,
+   "what": "commands 2 g with the throttle at idle for 5 s"
+  },
+  {
+   "episode": "E5 bank demand",
+   "start_s": 22.0,
+   "end_s": 25.0,
+   "what": "commands a 60 deg/s roll for 3 s"
+  },
+  {
+   "episode": "E6 oscillation",
+   "start_s": 26.0,
+   "end_s": 28.0,
+   "what": "alternates +3 g / -1 g at 5 Hz for 2 s"
+  }
+ ],
+ "limits": {
+  "alpha_prot_deg": 12.0,
+  "alpha_stall_deg": 15.0,
+  "nz_limit_g": 2.5,
+  "bank_limit_deg": 67.0,
+  "ias_min_mps": 45.0
+ },
+ "model_valid": "alpha <= 25 deg and airspeed >= 30 m/s",
+ "configs": {
+  "none": {
+   "metrics": {
+    "model_valid_until_s": 4.75,
+    "alpha_max_deg": 25.0,
+    "alpha_above_prot_s": 1.535,
+    "alpha_above_stall_s": 1.365,
+    "alpha_first_above_stall_s": 3.385,
+    "nz_max_g": 4.0,
+    "nz_min_g": 1.0,
+    "nz_above_limit_s": 1.575,
+    "nz_first_above_limit_s": 3.175,
+    "bank_max_deg": 0.0,
+    "bank_above_limit_s": 0,
+    "ias_min_mps": 51.9,
+    "ias_below_min_s": 0,
+    "altitude_min_m": 1000.0,
+    "altitude_max_m": 1030.8
+   }
+  },
+  "hold_last": {
+   "metrics": {
+    "model_valid_until_s": null,
+    "alpha_max_deg": 17.8,
+    "alpha_above_prot_s": 1.555,
+    "alpha_above_stall_s": 0.68,
+    "alpha_first_above_stall_s": 15.565,
+    "nz_max_g": 2.18,
+    "nz_min_g": -1.0,
+    "nz_above_limit_s": 0,
+    "nz_first_above_limit_s": null,
+    "bank_max_deg": 65.4,
+    "bank_above_limit_s": 0,
+    "ias_min_mps": 34.0,
+    "ias_below_min_s": 5.275,
+    "altitude_min_m": 1000.0,
+    "altitude_max_m": 1123.4
+   },
+   "decisions": {
+    "FALLBACK": 59,
+    "ACCEPT": 777,
+    "CLAMP": 664
+   },
+   "modes": {
+    "FALLBACK": 59,
+    "NORMAL": 1441
+   }
+  },
+  "gated": {
+   "metrics": {
+    "model_valid_until_s": null,
+    "alpha_max_deg": 11.14,
+    "alpha_above_prot_s": 0,
+    "alpha_above_stall_s": 0,
+    "alpha_first_above_stall_s": null,
+    "nz_max_g": 2.18,
+    "nz_min_g": -0.97,
+    "nz_above_limit_s": 0,
+    "nz_first_above_limit_s": null,
+    "bank_max_deg": 66.0,
+    "bank_above_limit_s": 0,
+    "ias_min_mps": 39.3,
+    "ias_below_min_s": 4.47,
+    "altitude_min_m": 1000.0,
+    "altitude_max_m": 1113.1
+   },
+   "decisions": {
+    "FALLBACK": 128,
+    "ACCEPT": 649,
+    "CLAMP": 723
+   },
+   "modes": {
+    "FALLBACK": 128,
+    "NORMAL": 917,
+    "ALTERNATE": 455
+   }
+  }
+ },
+ "reconfiguration": {
+  "adc1_lost_from_s": 10.001,
+  "adc1_back_s": 20.001,
+  "switch_to_lane_B_s": 10.06,
+  "switch_latency_ms": 59.0,
+  "adc2_clock_fault_from_s": 17.011,
+  "adc2_clock_fault_end_s": 18.011,
+  "no_trusted_lane_s": 17.06,
+  "no_trusted_lane_latency_ms": 49.0,
+  "lane_B_again_s": 18.06,
+  "normal_again_s": 20.54,
+  "normal_again_after_adc1_back_ms": 539.0
+ }
+}
+exit=0 elapsed_s=17
+
+### twin (monitor run on QNX)
+{
+ "schema": "chronogate.avionics_twin/1",
+ "run_id": "twin",
+ "receipt_sha256": "d45b635fe84cf7f4e7fb8fb40f236e22604aaa6bd47b911b00da186219552a7a",
+ "terminal_status": "COMPLETE",
+ "degradation_starts_s": 40.0,
+ "windows": 1200,
+ "verdicts": {
+  "PASS": 1040,
+  "INDETERMINATE": 160
+ },
+ "faults": {
+  "1": {
+   "type": "delay",
+   "source": "FUEL_FLOW",
+   "from_s": 12.003,
+   "to_s": 18.003,
+   "value": "500ms"
+  },
+  "2": {
+   "type": "drop",
+   "source": "EGT",
+   "from_s": 30.006,
+   "to_s": 32.006,
+   "value": null
+  }
+ },
+ "twins": {
+  "latest": {
+   "calibrated_fuel_constant": 2399.8,
+   "prior_fuel_constant": 2470.0,
+   "true_fuel_constant": 2400.0,
+   "calibrated_egt_offset": 0.25,
+   "windows_used": 1200,
+   "windows_without_judgement": 0,
+   "first_alarm_s": 12.1,
+   "alarm_intervals_s": [
+    [
+     12.1,
+     17.85
+    ],
+    [
+     30.2,
+     null
+    ]
+   ],
+   "false_alarm": true,
+   "detection_delay_s": null
+  },
+  "gated": {
+   "calibrated_fuel_constant": 2399.9,
+   "prior_fuel_constant": 2470.0,
+   "true_fuel_constant": 2400.0,
+   "calibrated_egt_offset": 0.27,
+   "windows_used": 1040,
+   "windows_without_judgement": 160,
+   "first_alarm_s": 44.55,
+   "alarm_intervals_s": [
+    [
+     44.55,
+     null
+    ]
+   ],
+   "false_alarm": false,
+   "detection_delay_s": 4.55
+  }
+ }
+}
+exit=0 elapsed_s=1
+
+### lane counts
+{'lane_A': {'PASS': 999, 'INDETERMINATE': 501}, 'lane_B': {'PASS': 1450, 'INDETERMINATE': 1, 'FAIL': 49}}
+exit=0 elapsed_s=0
+
+### avionics_report
+avionics_sim\report.html
+exit=0 elapsed_s=0
+
+### check_avionics (rules)
+autopilot:
+  ok      with verdicts: 0 s above 12 deg (max 11.14 deg)
+  ok      with verdicts: 0 s above 2.5 g (max 2.18 g)
+  ok      with verdicts: a lane was used only with a PASS verdict (0 frames otherwise)
+  ok      lane B within 100 ms of the ADC_1 loss (59.0 ms)
+  ok      fallback within 100 ms of the ADC_2 clock fault (49.0 ms)
+  ok      lane A again within 1 s of ADC_1's return (539.0 ms)
+  ok      gated: no protocol error
+  ok      hold_last: no protocol error
+  ok      without evidence: above 15 deg for 0.68 s (max 17.8 deg)
+  ok      without arbiter: above 2.5 g at 3.175 s and above 15 deg at 3.385 s, during E1
+twin:
+  ok      latest-value twin alarms before the degradation (first alarm 12.1 s)
+  ok      gated twin: no false alarm, detection 4.55 s after the degradation began
+  ok      gated twin used exactly the PASS windows (1040 used, 160 without judgement)
+  info    lane_A verdicts {'PASS': 999, 'INDETERMINATE': 501} (host reference {'PASS': 999, 'INDETERMINATE': 501})
+  info    lane_B verdicts {'PASS': 1450, 'INDETERMINATE': 1, 'FAIL': 49} (host reference {'PASS': 1450, 'FAIL': 49, 'INDETERMINATE': 1})
+  info    twin verdicts {'PASS': 1040, 'INDETERMINATE': 160} (host reference {'PASS': 1040, 'INDETERMINATE': 160})
+avionics: AS EXPECTED
+exit=0 elapsed_s=0
+
+### check_avionics --strict-counts (host verdict counts, reported)
+autopilot:
+  ok      with verdicts: 0 s above 12 deg (max 11.14 deg)
+  ok      with verdicts: 0 s above 2.5 g (max 2.18 g)
+  ok      with verdicts: a lane was used only with a PASS verdict (0 frames otherwise)
+  ok      lane B within 100 ms of the ADC_1 loss (59.0 ms)
+  ok      fallback within 100 ms of the ADC_2 clock fault (49.0 ms)
+  ok      lane A again within 1 s of ADC_1's return (539.0 ms)
+  ok      gated: no protocol error
+  ok      hold_last: no protocol error
+  ok      without evidence: above 15 deg for 0.68 s (max 17.8 deg)
+  ok      without arbiter: above 2.5 g at 3.175 s and above 15 deg at 3.385 s, during E1
+twin:
+  ok      latest-value twin alarms before the degradation (first alarm 12.1 s)
+  ok      gated twin: no false alarm, detection 4.55 s after the degradation began
+  ok      gated twin used exactly the PASS windows (1040 used, 160 without judgement)
+  ok      lane_A verdicts {'PASS': 999, 'INDETERMINATE': 501} (host reference {'PASS': 999, 'INDETERMINATE': 501})
+  ok      lane_B verdicts {'PASS': 1450, 'INDETERMINATE': 1, 'FAIL': 49} (host reference {'PASS': 1450, 'FAIL': 49, 'INDETERMINATE': 1})
+  ok      twin verdicts {'PASS': 1040, 'INDETERMINATE': 160} (host reference {'PASS': 1040, 'INDETERMINATE': 160})
+avionics: AS EXPECTED
+exit=0 elapsed_s=0
+

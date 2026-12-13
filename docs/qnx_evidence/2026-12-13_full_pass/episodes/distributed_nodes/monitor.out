@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 29958164, chid 1), run distributed_nodes in /tmp/full/episodes/distributed_nodes, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=860 frames=860 rejected=0 anomalies=79 drain_max=5219281ns ticks=176 late_ticks=0
