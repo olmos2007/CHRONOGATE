@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "cg_arbiter.h"
+#include "cg_arbiter_wire.h"
 #include "cg_test.h"
 
 #define MS INT64_C(1000000)
@@ -349,9 +350,76 @@ static void test_fuzz_invariants(void)
     CHECK(exposure_ok);
 }
 
+/* the shared frame conversion used by the host process and the QNX resource manager */
+static void test_wire(void)
+{
+    cg_arb_wire_req_t req;
+    cg_arb_input_t in;
+    cg_arb_state_t s;
+    char line[CG_ARB_WIRE_LINE_MAX];
+    char text[256];
+    cg_arb_init(&s, &g_cfg);
+
+    strcpy(line, "100000000,7,95000000,1.08,-1.5,0.7,PASS,80000000,4.5,-10,62.25,FAIL,,nan,0,61");
+    CHECK(cg_arb_wire_parse_line(line, &req) == 0);
+    CHECK(req.version == CG_ARB_WIRE_VERSION && req.flags == 0u && req.cmd_seq == 7u);
+    cg_arb_wire_to_input(&req, &s, &in);
+    CHECK(in.t_ns == 100 * MS && in.cmd_t_ns == 95 * MS && in.cmd_valid == 1);
+    CHECK(in.cmd_nz_mg == 1080 && in.cmd_p_mdps == -1500 && in.cmd_thr_pm == 700);
+    CHECK(in.lane[0].verdict == CG_ARB_VERDICT_PASS && in.lane[0].verdict_t_ns == 80 * MS);
+    CHECK(in.lane[0].state_valid == 1 && in.lane[0].alpha_mdeg == 4500 && in.lane[0].bank_mdeg == -10000);
+    CHECK(in.lane[0].ias_cmps == 6225);
+    CHECK(in.lane[1].verdict == CG_ARB_VERDICT_FAIL && in.lane[1].state_valid == 0);
+    CHECK(in.lane[1].alpha_mdeg == 0 && in.lane[1].ias_cmps == 0);
+
+    /* a missing command value invalidates the whole command */
+    strcpy(line, "100000000,7,95000000,,-1.5,0.7,PASS,80000000,4.5,-10,62.25,PASS,80000000,4,0,61");
+    CHECK(cg_arb_wire_parse_line(line, &req) == 0);
+    cg_arb_wire_to_input(&req, &s, &in);
+    CHECK(in.cmd_valid == 0 && in.cmd_p_mdps == 0 && in.cmd_thr_pm == 0);
+
+    /* malformed lines and unknown versions: no trusted lane, and a frame time that does not advance */
+    const char *bad[] = {"", "1,2,3", "100000000,7,95000000,1,0,0.5,PASS,8,4,0,61,PASS,8,4,0,61,extra",
+                         "100000000,-7,95000000,1,0,0.5,PASS,8,4,0,61,PASS,8,4,0,61",
+                         "100000000,7,95000000,1,0,0.5,GOOD,8,4,0,61,PASS,8,4,0,61",
+                         "1e8,7,95000000,1,0,0.5,PASS,8,4,0,61,PASS,8,4,0,61",
+                         "100000000,7,95000000,1,0,0.5,PASS,8x,4,0,61,PASS,8,4,0,61"};
+    for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i) {
+        strcpy(line, bad[i]);
+        CHECK(cg_arb_wire_parse_line(line, &req) != 0);
+        CHECK((req.flags & CG_ARB_WIRE_PROTOCOL_ERROR) != 0u);
+        cg_arb_wire_to_input(&req, &s, &in);
+        CHECK(in.t_ns == 0 && in.lane[0].state_valid == 0 && in.lane[1].state_valid == 0 && in.cmd_valid == 0);
+    }
+    s.have_t = 1;
+    s.last_t_ns = 5 * MS;
+    strcpy(line, "100000000,7,95000000,1,0,0.5,PASS,80000000,4,0,61,PASS,80000000,4,0,61");
+    CHECK(cg_arb_wire_parse_line(line, &req) == 0);
+    req.version = 2u;
+    cg_arb_wire_to_input(&req, &s, &in);
+    CHECK(in.t_ns == 5 * MS && in.cmd_valid == 0 && in.lane[0].state_valid == 0);
+
+    /* the reply record and its text form */
+    cg_arb_output_t out;
+    cg_arb_wire_rep_t rep;
+    memset(&out, 0, sizeof(out));
+    out.decision = CG_ARB_CLAMP;
+    out.mode = CG_ARB_MODE_ALTERNATE;
+    out.lane = 1;
+    out.nz_mg = 1500;
+    out.p_mdps = -2000;
+    out.thr_pm = 600;
+    out.reasons = CG_ARB_R_BOX | CG_ARB_R_LANE_SWITCH;
+    cg_arb_wire_reply(&out, 42u, &rep);
+    CHECK(rep.version == CG_ARB_WIRE_VERSION && rep.frame == 42u && rep.reasons == out.reasons);
+    CHECK(cg_arb_wire_format_reply(&rep, text, sizeof(text)) > 0);
+    CHECK(strncmp(text, "42,CLAMP,ALTERNATE,1,1500,-2000,600,0x10001,", 44) == 0);
+}
+
 int main(void)
 {
     cg_arb_config_defaults(&g_cfg);
+    RUN(test_wire);
     RUN(test_config);
     RUN(test_engage_accept_and_box);
     RUN(test_alpha_speed_bank);

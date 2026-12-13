@@ -93,6 +93,8 @@ core/          portable C11 core (no QNX API): sequence, clock, alignment, core,
 simulator/     deterministic scenario generator with fault injection
 replay/        scenario CSV reader/writer, batching shared by cg_replay and the host tool
 qnx/           cg_monitor, cg_replay and the qcc Makefile (not yet built with a real SDP)
+arbiter/       command arbiter for an untrusted controller (library + cg_arbiter_host); QNX resource
+               manager in qnx/cg_arbiter/ (docs/avionics.md)
 host/          cg_host_sim: the same dispatch + core in virtual time (host development only)
 tools/         cg_runcheck (C: seal / --verify a run), analyze_run.py (strict analysis),
                plot_metrics.py (SVG charts of a verified run), bench_summary.py
@@ -301,6 +303,14 @@ confirmed false positive). Percentiles are samples, not worst-case bounds.
 * latency percentiles;
 * queue depth;
 * log drain.
+
+## Avionics demonstrations
+
+`BUILD=build/dev sh scripts/avionics.sh runs/avionics` flies a synthetic aircraft whose scripted "AI"
+autopilot is supervised by a formally checked command arbiter that trusts only CHRONOGATE PASS verdicts,
+reconfigures from lane A to lane B on sensor loss, and runs an engine twin that detects degradation only on
+proven windows. Synthetic models, no certification or flight-safety claim; the QNX resource manager is
+TARGET-PENDING. See `docs/avionics.md` and `docs/CLAIMS.md` (A1–A6).
 
 ## Not done yet
 

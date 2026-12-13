@@ -2,6 +2,9 @@
 """Command arbiter: the C process against an independent reference, and SMT proofs of its rules.
 
     test_arbiter_formal.py diff CG_ARBITER_HOST CONFIG [SEQUENCES]
+    test_arbiter_formal.py stream CG_ARBITER_HOST CONFIG [SEQUENCES]
+    test_arbiter_formal.py frames CONFIG OUT_DIR [SEQUENCES]
+    test_arbiter_formal.py check EXPECTED.csv ACTUAL.csv
     test_arbiter_formal.py smt CONFIG
 
 diff  Drives cg_arbiter_host (the real process, through its line protocol) and tools/arbiter_model.py
@@ -9,6 +12,11 @@ diff  Drives cg_arbiter_host (the real process, through its line protocol) and t
       near every threshold, NaN / infinite / empty / out-of-range fields, clock steps backwards,
       replayed and wrapping sequence numbers, stale and future stamps, malformed lines. Every output
       field of every frame must be equal.
+stream  One long frame file (one arbiter state from start to end, a line longer than the protocol
+      limit included) run through the process in batch mode; its answers must equal the reference's.
+frames  Writes that frame file and the reference's answers (frames.csv, expected.csv) for a target run:
+      qnx/cg_arbiter/target_check.sh feeds frames.csv to the QNX resource manager and to the host
+      process on the target; `check` compares any answer file with expected.csv (first 8 fields).
 smt   With z3, proves for the shipped envelope and four variants, for every state satisfying the
       invariant and every input in the C types' ranges: the invariant is inductive and holds at start;
       the output stays in the mode's box; no trusted lane means FALLBACK; the lane used is trusted; the
@@ -177,6 +185,73 @@ def run_diff(binary, config, sequences):
     ok = mismatches == 0 and protocol_errors > 0 and all(counts.values()) and not missing
     print("arbiter_diff: " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
+
+
+# ---------------------------------------------------------------- frame files (host batch run, target run)
+
+def stream_lines(c, sequences, seed=20261214):
+    """One continuous frame stream: the sequences of the differential test without restarts."""
+    rng = random.Random(seed)
+    t, seq = rng.randrange(0, 10 ** 12), rng.randrange(0, 2 ** 32)
+    lines = []
+    for n in range(sequences):
+        q = (0.0, 0.005, 0.02, 0.08, 0.3)[n % 5]
+        intent = {}
+        for _ in range(300):
+            line, t, seq = random_request(rng, c, t, seq, q, intent)
+            lines.append(line)
+        if n == sequences // 2:
+            lines.append("1," * 600 + "1")              # longer than the protocol limit
+    return lines
+
+
+def expected_answers(c, lines):
+    state = M.init_state(c)
+    answers = []
+    for n, line in enumerate(lines, start=1):
+        inp = model_parse(line.split(",")) if len(line) <= 1024 else None
+        if inp is None:
+            inp = protocol_error_input(state)
+        out, state, _ = M.step(M.Concrete, c, state, inp)
+        answers.append(f"{n},{M.DECISION_NAMES[out['decision']]},{M.MODE_NAMES[out['mode']]},{out['lane']},"
+                       f"{out['nz']},{out['p']},{out['thr']},0x{M.reasons_int(out['reasons']):05x}")
+    return answers
+
+
+def check_answers(expected, actual_text):
+    actual = [",".join(x.split(",")[:8]) for x in actual_text.splitlines() if x.strip()]
+    bad = [i for i, (a, b) in enumerate(zip(expected, actual)) if a != b]
+    for i in bad[:5]:
+        print(f"MISMATCH frame {i + 1}:\n  expected {expected[i]}\n  actual   {actual[i]}")
+    if len(actual) != len(expected):
+        print(f"MISMATCH: {len(actual)} answers for {len(expected)} frames")
+    print(f"check: {len(expected)} frames, {len(bad)} mismatches")
+    return 0 if not bad and len(actual) == len(expected) else 1
+
+
+def run_stream(binary, config, sequences):
+    import subprocess
+    c = M.load_config(config)
+    lines = stream_lines(c, sequences)
+    proc = subprocess.run([binary, "-c", config], input="\n".join(lines) + "\n", capture_output=True, text=True)
+    if proc.returncode not in (0, 1):
+        print(f"arbiter process exit {proc.returncode}: {proc.stderr}")
+        return 1
+    rc = check_answers(expected_answers(c, lines), proc.stdout)
+    print("arbiter_stream: " + ("PASS" if rc == 0 else "FAIL"))
+    return rc
+
+
+def write_frames(config, out_dir, sequences):
+    c = M.load_config(config)
+    lines = stream_lines(c, sequences)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "frames.csv"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+    with open(os.path.join(out_dir, "expected.csv"), "w") as f:
+        f.write("\n".join(expected_answers(c, lines)) + "\n")
+    print(f"frames: {len(lines)} frames written to {out_dir}/frames.csv with the reference answers in expected.csv")
+    return 0
 
 
 # ---------------------------------------------------------------- SMT proofs
@@ -382,6 +457,15 @@ def run_smt(config):
 def main():
     if len(sys.argv) >= 4 and sys.argv[1] == "diff":
         return run_diff(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 200)
+    if len(sys.argv) >= 4 and sys.argv[1] == "stream":
+        return run_stream(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 100)
+    if len(sys.argv) >= 4 and sys.argv[1] == "frames":
+        return write_frames(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 100)
+    if len(sys.argv) == 4 and sys.argv[1] == "check":
+        with open(sys.argv[2]) as f:
+            expected = [x for x in f.read().splitlines() if x.strip()]
+        with open(sys.argv[3]) as f:
+            return check_answers(expected, f.read())
     if len(sys.argv) == 3 and sys.argv[1] == "smt":
         return run_smt(sys.argv[2])
     print(__doc__)
