@@ -285,6 +285,11 @@ if(Python3_Interpreter_FOUND)
                    $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/mcap_import
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(mcap_import PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77 ENVIRONMENT "${CG_SAN_ENV}")
+
+  add_test(NAME corpus
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_corpus.py
+                   $<TARGET_FILE:cg_host_sim> ${CMAKE_BINARY_DIR}/corpus_work)
+  set_tests_properties(corpus PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
   # Stage G: research experiments, smoke run only (full numbers in research/results/g_results.json)
   add_test(NAME research_g
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_research_g.py
