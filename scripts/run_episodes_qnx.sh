@@ -8,7 +8,7 @@
 # native message passing, supervised, sealed by cg_runcheck). Results: $RUNS/<episode>/ with
 # run_status.txt, plus $RUNS/episodes_target.txt (uname, binaries' sha256, exit codes).
 # Then, on the host, after copying $RUNS back:
-#   for e in normal clock_offset lost_candidate distributed_nodes; do
+#   for e in normal clock_offset lost_candidate distributed_nodes vibration; do
 #     python3 tools/run_receipt.py RUNS/$e --mode qnx --write RUNS/$e.receipt.json
 #     python3 tools/check_episode.py RUNS/$e --mode qnx --episode $e
 #     python3 tools/run_report.py RUNS/$e --mode qnx -o RUNS/$e.report.html --receipt RUNS/$e.receipt.json
@@ -27,7 +27,7 @@ INFO=$RUNS/episodes_target.txt
     done
 } >"$INFO"
 rc=0
-USECASES="distributed_nodes"
+USECASES="distributed_nodes vibration"
 for e in normal clock_offset lost_candidate $USECASES; do
     conf=config/episodes/$e.conf
     [ -f "$conf" ] || conf=config/usecases/$e.conf

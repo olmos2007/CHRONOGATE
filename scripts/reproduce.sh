@@ -24,7 +24,7 @@ WHAT=${1:-clock_offset}
 OUT=${2:-$ROOT/runs/repro}
 BUILD=${BUILD:-$ROOT/build-repro}
 PY=${PYTHON:-python3}
-USECASES="distributed_nodes"
+USECASES="distributed_nodes vibration"
 
 if [ "$WHAT" = all ] || [ "$WHAT" = usecases ]; then
     rc=0

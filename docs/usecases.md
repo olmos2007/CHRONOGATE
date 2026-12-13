@@ -41,3 +41,38 @@ Events: one SOURCE_SILENT and one SOURCE_RECOVERED for node C, one SOURCE_RESTAR
 - Trust comes back on its own once the node's new generation arrives, with no restart of the monitor.
 
 **QNX and Qnet, stated plainly.** QNX native message passing is network-transparent through Qnet, so a producer on another node can in principle send to the monitor with the same `MsgSend` calls. Today `cg_monitor` attaches its name locally (`name_attach(NULL, name, 0)`). A producer on another node would need the name attached globally (`NAME_FLAG_ATTACH_GLOBAL` with the global name service `gns`), or the monitor reached by its `/net/<node>` path. Neither is implemented or tested. The scenario models the nodes' clocks, departure and return; it does not run over Qnet.
+
+## 2. High-rate vibration stream (predictive maintenance)
+
+**Situation.** A turbine, a compressor or a machine tool is monitored for bearing defects from high-rate vibration and acoustics, autonomously, without a cloud. The defect analysis (order tracking against the shaft angle) is only as good as the stream it gets. CHRONOGATE does not analyse bearings. It proves the stream is complete and in time, names every window it cannot vouch for and why, and keeps its memory bounded so it cannot disturb anything else on the node.
+
+**Scenario** (`config/usecases/vibration.conf`, 1 s).
+- A keyphasor gives one pulse per revolution (3000 rpm, 50 Hz) and is the reference.
+- Each pulse needs the accelerometer sample at that instant (25.6 kHz, own ADC sample clock, within 20 µs) and the acoustic sample (12.8 kHz, within 40 µs). max_skew is 50 µs.
+- Every sample is a frame with its own sequence number: 38,450 frames scheduled in 1 s.
+- Policy `strict_backpressure`. The monitor refuses to start if a member's retention envelope exceeds its 256-slot buffer. Here: accelerometer 131 slots, acoustic 67 (`capacity_envelope: VERIFIED`).
+- Injected: a burst of 640 accelerometer samples (25 ms, 398.4–423.4 ms) is lost. 128 acoustic samples (10 ms, 700–709.9 ms) arrive 25 ms late.
+
+**Expected and host result** (50 windows): 47 PASS, 0 FAIL, 3 INDETERMINATE.
+
+| Window | Pulse | Verdict | Why (window card and events) |
+|---|---|---|---|
+| 1:21 | 400 ms | INDETERMINATE | missing ACCEL_BEARING: no sample came, the window closed on its timeout |
+| 1:22 | 420 ms | INDETERMINATE | missing ACCEL_BEARING: samples came, none within 20 µs of the pulse |
+| 1:36 | 700 ms | INDETERMINATE | missing ACOUSTIC: the late samples were refused (128 AGE_EXCEEDED, 128 STALE_SEQUENCE) |
+| the other 47 | | PASS | skew bounded by its uncertainty, e.g. [L, U] = [0, 3 µs] against 50 µs |
+
+The losses are counted exactly: GAP_CONFIRMED is 640 for the accelerometer and 128 for the acoustic sensor. 37,810 frames reached the monitor and were processed (38,450 − 640); the 128 late ones among them were refused. There were no BUSY replies, no evictions and no overflow.
+
+The monitor keeps a sample only while a window could still need it. Samples between pulses retire after 5 ms and are recorded in the loss ledger as RETENTION: 28,275 of them in this run. None lay within tolerance of a window, so no window carries the LOSS flag.
+
+**Throughput on the host.** The whole run takes 0.153 s (median of 7 runs), about 247,000 frames per second, with logs written and a peak RSS of 14.7 MB. That is about 6.4 times the 38,450 samples per second of the scenario. The machine was a cloud VM (Intel Xeon 2.1 GHz, 4 CPUs, one used), Release build. The run is in virtual time, and this says nothing about a QNX target. The per-frame cost on the host is measured in `docs/overhead_host.md`.
+
+**What it shows.**
+- Lost and late samples are located to the window and the sensor, with their exact count.
+- Every other window is proven within 50 µs.
+- The memory bound is checked before the run starts, not hoped for.
+
+The flow back-pressures (BUSY) instead of dropping silently. The emergency-stop loop stays outside CHRONOGATE; nothing here can block it.
+
+**Limit.** The exact reader of the validator handles up to 250,000 CSV rows per run, so this host scenario lasts 1 s. Longer runs go through the streaming verifier (`tools/stream_verify.py`).

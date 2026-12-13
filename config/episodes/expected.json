@@ -89,6 +89,37 @@
     "FAIL": 0,
     "INDETERMINATE": 41
    }
+  },
+  "vibration": {
+   "config": "config/usecases/vibration.conf",
+   "use_case": "Keyphasor 50 Hz with a 25.6 kHz accelerometer and a 12.8 kHz acoustic sensor; a 25 ms accelerometer burst lost, 10 ms of acoustic samples 25 ms late.",
+   "windows": {
+    "1:20": "PASS",
+    "1:21": "INDETERMINATE",
+    "1:22": "INDETERMINATE",
+    "1:23": "PASS",
+    "1:35": "PASS",
+    "1:36": "INDETERMINATE",
+    "1:37": "PASS",
+    "1:50": "PASS"
+   },
+   "events": {
+    "ACCEPT": 37810,
+    "GAP_CONFIRMED": 2,
+    "STALE_SEQUENCE": 128,
+    "AGE_EXCEEDED": 128,
+    "BACKPRESSURE": 0,
+    "QUEUE_OVERFLOW": 0
+   },
+   "host_counts": {
+    "PASS": 47,
+    "FAIL": 0,
+    "INDETERMINATE": 3
+   },
+   "require": {
+    "FAIL": 0,
+    "INDETERMINATE": 3
+   }
   }
  }
 }

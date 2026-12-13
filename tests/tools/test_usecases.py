@@ -7,6 +7,7 @@ For every use case in config/episodes/expected.json: AS EXPECTED (selected windo
 verdict counts); the published receipt verifies; the HTML report loads nothing external; JUnit
 failures / skipped equal the FAIL / INDETERMINATE counts; and the window cards give the reason the
 use case is about."""
+import csv
 import json
 import os
 import re
@@ -25,6 +26,18 @@ CARDS = {
     "distributed_nodes": [("1:61", "missing NODE_C_ARM"),
                           ("1:97", "restarted (new generation)"),
                           ("1:102", "NODE_C_ARM #2      gen 2")],
+    "vibration": [("1:21", "missing ACCEL_BEARING (WINDOW_TIMEOUT)"),
+                  ("1:22", "missing ACCEL_BEARING (NO_MATCH_IN_WINDOW)"),
+                  ("1:36", "missing ACOUSTIC (NO_MATCH_IN_WINDOW)"),
+                  ("1:23", "within the limit whatever the true capture times are")],
+}
+# use case -> {(event type, source id): value} that must appear (exact loss sizes)
+VALUES = {
+    "vibration": {("GAP_CONFIRMED", "2"): "640", ("GAP_CONFIRMED", "3"): "128"},
+}
+# use case -> server summary fields that must hold
+SUMMARY = {
+    "vibration": {"capacity_envelope": "VERIFIED", "samples_lost_OVERFLOW": 0, "samples_lost_EVICTED": 0},
 }
 
 
@@ -65,6 +78,16 @@ for uc in cases:
     suite = ET.parse(os.path.join(d, "junit.xml")).getroot()
     expect((int(suite.get("failures")), int(suite.get("skipped"))) == (hc["FAIL"], hc["INDETERMINATE"]),
            f"{uc}: JUnit failures {suite.get('failures')}, skipped {suite.get('skipped')}")
+    if uc in VALUES:
+
+        with open(os.path.join(d, "run", "events.csv"), newline="") as f:
+            have = {(e["event_type"], e["source_id"]): e["value"] for e in csv.DictReader(f)
+                    if (e["event_type"], e["source_id"]) in VALUES[uc]}
+        expect(have == VALUES[uc], f"{uc}: exact loss sizes {VALUES[uc]}", have)
+    if uc in SUMMARY:
+        ss = json.load(open(os.path.join(d, "run", "server_summary.json")))
+        got = {k: ss.get(k) for k in SUMMARY[uc]}
+        expect(got == SUMMARY[uc], f"{uc}: server summary {SUMMARY[uc]}", got)
     for win, text in CARDS.get(uc, []):
         c = subprocess.run([PY, os.path.join(ROOT, "tools", "window_card.py"), os.path.join(d, "run"), "--mode", "host",
                             "--window", win], capture_output=True, text=True)
