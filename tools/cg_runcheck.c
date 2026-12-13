@@ -806,6 +806,14 @@ int main(int argc, char **argv)
             (void)check_csv(dir, &files[1], "send_offset_ns,source_id,boot_id,sequence,capture_offset_ns,uncertainty_ns,fault,fault_id",
                             8, NULL, NULL, host, "uuuuiutu");
         }
+        /* S32-01: the retention envelope reported by the server follows from the sealed configuration */
+        if (cfg_ok) {
+            cg_envelope_t env;
+            const char *e = get_str(&srv, "capacity_envelope");
+            cg_config_envelope(&cfg, &env);
+            if (e == NULL || strcmp(e, cg_envelope_status_name(env.status)) != 0)
+                fail("server: capacity_envelope differs from the config.conf snapshot", NULL, NULL);
+        }
         /* P0-10: both processes ran the configuration of the snapshot (canonical digest) */
         if (files[0].present) {
             const char *d1 = get_str(&srv, "config_digest");

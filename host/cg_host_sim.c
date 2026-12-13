@@ -179,9 +179,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "config: %s\n", err);
         return 1;
     }
-    for (uint32_t i = 0; i < cfg.source_count; ++i) {
-        if (!cfg.sources[i].rate_declared) fprintf(stderr, "CHRONOGATE: source %u rate_hz not declared; capacity envelope is unverified\n", cfg.sources[i].id);
-    }
+    g_ss.capacity_envelope = cg_envelope_status_name(cg_config_report_envelope(&cfg, "CHRONOGATE", stderr));
     if (cg_sha256_file(config_path, g_ss.config_sha256, NULL) != 0) {
         fprintf(stderr, "cannot hash %s\n", config_path);
         return 1;

@@ -91,6 +91,7 @@ Runs with schema /2 (V3.2) have the first 18 columns only; see "Legacy runs" bel
 Other fields:
 
 * **Identity and stop:** `stop_reason`, `config_sha256` (file bytes), `config_digest` (canonical, P0-10), `config_mismatches`, `duplicate_requests`, `sessions`.
+* **Retention envelope (V3.3, S32-01):** `capacity_envelope` = `VERIFIED` (every group member's `ceil(rate_hz × (retention + tolerance)) + 2` fits its 256 slots), `UNDECLARED` (some member has no `rate_hz`) or `EXCEEDED`. Both validators recompute it from the sealed `config.conf`. `strict_backpressure` refuses to start unless it is `VERIFIED` (`RETENTION_ENVELOPE`); the other policies print a warning before the start and record their losses in the ledger. It is a declared design envelope, not a measured rate.
 * **Traffic and events:** `batches`, `busy_batches`, `frames_received/accepted/rejected`, `events_total`, `anomalies_total`.
 * **Log:** `log_events_written`, `log_batches_written`, `log_windows_written`, `log_*_dropped`, `io_errno`, `log_close_ok`, `fsync`.
 * **Windows:**

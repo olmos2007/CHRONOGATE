@@ -159,6 +159,7 @@ int cg_server_summary_write(const cg_server_summary_t *s, const char *path, int 
     cg_json_str(&j, "status", status);
     cg_json_str_array(&j, "reasons", r.items, r.n);
     cg_json_str(&j, "stop_reason", s->stop_reason);
+    cg_json_str(&j, "capacity_envelope", s->capacity_envelope != NULL ? s->capacity_envelope : "UNDECLARED");
     cg_json_str(&j, "config_sha256", s->config_sha256);
     cg_json_str(&j, "config_digest", s->config_digest);
     cg_json_u64(&j, "config_mismatches", s->config_mismatches);

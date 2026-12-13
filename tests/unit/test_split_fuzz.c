@@ -53,8 +53,8 @@ static void wsink(void *c, const cg_window_record_t *w) {
 }
 static const char *cfgtxt =
  "[monitor]\nconfig_schema = 1\ntick = 50ms\noverflow_policy = %s\n[domain 1]\nkind = monotonic\n"
- "[source 1]\nname = IMU\ndomain = 1\nreorder_window = 64\nmax_lateness = 15ms\nretention = 1s\nsilence_timeout = 0\n"
- "[source 2]\nname = RADAR\ndomain = 1\nreorder_window = 64\nmax_lateness = 20ms\nretention = 2s\nsilence_timeout = 0\n"
+ "[source 1]\nname = IMU\ndomain = 1\nreorder_window = 64\nmax_lateness = 15ms\nrate_hz = 200\nretention = 1s\nsilence_timeout = 0\n"
+ "[source 2]\nname = RADAR\ndomain = 1\nreorder_window = 64\nmax_lateness = 20ms\nrate_hz = 100\nretention = 2s\nsilence_timeout = 0\n"
  "[source 3]\nname = GPS\ndomain = 1\nreorder_window = 64\nmax_lateness = %s\nsilence_timeout = 0\n"
  "[group 1]\nreference = 3\nmembers = 1@5ms, 2@30ms\nmax_skew = %s\ntimeout = 300ms\n";
 static int run(const cg_config_t *cfg, int split, unsigned n, unsigned nb) {

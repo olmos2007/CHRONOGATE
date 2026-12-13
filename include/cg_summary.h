@@ -44,6 +44,7 @@ typedef struct {
     const char *run_id;
     const char *mode;           /* "qnx" or "host" */
     const char *stop_reason;    /* shutdown | signal | end_of_run | io_error | receive_error | ... */
+    const char *capacity_envelope; /* VERIFIED | UNDECLARED | EXCEEDED (cg_config_envelope, S32-01) */
     char config_sha256[CG_SHA256_HEX];   /* bytes of the file given with -c */
     char config_digest[CG_SHA256_HEX];   /* canonical digest of the effective config (P0-10) */
     uint64_t config_mismatches;          /* HELLOs refused for a different config digest */

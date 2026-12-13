@@ -29,8 +29,8 @@ static void wsink(void *ctx, const cg_window_record_t *w)
 
 static const char *const k_cfg =
     "[monitor]\nconfig_schema = 1\ntick = 50ms\noverflow_policy = %s\n[domain 1]\nkind = monotonic\n"
-    "[source 1]\nname = IMU\ndomain = 1\nreorder_window = 64\nmax_lateness = 15ms\nretention = %s\nsilence_timeout = 0\n"
-    "[source 2]\nname = RADAR\ndomain = 1\nreorder_window = 64\nmax_lateness = 20ms\nsilence_timeout = 0\n"
+    "[source 1]\nname = IMU\ndomain = 1\nreorder_window = 64\nmax_lateness = 15ms\nrate_hz = 40\nretention = %s\nsilence_timeout = 0\n"
+    "[source 2]\nname = RADAR\ndomain = 1\nreorder_window = 64\nmax_lateness = 20ms\nrate_hz = 50\nsilence_timeout = 0\n"
     "[source 3]\nname = GPS\ndomain = 1\nreorder_window = 64\nmax_lateness = %s\nsilence_timeout = 0\n"
     "[group 1]\nreference = 3\nmembers = 1@5ms, 2@30ms\nmax_skew = %s\ntimeout = 300ms\n";
 

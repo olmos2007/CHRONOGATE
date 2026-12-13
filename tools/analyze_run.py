@@ -32,6 +32,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -107,7 +108,8 @@ U64_RE = re.compile(r"(?:0|[1-9][0-9]*)\Z")
 I64_RE = re.compile(r"(?:0|-?[1-9][0-9]*)\Z")
 U64_MAX = 2**64 - 1
 # J2: identity fields that must be JSON strings, counters that must be canonical JSON integers
-SERVER_IDENTITY = ("schema", "run_id", "mode", "status", "config_sha256", "config_digest")
+SERVER_IDENTITY = ("schema", "run_id", "mode", "status", "config_sha256", "config_digest", "capacity_envelope")
+BUFFER_SLOTS, ENVELOPE_RESERVE = 256, 2     # CG_SOURCE_BUFFER_CAPACITY, CG_ENVELOPE_RESERVE
 CLIENT_IDENTITY = ("schema", "run_id", "mode", "status", "config_sha256", "config_digest", "scenario_sha256")
 SERVER_COUNTERS = ("sessions", "batches", "busy_batches", "frames_received", "frames_accepted", "frames_rejected",
                    "events_total", "anomalies_total", "log_events_written", "log_batches_written", "log_events_dropped",
@@ -348,6 +350,26 @@ def parse_duration(text):
     return v
 
 
+def capacity_envelope(sources, groups):
+    """S32-01, independent of cg_config_envelope(): need = ceil(rate_hz x (retention + tolerance)) + 2
+    slots per group member; EXCEEDED beats UNDECLARED beats VERIFIED (docs/validation_contract.md)."""
+    status = "VERIFIED"
+    for g in groups.values():
+        for member in g["members"].split(","):
+            sid, _, tol = member.strip().partition("@")
+            src = sources.get(int(sid), {})
+            rate = float(src["rate_hz"].strip()) if "rate_hz" in src else 0.0
+            if not rate > 0.0:
+                status = "UNDECLARED" if status == "VERIFIED" else status
+                continue
+            horizon = float(parse_duration(src.get("retention", "2s").strip())) + float(parse_duration(tol.strip() or "0"))
+            n = rate * horizon / 1e9
+            need = (math.ceil(n) if n < 1e15 else 2**64) + ENVELOPE_RESERVE
+            if need > BUFFER_SLOTS:
+                status = "EXCEEDED"
+    return status
+
+
 def parse_group(num, body):
     """S32-06: a group without reference or members is a configuration error, never a KeyError later.
     The parsed contract is kept under '_reference', '_members' and '_max_skew_ns' next to the raw keys."""
@@ -439,6 +461,8 @@ def validate(run_dir, mode, allow_incomplete):
         raise StrictError("; ".join(problems[:4]))
     row_budget = [MAX_TOTAL_ROWS]
     config = load_config(data.get("config.conf") or b"")
+    if not legacy and server.get("capacity_envelope") != capacity_envelope(config[0], config[3]):
+        raise StrictError("server: capacity_envelope differs from the config.conf snapshot")
     events = read_csv("events.csv", data.get("events.csv"), EVENTS_HEADER, EVENTS_TYPES, row_budget=row_budget)
     windows = read_csv("windows.csv", data.get("windows.csv"), WINDOWS_HEADER_V2 if legacy else WINDOWS_HEADER,
                        WINDOWS_TYPES_V2 if legacy else WINDOWS_TYPES, row_budget=row_budget)

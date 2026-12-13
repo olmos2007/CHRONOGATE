@@ -13,7 +13,7 @@ A JSON literal in a summary or manifest is `true`, `false`, `null`, a string, an
 
 ## J2. Required fields and their JSON types
 
-Identity fields must be JSON strings when present: `schema`, `run_id`, `mode`, `status`, `config_sha256`, `config_digest` (both summaries) and `scenario_sha256` (client).
+Identity fields must be JSON strings when present: `schema`, `run_id`, `mode`, `status`, `config_sha256`, `config_digest` (both summaries), `capacity_envelope` (server) and `scenario_sha256` (client).
 
 Required counters must be present and be JSON integers (a string `"1"`, `null` or `true` is invalid):
 
@@ -68,6 +68,10 @@ A window row is checked against the group of the sealed `config.conf` (the same 
 * the window's outcome event in `events.csv` carries `value` = `skew_ns`, or `members − matched` for `INCOMPLETE` (no value check for `ABORTED`).
 
 A row whose status is consistent with its own bounds but not with the configuration (for example `OK` with a 400 ms skew under `max_skew = 20ms`) is rejected by both validators.
+
+## S32-01. Retention envelope
+
+`server_summary.capacity_envelope` (schema /3) must equal the status computed from the sealed `config.conf`: for every group member, `need = ceil(rate_hz × (retention + tolerance) / 1 s) + 2` (retention default 2 s); `EXCEEDED` if any need exceeds 256, else `UNDECLARED` if any member has no positive `rate_hz`, else `VERIFIED`.
 
 ## S32-06. Configuration errors are validation errors
 

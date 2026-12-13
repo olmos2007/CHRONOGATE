@@ -152,6 +152,40 @@ static void test_digest_extremes(void)
     CHECK(cfg.sources[0].rate_declared == 1);
 }
 
+/* S32-01: need = ceil(rate x (retention + tolerance)) + 2 against 256 slots; strict refuses EXCEEDED
+ * and UNDECLARED, the other policies accept and report. retention 995 ms + tolerance 5 ms = 1 s. */
+static void test_retention_envelope(void)
+{
+    static const char *const fmt =
+        "[monitor]\noverflow_policy = %s\n[domain 1]\nkind = monotonic\n"
+        "[source 1]\ndomain = 1\n%sretention = 995ms\nmax_lateness = 0\n"
+        "[source 2]\ndomain = 1\nrate_hz = 10\n"
+        "[source 3]\ndomain = 1\n"
+        "[group 1]\nreference = 3\nmembers = 1@5ms, 2@5ms\ntimeout = 300ms\n";
+    static const struct { const char *rate; cg_envelope_status_t status; uint64_t need; } cases[] = {
+        { "rate_hz = 254\n", CG_ENVELOPE_VERIFIED, 256 },     /* exactly the buffer */
+        { "rate_hz = 254.5\n", CG_ENVELOPE_EXCEEDED, 257 },   /* ceil, not round */
+        { "rate_hz = 255\n", CG_ENVELOPE_EXCEEDED, 257 },
+        { "", CG_ENVELOPE_UNDECLARED, 0 },
+    };
+    cg_config_t cfg;
+    cg_envelope_t env;
+    char text[1024], err[256];
+    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        (void)snprintf(text, sizeof(text), fmt, "backpressure", cases[i].rate);
+        CHECK(parse(text, &cfg, err) == 0);
+        cg_config_envelope(&cfg, &env);
+        CHECK_EQ_U64(env.count, 2);
+        CHECK_EQ_U64(env.members[0].status, cases[i].status);
+        CHECK_EQ_U64(env.members[0].need, cases[i].need);
+        CHECK_EQ_U64(env.members[1].status, CG_ENVELOPE_VERIFIED);
+        CHECK_EQ_U64(env.status, cases[i].status);
+        (void)snprintf(text, sizeof(text), fmt, "strict_backpressure", cases[i].rate);
+        CHECK_EQ_U64(parse(text, &cfg, err) == 0, cases[i].status == CG_ENVELOPE_VERIFIED);
+        if (cases[i].status != CG_ENVELOPE_VERIFIED) CHECK(strstr(err, "RETENTION_ENVELOPE") != NULL);
+    }
+}
+
 int main(void)
 {
     RUN(test_durations);
@@ -159,5 +193,6 @@ int main(void)
     RUN(test_errors_are_specific);
     RUN(test_strict_rules);
     RUN(test_digest_extremes);
+    RUN(test_retention_envelope);
     TEST_MAIN_END("test_config");
 }
