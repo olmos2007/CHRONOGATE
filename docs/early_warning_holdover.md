@@ -35,20 +35,22 @@ Test `early_warning` (calibration on a 30 s normal run):
 ## Holdover: `tools/holdover_forecast.py`
 
 ### Guaranteed interval
-1. The last 60 s of samples before the reference is lost go through F1 (`core/cg_calib.c`). F1 returns the interval of the true time of the last raw stamp. The interval holds if the declared latency bounds hold and the clock is linear within that window.
+1. The last 30 s of samples before the reference is lost go through F1 (`core/cg_calib.c`). F1 returns the interval of the true time of the last raw stamp. The interval holds if the declared latency bounds hold and the clock is linear within that window.
+
+   The window was 60 s first. Research program 2 (`research/programs/p2_holdover_metrics.py`, 200 synthetic traces) found that with 60 s the thermal curvature inside the window put the truth outside the interval at holdover 0 on 4 traces, by 6.6 to 46.6 µs. With 30 s: 0 of 1000 traces. The four traces are now in the test.
 2. During holdover, each later stamp is bounded by the declared drift alone. The interval grows by ±drift × elapsed time.
 
-On these traces F1 is not applied to the whole history. A crystal whose rate follows temperature breaks the linear model over minutes, and F1 then says INVALID instead of giving a wrong interval: this happened on all 30 synthetic traces.
+On these traces F1 is not applied to the whole history. A crystal whose rate follows temperature breaks the linear model over minutes, and F1 then says INVALID instead of giving a wrong interval: this happened on all 34 synthetic traces of the test.
 
 ### Experimental forecast
 A one-pole RC temperature proxy from the measured load drives a quadratic model of the clock's rate error. The model predicts how the error changes; its level is anchored at the middle of F1's interval at the last sample.
 
 The forecast is a point estimate with no bound. It never narrows the interval. If it ever falls outside, the tool reports `FORECAST_OUTSIDE_GUARANTEE`.
 
-### Test `holdover` (30 SYNTHETIC traces, physics of `research/g3_thermal.py`)
-- The truth is inside the guaranteed interval at all 9030 holdover points.
+### Test `holdover` (34 SYNTHETIC traces, physics of `research/g3_thermal.py`)
+- The truth is inside the guaranteed interval at all 10234 holdover points.
 - The forecast never leaves the guaranteed interval.
-- Median of the maximum error over 300 s of holdover: forecast 274 µs, linear extrapolation 1000 µs.
+- Median of the maximum error over 300 s of holdover: forecast 322 µs, linear extrapolation over the last 60 s 1000 µs.
 - At 300 s the guaranteed half-width is ±30 ms, because it rests on the declared 100 ppm drift bound.
 
 Turning the forecast into a bound needs real crystals, temperature cycles and an independent reference: research program 2 in `docs/research_programs.md`.

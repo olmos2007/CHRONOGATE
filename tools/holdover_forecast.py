@@ -2,7 +2,7 @@
 """Holdover: guaranteed interval (F1) and an experimental RC thermal forecast beside it (stage G3).
 
     holdover_forecast.py TRACE.csv --driver CALIB_DRIVER [--nominal-ns 1000] [--lat-min-ns N --lat-max-ns N]
-                         [--max-drift-ppm P] [--window-s 60] [--json FILE]
+                         [--max-drift-ppm P] [--window-s 30] [--json FILE]
     holdover_forecast.py --make-synthetic SEED -o TRACE.csv     (SYNTHETIC trace, research G3 physics)
 
 TRACE.csv columns: raw (source counter), arrival_ns (monitor arrival; empty once the reference is
@@ -10,7 +10,9 @@ lost), load (0..1, measured locally, every row), true_ns (optional; only synthet
 
 Guaranteed interval. The last window_s seconds of samples before the loss go through the F1 module
 (core/cg_calib.c via its trace driver): it returns the interval of the true time of the last raw
-stamp, valid if the declared latency bounds hold and the clock is linear within that window. During
+stamp, valid if the declared latency bounds hold and the clock is linear within that window (default
+30 s: with 60 s the thermal curvature of the synthetic crystal put the truth up to 47 us outside on 4 of
+200 traces; research program 2, research/programs/p2_holdover_metrics.py). During
 holdover, every later raw stamp is bounded by the declared drift alone:
     lo = lo_last + d * nominal * (1 - ppm), hi = hi_last + d * nominal * (1 + ppm), d = raw - raw_last.
 Over the whole run F1 is NOT applied: a crystal whose rate follows temperature breaks the linear model
@@ -83,7 +85,7 @@ def rc_forecast(rows, sync_idx, nominal, lat_mid, dt):
     return raw * nominal + pred, float(tau)
 
 
-def analyse(rows, driver, nominal=1000, lat_min=1_000_000, lat_max=3_000_000, ppm=100, window_s=60, dt=1.0):
+def analyse(rows, driver, nominal=1000, lat_min=1_000_000, lat_max=3_000_000, ppm=100, window_s=30, dt=1.0):
     sync = [i for i, r in enumerate(rows) if r["arrival_ns"] is not None]
     last = sync[-1]
     win = [i for i in sync if rows[i]["raw"] >= rows[last]["raw"] - window_s * 1e9 / nominal]
@@ -98,9 +100,10 @@ def analyse(rows, driver, nominal=1000, lat_min=1_000_000, lat_max=3_000_000, pp
         out["error"] = "F1 gives no interval for the window"
         return out
     forecast, tau = rc_forecast(rows, sync, nominal, (lat_min + lat_max) / 2, dt)
-    # baseline of research G3: the last 60 s rate, extrapolated
-    tx = np.array([rows[i]["raw"] * nominal for i in win], dtype=float)
-    ty = np.array([rows[i]["arrival_ns"] - (lat_min + lat_max) / 2 for i in win], dtype=float)
+    # baseline of research G3: the last 60 s rate, extrapolated (independent of the F1 window)
+    base = [i for i in sync if rows[i]["raw"] >= rows[last]["raw"] - 60 * 1e9 / nominal]
+    tx = np.array([rows[i]["raw"] * nominal for i in base], dtype=float)
+    ty = np.array([rows[i]["arrival_ns"] - (lat_min + lat_max) / 2 for i in base], dtype=float)
     a, b = np.polyfit(tx - tx[0], ty, 1)
     out["rc_tau_s"] = tau
     # the model predicts how the error evolves; its level is anchored at the middle of F1's interval at the
@@ -150,7 +153,7 @@ def main():
     ap.add_argument("--lat-min-ns", type=int, default=1_000_000)
     ap.add_argument("--lat-max-ns", type=int, default=3_000_000)
     ap.add_argument("--max-drift-ppm", type=int, default=100)
-    ap.add_argument("--window-s", type=float, default=60)
+    ap.add_argument("--window-s", type=float, default=30)
     ap.add_argument("--json")
     ap.add_argument("--make-synthetic", type=int)
     ap.add_argument("-o")

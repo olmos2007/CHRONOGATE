@@ -56,6 +56,18 @@ A temporal-integrity monitor for multi-sensor streams (observe-only), plus an of
 
 Five isolated experiments in `research/` with their verdicts in `research/RESULTS.md`. Only two passed their criterion (CUSUM early warning, RC holdover estimator), both in simulation and neither wired into the monitor or its verdicts. TDA, the expert router, the mixture of experts and the diffusion generator did not beat simple baselines and are reported as negative results.
 
+## Integration tools (host, outside the monitor's verdicts)
+
+| ID | Claim | Level | Evidence |
+|---|---|---|---|
+| T1 | Each window shows the samples it selected; both validators re-measure skew, L and U from them | HOST | `validator_parity`, `episodes` |
+| T2 | One command reproduces an episode from a clean checkout and reports the expected verdicts | HOST | `episodes`; clean clone of the branch |
+| T3 | Corpus v1: five transforms of one SYNTHETIC recording give their stated results; the injection log is not in the monitor's input | HOST | `corpus` |
+| T4 | The holdover interval holds the truth on synthetic thermal crystals with the 30 s F1 window | HOST (synthetic) | `holdover`, `research_programs` |
+| T5 | Run comparison keys windows by reference event and names the cause | HOST | `run_diff` |
+
+Research programs 1–3 (`docs/research_programs.md`) are scaffolds on synthetic data; their hardware parts are PROPOSED and claim nothing.
+
 ## Where QNX is used
 
 | File | QNX functions | Role |
