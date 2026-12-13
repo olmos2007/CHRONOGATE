@@ -65,6 +65,7 @@ Five isolated experiments in `research/` with their verdicts in `research/RESULT
 | T3 | Corpus v1: five transforms of one SYNTHETIC recording give their stated results; the injection log is not in the monitor's input | HOST | `corpus` |
 | T4 | The holdover interval holds the truth on synthetic thermal crystals with the 30 s F1 window | HOST (synthetic) | `holdover`, `research_programs` |
 | T5 | Run comparison keys windows by reference event and names the cause | HOST | `run_diff` |
+| U1 | Distributed nodes: while a node is gone its windows are INDETERMINATE, never PASS; trust returns with its new generation without a monitor restart | HOST | `usecases` (distributed_nodes); Qnet transport not implemented or tested |
 
 Research programs 1–3 (`docs/research_programs.md`) are scaffolds on synthetic data; their hardware parts are PROPOSED and claim nothing.
 

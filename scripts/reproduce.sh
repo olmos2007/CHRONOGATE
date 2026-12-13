@@ -1,10 +1,12 @@
 #!/bin/sh
 # reproduce.sh - one command from a clean checkout to a verified run and its report (host, Linux/macOS).
 #
-#   scripts/reproduce.sh [EPISODE|CONFIG|all] [OUT_DIR]
+#   scripts/reproduce.sh [EPISODE|CONFIG|all|usecases] [OUT_DIR]
 #
-# EPISODE is one of config/episodes/expected.json (normal, clock_offset, lost_candidate; default
-# clock_offset), or a path to any config file, or `all` for the three episodes. Steps:
+# EPISODE is one of config/episodes/expected.json: a demonstration episode (normal, clock_offset,
+# lost_candidate; default clock_offset, config in config/episodes/) or a use case (config in
+# config/usecases/, docs/usecases.md), or a path to any config file. `all` runs the three demonstration
+# episodes, `usecases` the use cases. Steps:
 #   1. build cg_host_sim and cg_runcheck (Release, CMake) into build-repro/ unless already there;
 #   2. run the scenario through the monitor core (virtual time), seal it with cg_runcheck;
 #   3. publish the receipt OUTSIDE the run directory (tools/run_receipt.py, never overwritten);
@@ -22,10 +24,13 @@ WHAT=${1:-clock_offset}
 OUT=${2:-$ROOT/runs/repro}
 BUILD=${BUILD:-$ROOT/build-repro}
 PY=${PYTHON:-python3}
+USECASES="distributed_nodes"
 
-if [ "$WHAT" = all ]; then
+if [ "$WHAT" = all ] || [ "$WHAT" = usecases ]; then
     rc=0
-    for e in normal clock_offset lost_candidate; do
+    LIST="normal clock_offset lost_candidate"
+    [ "$WHAT" = usecases ] && LIST="$USECASES"
+    for e in $LIST; do
         "$0" "$e" "$OUT" || rc=1
     done
     exit $rc
@@ -33,7 +38,8 @@ fi
 
 case "$WHAT" in
     */*|*.conf) CONFIG=$WHAT; NAME=$(basename "$WHAT" .conf); EPISODE="" ;;
-    *) CONFIG=$ROOT/config/episodes/$WHAT.conf; NAME=$WHAT; EPISODE=$WHAT ;;
+    *) CONFIG=$ROOT/config/episodes/$WHAT.conf; NAME=$WHAT; EPISODE=$WHAT
+       [ -f "$CONFIG" ] || CONFIG=$ROOT/config/usecases/$WHAT.conf ;;
 esac
 [ -f "$CONFIG" ] || { echo "reproduce: no such config: $CONFIG" >&2; exit 2; }
 for tool in cmake "$PY"; do

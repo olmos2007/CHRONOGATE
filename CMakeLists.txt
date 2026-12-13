@@ -258,6 +258,12 @@ if(Python3_Interpreter_FOUND)
                    ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/episodes
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(episodes PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
+  # Use-case scenarios (config/usecases/, docs/usecases.md) end to end
+  add_test(NAME usecases
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_usecases.py
+                   ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/usecases
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(usecases PROPERTIES TIMEOUT 900 ENVIRONMENT "${CG_SAN_ENV}")
   # Stage G1 integrated: early warning calibrated on a normal run (experimental, Intelligence)
   add_test(NAME early_warning
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_early_warning.py

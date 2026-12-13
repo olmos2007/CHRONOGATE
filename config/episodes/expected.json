@@ -61,6 +61,34 @@
    "require": {
     "FAIL": 0
    }
+  },
+  "distributed_nodes": {
+   "config": "config/usecases/distributed_nodes.conf",
+   "use_case": "Three nodes on their own clocks; node C leaves for 2 s and returns rebooted (generation 2).",
+   "windows": {
+    "1:60": "PASS",
+    "1:61": "INDETERMINATE",
+    "1:96": "INDETERMINATE",
+    "1:97": "INDETERMINATE",
+    "1:101": "INDETERMINATE",
+    "1:102": "PASS",
+    "1:160": "PASS"
+   },
+   "events": {
+    "SOURCE_SILENT": 1,
+    "SOURCE_RECOVERED": 1,
+    "SOURCE_RESTART": 1,
+    "WINDOW_ABORTED": 5
+   },
+   "host_counts": {
+    "PASS": 119,
+    "FAIL": 0,
+    "INDETERMINATE": 41
+   },
+   "require": {
+    "FAIL": 0,
+    "INDETERMINATE": 41
+   }
   }
  }
 }
