@@ -11,7 +11,7 @@ The last line printed is the path of the report. The run exits 0 only if the run
 
 CHRONOGATE only observes and checks time. It controls nothing. In every use case it tells the system it observes whether a set of measurements is temporally consistent (PASS), provably not (FAIL), or cannot be decided from the evidence (INDETERMINATE, with the reason). What the system does with that answer is outside CHRONOGATE.
 
-All runs here are on the host in virtual time (`cg_host_sim`, the same core as the QNX monitor). They say nothing about timing on a QNX target. `scripts/run_episodes_qnx.sh` includes the use cases for the target run, which has not been executed yet.
+All runs here are on the host in virtual time (`cg_host_sim`, the same core as the QNX monitor). They say nothing about timing on a QNX target. `scripts/run_episodes_qnx.sh` includes the use cases for the target run. On QNX 8.0 in QEMU (software emulation, 2026-12-13) distributed nodes and microgrid are AS EXPECTED with the host's counts. Vibration (37,810 frames in 1 s) has the host's verdicts, but under emulation every frame arrives late, so it reports 37,809 `AGE_EXCEEDED` events instead of 128; in a slower emulator run the client stopped at its deadline and the run was INCOMPLETE without a verdict (`docs/qnx_qemu_run.md`).
 
 ## 1. Distributed nodes
 

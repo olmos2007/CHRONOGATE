@@ -26,7 +26,7 @@ The last line printed is the report path. Results are never overwritten. Needs c
 
 ## On QNX (QEMU or a board)
 
-The procedure is prepared but has not been executed yet (TARGET-PENDING):
+First executed on 2026-12-13 on QNX 8.0 x86_64 in QEMU (software emulation): all six runs are COMPLETE with exactly the host's window counts and the expected verdicts; five are AS EXPECTED, and `vibration` differs only in its `AGE_EXCEEDED` count because the emulator cannot deliver its frames in real time (`docs/qnx_qemu_run.md`). The procedure:
 
 ```sh
 make -C qnx all tests                    # SDP 8.0 environment sourced

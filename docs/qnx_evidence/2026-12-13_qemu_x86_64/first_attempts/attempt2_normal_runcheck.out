@@ -1,0 +1,2 @@
+cg_runcheck: INCOMPLETE /tmp/chronogate_runs/normal
+  - client: COMPLETE with a skipped or failed operation, or another automaton outcome

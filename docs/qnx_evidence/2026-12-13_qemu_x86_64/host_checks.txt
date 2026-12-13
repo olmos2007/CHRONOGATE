@@ -1,0 +1,90 @@
+﻿===== normal
+> run_receipt --write
+CONSISTENT normal COMPLETE 5cc6c98bd826eb652123fae0de9017e0327a90503f5b01ef48626e7cfee666b7
+> run_receipt --verify
+CONSISTENT normal COMPLETE 5cc6c98bd826eb652123fae0de9017e0327a90503f5b01ef48626e7cfee666b7
+> check_episode
+episode normal: receipt 5cc6c98bd826eb65…  terminal COMPLETE
+  counts PASS 100 (host 100), FAIL 0 (host 0), INDETERMINATE 0 (host 0)
+  window 1:1: PASS (expected PASS)
+  window 1:50: PASS (expected PASS)
+  window 1:100: PASS (expected PASS)
+episode normal: AS EXPECTED
+===== clock_offset
+> run_receipt --write
+CONSISTENT clock_offset COMPLETE 8307b6c3e1be03b3cd3923053a8ab706a062072d61174cace9a97f5e8872409c
+> run_receipt --verify
+CONSISTENT clock_offset COMPLETE 8307b6c3e1be03b3cd3923053a8ab706a062072d61174cace9a97f5e8872409c
+> check_episode
+episode clock_offset: receipt 8307b6c3e1be03b3…  terminal COMPLETE
+  counts PASS 80 (host 80), FAIL 20 (host 20), INDETERMINATE 0 (host 0)
+  window 1:20: PASS (expected PASS)
+  window 1:21: FAIL (expected FAIL)
+  window 1:30: FAIL (expected FAIL)
+  window 1:40: FAIL (expected FAIL)
+  window 1:41: PASS (expected PASS)
+episode clock_offset: AS EXPECTED
+===== lost_candidate
+> run_receipt --write
+CONSISTENT lost_candidate COMPLETE 3dfad99f8bdf19f75d7f31291e560033e8beba264c1e25f8d3bc98a05937bf52
+> run_receipt --verify
+CONSISTENT lost_candidate COMPLETE 3dfad99f8bdf19f75d7f31291e560033e8beba264c1e25f8d3bc98a05937bf52
+> check_episode
+episode lost_candidate: receipt 3dfad99f8bdf19f7…  terminal COMPLETE
+  counts PASS 80 (host 80), FAIL 0 (host 0), INDETERMINATE 17 (host 17)
+  window 1:30: PASS (expected PASS)
+  window 1:31: INDETERMINATE (expected INDETERMINATE)
+  window 1:40: INDETERMINATE (expected INDETERMINATE)
+  window 1:60: PASS (expected PASS)
+episode lost_candidate: AS EXPECTED
+===== distributed_nodes
+> run_receipt --write
+CONSISTENT distributed_nodes COMPLETE a3b615604031f89c6984c2d0004a53b53b7dddf3d3a3baf3df795f22cbfca743
+> run_receipt --verify
+CONSISTENT distributed_nodes COMPLETE a3b615604031f89c6984c2d0004a53b53b7dddf3d3a3baf3df795f22cbfca743
+> check_episode
+episode distributed_nodes: receipt a3b615604031f89c…  terminal COMPLETE
+  counts PASS 119 (host 119), FAIL 0 (host 0), INDETERMINATE 41 (host 41)
+  window 1:60: PASS (expected PASS)
+  window 1:61: INDETERMINATE (expected INDETERMINATE)
+  window 1:96: INDETERMINATE (expected INDETERMINATE)
+  window 1:97: INDETERMINATE (expected INDETERMINATE)
+  window 1:101: INDETERMINATE (expected INDETERMINATE)
+  window 1:102: PASS (expected PASS)
+  window 1:160: PASS (expected PASS)
+episode distributed_nodes: AS EXPECTED
+===== vibration
+> run_receipt --write
+CONSISTENT vibration COMPLETE ab8966c7c2b57959f275181174a0a046b9b70650b4baf54e85fec8b007b8ec9a
+> run_receipt --verify
+CONSISTENT vibration COMPLETE ab8966c7c2b57959f275181174a0a046b9b70650b4baf54e85fec8b007b8ec9a
+> check_episode
+episode vibration: receipt ab8966c7c2b57959…  terminal COMPLETE
+  counts PASS 47 (host 47), FAIL 0 (host 0), INDETERMINATE 3 (host 3)
+  window 1:20: PASS (expected PASS)
+  window 1:21: INDETERMINATE (expected INDETERMINATE)
+  window 1:22: INDETERMINATE (expected INDETERMINATE)
+  window 1:23: PASS (expected PASS)
+  window 1:35: PASS (expected PASS)
+  window 1:36: INDETERMINATE (expected INDETERMINATE)
+  window 1:37: PASS (expected PASS)
+  window 1:50: PASS (expected PASS)
+  DIFFERS: AGE_EXCEEDED events: 37809, expected 128
+episode vibration: DIFFERS
+===== microgrid
+> run_receipt --write
+CONSISTENT microgrid COMPLETE 5fa2bf49aa3a5feb596fe4275136f34aca5d65a0197a5cedb31130fab8cb2a2c
+> run_receipt --verify
+CONSISTENT microgrid COMPLETE 5fa2bf49aa3a5feb596fe4275136f34aca5d65a0197a5cedb31130fab8cb2a2c
+> check_episode
+episode microgrid: receipt 5fa2bf49aa3a5feb…  terminal COMPLETE
+  counts PASS 70 (host 70), FAIL 10 (host 10), INDETERMINATE 40 (host 40)
+  window 1:30: PASS (expected PASS)
+  window 1:31: FAIL (expected FAIL)
+  window 1:40: FAIL (expected FAIL)
+  window 1:41: PASS (expected PASS)
+  window 1:60: PASS (expected PASS)
+  window 2:20: PASS (expected PASS)
+  window 2:21: INDETERMINATE (expected INDETERMINATE)
+  window 2:60: INDETERMINATE (expected INDETERMINATE)
+episode microgrid: AS EXPECTED

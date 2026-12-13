@@ -1,0 +1,2 @@
+# run artefacts are sealed by SHA-256 receipts: never convert line endings
+* -text

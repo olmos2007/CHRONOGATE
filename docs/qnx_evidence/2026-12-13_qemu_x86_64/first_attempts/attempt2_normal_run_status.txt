@@ -1,0 +1,9 @@
+status=INCOMPLETE
+run_id=normal
+end_phase=VALIDATE
+replay_exit=0
+monitor_exit=0
+runcheck_exit=1
+signals=0
+elapsed_s=15
+notes=

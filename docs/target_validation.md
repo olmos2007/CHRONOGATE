@@ -1,6 +1,6 @@
 # QNX SDP 8.0 target validation checklist
 
-**Status: BLOCKED. None of these steps has been executed.** While the code was written there was no `qcc` and no QNX target. Host tests do not replace these steps, and a Linux stand-in is never a substitute for a QNX result.
+**Status (2026-12-13): sections 1-3, the episodes and T45a, T45b and T48 have been executed on QNX 8.0 x86_64 in QEMU with software emulation (TCG); see the record in section 7 and `docs/qnx_qemu_run.md`. Everything else is still BLOCKED, and nothing has run on hardware or with hardware acceleration.** While the code was written there was no `qcc` and no QNX target. Host tests do not replace these steps, and a Linux stand-in is never a substitute for a QNX result.
 
 * **Recording.** Record every run in a copy of the table at the end.
 * **Numbering.** The IDs T01–T48 are those of the Swiss-clock review (section 6 of `CHRONOGATE_MASTER_REWORK_SWISS_CLOCK_RU.md`). The older T-numbers of the first audit are kept in brackets where they differ.
@@ -105,7 +105,14 @@ Until then, present it as a **host-tested prototype**, with no QNX figures.
 
 | Date | Target | SDP / variant | Source rev | Step / ID | Result | Notes |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 2026-12-13 | QEMU 11.1 x86_64, TCG, 2 vCPU, 1 GB; `mkqnximage` image | SDP 8.0.6 / gcc_ntox86_64 (GCC 12.2.0), Windows 11 host | d3d7710 | 1 Build (T41) | PASS | `make -C qnx clean all tests`: no errors, no warnings |
+| 2026-12-13 | same | same | d3d7710 | 2 Unit tests (T41) | PASS | 19/19 (`scripts/run_unit_qnx.sh`); the list above names 15, the build has 19 |
+| 2026-12-13 | same | same | d3d7710 | 3 Day-1 probe (T27) | PASS | `name_attach` as root without extra abilities; no `_IO_CONNECT` probe line, `ACCEPT_IO_CONNECT=0`; step 3.4 (digest refusal) not run |
+| 2026-12-13 | same | same | d3d7710 | T45a `normal.conf` | PASS | COMPLETE, `--verify` VERIFIED, exactly 1 anomaly (`CLOCK_DOMAIN_UNKNOWN`) |
+| 2026-12-13 | same | same | d3d7710 | T45b `demo.conf` | PASS | COMPLETE, VERIFIED, 7/7 faults |
+| 2026-12-13 | same | same | d3d7710 | T48 repeat d2 | PASS (statuses) | 100/100 windows: same status, reason, evidence, verdict; same 17 event types; `AGE_EXCEEDED` 1 vs 3 (emulated timing) |
+| 2026-12-13 | same | same | d3d7710 | Episodes + use cases | 5 AS EXPECTED, vibration DIFFERS | host window counts in all six; vibration: 37,809 `AGE_EXCEEDED` vs 128 (emulator too slow for 37,810 frames/s) |
+| 2026-12-13 | same | same | 005bdb4 (before the fixes) | first attempts | FAIL | `run_qnx.sh` `"$@"` under `set -u`; `cg_replay` without the client automaton: both fixed in d3d7710 (`docs/qnx_qemu_run.md`) |
 
 ## Swiss Clock R2 — additional blocked target gates
 

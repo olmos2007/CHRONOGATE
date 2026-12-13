@@ -1,10 +1,11 @@
 # CHRONOGATE: what is claimed, and on what evidence
 
-Every claim below names the test or log that backs it. "Host" means Linux (gcc ASan/UBSan, Release, clang). **Nothing has yet been compiled or run on QNX SDP 8.0**; those gates are listed in `docs/target_validation.md` and are marked TARGET-PENDING here.
+Every claim below names the test or log that backs it. "Host" means Linux (gcc ASan/UBSan, Release, clang). **QNX SDP 8.0: built (qcc 12.2.0, no warnings) and run on a QNX 8.0 x86_64 target in QEMU with software emulation (TCG) on 2026-12-13** (`docs/qnx_qemu_run.md`): 19/19 unit tests; all 6 episodes and use cases sealed with the host's window counts and every selected verdict as expected (vibration differs only in its `AGE_EXCEEDED` count, because the emulator cannot deliver 37,810 frames/s in time); `demo.conf` 7/7 faults. Nothing has run on hardware or with hardware acceleration; QEMU timing is not real-time timing. The remaining gates are listed in `docs/target_validation.md` and are marked TARGET-PENDING here.
 
 Status keys:
 - **HOST**: verified by automated tests on Linux.
 - **FORMAL**: also checked by an SMT model, an exact solver or an exhaustive/brute-force oracle.
+- **QEMU**: verified on QNX 8.0 x86_64 in QEMU (software emulation); functional results only, no real-time figures.
 - **TARGET-PENDING**: the code exists; the QNX result does not.
 
 ## What CHRONOGATE is
@@ -28,7 +29,7 @@ A temporal-integrity monitor for multi-sensor streams (observe-only), plus an of
 | M4 | Each window carries evidence (COMPLETE / PARTIAL / UNKNOWN) and a verdict (PASS / FAIL / INDETERMINATE); a loss can never turn into a PASS | HOST | `lifecycle`, `strict_pressure`, `e2e_*` |
 | M5 | `strict_backpressure` refuses to start when the retention envelope exceeds the 256-slot buffer | HOST | `resource_envelope` |
 | M6 | Phase limits are explicit (UNLIMITED / LIMITED / EXPIRED); a request is never resent after an unknown outcome | HOST | `budget`, `client_fsm` (10 scenarios) |
-| M7 | One portable client automaton shared by the host simulator; same history on two adapters | HOST | `client_fsm`; QNX `cg_replay` uses the shared `cg_after_attempt` and remains TARGET-PENDING |
+| M7 | One portable client automaton shared by the host simulator and `cg_replay`; same history on two adapters | HOST, QEMU | `client_fsm`; since the first target run `cg_replay` drives the same automaton through QNX adapters (`docs/qnx_qemu_run.md`) |
 | M8 | Clock calibration gives an interval that contains the true capture time when the declared bounds hold | FORMAL | `calib` (300 traces; exact LP within 4 ns). A module only, not yet in the mapping path |
 | M9 | A boot UUID maps to a monotonic generation; a rollback is refused as STALE_EPOCH | HOST | `generation` |
 
@@ -81,4 +82,4 @@ Research programs 1–3 (`docs/research_programs.md`) are scaffolds on synthetic
 | `qnx/Makefile` | `qcc -Vgcc_ntox86_64` (or `gcc_ntoaarch64le`) | Builds the two programs, the core and the unit tests for QNX |
 | `scripts/run_qnx.sh`, `scripts/run_qnx_bench.sh` | — | Supervised runs on the target |
 
-Status: TARGET-PENDING. The sources pass a syntax check against QNX header stubs on Linux; the SDP 8.0 build, the target unit tests and the day-1 probe are in `docs/target_validation.md`.
+Status: QEMU. Built with SDP 8.0 and run on QNX 8.0 x86_64 in QEMU (software emulation) on 2026-12-13: the build, the 19 target unit tests, the day-1 probe, the episodes and T45a/T45b are recorded in `docs/qnx_qemu_run.md` and `docs/target_validation.md`. Hardware, real-time figures and the fault-injection gates remain TARGET-PENDING.
