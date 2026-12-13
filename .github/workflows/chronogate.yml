@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Optional solvers (z3 for the formal tests, HiGHS for restoration, numpy for lambda_2)
-        run: python3 -m pip install --user --break-system-packages z3-solver highspy numpy cryptography
+        run: python3 -m pip install --user --break-system-packages z3-solver highspy numpy cryptography ripser
       - name: Host IPC model
         run: python3 tests/tools/test_host_ipc.py
       - name: GCC, sanitizers, Release and Clang

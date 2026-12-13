@@ -1,8 +1,6 @@
 # Improvements made after 2 November 2026
 
-The QNX Global Hackathon asks for a description of what changed after 02.11.2026. Every dated record in this repository (git history, `docs/commit_log_swiss.txt`, `GIT_LOG.txt`) falls between 9 and 13 December 2026. Dates come from git; test names refer to `docs/CLAIMS.md`.
-
-> **Owner to confirm:** which version existed on 02.11.2026. If the project started after that date, all of the work below is new; if V3.0–V3.2 existed earlier, only the items dated in December count.
+The QNX Global Hackathon asks for a description of what changed after 02.11.2026. This list follows the dated records in the repository: git history, `docs/commit_log_swiss.txt` and `GIT_LOG.txt`, all between 9 and 13 December 2026. Test names refer to `docs/CLAIMS.md`.
 
 ## 9 December: Swiss-clock rework (protocol 3)
 
@@ -19,7 +17,7 @@ Recorded in `docs/commit_log_swiss.txt` (base `8752375`):
 - External consistency receipts, streamed CSV snapshots, GitHub Actions for both engines.
 - Offline jury walkthrough (`docs/CHRONOGATE.html`).
 
-## 12–13 December: V3.3 Verified Core (stages B–F)
+## 12–13 December: V3.3 Verified Core (stages B–G)
 
 | Stage | What changed | Proof |
 |---|---|---|
@@ -37,6 +35,7 @@ Recorded in `docs/commit_log_swiss.txt` (base `8752375`):
 | D3 | Streaming verifier for long runs | `stream_verify` |
 | E | Timed failure propagation graph, SMT hypotheses, MILP restoration | `tfpg` |
 | F | Interval clock calibration, UUID generations, signed receipts; QNX Makefile builds every core source | `calib`, `generation`, `receipt_sign` |
+| G | Research experiments against baselines: CUSUM early warning and RC holdover estimator kept; TDA, expert router, MoE, diffusion not kept | `research/RESULTS.md`, `research_g` |
 
 State after F: 51 of 51 CTest tests pass with gcc ASan/UBSan and in Release; 46 of 46 non-slow tests pass with clang. Logs are in `handoff/evidence_2026-12-13/`.
 

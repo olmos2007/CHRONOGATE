@@ -242,6 +242,12 @@ if(Python3_Interpreter_FOUND)
                    $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/receipt_sign
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(receipt_sign PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 ENVIRONMENT "${CG_SAN_ENV}")
+  # Stage G: research experiments, smoke run only (full numbers in research/results/g_results.json)
+  add_test(NAME research_g
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_research_g.py
+                   $<TARGET_FILE:cg_host_sim>
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(research_g PROPERTIES TIMEOUT 600 SKIP_RETURN_CODE 77 LABELS slow ENVIRONMENT "${CG_SAN_ENV}")
   # B4 / S32-03: one validation contract, C and Python must agree on every mutation
   add_test(NAME validator_parity
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_validator_parity.py

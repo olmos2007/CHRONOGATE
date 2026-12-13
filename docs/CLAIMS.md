@@ -52,6 +52,10 @@ A temporal-integrity monitor for multi-sensor streams (observe-only), plus an of
 | I3 | Failure hypotheses by interval relaxation are sound; an SMT model decides exactly | FORMAL | `tfpg` (400 random graphs) |
 | I4 | The restoration plan (MILP) is optimal and confirmed by simulation | FORMAL | `tfpg` (equals exhaustive search; greedy compared) |
 
+## Research (stage G): not product claims
+
+Five isolated experiments in `research/` with their verdicts in `research/RESULTS.md`. Only two passed their criterion (CUSUM early warning, RC holdover estimator), both in simulation and neither wired into the monitor or its verdicts. TDA, the expert router, the mixture of experts and the diffusion generator did not beat simple baselines and are reported as negative results.
+
 ## Where QNX is used
 
 | File | QNX functions | Role |
