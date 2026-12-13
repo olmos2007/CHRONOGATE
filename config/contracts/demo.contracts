@@ -1,0 +1,17 @@
+# Temporal contracts for config/demo.conf and config/normal.conf (tools/cg_contracts.py, docs/contracts.md).
+# Time is the monitor's arrival time; [a, b] bounds are relative to each instant; inf = to the end of the run.
+
+# Data freshness: after a 1 s start-up, the newest IMU sample is at most 30 ms old.
+contract imu_fresh:    always[1s, inf] fresh(IMU) <= 30ms
+# Maximum gap: after start-up, GPS never stays silent for more than 250 ms.
+contract gps_gap:      always[1s, inf] gap(GPS) <= 250ms
+# Bounded response: every confirmed sequence gap is followed by a recovery within 2 s.
+contract recover:      response(event(GAP_CONFIRMED), event(SOURCE_RECOVERED), 2s)
+# Alignment: no window of group 1 closes with a verdict other than PASS.
+contract aligned:      always pass(1)
+# Evidence completeness: at least 95 % of group 1 windows have COMPLETE evidence.
+contract evidence:     completeness(1) >= 0.95
+# k-of-n: at least two of the three navigation inputs are live at every instant.
+contract two_of_three: always[1s, inf] kofn(2, gap(IMU) <= 20ms, gap(RADAR) <= 60ms, gap(GPS) <= 120ms)
+# A source on an unmapped clock: freshness cannot be known (UNKNOWN, not FAIL).
+contract cam_fresh:    always[1s, inf] fresh(CAMERA) <= 100ms

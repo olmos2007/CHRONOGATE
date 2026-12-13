@@ -1,0 +1,81 @@
+# CHRONOGATE: what is claimed, and on what evidence
+
+Every claim below names the test or log that backs it. "Host" means Linux (gcc ASan/UBSan, Release, clang). **Nothing has yet been compiled or run on QNX SDP 8.0**; those gates are listed in `docs/target_validation.md` and are marked TARGET-PENDING here.
+
+Status keys:
+- **HOST**: verified by automated tests on Linux.
+- **FORMAL**: also checked by an SMT model, an exact solver or an exhaustive/brute-force oracle.
+- **TARGET-PENDING**: the code exists; the QNX result does not.
+
+## What CHRONOGATE is
+
+A temporal-integrity monitor for multi-sensor streams (observe-only), plus an offline analysis engine over its sealed run artefacts.
+
+## What it does not claim
+
+- It does not control hardware and is not certified.
+- It does not prove causality; failure hypotheses are CONSISTENT / CONTRADICTED / UNKNOWN with the observations, never "the cause".
+- It does not guarantee hard real-time behaviour.
+- Linux timings say nothing about QNX timing, scheduling or IPC.
+
+## Monitor core (C11, portable)
+
+| # | Claim | Status | Evidence |
+|---|---|---|---|
+| M1 | The skew bound of a window is the exact upper bound U = max over i ≠ j of (h_i − l_j) | FORMAL | `skew_bounds`, `skew_bounds_smt` |
+| M2 | One sample lifecycle rule (admission, commit, late arrival, retention, overflow); every unavoidable loss is in a bounded per-member ledger | FORMAL | `lifecycle`, `lifecycle_reference` (1000 cases vs an unbounded ideal model), `lifecycle_smt` (UNSAT up to 4 windows × 4 samples; the V3.2 rule is SAT, counterexample replayed in C) |
+| M3 | A window without LOSS/CONTRACT flags equals the ideal result | FORMAL | `lifecycle_reference`, `split_fuzz` (3000 scenarios, 0 unexplained differences) |
+| M4 | Each window carries evidence (COMPLETE / PARTIAL / UNKNOWN) and a verdict (PASS / FAIL / INDETERMINATE); a loss can never turn into a PASS | HOST | `lifecycle`, `strict_pressure`, `e2e_*` |
+| M5 | `strict_backpressure` refuses to start when the retention envelope exceeds the 256-slot buffer | HOST | `resource_envelope` |
+| M6 | Phase limits are explicit (UNLIMITED / LIMITED / EXPIRED); a request is never resent after an unknown outcome | HOST | `budget`, `client_fsm` (10 scenarios) |
+| M7 | One portable client automaton shared by the host simulator; same history on two adapters | HOST | `client_fsm`; QNX `cg_replay` uses the shared `cg_after_attempt` and remains TARGET-PENDING |
+| M8 | Clock calibration gives an interval that contains the true capture time when the declared bounds hold | FORMAL | `calib` (300 traces; exact LP within 4 ns). A module only, not yet in the mapping path |
+| M9 | A boot UUID maps to a monotonic generation; a rollback is refused as STALE_EPOCH | HOST | `generation` |
+
+## Evidence chain
+
+| # | Claim | Status | Evidence |
+|---|---|---|---|
+| R1 | Both validators (C `cg_runcheck`, Python `analyze_run`) apply one written contract and reach the same verdict | HOST | `validator_parity` (47 mutations), `docs/validation_contract.md` |
+| R2 | A run is sealed once (manifest of sizes and SHA-256); every file is read once and the hashed bytes are the parsed bytes | HOST | `manifest_verify`, `runcheck_negative` |
+| R3 | The final receipt binds manifest, schemas, outcome and supervisor record, is published atomically outside the run directory and is never replaced | HOST | `run_receipt` (20 cases) |
+| R4 | Long runs are verified in bounded memory with the same receipt as the exact reader; a budget stop is RESOURCE_LIMIT, never PASS or FAIL | HOST | `stream_verify` (600 s run: 18 MB vs 215 MB peak RSS) |
+| R5 | Receipts can be signed (Ed25519) outside the core, with explicit trust statuses | HOST | `receipt_sign` (17 checks) |
+| R6 | Legacy /2 runs are read only, with evidence UNKNOWN | HOST | `legacy_schema` |
+
+## Intelligence engine (Python, offline)
+
+| # | Claim | Status | Evidence |
+|---|---|---|---|
+| I1 | Temporal contracts (bounded MTL, Kleene logic) are exact over step signals; offline and online evaluation agree | FORMAL | `contracts` (3000 cases vs per-nanosecond brute force, prefix monotonicity) |
+| I2 | One three-valued k-of-n rule for what-if, quorum, propagation and contracts | HOST | `tfpg`, `intelligence` |
+| I3 | Failure hypotheses by interval relaxation are sound; an SMT model decides exactly | FORMAL | `tfpg` (400 random graphs) |
+| I4 | The restoration plan (MILP) is optimal and confirmed by simulation | FORMAL | `tfpg` (equals exhaustive search; greedy compared) |
+
+## Research (stage G): not product claims
+
+Five isolated experiments in `research/` with their verdicts in `research/RESULTS.md`. Only two passed their criterion (CUSUM early warning, RC holdover estimator), both in simulation and neither wired into the monitor or its verdicts. TDA, the expert router, the mixture of experts and the diffusion generator did not beat simple baselines and are reported as negative results.
+
+## Integration tools (host, outside the monitor's verdicts)
+
+| ID | Claim | Level | Evidence |
+|---|---|---|---|
+| T1 | Each window shows the samples it selected; both validators re-measure skew, L and U from them | HOST | `validator_parity`, `episodes` |
+| T2 | One command reproduces an episode from a clean checkout and reports the expected verdicts | HOST | `episodes`; clean clone of the branch |
+| T3 | Corpus v1: five transforms of one SYNTHETIC recording give their stated results; the injection log is not in the monitor's input | HOST | `corpus` |
+| T4 | The holdover interval holds the truth on synthetic thermal crystals with the 30 s F1 window | HOST (synthetic) | `holdover`, `research_programs` |
+| T5 | Run comparison keys windows by reference event and names the cause | HOST | `run_diff` |
+
+Research programs 1–3 (`docs/research_programs.md`) are scaffolds on synthetic data; their hardware parts are PROPOSED and claim nothing.
+
+## Where QNX is used
+
+| File | QNX functions | Role |
+|---|---|---|
+| `qnx/cg_monitor/cg_monitor.c` | `name_attach`, `MsgReceive`, `MsgReply`, `MsgError`, `ConnectAttach`, `MsgSend`, pulses (`_PULSE_CODE_DISCONNECT`, `_PULSE_CODE_UNBLOCK`), `timer_create(CLOCK_MONOTONIC)` with `SIGEV_PULSE_INIT` (tick pulse), `name_detach` | Monitor server: native message passing, tick pulses, client disconnect handling |
+| `qnx/cg_replay/cg_replay.c` | `name_open`, `MsgSend`, `name_close` | Replay client: HELLO with config digest, FRAME_BATCH with request id and attempt, BUSY retries, FLUSH, STATS |
+| `qnx/common/cg_qnx_util.h` | `clock_gettime(CLOCK_MONOTONIC)`, `clock_nanosleep(TIMER_ABSTIME)` | Monotonic time and absolute sleeps |
+| `qnx/Makefile` | `qcc -Vgcc_ntox86_64` (or `gcc_ntoaarch64le`) | Builds the two programs, the core and the unit tests for QNX |
+| `scripts/run_qnx.sh`, `scripts/run_qnx_bench.sh` | — | Supervised runs on the target |
+
+Status: TARGET-PENDING. The sources pass a syntax check against QNX header stubs on Linux; the SDP 8.0 build, the target unit tests and the day-1 probe are in `docs/target_validation.md`.

@@ -1,0 +1,27 @@
+A. N-01 (commit vs dry run protection):
+  N-01 order GPS,IMU  status=OK, IMU@T0 evicted=0, window matched=1/2 pressure=0 status=INCOMPLETE
+  N-01 order IMU,GPS  status=OK, IMU@T0 evicted=0, window matched=1/2 pressure=0 status=INCOMPLETE
+L. late member sample, reference in same or next batch:
+  late IMU T0+4ms, GPS T0+4ms same batch     : windows closed before=1, late events=2; window@T0+4ms: matched=2/2 skew=0 us status=OK pressure=0
+  late IMU T0+4ms, GPS T0+4ms next batch     : windows closed before=1, late events=2; window@T0+4ms: matched=2/2 skew=4000 us status=OK pressure=0
+  with max_skew = 3ms:
+  late IMU T0+4ms, GPS T0+4ms same batch     : windows closed before=1, late events=2; window@T0+4ms: matched=2/2 skew=0 us status=OK pressure=0
+  late IMU T0+4ms, GPS T0+4ms next batch     : windows closed before=1, late events=2; window@T0+4ms: matched=2/2 skew=4000 us status=SKEW_EXCEEDED pressure=0
+  drop_oldest, max_skew = 3ms:
+  late IMU T0+4ms, GPS T0+4ms same batch     : windows closed before=1, late events=2; window@T0+4ms: matched=2/2 skew=4000 us status=SKEW_EXCEEDED pressure=0
+  strict_backpressure, max_skew = 3ms:
+  late IMU T0+4ms, GPS T0+4ms same batch     : windows closed before=1, late events=2; window@T0+4ms: matched=2/2 skew=0 us status=OK pressure=0
+  late IMU T0+4ms, GPS T0+4ms next batch     : windows closed before=1, late events=2; window@T0+4ms: matched=2/2 skew=4000 us status=SKEW_EXCEEDED pressure=0
+P. phantom reservation from a late reference:
+  late GPS T0+50ms (no window opens) + late IMU T0+50ms: IMU buffer 2 -> 2 after the batch (retention drops it: harmless), late events=2, windows=1
+S. strict_backpressure liveness:
+  strict: IMU buffer full (256), no reference yet: 5 later single-frame batches over 5 s -> OK=0 BUSY=5, IMU count=256
+B. budget decisions as cg_replay uses them now:
+  N-02 first MsgSend of a batch gets 2000 ms with --ipc-timeout-ms 2000
+  N-03 --retry-sleep-us 0 -> retry() = OK pause=0
+  S-06 1 ns before the run deadline: ipc() = EXPIRED
+  set_phase(limit 0) -> phase_deadline=UNLIMITED
+  on_busy(limit 0)   -> phase_deadline=now; retry()=EXPIRED
+  ipc(local 0) -> EXPIRED
+F. config digest extremes (S-05):
+  restart_seq ...615 vs ...614: configs differ=1, digests equal=0

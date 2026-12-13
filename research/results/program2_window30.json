@@ -1,0 +1,71 @@
+{
+ "synthetic": true,
+ "threshold_ms": 10.0,
+ "window_s": 30.0,
+ "seeds": 1000,
+ "checkpoints": [
+  {
+   "holdover_s": 0,
+   "traces": 1000,
+   "coverage": 1.0,
+   "usefulness": 1.0,
+   "median_half_width_ms": 0.194557
+  },
+  {
+   "holdover_s": 10,
+   "traces": 1000,
+   "coverage": 1.0,
+   "usefulness": 1.0,
+   "median_half_width_ms": 1.1945533000488282
+  },
+  {
+   "holdover_s": 30,
+   "traces": 1000,
+   "coverage": 1.0,
+   "usefulness": 1.0,
+   "median_half_width_ms": 3.194547800048828
+  },
+  {
+   "holdover_s": 60,
+   "traces": 1000,
+   "coverage": 1.0,
+   "usefulness": 1.0,
+   "median_half_width_ms": 6.194542800048828
+  },
+  {
+   "holdover_s": 90,
+   "traces": 1000,
+   "coverage": 1.0,
+   "usefulness": 1.0,
+   "median_half_width_ms": 9.194539199951173
+  },
+  {
+   "holdover_s": 120,
+   "traces": 1000,
+   "coverage": 1.0,
+   "usefulness": 0.0,
+   "median_half_width_ms": 12.194534100097655
+  },
+  {
+   "holdover_s": 180,
+   "traces": 1000,
+   "coverage": 1.0,
+   "usefulness": 0.0,
+   "median_half_width_ms": 18.194528
+  },
+  {
+   "holdover_s": 300,
+   "traces": 1000,
+   "coverage": 1.0,
+   "usefulness": 0.0,
+   "median_half_width_ms": 30.194526399902344
+  }
+ ],
+ "truth_outside": [],
+ "f1_refused": [],
+ "usable_holdover_s": {
+  "min": 92.999002,
+  "median": 97.998737,
+  "max": 99.000367
+ }
+}

@@ -44,6 +44,7 @@ typedef struct {
     const char *run_id;
     const char *mode;           /* "qnx" or "host" */
     const char *stop_reason;    /* shutdown | signal | end_of_run | io_error | receive_error | ... */
+    const char *capacity_envelope; /* VERIFIED | UNDECLARED | EXCEEDED (cg_config_envelope, S32-01) */
     char config_sha256[CG_SHA256_HEX];   /* bytes of the file given with -c */
     char config_digest[CG_SHA256_HEX];   /* canonical digest of the effective config (P0-10) */
     uint64_t config_mismatches;          /* HELLOs refused for a different config digest */
@@ -59,6 +60,12 @@ typedef struct {
     uint64_t windows_by_status[CG_WSTATUS_COUNT];
     uint64_t windows_by_reason[CG_CLOSE_COUNT];
     uint64_t samples_evicted;
+    /* V3.3 (schema /3): window evidence and verdict, exact losses per ledger reason */
+    uint64_t windows_by_evidence[CG_EVIDENCE_COUNT];
+    uint64_t windows_by_verdict[CG_VERDICT_COUNT];
+    uint64_t samples_lost[CG_LOSS_REASONS];
+    uint64_t ledger_merges;
+    uint64_t ref_contract_violations;
     int      io_errno;
     int      log_close_ok;
     uint64_t reply_errors;
@@ -94,7 +101,12 @@ typedef struct {
     char config_digest[CG_SHA256_HEX];
     char scenario_sha256[CG_SHA256_HEX];
     uint64_t frames_planned, frames_sent, frames_accepted, frames_rejected;
-    uint64_t batches, batch_attempts, busy_retries, dropped_batches;
+    uint64_t batches, batch_attempts, dropped_batches;
+    uint64_t busy_replies;     /* BUSY replies received (R32-02) */
+    uint64_t retry_attempts;   /* attempts after the first of a batch, actually sent */
+    uint64_t skipped_operations; /* FLUSH / STATS not started (data phase not clean, or no budget) */
+    uint64_t failed_operations;  /* FLUSH / STATS started without success */
+    const char *outcome;       /* cg_client_outcome_name() of the client automaton */
     uint64_t ipc_timeouts, ipc_errors, protocol_errors;
     uint64_t clock_errors;      /* a failed clock read or sleep: the run's measurements are void (P0-06) */
     int connected, hello_ok;

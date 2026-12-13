@@ -32,8 +32,9 @@ the latency sample array. Compare machines cautiously. An earlier runner recorde
   reverses the order of an old member and its reference across the retention boundary.
 * The portable client transition permits retry only for a validated BUSY within budget.
   Ambiguous transport outcomes terminate the request. Platform clocks, waits and transport
-  stay separate. Legacy busy_retries counts BUSY replies. Analytics reports those separately
-  from retry attempts actually observed by Monitor.
+  stay separate. The host automaton (core/cg_client_fsm.c) and cg_replay share this transition.
+  Schema /3 counts busy_replies and retry_attempts separately (legacy /2 busy_retries counted
+  BUSY replies). Analytics also reports retry attempts actually observed by Monitor.
 * A pressure-flagged apparent violation alone cannot prove the skew contract failed.
   A separate clean violation still proves FAIL even if other windows are incomplete.
   Evidence coverage, raw status counts and contract verdict are separate fields.
@@ -174,7 +175,7 @@ Manual use:
 `--on-busy drop|abort`, `--shutdown`, `--overwrite`, `--fsync`. How it behaves:
 
 * **Deadlines.** Every sleep, send, retry and control request is clipped to one run deadline plus a per-phase deadline (`core/cg_budget.c`). It never sleeps towards a send time that lies beyond the deadline.
-* **Retry policy (V3.1).** The first request uses the IPC/run budget, the BUSY phase begins only on the first explicit BUSY reply. Zero retry pause means immediate retry; a zero BUSY budget disables retries. An IPC is not started with less than min(1 ms, configured timeout) left. Host and QNX share these portable decisions, but still have separate orchestration and transport.
+* **Retry policy (V3.1).** The first request uses the IPC/run budget, the BUSY phase begins only on the first explicit BUSY reply. Zero retry pause means immediate retry. Since V3.3 a phase limit is explicit (`cg_limit_t`: UNLIMITED, or LIMITED to N ns where LIMITED 0 has already expired); `--busy-deadline-ms` takes N > 0 or `none` (no BUSY time limit) and refuses `0` - use `--retries 0` for no retries (R32-01). An IPC is not started with less than min(1 ms, configured timeout) left. Host and QNX share these portable decisions, but still have separate orchestration and transport.
 * **Unknown outcomes.** A timeout or transport error ends the run as INCOMPLETE without resending, because the outcome is unknown. Only an explicit BUSY is retried, with the same `request_id`.
 * **Clock failures.** A failed clock read or sleep makes the run ERROR. It is never logged as a zero measurement.
 
@@ -229,7 +230,7 @@ After FLUSH every source is DRAINED: the end of the data produces no silence or 
 The window rules:
 
 * **One outcome.** Every window ends once. Counters by status and by close reason each add up to `windows_closed`, and `cg_runcheck` checks that ledger.
-* **Backpressure policies.** `backpressure` (existing adaptive default) permits logged eviction of expired unneeded samples. `strict_backpressure` refuses the whole batch rather than evicting under pressure and stops replay when the BUSY retry budget expires (QNX client source only, target pending). `drop_oldest` explicitly evicts the oldest buffered entry. Normal event-time retention is still active in every mode; strict mode is not a lossless archival store. Time can advance independently on BUSY. The adaptive timeout + tick recovery bound applies only when enough unprotected samples become reclaimable. A batch whose references protect too many samples may remain BUSY until the client budget ends.
+* **Backpressure policies.** `backpressure` (existing adaptive default) permits logged eviction of expired unneeded samples. `strict_backpressure` refuses the whole batch rather than evicting under pressure and stops replay when the BUSY retry budget expires (QNX client source only, target pending). Since V3.3 it refuses to start unless every group member declares `rate_hz` and `ceil(rate_hz × (retention + tolerance)) + 2 ≤ 256` (`RETENTION_ENVELOPE`): otherwise a reference blackout longer than about 256 / rate seconds would fill the buffer and stop the run (S32-01). Traffic above the declared rate still ends in the controlled strict stop. `drop_oldest` explicitly evicts the oldest buffered entry. Normal event-time retention is still active in every mode; strict mode is not a lossless archival store. Time can advance independently on BUSY. The adaptive timeout + tick recovery bound applies only when enough unprotected samples become reclaimable. A batch whose references protect too many samples may remain BUSY until the client budget ends.
 * **Pressure flag.** A window whose span may have lost samples through capacity eviction or ordinary retention before its reference arrived is flagged `pressure`. Retention never removes a sample needed by an open window; admission and commit share reservations for references in the same batch. An arrival at or after the receive-time deadline cannot affect that window.
 
 ## Time model
@@ -285,7 +286,7 @@ Strict, exit 2 on any violation. It refuses:
 * wrong headers or non-numeric fields;
 * a window ledger that does not add up.
 
-The exact in-memory Python reader rejects input above 128 MiB aggregate, 250,000 CSV rows aggregate or a 1 MiB manifest. This is an input budget, not a measured RSS bound; larger runs need a streaming analyzer or smaller independent runs. `ANALYSIS_TIMEOUT_S` (default 120 s) bounds each Python analysis and the benchmark summary when `ANALYZE=1`. An existing `run_status.txt` is checked separately from the sealed manifest (it is NOT hash-bound to the manifest); manual runs without it are labelled NOT_RECORDED. The report separates execution status, evidence integrity and reported temporal anomalies.
+The exact in-memory Python reader rejects input above 128 MiB aggregate, 250,000 CSV rows aggregate or a 1 MiB manifest. This is an input budget, not a measured RSS bound; larger runs need a streaming analyzer or smaller independent runs. `ANALYSIS_TIMEOUT_S` (default 120 s) bounds each Python analysis and the benchmark summary when `ANALYZE=1`. An existing `run_status.txt` is checked separately from the sealed manifest (it is NOT hash-bound to the manifest); manual runs without it are labelled NOT_RECORDED. The report separates execution status, evidence integrity and reported temporal anomalies. The final receipt binds them: `python3 tools/run_receipt.py RUN --mode qnx --write ../RUN.receipt.json` after the supervisor finishes, `--verify` later (see `docs/run_artifacts.md`, "Final receipt"). It is kept outside the run directory and is unsigned.
 
 It reads every expected sealed file once and hashes those very bytes. Reports core, handler (QNX only) and IPC round-trip percentiles separately (successful and
 BUSY attempts apart), frames per batch, age per source, tick lag and drain cost, then a provisional

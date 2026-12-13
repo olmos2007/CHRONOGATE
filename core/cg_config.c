@@ -500,6 +500,69 @@ const cg_clock_domain_t *cg_config_find_domain(const cg_config_t *cfg, uint32_t 
     return NULL;
 }
 
+/* ceil(rate x (retention + tolerance) / 1 s) + reserve, saturated far above any buffer size */
+static uint64_t envelope_need(double rate_hz, uint64_t retention_ns, uint64_t tolerance_ns)
+{
+    const double horizon = (double)retention_ns + (double)tolerance_ns;
+    const double n = rate_hz * horizon / 1e9;
+    double c;
+    if (!(n < 1e15)) return UINT64_MAX;
+    c = (double)(uint64_t)n;
+    if (c < n) c += 1.0;
+    return (uint64_t)c + CG_ENVELOPE_RESERVE;
+}
+
+void cg_config_envelope(const cg_config_t *cfg, cg_envelope_t *out)
+{
+    memset(out, 0, sizeof(*out));
+    for (uint32_t gi = 0; gi < cfg->group_count; ++gi) {
+        const cg_group_config_t *g = &cfg->groups[gi];
+        for (uint32_t m = 0; m < g->member_count && out->count < CG_MAX_GROUPS * CG_MAX_GROUP_MEMBERS; ++m) {
+            const cg_source_config_t *ms = cg_config_find_source(cfg, g->member_source[m]);
+            cg_envelope_member_t *e = &out->members[out->count++];
+            e->group_id = g->id;
+            e->source_id = g->member_source[m];
+            if (ms == NULL || !ms->rate_declared || !(ms->rate_hz > 0.0)) {
+                e->status = CG_ENVELOPE_UNDECLARED;
+            } else {
+                e->need = envelope_need(ms->rate_hz, ms->retention_ns, g->member_tolerance_ns[m]);
+                e->status = e->need > CG_SOURCE_BUFFER_CAPACITY ? CG_ENVELOPE_EXCEEDED : CG_ENVELOPE_VERIFIED;
+            }
+            if (e->status == CG_ENVELOPE_EXCEEDED || (e->status == CG_ENVELOPE_UNDECLARED && out->status == CG_ENVELOPE_VERIFIED))
+                out->status = e->status;
+        }
+    }
+}
+
+cg_envelope_status_t cg_config_report_envelope(const cg_config_t *cfg, const char *prefix, void *stream)
+{
+    cg_envelope_t env;
+    FILE *fp = (FILE *)stream;
+    cg_config_envelope(cfg, &env);
+    for (uint32_t i = 0; i < env.count && fp != NULL; ++i) {
+        const cg_envelope_member_t *e = &env.members[i];
+        if (e->status == CG_ENVELOPE_UNDECLARED)
+            fprintf(fp, "%s: warning: RETENTION_ENVELOPE [source %u] in [group %u]: rate_hz not declared, "
+                    "the retention envelope is unverified\n", prefix, e->source_id, e->group_id);
+        else if (e->status == CG_ENVELOPE_EXCEEDED)
+            fprintf(fp, "%s: warning: RETENTION_ENVELOPE [source %u] in [group %u] needs %llu of %u buffer slots; "
+                    "under %s samples will be lost (recorded in the loss ledger)\n", prefix, e->source_id, e->group_id,
+                    (unsigned long long)e->need, CG_SOURCE_BUFFER_CAPACITY,
+                    cfg->overflow_policy == CG_OVERFLOW_DROP_OLDEST ? "drop_oldest" : "backpressure");
+    }
+    return env.status;
+}
+
+const char *cg_envelope_status_name(cg_envelope_status_t s)
+{
+    switch (s) {
+    case CG_ENVELOPE_VERIFIED: return "VERIFIED";
+    case CG_ENVELOPE_UNDECLARED: return "UNDECLARED";
+    case CG_ENVELOPE_EXCEEDED: return "EXCEEDED";
+    default: return "UNKNOWN";
+    }
+}
+
 int cg_config_validate(const cg_config_t *cfg, char *err, size_t errlen)
 {
     uint32_t used[CG_MAX_SOURCES];
@@ -577,6 +640,26 @@ int cg_config_validate(const cg_config_t *cfg, char *err, size_t errlen)
                 set_err(err, errlen, "[source %u] retention must be >= tolerance + max_lateness of [group %u]",
                         ms->id, g->id);
                 return -1;
+            }
+            /* retention envelope (S32-01): strict_backpressure never evicts, so a member whose declared
+             * rate x horizon cannot fit its buffer, or whose rate is not declared, would stop the run */
+            if (ms != NULL && cfg->overflow_policy == CG_OVERFLOW_STRICT_BACKPRESSURE) {
+                uint64_t env_need = 0;
+                if (!ms->rate_declared || !(ms->rate_hz > 0.0)) {
+                    set_err(err, errlen, "RETENTION_ENVELOPE: strict_backpressure requires rate_hz for [source %u] "
+                            "(member of [group %u])", ms->id, g->id);
+                    return -1;
+                }
+                env_need = envelope_need(ms->rate_hz, ms->retention_ns, g->member_tolerance_ns[m]);
+                if (env_need > CG_SOURCE_BUFFER_CAPACITY) {
+                    char msg[200];
+                    (void)snprintf(msg, sizeof(msg), "RETENTION_ENVELOPE: [source %u] in [group %u] needs %llu of %u "
+                                   "buffer slots (rate_hz x (retention + tolerance) + %u); strict_backpressure would stop",
+                                   ms->id, g->id, (unsigned long long)env_need, CG_SOURCE_BUFFER_CAPACITY,
+                                   CG_ENVELOPE_RESERVE);
+                    set_err(err, errlen, "%s", msg);
+                    return -1;
+                }
             }
             /* capacity envelope (Swiss-clock P0-03): the samples every open window may hold on to must
              * fit the buffer, or backpressure could not make progress. Per window at most

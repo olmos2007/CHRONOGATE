@@ -1,0 +1,22 @@
+ok   3000 random cases: offline == brute force at every instant, online == offline
+ok   online prefixes: three evaluators agree, a decided verdict is never revised
+ok   verdicts spread over PASS/FAIL/UNKNOWN {2: 1310, 0: 1593, 1: 97}
+ok   2771 verdicts decided before the end of the trace
+ok   dense case: online == offline
+ok   quota exceeded -> RESOURCE_LIMIT, not PASS or FAIL
+ok   enough quota -> the exact verdict (offline's)
+ok   the same trace observed 1 s longer without an ACCEPT -> FAIL
+ok   demo: sealed
+ok   demo offline: evaluated
+ok   demo stream: evaluated
+ok   demo: online == offline on every contract {'imu_fresh': 'FAIL', 'gps_gap': 'PASS', 'recover': 'FAIL', 'aligned': 'FAIL', 'evidence': 'PASS', 'two_of_three': 'PASS', 'cam_fresh': 'UNKNOWN'}
+ok   demo: expected verdicts {'aligned': 'FAIL', 'evidence': 'PASS', 'cam_fresh': 'UNKNOWN'}
+ok   demo: report bound to the run receipt
+ok   normal: sealed
+ok   normal offline: evaluated
+ok   normal stream: evaluated
+ok   normal: online == offline on every contract {'imu_fresh': 'PASS', 'gps_gap': 'PASS', 'recover': 'PASS', 'aligned': 'PASS', 'evidence': 'PASS', 'two_of_three': 'PASS', 'cam_fresh': 'UNKNOWN'}
+ok   normal: expected verdicts {'imu_fresh': 'PASS', 'gps_gap': 'PASS', 'recover': 'PASS', 'aligned': 'PASS', 'evidence': 'PASS', 'two_of_three': 'PASS'}
+ok   normal: report bound to the run receipt
+ok   unknown source refused
+0 failure(s)

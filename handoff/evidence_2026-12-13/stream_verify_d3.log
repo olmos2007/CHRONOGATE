@@ -1,0 +1,36 @@
+ok   demo: run written and sealed
+ok   normal: run written and sealed
+ok   overflow: run written and sealed
+ok   dense: run written and sealed
+ok   demo: streaming VERIFIED
+ok   demo: receipt identical to the exact reader's (db79c7ebfdf4)
+ok   demo: every streaming count and percentile equals the exact one
+ok   demo: verifies with a look-ahead quota of 2 rows
+ok   normal: streaming VERIFIED
+ok   normal: receipt identical to the exact reader's (57d2686aa0ca)
+ok   normal: every streaming count and percentile equals the exact one
+ok   normal: verifies with a look-ahead quota of 2 rows
+ok   overflow: streaming VERIFIED
+ok   overflow: receipt identical to the exact reader's (82c62609e4e8)
+ok   overflow: every streaming count and percentile equals the exact one
+ok   overflow: verifies with a look-ahead quota of 2 rows
+ok   dense: streaming VERIFIED
+ok   dense: receipt identical to the exact reader's (b75ce938b7b6)
+ok   dense: every streaming count and percentile equals the exact one
+ok   dense: verifies with a look-ahead quota of 2 rows
+ok   legacy_v32: streaming VERIFIED
+ok   legacy_v32: receipt identical to the exact reader's (d00764a4c597)
+ok   legacy_v32: every streaming count and percentile equals the exact one
+ok   legacy_v32: verifies with a look-ahead quota of 2 rows
+ok   overflow run records losses (19744 OVERFLOW)
+ok   long: run written and sealed
+ok   600 s run: exact reader stops at its budget with RESOURCE_LIMIT
+ok   600 s run: streaming VERIFIED (102002 events, quota 64)
+ok   600 s run: same receipt as the exact reader with its budget lifted
+ok   600 s run: peak RSS streaming 17948 KiB < exact 214876 KiB
+     rows: 102003 events; peak RSS exact 214876 KiB, streaming 17948 KiB
+ok   reordered windows.csv: exact accepts, streaming says RESOURCE_LIMIT (no claim)
+ok   repeated outcome event: both readers REJECT
+ok   byte quota below the run size: RESOURCE_LIMIT
+ok   tampered long run: REJECTED
+0 failure(s)

@@ -1,0 +1,24 @@
+  N32-01 policy=backpressure layout=2: status=SKEW_EXCEEDED matched=2 skew=4000000
+<repo>/tests/unit/test_lifecycle.c:139: w->skew_ns == 0 failed: 4000000 != 0
+<repo>/tests/unit/test_lifecycle.c:140: w->status == CG_WSTATUS_OK failed: 1 != 0
+  N32-01 policy=backpressure layout=3: status=SKEW_EXCEEDED matched=2 skew=4000000
+<repo>/tests/unit/test_lifecycle.c:139: w->skew_ns == 0 failed: 4000000 != 0
+<repo>/tests/unit/test_lifecycle.c:140: w->status == CG_WSTATUS_OK failed: 1 != 0
+  N32-01 policy=strict_backpressure layout=2: status=SKEW_EXCEEDED matched=2 skew=4000000
+<repo>/tests/unit/test_lifecycle.c:139: w->skew_ns == 0 failed: 4000000 != 0
+<repo>/tests/unit/test_lifecycle.c:140: w->status == CG_WSTATUS_OK failed: 1 != 0
+  N32-01 policy=strict_backpressure layout=3: status=SKEW_EXCEEDED matched=2 skew=4000000
+<repo>/tests/unit/test_lifecycle.c:139: w->skew_ns == 0 failed: 4000000 != 0
+<repo>/tests/unit/test_lifecycle.c:140: w->status == CG_WSTATUS_OK failed: 1 != 0
+  N32-01 policy=drop_oldest layout=0: status=SKEW_EXCEEDED matched=2 skew=4000000
+<repo>/tests/unit/test_lifecycle.c:139: w->skew_ns == 0 failed: 4000000 != 0
+<repo>/tests/unit/test_lifecycle.c:140: w->status == CG_WSTATUS_OK failed: 1 != 0
+  N32-01 policy=drop_oldest layout=2: status=SKEW_EXCEEDED matched=2 skew=4000000
+<repo>/tests/unit/test_lifecycle.c:139: w->skew_ns == 0 failed: 4000000 != 0
+<repo>/tests/unit/test_lifecycle.c:140: w->status == CG_WSTATUS_OK failed: 1 != 0
+  N32-01 policy=drop_oldest layout=3: status=SKEW_EXCEEDED matched=2 skew=4000000
+<repo>/tests/unit/test_lifecycle.c:139: w->skew_ns == 0 failed: 4000000 != 0
+<repo>/tests/unit/test_lifecycle.c:140: w->status == CG_WSTATUS_OK failed: 1 != 0
+<repo>/tests/unit/test_lifecycle.c:205: w2->skew_ns == 3 * MS failed: 0 != 3000000
+<repo>/tests/unit/test_lifecycle.c:207: w2->status == CG_WSTATUS_OK failed: 3 != 0
+test_lifecycle: 168 checks, 16 failures

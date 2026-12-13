@@ -1,0 +1,33 @@
+research program 1 (host scaffold, SYNTHETIC corpus v1)
+  reference_link  later decisions  20  {'CORRECT': 20}  {'GPS': 20}
+  member_link     later decisions  20  {'CORRECT': 20}  {'RADAR': 20}
+  two_links       later decisions  20  {'CORRECT': 20}  {'RADAR (masked: GPS)': 20}
+  off_path        later decisions   0  {}  {}
+  near_tie        later decisions   1  {'CORRECT': 1}  {'GPS': 1}
+ok   program 1, reference_link: 20 later decisions, all localised to GPS
+ok   program 1, member_link: 20 later decisions, all localised to RADAR
+ok   program 1, two_links: 20 later decisions, all localised to RADAR (masked: GPS)
+ok   program 1: a delay off the critical path delays no decision
+ok   program 1: every verdict stays PASS
+research program 2 (host scaffold, SYNTHETIC traces), F1 window 30 s, threshold 10.0 ms
+  holdover   coverage   usefulness   median half-width
+       0 s     100.0 %      100.0 %       0.164 ms
+      10 s     100.0 %      100.0 %       1.164 ms
+      30 s     100.0 %      100.0 %       3.164 ms
+      60 s     100.0 %      100.0 %       6.164 ms
+      90 s     100.0 %      100.0 %       9.164 ms
+     120 s     100.0 %        0.0 %      12.164 ms
+     180 s     100.0 %        0.0 %      18.164 ms
+     300 s     100.0 %        0.0 %      30.163 ms
+  usable holdover (truth inside and half-width <= threshold): min 95 s, median 98 s, max 99 s
+ok   program 2: truth inside the interval at every checkpoint
+ok   program 2: useful at 60 s, not at 120 s (half-width beyond 10 ms)
+research program 3 (SYNTHETIC signals), 12 episodes per profile, seed 7
+  profile    decided  undetermined  median |err|  max |err|  truth in interval  false alarms
+  rich            12             0       0.13 ms    0.31 ms              100 %      0 of 3
+  weak             0            12             -          -                  -      0 of 0
+  constant         0            12             -          -                  -      0 of 0
+  still            0            12             -          -                  -      0 of 0
+ok   program 3: rich motion decided within 1 ms, no false alarm
+ok   program 3: still and constant-rate episodes are never decided
+research_programs: OK

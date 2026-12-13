@@ -30,12 +30,14 @@ MONITOR_DEFS := -DCG_ENABLE_DEMO_SHUTDOWN=$(DEMO_SHUTDOWN) -DCG_ACCEPT_IO_CONNEC
 CORE_SRCS := ../core/cg_events.c ../core/cg_sequence.c ../core/cg_clock.c ../core/cg_config.c \
              ../core/cg_alignment.c ../core/cg_core.c ../core/cg_dispatch.c ../core/cg_log.c \
              ../core/cg_time.c ../core/cg_sha256.c ../core/cg_summary.c ../core/cg_runio.c \
-             ../core/cg_client.c ../core/cg_budget.c ../simulator/cg_scenario.c ../replay/cg_scenario_io.c \
+             ../core/cg_client.c ../core/cg_client_fsm.c ../core/cg_budget.c ../core/cg_calib.c \
+             ../core/cg_generation.c ../simulator/cg_scenario.c ../replay/cg_scenario_io.c \
              ../replay/cg_batcher.c
 CORE_OBJS := $(patsubst ../%.c,$(OUT)/obj/%.o,$(CORE_SRCS))
 STAMP := $(OUT)/build.flags
 
-TESTS := protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log
+TESTS := protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log \
+         lifecycle client_fsm generation split_fuzz
 TEST_BINS := $(addprefix $(OUT)/test_,$(TESTS))
 
 .PHONY: all tests clean FORCE

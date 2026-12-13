@@ -32,6 +32,9 @@ add_library(cg_core STATIC
   core/cg_summary.c
   core/cg_runio.c
   core/cg_client.c
+  core/cg_client_fsm.c
+  core/cg_calib.c
+  core/cg_generation.c
   core/cg_budget.c
   simulator/cg_scenario.c
   replay/cg_scenario_io.c
@@ -46,18 +49,34 @@ endif()
 
 add_executable(cg_host_sim host/cg_host_sim.c)
 target_link_libraries(cg_host_sim PRIVATE cg_core)
+# Test-only mutant: ties between two member samples go to the later one. Used by the run_diff test as a
+# known implementation change that moves selections without changing the totals.
+get_target_property(CG_CORE_SOURCES cg_core SOURCES)
+add_executable(cg_host_sim_tie_later host/cg_host_sim.c ${CG_CORE_SOURCES})
+target_include_directories(cg_host_sim_tie_later PRIVATE include)
+target_compile_definitions(cg_host_sim_tie_later PRIVATE CG_TEST_TIE_LATER=1)
+if(CG_SANITIZE AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(cg_host_sim_tie_later PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_options(cg_host_sim_tie_later PRIVATE -fsanitize=address,undefined)
+endif()
 add_executable(cg_runcheck tools/cg_runcheck.c)
 target_link_libraries(cg_runcheck PRIVATE cg_core)
 
 add_executable(cg_monotime tools/cg_monotime.c)
 
 enable_testing()
-foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log)
+foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log lifecycle client_fsm generation)
   add_executable(test_${t} tests/unit/test_${t}.c)
   target_link_libraries(test_${t} PRIVATE cg_core)
   target_include_directories(test_${t} PRIVATE tests/unit)
   add_test(NAME ${t} COMMAND test_${t} WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endforeach()
+# V3.3 B2: split/batch differential fuzz with automatic assertions (3000 seeded scenarios)
+add_executable(test_split_fuzz tests/unit/test_split_fuzz.c)
+target_link_libraries(test_split_fuzz PRIVATE cg_core)
+target_include_directories(test_split_fuzz PRIVATE tests/unit)
+add_test(NAME split_fuzz COMMAND test_split_fuzz 3000 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(split_fuzz PROPERTIES LABELS "slow")
 
 # ---------------------------------------------------------------------------
 # End-to-end host cases (tests/e2e/run_case.cmake): pass/fail is decided by the exit code,
@@ -166,10 +185,136 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME skew_bounds COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_skew_bounds.py)
   add_executable(alignment_oracle_driver tests/unit/alignment_oracle_driver.c)
   target_link_libraries(alignment_oracle_driver PRIVATE cg_core)
+  add_executable(calib_driver tests/unit/calib_driver.c)
+  target_link_libraries(calib_driver PRIVATE cg_core)
+  # V3.3 stage F1: interval clock calibration against ground truth and an exact rational oracle
+  add_executable(calib_driver_small tests/unit/calib_driver.c core/cg_calib.c)
+  target_include_directories(calib_driver_small PRIVATE include)
+  target_compile_definitions(calib_driver_small PRIVATE CG_CALIB_MAX_VERTICES=4)
+  target_link_libraries(calib_driver_small PRIVATE cg_core)
+  add_test(NAME calib COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_calib.py
+           $<TARGET_FILE:calib_driver> $<TARGET_FILE:calib_driver_small>)
+  set_tests_properties(calib PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
   add_test(NAME alignment_oracle COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_alignment_oracle.py $<TARGET_FILE:alignment_oracle_driver>)
   set_tests_properties(alignment_oracle PROPERTIES TIMEOUT 45 ENVIRONMENT "${CG_SAN_ENV}")
+  # Optional formal oracle (z3-solver). Exit 77 = SKIPPED, reported as such, never as PASS.
+  # V3.3 B5: multi-window lifecycle against the ideal reference model; SMT bounded model of the drop rule
+  add_executable(lifecycle_trace_driver tests/unit/lifecycle_trace_driver.c)
+  target_link_libraries(lifecycle_trace_driver PRIVATE cg_core)
+  add_test(NAME lifecycle_reference COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_lifecycle_reference.py
+           $<TARGET_FILE:lifecycle_trace_driver>)
+  set_tests_properties(lifecycle_reference PROPERTIES TIMEOUT 600 LABELS slow ENVIRONMENT "${CG_SAN_ENV}")
+  add_test(NAME lifecycle_smt COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_lifecycle_smt.py
+           $<TARGET_FILE:lifecycle_trace_driver>)
+  set_tests_properties(lifecycle_smt PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77 LABELS formal ENVIRONMENT "${CG_SAN_ENV}")
+  add_test(NAME skew_bounds_smt COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_skew_bounds_smt.py $<TARGET_FILE:alignment_oracle_driver>)
+  set_tests_properties(skew_bounds_smt PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 LABELS formal ENVIRONMENT "${CG_SAN_ENV}")
 endif()
 if(Python3_Interpreter_FOUND)
-  add_test(NAME strict_pressure COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_strict_pressure.py $<TARGET_FILE:cg_host_sim>)
-  set_tests_properties(strict_pressure PROPERTIES TIMEOUT 20 ENVIRONMENT "${CG_SAN_ENV}")
+  add_test(NAME strict_pressure COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_strict_pressure.py $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck>)
+  set_tests_properties(strict_pressure PROPERTIES TIMEOUT 60 ENVIRONMENT "${CG_SAN_ENV}")
+endif()
+if(Python3_Interpreter_FOUND)
+  # V3.3 schema /3: legacy /2 runs are read only (evidence UNKNOWN) and regenerated by rerun_legacy.py
+  # V3.3 stage C / S32-01: retention envelope checked before the start, GPS blackout end to end
+  add_test(NAME resource_envelope
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_resource_envelope.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/resource_envelope
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(resource_envelope PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage D1 / S-08: final receipt outside the run directory, published once
+  add_test(NAME run_receipt
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_run_receipt.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/run_receipt
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(run_receipt PROPERTIES TIMEOUT 120 ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage D2: temporal contracts, offline == online == brute force
+  add_test(NAME contracts
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_contracts.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/contracts 3000
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(contracts PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage D3: streaming verifier == exact reader, bounded memory on a 600 s run
+  add_test(NAME stream_verify
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_stream_verify.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/stream_verify
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(stream_verify PROPERTIES TIMEOUT 600 LABELS slow ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage E: failure propagation graph, diagnosis (SMT vs brute force), restoration (MILP vs exhaustive)
+  add_test(NAME tfpg
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_tfpg.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/tfpg 400
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(tfpg PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage F3: signed receipts and trust statuses (skips without the cryptography package)
+  add_test(NAME receipt_sign
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_receipt_sign.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/receipt_sign
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(receipt_sign PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 ENVIRONMENT "${CG_SAN_ENV}")
+  # Demonstration episodes end to end: scripts/reproduce.sh, window cards, HTML report, JUnit
+  add_test(NAME episodes
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_episodes.py
+                   ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/episodes
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(episodes PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
+  # Stage G1 integrated: early warning calibrated on a normal run (experimental, Intelligence)
+  add_test(NAME early_warning
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_early_warning.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/early_warning
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(early_warning PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
+  # Stage G3 integrated: guaranteed holdover interval (F1) and the experimental RC forecast beside it
+  add_test(NAME holdover
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_holdover.py
+                   $<TARGET_FILE:calib_driver> ${CMAKE_BINARY_DIR}/holdover_work)
+  set_tests_properties(holdover PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # Observation overhead benchmark (ci/overhead.c; full matrix: scripts/overhead.sh, docs/overhead_host.md)
+  add_executable(overhead ci/overhead.c)
+  target_include_directories(overhead PRIVATE tests/unit)
+  target_link_libraries(overhead PRIVATE cg_core)
+  add_test(NAME overhead
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_overhead.py
+                   $<TARGET_FILE:overhead> ${CMAKE_BINARY_DIR}/overhead_work)
+  set_tests_properties(overhead PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # Run-to-run comparison keyed by reference events; a tie-break mutant is the known implementation change
+  add_test(NAME run_diff
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_run_diff.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_host_sim_tie_later> $<TARGET_FILE:cg_runcheck>
+                   ${CMAKE_BINARY_DIR}/run_diff
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(run_diff PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # ROS 2 / MCAP import of two topics and comparison with header-only pairing (synthetic recording)
+  add_test(NAME mcap_import
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_mcap_import.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/mcap_import
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(mcap_import PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77 ENVIRONMENT "${CG_SAN_ENV}")
+
+  # Corpus v1: recording -> transform -> expected result (synthetic), hidden injection log
+  add_test(NAME corpus
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_corpus.py
+                   $<TARGET_FILE:cg_host_sim> ${CMAKE_BINARY_DIR}/corpus_work)
+  set_tests_properties(corpus PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # Research programs 1-3: host scaffolds on synthetic data (docs/research_programs.md)
+  add_test(NAME research_programs
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_research_programs.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:calib_driver> ${CMAKE_BINARY_DIR}/research_programs
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(research_programs PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # Stage G: research experiments, smoke run only (full numbers in research/results/g_results.json)
+  add_test(NAME research_g
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_research_g.py
+                   $<TARGET_FILE:cg_host_sim>
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(research_g PROPERTIES TIMEOUT 600 SKIP_RETURN_CODE 77 LABELS slow ENVIRONMENT "${CG_SAN_ENV}")
+  # B4 / S32-03: one validation contract, C and Python must agree on every mutation
+  add_test(NAME validator_parity
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_validator_parity.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/validator_parity
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(validator_parity PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  add_test(NAME legacy_schema COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_legacy.py
+           $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck>)
+  set_tests_properties(legacy_schema PROPERTIES TIMEOUT 60 ENVIRONMENT "${CG_SAN_ENV}")
 endif()

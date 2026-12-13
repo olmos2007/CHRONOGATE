@@ -1,0 +1,202 @@
+diff --git a/core/cg_events.c b/core/cg_events.c
+index 54f14a9..d963eee 100644
+--- a/core/cg_events.c
++++ b/core/cg_events.c
+@@ -76,6 +76,34 @@ const char *cg_close_reason_name(uint32_t reason)
+     return reason < (uint32_t)CG_CLOSE_COUNT ? k_reason_names[reason] : "UNKNOWN";
+ }
+ 
++static const char *const k_evidence_names[CG_EVIDENCE_COUNT] = { "COMPLETE", "PARTIAL", "UNKNOWN" };
++static const char *const k_verdict_names[CG_VERDICT_COUNT] = { "PASS", "FAIL", "INDETERMINATE" };
++
++const char *cg_evidence_name(uint32_t evidence)
++{
++    return evidence < (uint32_t)CG_EVIDENCE_COUNT ? k_evidence_names[evidence] : "INVALID";
++}
++
++const char *cg_verdict_name(uint32_t verdict)
++{
++    return verdict < (uint32_t)CG_VERDICT_COUNT ? k_verdict_names[verdict] : "INVALID";
++}
++
++/* Contract max_skew of one window (docs/protocol.md "Window verdict"):
++ *   OK + COMPLETE            -> PASS   (U <= M for the complete selection)
++ *   SKEW_EXCEEDED + COMPLETE -> FAIL   (L > M for the complete selection)
++ *   everything else          -> INDETERMINATE: uncertain bounds, a loss that could have changed the
++ *     selection, a missing member (skew undefined; completeness is its own contract) or an abort.
++ * The observed violation of an EXCEEDED window with partial evidence stays visible in its status. */
++uint32_t cg_window_verdict(uint32_t status, uint32_t evidence)
++{
++    if (evidence == (uint32_t)CG_EVIDENCE_COMPLETE) {
++        if (status == (uint32_t)CG_WSTATUS_OK) return CG_VERDICT_PASS;
++        if (status == (uint32_t)CG_WSTATUS_SKEW_EXCEEDED) return CG_VERDICT_FAIL;
++    }
++    return CG_VERDICT_INDETERMINATE;
++}
++
+ int cg_event_is_anomaly(uint32_t type)
+ {
+     switch (type) {
+diff --git a/include/cg_alignment.h b/include/cg_alignment.h
+index dd38262..4546efb 100644
+--- a/include/cg_alignment.h
++++ b/include/cg_alignment.h
+@@ -52,9 +52,38 @@ typedef struct {
+     uint64_t ref_sequence;
+     uint64_t ref_boot_id;
+     uint32_t ref_unc_ns;
++    uint32_t ref_late;    /* the reference arrived below W_ref (broke its lateness contract) */
+ } cg_window_t;
+ 
+-#define CG_LOST_RING 32u
++/* Loss ledger (V3.3, N32-01): every potentially useful member sample that leaves the buffer is
++ * recorded as an interval of capture times with a reason. Exact counters per reason never merge.
++ * When the ledger is full, the two same-reason entries with the smallest combined span merge: the
++ * interval only widens, so a merged entry can make a window PARTIAL unnecessarily but never COMPLETE
++ * falsely. Entries no open or future window can reach are pruned. */
++typedef enum {
++    CG_LOSS_RETENTION = 0,   /* older than latest - retention while still useful */
++    CG_LOSS_EVICTED,         /* adaptive backpressure reclaimed it (SAMPLE_EVICTED) */
++    CG_LOSS_OVERFLOW,        /* drop_oldest (QUEUE_OVERFLOW) */
++    CG_LOSS_CONTRACT,        /* only a reference breaking its lateness contract could have used it */
++    CG_LOSS_REASON_COUNT
++} cg_loss_reason_t;
++
++typedef struct {
++    uint64_t t_lo;
++    uint64_t t_hi;
++    uint64_t count;
++    uint32_t reason;         /* cg_loss_reason_t */
++    uint32_t merged;         /* 1 = widened by a merge (or holds several samples) */
++} cg_loss_entry_t;
++
++#define CG_LOSS_LEDGER 32u
++
++/* Usefulness of a member sample with capture time t for references that may still open windows. */
++typedef enum {
++    CG_USE_USEFUL = 0,       /* some admissible future reference could select it */
++    CG_USE_CONTRACT_EXCLUDED,/* t + tolerance < W_ref: only a reference breaking its contract could */
++    CG_USE_EXCLUDED          /* t + tolerance <= last closed reference: no reference ever can */
++} cg_usefulness_t;
+ 
+ typedef struct {
+     uint32_t source_id;
+@@ -67,13 +96,8 @@ typedef struct {
+     uint64_t latest_ns;
+     int      has_closed_horizon;
+     uint64_t closed_horizon_ns; /* max(t_ref + tolerance) over closed windows */
+-    /* samples dropped by eviction or overflow: the last CG_LOST_RING times exactly, older ones only
+-     * by their maximum (a window is flagged `pressure` if a lost sample may lie in its span) */
+-    uint64_t lost_total;
+-    uint32_t lost_head;
+-    int      has_lost_spill;
+-    uint64_t lost_spill_max_ns;
+-    uint64_t lost_ring[CG_LOST_RING];
++    uint32_t ledger_count;
++    cg_loss_entry_t ledger[CG_LOSS_LEDGER];
+ } cg_align_member_t;
+ 
+ typedef struct {
+@@ -89,6 +113,11 @@ typedef struct {
+     cg_window_t pending[CG_MAX_PENDING_WINDOWS]; /* sorted by t_ref_ns ascending */
+     int      has_closed;
+     uint64_t last_closed_ref_ns;
++    /* reference lateness contract: W_ref = latest reference - its max_lateness. A reference at or above
++     * W_ref is on time; member samples with t + tolerance < W_ref are excluded by contract. */
++    uint64_t ref_max_lateness_ns;
++    int      ref_has_latest;
++    uint64_t ref_latest_ns;
+     /* statistics (kept across sessions) */
+     uint64_t windows_closed;                       /* every terminal window, ABORTED included */
+     uint64_t windows_timed_out;                    /* == by_reason[CG_CLOSE_TIMEOUT] */
+@@ -96,6 +125,11 @@ typedef struct {
+     uint64_t by_reason[CG_CLOSE_COUNT];
+     uint64_t overflow_count;
+     uint64_t samples_evicted;
++    uint64_t samples_lost[CG_LOSS_REASON_COUNT]; /* exact, per reason */
++    uint64_t ledger_merges;
++    uint64_t ref_contract_violations;
++    uint64_t by_evidence[CG_EVIDENCE_COUNT];
++    uint64_t by_verdict[CG_VERDICT_COUNT];
+ } cg_align_group_t;
+ 
+ typedef struct {
+@@ -117,6 +151,17 @@ uint32_t cg_align_free_slots(const cg_align_group_t *g, int member_index);
+  * times that will open windows before the samples are needed (the batch under admission). */
+ uint32_t cg_align_reclaimable(const cg_align_group_t *g, int member_index, uint64_t now,
+                               const uint64_t *extra_refs, uint32_t n_extra);
++/* Admission plan (V3.3: the same predicate as commit, retention, late arrival and overflow).
++ * would_store: 0 only if commit will certainly not store a member sample with time t (excluded,
++ * contract-excluded or retention-late and not needed). room: free slots plus samples the active
++ * policy may give up for it (useless ones always, reclaimable ones under adaptive backpressure).
++ * opens_window: would a reference at t open a window (not late, not already open)? */
++int      cg_align_would_store(const cg_align_group_t *g, int member_index, uint64_t t,
++                              const uint64_t *refs, uint32_t n_refs);
++uint32_t cg_align_room(const cg_align_group_t *g, int member_index, uint64_t now,
++                       const uint64_t *refs, uint32_t n_refs);
++int      cg_align_opens_window(const cg_align_group_t *g, uint64_t t);
++cg_usefulness_t cg_align_usefulness(const cg_align_group_t *g, int member_index, uint64_t t);
+ uint32_t cg_align_pending_free(const cg_align_group_t *g);
+ uint32_t cg_align_depth(const cg_align_group_t *g);
+ uint32_t cg_align_capacity(const cg_align_group_t *g);
+diff --git a/include/cg_types.h b/include/cg_types.h
+index f1bd6f5..b8b97d5 100644
+--- a/include/cg_types.h
++++ b/include/cg_types.h
+@@ -69,6 +69,30 @@ typedef enum {
+     CG_WSTATUS_COUNT
+ } cg_window_status_t;
+ 
++/* V3.3 evidence-aware outcome. The window status above is the MEASUREMENT of the selected samples.
++ * Evidence says whether data that could have changed that selection was lost; the contract verdict
++ * follows from both (docs/protocol.md "Window verdict"). */
++typedef enum {
++    CG_EVIDENCE_COMPLETE = 0,    /* no recorded loss could have changed the selection */
++    CG_EVIDENCE_PARTIAL,         /* a recorded loss, a reference contract breach or an early close may have */
++    CG_EVIDENCE_UNKNOWN,         /* not evaluated (aborted window) or not recorded (legacy artefacts) */
++    CG_EVIDENCE_COUNT
++} cg_evidence_t;
++
++typedef enum {
++    CG_VERDICT_PASS = 0,         /* every admissible interpretation satisfies max_skew */
++    CG_VERDICT_FAIL,             /* every admissible interpretation violates it, evidence complete */
++    CG_VERDICT_INDETERMINATE,    /* anything else */
++    CG_VERDICT_COUNT
++} cg_verdict_t;
++
++/* Why evidence is not complete (bit set, windows.csv evidence_flags). */
++#define CG_EVF_LOSS        1u    /* a retention/eviction/overflow loss lies within the selection distance */
++#define CG_EVF_CONTRACT    2u    /* the reference broke its lateness contract and a contract-excluded sample was near */
++#define CG_EVF_MERGED      4u    /* decided on a merged (widened) loss interval: conservative */
++#define CG_EVF_EARLY_CLOSE 8u    /* closed by OVERFLOW/DISCONNECT before a member's watermark passed */
++#define CG_EVF_ALL         15u
++
+ typedef enum {
+     CG_CLOSE_READY = 0,          /* every member watermark passed the window */
+     CG_CLOSE_TIMEOUT,            /* receive-time timeout of the group */
+@@ -119,10 +143,13 @@ typedef struct {
+     uint32_t members;
+     uint32_t matched;
+     uint32_t skew_valid;      /* 1 if every member matched: skew fields below are meaningful */
+-    uint32_t pressure;        /* 1 if samples this window could have used were dropped (eviction/overflow) */
++    uint32_t pressure;        /* legacy: 1 iff evidence_flags has LOSS or CONTRACT */
+     uint64_t skew_ns;         /* nominal */
+-    uint64_t skew_lower_ns;   /* bounds from timestamp + mapping uncertainty */
++    uint64_t skew_lower_ns;   /* exact bounds for the interval model of the selected samples */
+     uint64_t skew_upper_ns;
++    uint32_t evidence;        /* cg_evidence_t */
++    uint32_t verdict;         /* cg_verdict_t, contract max_skew of the group */
++    uint32_t evidence_flags;  /* CG_EVF_* */
+ } cg_window_record_t;
+ 
+ typedef void (*cg_window_sink_fn)(void *ctx, const cg_window_record_t *w);
+@@ -132,5 +159,9 @@ int cg_event_from_name(const char *name); /* -1 if unknown */
+ int cg_event_is_anomaly(uint32_t type);
+ const char *cg_window_status_name(uint32_t status);
+ const char *cg_close_reason_name(uint32_t reason);
++const char *cg_evidence_name(uint32_t evidence);
++const char *cg_verdict_name(uint32_t verdict);
++/* The verdict is a function of measurement and evidence only (one rule for C, validators, oracle). */
++uint32_t cg_window_verdict(uint32_t status, uint32_t evidence);
+ 
+ #endif /* CG_TYPES_H */

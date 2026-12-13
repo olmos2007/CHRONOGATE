@@ -10,6 +10,9 @@ import re
 import sys
 from collections import Counter, defaultdict
 from analyze_run import load_run, load_json_blob, StrictError, NOT_ANOMALY, pct
+import cg_logic
+import cg_tfpg
+from cg_logic import quorum  # S32-05: the one k-of-n rule (cg_logic.kofn)
 
 SCHEMA = 'chronogate.intelligence/1'
 MAX_NODES = 128
@@ -87,11 +90,6 @@ def downstream(nodes, order, initial):
     return sorted(affected - set(initial))
 
 
-def quorum(count, minimum, total):
-    """Support among declared inputs. The caller defines what counts as support."""
-    return 'BELOW' if count < minimum else 'REDUCED' if count < total else 'FULL'
-
-
 def availability_what_if(nodes, order, initial):
     """Binary structural what-if only. Never infer measured consumer health."""
     unavailable = set(initial)
@@ -164,26 +162,32 @@ def diagnostics(run, policy, mode):
             expected='SKEW_EXCEEDED' if lo>limit else 'SKEW_UNCERTAIN' if hi>limit else 'OK'
             if expected!=w['status']:
                 raise StrictError('window status contradicts configured skew limit')
-        # A discarded candidate can change the selected pair, even for an apparent violation.
-        apparent = sum(w['skew_lower_ns'] is not None and limit is not None and w['skew_lower_ns']>limit for w in ws)
-        violations = sum(not w['pressure'] and w['matched']==w['members'] and
-                         w['skew_lower_ns'] is not None and limit is not None and
-                         w['skew_lower_ns']>limit for w in ws)
-        partial = not ws or pressure or counts['ABORTED'] or counts['INCOMPLETE']
-        fail=violations
-        unknown=not ws or limit is None or any(w['status']!='OK' or w['pressure'] or w['matched']!=w['members'] or w['skew_upper_ns'] is None or w['skew_upper_ns']>limit for w in ws)
-        results[f'group:{g}']={'status':'DEGRADED' if fail or pressure or counts['INCOMPLETE'] or counts['ABORTED'] else 'UNKNOWN' if unknown else 'NO_REPORTED_VIOLATION',
-            'evidence':'NO_WINDOWS' if not ws else 'PARTIAL' if partial else 'ALL_WINDOWS_MATCHED',
-            'apparent_violations':apparent, 'windows':len(ws),'window_statuses':dict(sorted(counts.items())), 'pressure_windows':pressure,
-            'skew_contract':{'status':'FAIL' if fail else 'UNKNOWN' if unknown else 'PASS_OBSERVED','max_skew_ns':limit,'proven_violations':violations}}
+        # V3.3: the per-window verdict (status x evidence) is the single rule; a group FAILs if one window
+        # FAILs, PASSes (observed) only if every window PASSes. A violation observed on a window with
+        # PARTIAL evidence stays visible (observed_violations) but is not proven.
+        verdicts=Counter(w['verdict'] for w in ws); evidence=Counter(w['evidence'] for w in ws)
+        observed=sum(w['skew_lower_ns'] is not None and limit is not None and w['skew_lower_ns']>limit for w in ws)
+        fail=verdicts['FAIL']
+        passed=bool(ws) and limit is not None and verdicts['PASS']==len(ws)
+        results[f'group:{g}']={'status':'DEGRADED' if fail or observed or pressure or counts['INCOMPLETE'] or counts['ABORTED'] else 'NO_REPORTED_VIOLATION' if passed else 'UNKNOWN',
+            'windows':len(ws),'window_statuses':dict(sorted(counts.items())), 'pressure_windows':pressure,
+            'window_evidence':dict(sorted(evidence.items())), 'apparent_violations':observed,
+            'evidence':'NO_WINDOWS' if not ws else 'PARTIAL' if evidence['COMPLETE']!=len(ws) or counts['ABORTED'] or counts['INCOMPLETE'] else 'ALL_WINDOWS_MATCHED', 'window_verdicts':dict(sorted(verdicts.items())),
+            'skew_contract':{'status':'FAIL' if fail else 'PASS_OBSERVED' if passed else 'UNKNOWN','max_skew_ns':limit,
+                             'proven_violations':fail,'observed_violations':observed}}
     for n in order:
         if nodes[n]['kind']=='consumer':
             ds=[results[d]['status'] for d in nodes[n]['requires']]
             supported=sum(results[d].get('observed_support',results[d]['status']=='NO_REPORTED_VIOLATION')
                           for d in nodes[n]['requires'])
             level=quorum(supported,nodes[n]['min_available'],len(ds))
+            # S32-05: the same Kleene k-of-n over what the inputs show (T clean, F degraded, U unknown)
+            tri=[cg_logic.T if (results[d].get('observed_support') is True or results[d]['status']=='NO_REPORTED_VIOLATION')
+                 else cg_logic.F if results[d]['status'] in ('DEGRADED','POTENTIALLY_AFFECTED') else cg_logic.U
+                 for d in nodes[n]['requires']]
+            held={cg_logic.T:'HELD',cg_logic.F:'LOST',cg_logic.U:'UNKNOWN'}[cg_logic.kofn(nodes[n]['min_available'],tri)]
             results[n]={'status':'POTENTIALLY_AFFECTED' if level=='BELOW' and any(x in ('DEGRADED','POTENTIALLY_AFFECTED') for x in ds) else 'UNKNOWN',
-                        'observed_support':level!='BELOW','supported_inputs':supported,'support_level':level,
+                        'observed_support':level!='BELOW','supported_inputs':supported,'support_level':level,'quorum':held,
                         'min_available':nodes[n]['min_available'], 'dependency_observations':dict(Counter(ds)),
                         'note':'Derived from declared dependencies; consumer not measured. Redundancy is a structural assumption.'}
     # Incident clusters by entity and fixed gap. No inference of causal order across entities.
@@ -212,12 +216,62 @@ def diagnostics(run, policy, mode):
         if cluster:
             if len(incidents)>=MAX_INCIDENTS: raise StrictError('incident budget exceeded; use a shorter run')
             emit(entity,cluster)
+    tfpg_section=tfpg(run,policy,results,by_source,by_group)
     incidents.sort(key=lambda x:(x['first_ns'],x['entity']))
     for i,x in enumerate(incidents,1): x['id']=i
     return {'schema':SCHEMA,'run_id':run['server']['run_id'],'mode':mode,'integrity':'VERIFIED_MANIFEST_CONSISTENCY','manifest_digest':digest(run['manifest']), 'policy_digest':digest(policy),'execution_status':run['execution_status'],
             'nodes':nodes,'observations':results,'incidents':incidents,'observed_trends':trends,
+            'tfpg':tfpg_section,
             'what_if_source_unavailable':[{'source':n,**availability_what_if(nodes,order,[n])} for n in order if nodes[n]['kind']=='source'],
             'limitations':['Offline post-run, not live control.','Hashes are consistency, not authenticity.','No causal proof, physical validity, calibrated failure probabilities or safety certification.','Consumers and what-if results are declared graph assumptions, not measurements.','No independent clock calibration; unknown remains unknown.','No scenario fault labels used.']}
+
+
+def tfpg(run, policy, results, by_source, by_group):
+    """V3.3 stage E: timed failure propagation graph over the same declared dependencies."""
+    sources, domains, _, groups = run['config']
+    try:
+        g = cg_tfpg.build(sources, domains, groups, policy)
+        L = cg_tfpg.dur(policy.get('detection', cg_tfpg.DEFAULT_DETECTION))
+        rest = policy.get('restoration', {})
+        if not isinstance(rest, dict) or set(rest) - {'repair', 'default_repair', 'budget', 'weights'}:
+            raise cg_tfpg.ModelError('invalid restoration fields')
+        repair_default = cg_tfpg.dur(rest.get('default_repair', '1s'))
+        repair_of = {k: cg_tfpg.dur(v) for k, v in rest.get('repair', {}).items()}
+        budget = cg_tfpg.dur(rest.get('budget', '10s'))
+        weights = rest.get('weights') or None
+    except (cg_tfpg.ModelError, KeyError, TypeError, ValueError) as exc:
+        raise StrictError(f'invalid failure propagation model: {exc}')
+    times = [e['arrival_ns'] for e in run['events']] + [w['closed_arrival_ns'] for w in run['windows'] if 'closed_arrival_ns' in w]
+    t0, t1 = (min(times), max(times) + 1) if times else (0, 1)
+    obs = {}
+    for s in sources:
+        n = f'source:{s}'
+        st = results[n]['status']
+        bad = [e['arrival_ns'] for _, e in by_source[s] if e['event_type'] not in NOT_ANOMALY
+               and e['event_type'] not in UNCERTAIN and e['window_id'] is None]
+        obs[n] = ('ALARM', min(bad)) if st == 'DEGRADED' and bad else ('CLEAN',) if st == 'NO_REPORTED_VIOLATION' else ('UNKNOWN',)
+    for gid in groups:
+        n = f'group:{gid}'
+        st = results[n]['status']
+        bad = [w['closed_arrival_ns'] for w in by_group[gid] if 'closed_arrival_ns' in w and (
+               w.get('verdict') == 'FAIL' or w['pressure'] or w['status'] in ('INCOMPLETE', 'ABORTED', 'SKEW_EXCEEDED'))]
+        obs[n] = ('ALARM', min(bad)) if st == 'DEGRADED' and bad else ('CLEAN',) if st == 'NO_REPORTED_VIOLATION' else ('UNKNOWN',)
+    diagnosis = cg_tfpg.diagnose(g, obs, t0, t1, L)
+    consumers = [n for n in g.order if g.nodes[n]['kind'] == 'consumer']
+    structure = {c: {'cut_sets': cg_tfpg.cut_sets(g, c), 'dominators': cg_tfpg.dominators(g, c)} for c in consumers}
+    failed = [n for n in g.roots if obs.get(n, ('UNKNOWN',))[0] == 'ALARM']
+    if not failed or not consumers:
+        restoration = {'status': 'NO_FAILED_ROOTS' if not failed else 'NO_CONSUMERS', 'failed': failed}
+    else:
+        restoration = cg_tfpg.restoration(g, failed, {r: repair_of.get(r, repair_default) for r in failed}, budget, weights)
+    return {'nodes': {n: {'kind': v['kind'], 'inputs': v['inputs'], 'min_available': v['min'],
+                          'delay_ns': {i: list(d) for i, d in v['delay'].items()}} for n, v in g.nodes.items()},
+            'observation': {n: list(o) for n, o in sorted(obs.items())}, 'interval_ns': [t0, t1], 'detection_ns': L,
+            'diagnosis': diagnosis, 'structure': structure, 'lambda2': cg_tfpg.algebraic_connectivity(g),
+            'restoration': restoration,
+            'limitations': ['Single-fault hypotheses over declared delays; not a causal proof.',
+                            'Restoration values are declared weights over a structural model, not measured availability.',
+                            'lambda_2 is a structural metric only.']}
 
 
 def render(report):
@@ -225,21 +279,34 @@ def render(report):
     rows=''.join(f'<tr><td>{esc(n)}</td><td>{esc(report["nodes"][n]["label"])}</td><td>{esc(v["status"])}</td><td><pre>{esc(json.dumps(v,ensure_ascii=False,indent=2))}</pre></td></tr>' for n,v in report['observations'].items())
     inc=''.join(f'<details><summary>#{x["id"]} {esc(x["entity"])} — {x["events"]} events</summary><pre>{esc(json.dumps(x,ensure_ascii=False,indent=2))}</pre></details>' for x in report['incidents'])
     other=esc(json.dumps({'observed_trends':report['observed_trends'],'what_if_source_unavailable':report['what_if_source_unavailable'],'limitations':report['limitations']},ensure_ascii=False,indent=2))
-    return f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CHRONOGATE Intelligence</title><style>body{{font:16px system-ui;max-width:1150px;margin:32px auto;padding:0 18px;color:#17243a}}table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;border-bottom:1px solid #cbd5e1;padding:12px;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}details{{padding:12px;border-bottom:1px solid #cbd5e1}}small{{color:#52647b}}</style><h1>CHRONOGATE — Intelligence &amp; Resilience</h1><p>Run {esc(report["run_id"])} · {esc(report["mode"])} · {esc(report["integrity"])}</p><small>Historical evidence, not a live or safety assessment.</small><h2>Temporal contracts and dependency observations</h2><table><tr><th>Node</th><th>Label</th><th>Status</th><th>Evidence summary</th></tr>{rows}</table><h2>Incident reconstruction</h2>{inc}<h2>Trends and structural what-if</h2><pre>{other}</pre></html>'
+    return f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CHRONOGATE Intelligence</title><style>body{{font:16px system-ui;max-width:1150px;margin:32px auto;padding:0 18px;color:#17243a}}table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;border-bottom:1px solid #cbd5e1;padding:12px;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}details{{padding:12px;border-bottom:1px solid #cbd5e1}}small{{color:#52647b}}</style><h1>CHRONOGATE — Intelligence &amp; Resilience</h1><p>Run {esc(report["run_id"])} · {esc(report["mode"])} · {esc(report["integrity"])}</p><small>Historical evidence, not a live or safety assessment.</small><h2>Temporal contracts and dependency observations</h2><table><tr><th>Node</th><th>Label</th><th>Status</th><th>Evidence summary</th></tr>{rows}</table>{early_html(report)}<h2>Incident reconstruction</h2>{inc}<h2>Trends and structural what-if</h2><pre>{other}</pre></html>'
+
+
+def early_html(report):
+    esc=lambda s:html.escape(str(s),quote=True)
+    ew=report.get('early_warning')
+    if not ew: return ''
+    rows=''.join(f'<tr><td>{esc(x["source"])}</td><td>{esc(x["kind"])}</td><td>{x["alarm_s"]:.2f} s</td><td>{esc(x["segment"])}</td><td>{esc(x["calibration"])}</td></tr>' for x in ew['alarms']) or '<tr><td colspan="5">no alarm</td></tr>'
+    return f'<h2>Early warning (experimental)</h2><p><small>{esc(ew["note"])}</small></p><table><tr><th>Source</th><th>Detector</th><th>Alarm</th><th>Segment</th><th>Calibration</th></tr>{rows}</table>'
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('run_dir'); p.add_argument('--mode',required=True,choices=['host','qnx']); p.add_argument('--policy'); p.add_argument('--out',required=True,help='new output directory outside sealed run'); a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('run_dir'); p.add_argument('--mode',required=True,choices=['host','qnx']); p.add_argument('--policy'); p.add_argument('--out',required=True,help='new output directory outside sealed run'); p.add_argument('--calibration',help='normal run of the same configuration: adds the experimental early_warning section (tools/early_warning.py)'); a=p.parse_args()
     try:
         policy={}
         if a.policy:
             with open(a.policy,'rb') as f: raw=f.read(65537)
             if len(raw)>65536: raise StrictError('policy exceeds byte budget')
             policy=load_json_blob("policy", raw)
-            if not isinstance(policy,dict) or set(policy)-{'consumers','incident_gap_ns'}: raise StrictError('invalid policy fields')
+            if not isinstance(policy,dict) or set(policy)-{'consumers','incident_gap_ns','propagation','common_causes','detection','restoration'}: raise StrictError('invalid policy fields')
         run=load_run(a.run_dir,a.mode)
         report=diagnostics(run,policy,a.mode)
         report['receipt']=run['receipt']
+        if a.calibration:
+            import early_warning
+            cal=load_run(a.calibration,a.mode)
+            if early_warning.source_signature(cal)!=early_warning.source_signature(run): raise StrictError('calibration run has other sources')
+            report['early_warning']=early_warning.analyse(run,cal)
         out=Path(a.out).resolve(); src=Path(a.run_dir).resolve()
         if out==src or src in out.parents or out.exists(): raise StrictError('output must be a new directory outside the sealed run')
         # Prepare both files before publishing the new directory; never change sealed input.

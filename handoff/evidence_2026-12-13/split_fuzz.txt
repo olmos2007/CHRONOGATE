@@ -1,0 +1,4 @@
+split fuzz: 3000 cases, 3000 compared, 0 skipped (BUSY), 666 differing windows: 666 AFTER_CLOSE, 0 FLAGGED, 0 UNFLAGGED
+test_split_fuzz: 597260 checks, 0 failures
+split fuzz: 3000 cases, 3000 compared, 0 skipped (BUSY), 723 differing windows: 723 AFTER_CLOSE, 0 FLAGGED, 0 UNFLAGGED
+test_split_fuzz: 597495 checks, 0 failures

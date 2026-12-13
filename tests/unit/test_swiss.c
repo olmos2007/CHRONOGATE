@@ -39,11 +39,13 @@ static const char *const k_cfg_fmt =
     "domain = 1\n"
     "reorder_window = 64\n"
     "max_lateness = 15ms\n"
+    "rate_hz = 40\n"                  /* declared envelope (S32-01): 40 x 5 s fits 256 slots */
     "retention = %s\n"
     "silence_timeout = 0\n"
     "[source 2]\n"
     "name = RADAR\n"
     "domain = 1\n"
+    "rate_hz = 50\n"
     "max_lateness = 20ms\n"
     "silence_timeout = 0\n"
     "[source 3]\n"

@@ -21,14 +21,16 @@ def main():
             spans = [max(p)-min(p) for p in product(*(range(a,b+1) for a,b in group))]
             assert streaming(group) == (min(spans),max(spans)),group
             count += 1
+    # V3.3: the local assessment is the window verdict (status x evidence), see docs/protocol.md
+    cases = 0
     for status in ar.WINDOW_STATUSES:
-        for pressure in (0,1):
-            result = ar.skew_assessment(dict(status=status,pressure=pressure))
-            expected = "INDETERMINATE_PRESSURE" if pressure else {
-                "OK":"WITHIN_LIMIT","SKEW_EXCEEDED":"OUTSIDE_LIMIT"
-            }.get(status,"INDETERMINATE")
+        for evidence in ("COMPLETE", "PARTIAL", "UNKNOWN"):
+            result = ar.window_verdict(status, evidence)
+            expected = "INDETERMINATE" if evidence != "COMPLETE" else {
+                "OK": "PASS", "SKEW_EXCEEDED": "FAIL"}.get(status, "INDETERMINATE")
             assert result == expected
-    print(count,"interval groups and 10 assessment cases passed (Python only)")
+            cases += 1
+    print(count, "interval groups and", cases, "verdict cases passed (Python only)")
 
 if __name__ == "__main__":
     main()

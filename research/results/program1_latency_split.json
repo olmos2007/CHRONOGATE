@@ -1,0 +1,120 @@
+{
+ "synthetic": true,
+ "threshold_ns": 1000000,
+ "trials": {
+  "reference_link": {
+   "injected": [
+    {
+     "source": "GPS",
+     "frames": [
+      20,
+      39
+     ],
+     "delay_ns": 20000000
+    }
+   ],
+   "windows_with_later_decision": 20,
+   "scores": {
+    "CORRECT": 20
+   },
+   "answers": {
+    "GPS": 20
+   },
+   "verdicts": {
+    "PASS": 100
+   }
+  },
+  "member_link": {
+   "injected": [
+    {
+     "source": "RADAR",
+     "frames": [
+      40,
+      79
+     ],
+     "delay_ns": 20000000
+    }
+   ],
+   "windows_with_later_decision": 20,
+   "scores": {
+    "CORRECT": 20
+   },
+   "answers": {
+    "RADAR": 20
+   },
+   "verdicts": {
+    "PASS": 100
+   }
+  },
+  "two_links": {
+   "injected": [
+    {
+     "source": "GPS",
+     "frames": [
+      20,
+      39
+     ],
+     "delay_ns": 20000000
+    },
+    {
+     "source": "RADAR",
+     "frames": [
+      40,
+      79
+     ],
+     "delay_ns": 20000000
+    }
+   ],
+   "windows_with_later_decision": 20,
+   "scores": {
+    "CORRECT": 20
+   },
+   "answers": {
+    "RADAR (masked: GPS)": 20
+   },
+   "verdicts": {
+    "PASS": 100
+   }
+  },
+  "off_path": {
+   "injected": [
+    {
+     "source": "IMU",
+     "frames": [
+      200,
+      399
+     ],
+     "delay_ns": 8000000
+    }
+   ],
+   "windows_with_later_decision": 0,
+   "scores": {},
+   "answers": {},
+   "verdicts": {
+    "PASS": 100
+   }
+  },
+  "near_tie": {
+   "injected": [
+    {
+     "source": "GPS",
+     "frames": [
+      20,
+      39
+     ],
+     "delay_ns": 17000000
+    }
+   ],
+   "windows_with_later_decision": 1,
+   "scores": {
+    "CORRECT": 1
+   },
+   "answers": {
+    "GPS": 1
+   },
+   "verdicts": {
+    "PASS": 100
+   }
+  }
+ }
+}

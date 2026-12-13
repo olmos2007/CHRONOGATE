@@ -59,9 +59,11 @@ with tempfile.TemporaryDirectory() as tmp:
 
 busy=dict(b,status=2,accepted=0)
 done=dict(b,attempt=2)
-client=dict(batch_attempts=2,frames_accepted=3,frames_rejected=0)
+client=dict(batch_attempts=2,frames_accepted=3,frames_rejected=0,dropped_batches=0)
 ar.check_attempts([busy,done],client)
 reject(lambda:ar.check_attempts([busy],client),'unresolved')
+# V3.3 schema /3: a batch the client dropped after its BUSY budget stays BUSY, once per dropped_batches
+ar.check_attempts([busy],dict(client,batch_attempts=1,frames_accepted=0,dropped_batches=1))
 reject(lambda:ar.check_attempts([busy,dict(done,attempt=3)],client),'invalid retry')
 reject(lambda:ar.check_attempts([busy,dict(done,frames=4)],client),'changed batch')
 reject(lambda:ar.check_attempts([dict(b,status=2)],client),'inconsistent')

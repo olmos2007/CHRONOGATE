@@ -26,7 +26,7 @@ typedef enum {
  * the caller still stops on its clock error. No time or transport calls here. */
 static inline cg_send_step_t cg_after_attempt(cg_budget_t *budget, int replied,
         cg_ack_kind_t ack, int clock_ok, uint64_t now, uint32_t attempt,
-        uint32_t retries, uint64_t limit, uint64_t sleep_ns, uint64_t *pause_ns)
+        uint32_t retries, cg_limit_t limit, uint64_t sleep_ns, uint64_t *pause_ns)
 {
     *pause_ns = 0;
     if (!replied) return CG_SEND_UNKNOWN_OUTCOME;

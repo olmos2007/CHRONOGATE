@@ -37,6 +37,7 @@ static const char *const k_names[CG_EV_COUNT] = {
     "WINDOW_ABORTED",
     "MEMBER_NOT_READY",
     "SAMPLE_EVICTED",
+    "WINDOW_MEMBER",
 };
 
 _Static_assert(sizeof(k_names) / sizeof(k_names[0]) == CG_EV_COUNT, "event name table out of sync");
@@ -76,12 +77,48 @@ const char *cg_close_reason_name(uint32_t reason)
     return reason < (uint32_t)CG_CLOSE_COUNT ? k_reason_names[reason] : "UNKNOWN";
 }
 
+static const char *const k_evidence_names[CG_EVIDENCE_COUNT] = { "COMPLETE", "PARTIAL", "UNKNOWN" };
+static const char *const k_verdict_names[CG_VERDICT_COUNT] = { "PASS", "FAIL", "INDETERMINATE" };
+
+static const char *const k_loss_names[CG_LOSS_REASONS] = { "RETENTION", "EVICTED", "OVERFLOW", "CONTRACT" };
+
+const char *cg_loss_reason_name(uint32_t reason)
+{
+    return reason < CG_LOSS_REASONS ? k_loss_names[reason] : "INVALID";
+}
+
+const char *cg_evidence_name(uint32_t evidence)
+{
+    return evidence < (uint32_t)CG_EVIDENCE_COUNT ? k_evidence_names[evidence] : "INVALID";
+}
+
+const char *cg_verdict_name(uint32_t verdict)
+{
+    return verdict < (uint32_t)CG_VERDICT_COUNT ? k_verdict_names[verdict] : "INVALID";
+}
+
+/* Contract max_skew of one window (docs/protocol.md "Window verdict"):
+ *   OK + COMPLETE            -> PASS   (U <= M for the complete selection)
+ *   SKEW_EXCEEDED + COMPLETE -> FAIL   (L > M for the complete selection)
+ *   everything else          -> INDETERMINATE: uncertain bounds, a loss that could have changed the
+ *     selection, a missing member (skew undefined; completeness is its own contract) or an abort.
+ * The observed violation of an EXCEEDED window with partial evidence stays visible in its status. */
+uint32_t cg_window_verdict(uint32_t status, uint32_t evidence)
+{
+    if (evidence == (uint32_t)CG_EVIDENCE_COMPLETE) {
+        if (status == (uint32_t)CG_WSTATUS_OK) return CG_VERDICT_PASS;
+        if (status == (uint32_t)CG_WSTATUS_SKEW_EXCEEDED) return CG_VERDICT_FAIL;
+    }
+    return CG_VERDICT_INDETERMINATE;
+}
+
 int cg_event_is_anomaly(uint32_t type)
 {
     switch (type) {
     case CG_EV_ACCEPT:
     case CG_EV_ALIGN_OK:
     case CG_EV_SOURCE_RECOVERED: /* a return to normal, not an anomaly */
+    case CG_EV_WINDOW_MEMBER:    /* the evidence of a window decision, not an anomaly */
         return 0;
     default:
         return type < (uint32_t)CG_EV_COUNT;

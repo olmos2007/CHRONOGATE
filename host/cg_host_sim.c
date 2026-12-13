@@ -12,6 +12,7 @@
 #include <time.h>
 
 #include "cg_client.h"
+#include "cg_client_fsm.h"
 #include "cg_budget.h"
 #include "cg_config.h"
 #include "cg_core.h"
@@ -104,14 +105,90 @@ static void log_batch(const cg_dispatch_result_t *res, uint64_t now)
     cg_log_batch(&g_log, &rec);
 }
 
-static void control(uint16_t type, uint64_t now, cg_reply_buffer_t *reply, cg_dispatch_result_t *res)
+/* ---- host adapters of the client automaton: virtual clock, direct server calls ---- */
+typedef struct {
+    const cg_config_t *cfg;
+    cg_batcher_t *batcher;
+    uint64_t t0;
+    uint64_t vnow;          /* virtual time; never goes backwards */
+    int scenario_error;
+} host_client_t;
+
+static int host_now(void *ctx, uint64_t *t)
 {
-    cg_control_msg_wire_t msg;
-    memset(reply, 0, sizeof(*reply));
-    cg_build_request_header(&msg.header, type, sizeof(msg), 0, 0);
-    cg_server_dispatch(&g_server, &msg, sizeof(msg), HOST_CLIENT_ID, now, reply, res);
-    if (res->flush_barrier) cg_server_finish_flush(reply, cg_log_barrier(&g_log) == 0);
-    drain_measured();
+    *t = ((const host_client_t *)ctx)->vnow;
+    return 0;
+}
+
+/* Virtual sleep: every timer tick up to target runs first, as on the target. */
+static int host_sleep_until(void *ctx, uint64_t target)
+{
+    host_client_t *h = (host_client_t *)ctx;
+    if (target <= h->vnow) return 0;
+    if (run_ticks_until(target, h->cfg->tick_ns) != 0) { h->scenario_error = 1; return -1; }
+    h->vnow = target;
+    return 0;
+}
+
+static cg_io_result_t host_connect(void *ctx, uint64_t timeout_ns)
+{
+    (void)ctx; (void)timeout_ns;
+    g_cs.connected = 1;
+    return CG_IO_OK;
+}
+
+static cg_io_result_t host_call(void *ctx, const void *req, size_t req_len, void *rep, size_t rep_cap,
+                                uint64_t timeout_ns, size_t *rep_len)
+{
+    host_client_t *h = (host_client_t *)ctx;
+    cg_message_header_wire_t hd;
+    cg_reply_buffer_t reply;
+    cg_dispatch_result_t res;
+    (void)timeout_ns;
+    memcpy(&hd, req, sizeof(hd));
+    if (hd.message_type != CG_MSG_HELLO && run_ticks_until(h->vnow, h->cfg->tick_ns) != 0) {
+        h->scenario_error = 1;
+        return CG_IO_TRANSPORT;
+    }
+    memset(&reply, 0, sizeof(reply));
+    cg_server_dispatch(&g_server, req, req_len, HOST_CLIENT_ID, h->vnow, &reply, &res);
+    if (res.kind != CG_DISPATCH_REPLY) {
+        fprintf(stderr, "request rejected by validation: errno %d\n", res.error);
+        return CG_IO_TRANSPORT;
+    }
+    if (hd.message_type == CG_MSG_FRAME_BATCH) log_batch(&res, h->vnow);
+    if (res.flush_barrier) cg_server_finish_flush(&reply, cg_log_barrier(&g_log) == 0);
+    if (hd.message_type != CG_MSG_HELLO) drain_measured();
+    if (res.reply_len > rep_cap) return CG_IO_TRANSPORT;
+    memcpy(rep, &reply, res.reply_len);
+    *rep_len = res.reply_len;
+    return CG_IO_OK;
+}
+
+static int host_next_batch(void *ctx, cg_frame_batch_wire_t *msg, uint32_t *n, uint64_t *send_offset)
+{
+    host_client_t *h = (host_client_t *)ctx;
+    const cg_scenario_frame_t *picked[CG_MAX_BATCH];
+    size_t k = 0;
+    uint64_t at;
+    const cg_batch_status_t st = cg_batcher_next(h->batcher, send_offset, picked, CG_MAX_BATCH, &k);
+    if (st == CG_BATCH_EOF) return 0;
+    if (st != CG_BATCH_READY || cg_u64_add(h->t0, *send_offset, &at) != 0) {
+        fprintf(stderr, "batcher: send time not representable\n");
+        h->scenario_error = 1;
+        return -1;
+    }
+    for (size_t i = 0; i < k; ++i) {
+        uint64_t common;
+        if (cg_rebase_signed(h->t0, picked[i]->capture_offset_ns, 1.0, &common) != 0 ||
+            cg_build_wire_frame(h->cfg, picked[i], common, &msg->frames[i]) != 0) {
+            fprintf(stderr, "cannot build a frame for source %" PRIu32 "\n", picked[i]->source_id);
+            h->scenario_error = 1;
+            return -1;
+        }
+    }
+    *n = (uint32_t)k;
+    return 1;
 }
 
 int main(int argc, char **argv)
@@ -134,8 +211,6 @@ int main(int argc, char **argv)
     size_t count = 0;
     cg_scenario_bounds_t bounds;
     cg_batcher_t batcher;
-    cg_reply_buffer_t reply;
-    cg_dispatch_result_t res;
     uint64_t t0 = VIRTUAL_EPOCH_NS;
     uint64_t last_now = 0;
     const char *stop_reason = "end_of_run";
@@ -179,9 +254,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "config: %s\n", err);
         return 1;
     }
-    for (uint32_t i = 0; i < cfg.source_count; ++i) {
-        if (!cfg.sources[i].rate_declared) fprintf(stderr, "CHRONOGATE: source %u rate_hz not declared; capacity envelope is unverified\n", cfg.sources[i].id);
-    }
+    g_ss.capacity_envelope = cg_envelope_status_name(cg_config_report_envelope(&cfg, "CHRONOGATE", stderr));
     if (cg_sha256_file(config_path, g_ss.config_sha256, NULL) != 0) {
         fprintf(stderr, "cannot hash %s\n", config_path);
         return 1;
@@ -256,137 +329,52 @@ int main(int argc, char **argv)
     cg_server_init(&g_server, &g_core, host_clock_ns, NULL, 0);
     cg_sha256_hex(g_server.config_digest, g_ss.config_digest);
     g_ss.drain_budget_ns = cfg.drain_budget_ns;
-    g_cs.connected = 1;
     g_cs.frames_planned = count;
-
     {
-        cg_hello_msg_wire_t hello;
-        char why[96];
-        memset(&hello, 0, sizeof(hello));
-        memset(&reply, 0, sizeof(reply));
-        cg_build_request_header(&hello.header, CG_MSG_HELLO, sizeof(hello), 0, 0);
-        hello.hello.min_protocol_version = CG_PROTOCOL_VERSION;
-        hello.hello.max_protocol_version = CG_PROTOCOL_VERSION;
-        memcpy(hello.hello.config_digest, g_digest, CG_DIGEST_BYTES);
-        cg_server_dispatch(&g_server, &hello, sizeof(hello), HOST_CLIENT_ID, t0, &reply, &res);
-        if (res.kind != CG_DISPATCH_REPLY ||
-            cg_check_hello_ack(&reply.hello, res.reply_len, g_digest, why, sizeof(why)) != CG_ACK_OK) {
-            fprintf(stderr, "HELLO failed: %s\n", res.kind == CG_DISPATCH_REPLY ? why : "transport error");
-            stop_reason = "startup_error";
-            goto finish;
-        }
-        g_cs.hello_ok = 1;
-        g_ss.sessions = 1;
-    }
-
-    g_next_tick = t0 + cfg.tick_ns; /* t0 <= 10 s + 30 days: cannot overflow */
-    for (;;) {
-        const cg_scenario_frame_t *picked[CG_MAX_BATCH];
-        cg_frame_batch_wire_t msg;
-        uint64_t send_off = 0;
-        uint64_t now;
-        cg_budget_t retry_budget;
-        size_t n = 0;
-        size_t bytes;
-        int stop = 0;
-        const cg_batch_status_t st = cg_batcher_next(&batcher, &send_off, picked, CG_MAX_BATCH, &n);
-
-        if (st == CG_BATCH_EOF) break;
-        if (st != CG_BATCH_READY) {
-            fprintf(stderr, "batcher: send time not representable\n");
-            stop_reason = "scenario_error";
-            break;
-        }
-        if (cg_u64_add(t0, send_off, &now) != 0) {
-            fprintf(stderr, "send_offset %" PRIu64 " not representable\n", send_off);
-            stop_reason = "scenario_error";
-            break;
-        }
-        for (size_t i = 0; i < n; ++i) {
-            uint64_t common;
-            if (cg_rebase_signed(t0, picked[i]->capture_offset_ns, 1.0, &common) != 0 ||
-                cg_build_wire_frame(&cfg, picked[i], common, &msg.frames[i]) != 0) {
-                fprintf(stderr, "cannot build a frame for source %" PRIu32 "\n", picked[i]->source_id);
-                stop = 1;
-            }
-        }
-        if (stop) { stop_reason = "scenario_error"; break; }
-        bytes = CG_BATCH_PREFIX_BYTES + n * sizeof(cg_frame_wire_t);
-        cg_build_request_header(&msg.header, CG_MSG_FRAME_BATCH, (uint32_t)bytes, (uint32_t)n, sizeof(cg_frame_wire_t));
-        g_cs.batches++;
-        msg.info.request_id = g_cs.batches;   /* one id per logical batch, kept across BUSY retries */
-        msg.info.attempt = 0;
-        msg.info.reserved0 = 0;
-        if (now < last_now) now = last_now; /* virtual delivery time cannot go backwards after BUSY */
-        cg_budget_init(&retry_budget, UINT64_MAX);
-
-        for (;;) {
-            char why[96];
-            cg_ack_kind_t kind;
-            if (run_ticks_until(now, cfg.tick_ns) != 0) { stop = 1; stop_reason = "scenario_error"; break; }
-            memset(&reply, 0, sizeof(reply));
-            msg.info.attempt++;
-            cg_server_dispatch(&g_server, &msg, bytes, HOST_CLIENT_ID, now, &reply, &res);
-            g_cs.batch_attempts++;
-            if (res.kind != CG_DISPATCH_REPLY) {
-                fprintf(stderr, "batch rejected by validation: errno %d\n", res.error);
-                g_cs.ipc_errors++;
-                stop = 1;
-                break;
-            }
-            log_batch(&res, now);
-            drain_measured();
-            kind = cg_check_batch_ack(&reply.batch, res.reply_len, (uint32_t)n, msg.info.request_id, msg.info.attempt,
-                                      why, sizeof(why));
-            uint64_t pause = 0;
-            const cg_send_step_t step = cg_after_attempt(&retry_budget, 1, kind, 1, now,
-                msg.info.attempt, UINT32_MAX, BUSY_DEADLINE_NS, BUSY_RETRY_NS, &pause);
-            if (step == CG_SEND_DONE) {
-                g_cs.frames_sent += n;
-                g_cs.frames_accepted += reply.batch.accepted_frames;
-                g_cs.frames_rejected += reply.batch.rejected_frames;
-                break;
-            }
-            if (step != CG_SEND_RETRY && step != CG_SEND_EXHAUSTED) {
-                fprintf(stderr, "BATCH_ACK: %s\n", why);
-                g_cs.protocol_errors++;
-                stop = 1;
-                break;
-            }
-            {
-                g_cs.busy_retries++;
-                if (step == CG_SEND_EXHAUSTED) {
-                    g_cs.dropped_batches++;
-                    if (cfg.overflow_policy == CG_OVERFLOW_STRICT_BACKPRESSURE) {
-                        stop = 1; stop_reason = "strict_backpressure_budget_exhausted";
-                    }
-                    break;
-                }
-                if (cg_u64_add(now, pause, &now) != 0) { stop = 1; stop_reason = "scenario_error"; break; }
-            }
-        }
-        last_now = now;
-        if (cg_log_failed(&g_log)) { stop_reason = "io_error"; break; }
-        if (stop) break;
-    }
-
-    if (strcmp(stop_reason, "end_of_run") == 0 && g_cs.protocol_errors == 0u && g_cs.ipc_errors == 0u) {
-        char why[96];
-        control(CG_MSG_FLUSH, last_now, &reply, &res);
-        if (res.kind == CG_DISPATCH_REPLY && cg_check_flush_ack(&reply.flush, res.reply_len, why, sizeof(why)) == CG_ACK_OK) {
-            g_cs.flush_ok = 1;
-            g_cs.flush_logs_drained = (reply.flush.flush_flags & CG_FLUSH_LOGS_DRAINED) != 0u;
-            g_cs.flush_windows_closed = reply.flush.windows_closed;
-        }
-        control(CG_MSG_GET_STATS, last_now, &reply, &res);
-        if (res.kind == CG_DISPATCH_REPLY && cg_check_stats_reply(&reply.stats, res.reply_len, why, sizeof(why)) == CG_ACK_OK) {
-            g_cs.stats_ok = 1;
-            g_cs.stats_frames_received = reply.stats.frames_received;
-            g_cs.stats_anomalies = reply.stats.anomalies_total;
-            printf("STATS: batches=%" PRIu64 " frames=%" PRIu64 " rejected=%" PRIu64 " anomalies=%" PRIu64 "\n",
-                   reply.stats.batches_received, reply.stats.frames_received, reply.stats.frames_rejected,
-                   reply.stats.anomalies_total);
-        }
+        /* V3.3 stage C: the portable client automaton (cg_client_fsm) on a virtual clock; the
+         * transport is a direct call into the server. cg_replay shares the automaton's decisions. */
+        host_client_t hc;
+        cg_client_t client;
+        cg_client_params_t p;
+        cg_client_io_t io;
+        cg_client_outcome_t out;
+        memset(&hc, 0, sizeof(hc));
+        hc.cfg = &cfg;
+        hc.batcher = &batcher;
+        hc.t0 = t0;
+        hc.vnow = t0;
+        memset(&p, 0, sizeof(p));
+        p.run_deadline_ns = UINT64_MAX;          /* virtual time: no wall-clock run deadline */
+        p.schedule_origin_ns = t0;
+        p.paced = 1;
+        p.connect_attempts = 1;
+        p.ipc_timeout_ns = UINT64_MAX / 4u;      /* a direct call cannot time out */
+        p.busy_limit = cg_limit_after(BUSY_DEADLINE_NS);
+        p.retries = UINT32_MAX;
+        p.retry_pause_ns = BUSY_RETRY_NS;
+        p.stop_on_busy = cfg.overflow_policy == CG_OVERFLOW_STRICT_BACKPRESSURE;
+        p.control_limit_ns = UINT64_MAX / 4u;
+        p.config_digest = g_digest;
+        io.ctx = &hc;
+        io.now = host_now;
+        io.sleep_until = host_sleep_until;
+        io.connect = host_connect;
+        io.call = host_call;
+        io.next_batch = host_next_batch;
+        io.on_attempt = NULL;                    /* no ipc.csv on the host */
+        io.stop_requested = NULL;
+        g_next_tick = t0 + cfg.tick_ns;          /* t0 <= 10 s + 30 days: cannot overflow */
+        out = cg_client_run(&client, &g_cs, &p, &io);
+        last_now = hc.vnow;
+        if (client.why[0] != '\0' && (out == CG_OUT_PROTOCOL_ERROR || out == CG_OUT_HELLO_FAILED))
+            fprintf(stderr, "client: %s\n", client.why);
+        if (g_cs.hello_ok) g_ss.sessions = 1;
+        if (out == CG_OUT_HELLO_FAILED) stop_reason = "startup_error";
+        else if (out == CG_OUT_STRICT_STOP) stop_reason = "strict_backpressure_budget_exhausted";
+        else if (out == CG_OUT_SOURCE_ERROR || hc.scenario_error) stop_reason = "scenario_error";
+        if (g_cs.stats_ok)
+            printf("STATS: frames=%" PRIu64 " anomalies=%" PRIu64 "\n", g_cs.stats_frames_received, g_cs.stats_anomalies);
+        if (out == CG_OUT_HELLO_FAILED) goto finish;
     }
     cg_server_client_disconnected(&g_server, HOST_CLIENT_ID, last_now);
     if (cg_log_failed(&g_log) && strcmp(stop_reason, "end_of_run") == 0) stop_reason = "io_error";

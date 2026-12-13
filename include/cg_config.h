@@ -100,6 +100,38 @@ int cg_config_parse_string(const char *text, cg_config_t *cfg, char *err, size_t
 int cg_config_load(const char *path, cg_config_t *cfg, char *err, size_t errlen);
 int cg_config_validate(const cg_config_t *cfg, char *err, size_t errlen);
 
+/* Retention envelope of a group member (V3.3 stage C, S32-01). While no window needs them, member
+ * samples stay buffered until they fall behind latest - retention; samples within a pending window's
+ * tolerance stay longer. The design need is
+ *     need = ceil(rate_hz x (retention + tolerance)) + CG_ENVELOPE_RESERVE
+ * slots of the member's CG_SOURCE_BUFFER_CAPACITY. It is a declared design envelope, not a measured
+ * rate: strict_backpressure refuses a configuration whose envelope is EXCEEDED or UNDECLARED (it must
+ * not evict, so an undeclared or too large envelope means a stopped run); the other policies run and
+ * report it (their losses are recorded in the loss ledger). */
+#define CG_ENVELOPE_RESERVE 2u
+typedef enum {
+    CG_ENVELOPE_VERIFIED = 0,   /* every member's need fits its buffer */
+    CG_ENVELOPE_UNDECLARED,     /* some member has no rate_hz: the envelope cannot be checked */
+    CG_ENVELOPE_EXCEEDED,       /* some member needs more than its buffer */
+    CG_ENVELOPE_STATUS_COUNT
+} cg_envelope_status_t;
+typedef struct {
+    uint32_t group_id;
+    uint32_t source_id;
+    cg_envelope_status_t status;
+    uint64_t need;              /* slots; 0 if UNDECLARED */
+} cg_envelope_member_t;
+typedef struct {
+    cg_envelope_status_t status; /* worst member: EXCEEDED > UNDECLARED > VERIFIED */
+    uint32_t count;
+    cg_envelope_member_t members[CG_MAX_GROUPS * CG_MAX_GROUP_MEMBERS];
+} cg_envelope_t;
+void cg_config_envelope(const cg_config_t *cfg, cg_envelope_t *out);
+const char *cg_envelope_status_name(cg_envelope_status_t s);
+/* Prints one line per member whose envelope is not VERIFIED (prefix e.g. "CHRONOGATE"); returns the
+ * overall status. Used by the monitor and the host simulator before the run starts. */
+cg_envelope_status_t cg_config_report_envelope(const cg_config_t *cfg, const char *prefix, void *stream);
+
 const cg_source_config_t *cg_config_find_source(const cg_config_t *cfg, uint32_t id);
 const cg_clock_domain_t *cg_config_find_domain(const cg_config_t *cfg, uint32_t id);
 const char *cg_fault_kind_name(cg_fault_kind_t kind);

@@ -1,0 +1,22 @@
+ok   200 Hz x 2 s, strict: refused before the start (RETENTION_ENVELOPE, 403 of 256)
+ok   200 Hz x 2 s, backpressure: warning before the start, run completes
+ok   200 Hz x 2 s, backpressure: sealed COMPLETE by cg_runcheck
+ok   200 Hz x 2 s, backpressure: summary capacity_envelope EXCEEDED, both summaries COMPLETE
+ok   200 Hz x 2 s, backpressure: losses recorded with reason EVICTED ({'RETENTION': 2, 'EVICTED': 172, 'OVERFLOW': 0, 'CONTRACT': 4}), none hidden (samples_evicted 172 == samples_lost_EVICTED)
+ok   200 Hz x 2 s, drop_oldest: warning before the start, run completes
+ok   200 Hz x 2 s, drop_oldest: sealed COMPLETE by cg_runcheck
+ok   200 Hz x 2 s, drop_oldest: summary capacity_envelope EXCEEDED, both summaries COMPLETE
+ok   200 Hz x 2 s, drop_oldest: losses recorded with reason OVERFLOW ({'RETENTION': 2, 'EVICTED': 0, 'OVERFLOW': 172, 'CONTRACT': 4}), none hidden (samples_evicted 0 == samples_lost_EVICTED)
+ok   100 Hz x 2 s, strict_backpressure: runs without envelope warning
+ok   100 Hz x 2 s, strict_backpressure: COMPLETE, envelope VERIFIED, sealed
+ok   100 Hz x 2 s, strict_backpressure: no pressure loss, no dropped batch
+ok   100 Hz x 2 s, strict_backpressure: every window evidence COMPLETE (80 windows)
+ok   100 Hz x 2 s, backpressure: runs without envelope warning
+ok   100 Hz x 2 s, backpressure: COMPLETE, envelope VERIFIED, sealed
+ok   100 Hz x 2 s, backpressure: no pressure loss, no dropped batch
+ok   100 Hz x 2 s, backpressure: every window evidence COMPLETE (80 windows)
+ok   100 Hz x 2 s, drop_oldest: runs without envelope warning
+ok   100 Hz x 2 s, drop_oldest: COMPLETE, envelope VERIFIED, sealed
+ok   100 Hz x 2 s, drop_oldest: no pressure loss, no dropped batch
+ok   100 Hz x 2 s, drop_oldest: every window evidence COMPLETE (80 windows)
+resource envelope: 0 failed

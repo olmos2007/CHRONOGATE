@@ -65,7 +65,7 @@ typedef struct {
     double   speed;          /* 1.0 = real time; 0 = as fast as possible (IPC benchmark only) */
     uint32_t retries;
     uint64_t retry_sleep_ns;
-    uint64_t busy_deadline_ns;
+    cg_limit_t busy_deadline;   /* R32-01: LIMITED (N ms > 0) or UNLIMITED ("none"); 0 is refused */
     uint64_t ipc_timeout_ns;
     uint64_t run_deadline_ns; /* 0 = scenario duration / speed + 30 s */
     int      abort_on_busy;
@@ -90,7 +90,9 @@ static void usage(void)
             "  --run-deadline-s N     deadline of the whole run (default: duration/speed + 30 s)\n"
             "  --retries N            BUSY retries per batch (default 20)\n"
             "  --retry-sleep-us N     pause between BUSY retries (default 1000)\n"
-            "  --busy-deadline-ms N   give up on a BUSY batch after this long (default 1000)\n"
+            "  --busy-deadline-ms N   give up on a BUSY batch after N > 0 ms (default 1000);\n"
+            "                         'none' = no BUSY time limit (only --retries); 0 is refused:\n"
+            "                         use --retries 0 for no retries\n"
             "  --on-busy drop|abort   after the last retry (default drop: the run becomes INCOMPLETE)\n"
             "  --connect-retries N    name_open attempts on ENOENT, 100 ms apart (default 50)\n"
             "  --shutdown             send SHUTDOWN at the end (monitor built with DEMO_SHUTDOWN)\n"
@@ -117,7 +119,7 @@ static int parse_args(int argc, char **argv, options_t *o)
     o->speed = 1.0;
     o->retries = 20;
     o->retry_sleep_ns = MS;
-    o->busy_deadline_ns = 1000u * MS;
+    o->busy_deadline = cg_limit_after(1000u * MS);
     o->ipc_timeout_ns = 2000u * MS;
     o->connect_retries = 50;
     for (int i = 1; i < argc; ++i) {
@@ -138,7 +140,11 @@ static int parse_args(int argc, char **argv, options_t *o)
         else if (strcmp(a, "--run-deadline-s") == 0) { if (parse_u64_arg(val, 1000u * MS, &o->run_deadline_ns) != 0) return -1; }
         else if (strcmp(a, "--retries") == 0) { if (parse_u64_arg(val, 1u, &v) != 0 || v > 100000u) return -1; o->retries = (uint32_t)v; }
         else if (strcmp(a, "--retry-sleep-us") == 0) { if (parse_u64_arg(val, 1000u, &o->retry_sleep_ns) != 0) return -1; }
-        else if (strcmp(a, "--busy-deadline-ms") == 0) { if (parse_u64_arg(val, MS, &o->busy_deadline_ns) != 0) return -1; }
+        else if (strcmp(a, "--busy-deadline-ms") == 0) {
+            if (strcmp(val, "none") == 0) o->busy_deadline = cg_limit_unlimited();
+            else if (parse_u64_arg(val, MS, &v) != 0 || v == 0u) return -1; /* R32-01: no ambiguous 0 */
+            else o->busy_deadline = cg_limit_after(v);
+        }
         else if (strcmp(a, "--connect-retries") == 0) { if (parse_u64_arg(val, 1u, &v) != 0 || v > 100000u) return -1; o->connect_retries = (uint32_t)v; }
         else if (strcmp(a, "--on-busy") == 0) {
             if (strcmp(val, "abort") == 0) o->abort_on_busy = 1;
@@ -356,10 +362,11 @@ int main(int argc, char **argv)
          * waited; a shorter BUSY budget would give up on batches the monitor is about to accept */
         uint64_t need = 0;
         for (uint32_t g = 0; g < cfg.group_count; ++g) if (cfg.groups[g].timeout_ns > need) need = cfg.groups[g].timeout_ns;
-        if (cg_u64_add(need, cfg.tick_ns, &need) == 0 && o.busy_deadline_ns < need) {
+        if (cg_u64_add(need, cfg.tick_ns, &need) == 0 && o.busy_deadline.kind == CG_LIMIT_LIMITED &&
+            o.busy_deadline.ns < need) {
             fprintf(stderr, "cg_replay: warning: --busy-deadline-ms %" PRIu64 " is below group timeout + tick (%" PRIu64
                     " ms); BUSY batches may be dropped before the monitor can take them\n",
-                    o.busy_deadline_ns / MS, need / MS);
+                    o.busy_deadline.ns / MS, need / MS);
         }
     }
 
@@ -471,6 +478,7 @@ int main(int argc, char **argv)
                 break;
             }
             msg.info.attempt++;
+            if (msg.info.attempt > 1u) g_cs.retry_attempts++;   /* R32-02: counted when sent */
             e = ipc_call(coid, &msg, bytes, &ack, sizeof(ack), ipc_tmo, &len);
             if (cg_qnx_now(&te) != 0) {
                 /* the outcome may be known, the measurement is not: never log a fake 0 */
@@ -493,7 +501,7 @@ int main(int argc, char **argv)
             }
             uint64_t pause = 0;
             const cg_send_step_t step = cg_after_attempt(&budget, e == 0, kind, !stop_run, te,
-                msg.info.attempt, o.retries, o.busy_deadline_ns, o.retry_sleep_ns, &pause);
+                msg.info.attempt, o.retries, o.busy_deadline, o.retry_sleep_ns, &pause);
             if (step == CG_SEND_UNKNOWN_OUTCOME) {
                 /* unknown outcome: end the run, do not resend (audit P0-03) */
                 fprintf(stderr, "cg_replay: MsgSend(FRAME_BATCH): %s\n", strerror(e));
@@ -514,7 +522,7 @@ int main(int argc, char **argv)
                 stop_run = 1;
                 break;
             }
-            g_cs.busy_retries++;
+            g_cs.busy_replies++;
             {
                 if (step == CG_SEND_EXHAUSTED) {
                     if (te >= run_deadline) {
@@ -547,7 +555,7 @@ int main(int argc, char **argv)
         cg_stats_reply_wire_t st;
         size_t len = 0;
         char why[96];
-        cg_budget_set_phase(&budget, now, o.ipc_timeout_ns > UINT64_MAX / 3u ? UINT64_MAX : 3u * o.ipc_timeout_ns);
+        cg_budget_set_phase(&budget, now, cg_limit_after(o.ipc_timeout_ns > UINT64_MAX / 3u ? UINT64_MAX : 3u * o.ipc_timeout_ns));
         if (control_bounded(coid, &budget, CG_MSG_FLUSH, &fa, sizeof(fa), o.ipc_timeout_ns, &len) == 0) {
             if (cg_check_flush_ack(&fa, len, why, sizeof(why)) == CG_ACK_OK) {
                 g_cs.flush_ok = 1;
@@ -593,9 +601,9 @@ summary:
         rc = 1;
     }
     printf("cg_replay: %s sent %" PRIu64 "/%" PRIu64 " frames in %" PRIu64 " batches (%" PRIu64
-           " attempts, %" PRIu64 " busy retries, %" PRIu64 " dropped)\n",
+           " attempts, %" PRIu64 " BUSY replies, %" PRIu64 " retries, %" PRIu64 " dropped)\n",
            status, g_cs.frames_sent, g_cs.frames_planned, g_cs.batches, g_cs.batch_attempts,
-           g_cs.busy_retries, g_cs.dropped_batches);
+           g_cs.busy_replies, g_cs.retry_attempts, g_cs.dropped_batches);
     for (size_t i = 0; i < reasons.n; ++i) fprintf(stderr, "cg_replay: %s\n", reasons.items[i]);
     free(frames);
     return rc;

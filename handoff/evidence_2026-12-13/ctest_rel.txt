@@ -1,0 +1,84 @@
+Internal ctest changing into directory: <repo>/build-rel
+Test project <repo>/build-rel
+      Start 28: run_qnx_script
+      Start 29: run_qnx_bench
+      Start 32: manifest_verify
+      Start 36: skew_bounds_smt
+ 1/37 Test #36: skew_bounds_smt ..................   Passed    1.00 sec
+      Start 30: analyze_run
+ 2/37 Test #32: manifest_verify ..................   Passed    1.49 sec
+      Start 17: split_fuzz
+ 3/37 Test #30: analyze_run ......................   Passed    0.96 sec
+      Start 34: intelligence
+ 4/37 Test #17: split_fuzz .......................   Passed    0.53 sec
+      Start 33: plot_metrics
+ 5/37 Test #34: intelligence .....................   Passed    0.58 sec
+      Start 31: analysis_budget
+ 6/37 Test #33: plot_metrics .....................   Passed    0.54 sec
+      Start 35: alignment_oracle
+ 7/37 Test #31: analysis_budget ..................   Passed    0.40 sec
+      Start 26: runcheck_negative
+ 8/37 Test #35: alignment_oracle .................   Passed    0.47 sec
+      Start 27: determinism
+ 9/37 Test #26: runcheck_negative ................   Passed    0.09 sec
+      Start 37: strict_pressure
+10/37 Test #27: determinism ......................   Passed    0.06 sec
+      Start 18: e2e_normal
+11/37 Test #37: strict_pressure ..................   Passed    0.05 sec
+      Start 19: e2e_demo
+12/37 Test #18: e2e_normal .......................   Passed    0.03 sec
+      Start 20: e2e_demo_batched
+13/37 Test #19: e2e_demo .........................   Passed    0.03 sec
+      Start 21: e2e_p0_01_capture_before_epoch
+14/37 Test #21: e2e_p0_01_capture_before_epoch ...   Passed    0.02 sec
+      Start 15: log
+15/37 Test #20: e2e_demo_batched .................   Passed    0.03 sec
+      Start 25: e2e_p0_06_io_failure_devfull
+16/37 Test #15: log ..............................   Passed    0.01 sec
+      Start 23: e2e_p0_01_capture_int64_min
+17/37 Test #25: e2e_p0_06_io_failure_devfull .....   Passed    0.02 sec
+      Start 22: e2e_p0_01_capture_int64_max
+18/37 Test #23: e2e_p0_01_capture_int64_min ......   Passed    0.01 sec
+      Start 16: lifecycle
+19/37 Test #22: e2e_p0_01_capture_int64_max ......   Passed    0.01 sec
+      Start 13: swiss
+20/37 Test #16: lifecycle ........................   Passed    0.01 sec
+      Start 24: e2e_p0_01_send_uint64_max
+21/37 Test #13: swiss ............................   Passed    0.01 sec
+      Start  6: dispatch
+22/37 Test #24: e2e_p0_01_send_uint64_max ........   Passed    0.01 sec
+      Start  8: scenario
+23/37 Test  #6: dispatch .........................   Passed    0.01 sec
+      Start 10: client
+24/37 Test  #8: scenario .........................   Passed    0.00 sec
+      Start  4: alignment
+25/37 Test #10: client ...........................   Passed    0.00 sec
+      Start  5: core
+26/37 Test  #4: alignment ........................   Passed    0.00 sec
+      Start  3: clock
+27/37 Test  #5: core .............................   Passed    0.00 sec
+      Start  9: time
+28/37 Test  #3: clock ............................   Passed    0.00 sec
+      Start 12: p1
+29/37 Test  #9: time .............................   Passed    0.00 sec
+      Start 11: summary
+30/37 Test #11: summary ..........................   Passed    0.00 sec
+      Start  2: sequence
+31/37 Test #12: p1 ...............................   Passed    0.01 sec
+      Start  1: protocol
+32/37 Test  #2: sequence .........................   Passed    0.00 sec
+      Start 14: budget
+33/37 Test  #1: protocol .........................   Passed    0.00 sec
+      Start  7: config
+34/37 Test #14: budget ...........................   Passed    0.00 sec
+35/37 Test  #7: config ...........................   Passed    0.00 sec
+36/37 Test #29: run_qnx_bench ....................   Passed    8.90 sec
+37/37 Test #28: run_qnx_script ...................   Passed   28.48 sec
+
+100% tests passed, 0 tests failed out of 37
+
+Label Time Summary:
+formal    =   1.00 sec*proc (1 test)
+slow      =  37.90 sec*proc (3 tests)
+
+Total Test time (real) =  28.48 sec

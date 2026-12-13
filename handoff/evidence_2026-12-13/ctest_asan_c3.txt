@@ -1,0 +1,95 @@
+Test project /home/claude/chronogate/build
+      Start 29: run_qnx_script
+      Start 37: lifecycle_reference
+      Start 30: run_qnx_bench
+      Start 42: validator_parity
+      Start 18: split_fuzz
+      Start 33: manifest_verify
+      Start 31: analyze_run
+      Start 39: skew_bounds_smt
+ 1/43 Test #39: skew_bounds_smt ..................   Passed    1.20 sec
+      Start 41: resource_envelope
+ 2/43 Test #31: analyze_run ......................   Passed    2.01 sec
+      Start 35: intelligence
+ 3/43 Test #41: resource_envelope ................   Passed    0.99 sec
+      Start 34: plot_metrics
+ 4/43 Test #35: intelligence .....................   Passed    1.04 sec
+      Start 38: lifecycle_smt
+ 5/43 Test #34: plot_metrics .....................   Passed    0.95 sec
+      Start 27: runcheck_negative
+ 6/43 Test #38: lifecycle_smt ....................   Passed    0.58 sec
+      Start 36: alignment_oracle
+ 7/43 Test #27: runcheck_negative ................   Passed    0.71 sec
+      Start 32: analysis_budget
+ 8/43 Test #36: alignment_oracle .................   Passed    0.45 sec
+      Start 43: legacy_schema
+ 9/43 Test #32: analysis_budget ..................   Passed    0.48 sec
+      Start 28: determinism
+10/43 Test #43: legacy_schema ....................   Passed    0.37 sec
+      Start 19: e2e_normal
+11/43 Test #28: determinism ......................   Passed    0.16 sec
+      Start 40: strict_pressure
+12/43 Test #19: e2e_normal .......................   Passed    0.18 sec
+      Start 20: e2e_demo
+13/43 Test #33: manifest_verify ..................   Passed    4.73 sec
+      Start 13: swiss
+14/43 Test #40: strict_pressure ..................   Passed    0.28 sec
+      Start 21: e2e_demo_batched
+15/43 Test #20: e2e_demo .........................   Passed    0.16 sec
+      Start 15: log
+16/43 Test #13: swiss ............................   Passed    0.12 sec
+      Start 22: e2e_p0_01_capture_before_epoch
+17/43 Test #15: log ..............................   Passed    0.10 sec
+      Start 26: e2e_p0_06_io_failure_devfull
+18/43 Test #22: e2e_p0_01_capture_before_epoch ...   Passed    0.07 sec
+      Start 16: lifecycle
+19/43 Test #21: e2e_demo_batched .................   Passed    0.15 sec
+      Start 12: p1
+20/43 Test #26: e2e_p0_06_io_failure_devfull .....   Passed    0.06 sec
+      Start  4: alignment
+21/43 Test #16: lifecycle ........................   Passed    0.05 sec
+      Start 23: e2e_p0_01_capture_int64_max
+22/43 Test #12: p1 ...............................   Passed    0.05 sec
+      Start 24: e2e_p0_01_capture_int64_min
+23/43 Test  #4: alignment ........................   Passed    0.04 sec
+      Start 25: e2e_p0_01_send_uint64_max
+24/43 Test #23: e2e_p0_01_capture_int64_max ......   Passed    0.03 sec
+      Start  5: core
+25/43 Test  #5: core .............................   Passed    0.02 sec
+      Start  8: scenario
+26/43 Test #24: e2e_p0_01_capture_int64_min ......   Passed    0.05 sec
+      Start  6: dispatch
+27/43 Test #25: e2e_p0_01_send_uint64_max ........   Passed    0.06 sec
+      Start 11: summary
+28/43 Test  #8: scenario .........................   Passed    0.03 sec
+      Start  1: protocol
+29/43 Test #11: summary ..........................   Passed    0.03 sec
+      Start 10: client
+30/43 Test  #6: dispatch .........................   Passed    0.05 sec
+      Start  7: config
+31/43 Test  #1: protocol .........................   Passed    0.04 sec
+      Start  9: time
+32/43 Test  #9: time .............................   Passed    0.02 sec
+      Start  2: sequence
+33/43 Test #10: client ...........................   Passed    0.03 sec
+      Start 14: budget
+34/43 Test  #7: config ...........................   Passed    0.03 sec
+      Start 17: client_fsm
+35/43 Test  #2: sequence .........................   Passed    0.01 sec
+      Start  3: clock
+36/43 Test #14: budget ...........................   Passed    0.01 sec
+37/43 Test  #3: clock ............................   Passed    0.02 sec
+38/43 Test #17: client_fsm .......................   Passed    0.03 sec
+39/43 Test #18: split_fuzz .......................   Passed    5.53 sec
+40/43 Test #42: validator_parity .................   Passed    7.19 sec
+41/43 Test #30: run_qnx_bench ....................   Passed    9.40 sec
+42/43 Test #37: lifecycle_reference ..............   Passed   12.17 sec
+43/43 Test #29: run_qnx_script ...................   Passed   28.80 sec
+
+100% tests passed, 0 tests failed out of 43
+
+Label Time Summary:
+formal    =   1.78 sec*proc (2 tests)
+slow      =  55.90 sec*proc (4 tests)
+
+Total Test time (real) =  28.80 sec

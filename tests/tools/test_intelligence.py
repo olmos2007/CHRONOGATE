@@ -93,12 +93,13 @@ assert pct(range(1,1001))['p99_9']==999
 assert pct([5])['p99_9']==5 and pct([]) is None
 sample=run([])
 sample['config']=({1:{},2:{}},{},{},{1:{'reference':'1','members':'2@5ms','max_skew':'10ns'}})
-w=dict(group_id=1,status='SKEW_EXCEEDED',pressure=1,matched=1,members=1,skew_lower_ns=11,skew_upper_ns=12)
+w=dict(group_id=1,status='SKEW_EXCEEDED',pressure=1,matched=1,members=1,skew_lower_ns=11,skew_upper_ns=12,
+       evidence='PARTIAL',verdict='INDETERMINATE')   # schema /3: pressure = PARTIAL evidence
 sample['windows']=[w]
 def group():
     return diagnostics(sample,{},'host')['observations']['group:1']
 assert group()['skew_contract']['status']=='UNKNOWN' and group()['apparent_violations']==1
-sample['windows'].append(dict(w,pressure=0))
+sample['windows'].append(dict(w,pressure=0,evidence='COMPLETE',verdict='FAIL'))
 assert group()['skew_contract']['status']=='FAIL' and group()['skew_contract']['proven_violations']==1
 assert group()['evidence']=='PARTIAL'
 sample['windows']=[]
@@ -114,6 +115,7 @@ sample['config']=({1:{},2:{}},{},{},{})
 policy={'consumers':{'vote':{'requires':['source:1','source:2'],'min_available':1},'sink':['consumer:vote']}}
 obs=diagnostics(sample,policy,'host')['observations']
 assert obs['consumer:vote']['support_level']=='REDUCED'
+assert obs['consumer:vote']['quorum'] in ('HELD','UNKNOWN')   # S32-05: Kleene k-of-n over the inputs
 assert obs['consumer:sink']['observed_support']
 assert obs['consumer:sink']['status']=='UNKNOWN'
 policy['consumers']['vote']['min_available']=2

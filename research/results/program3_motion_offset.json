@@ -1,0 +1,43 @@
+{
+ "synthetic": true,
+ "seed": 7,
+ "episodes_per_profile": 40,
+ "profiles": {
+  "rich": {
+   "decided": 40,
+   "undetermined": 0,
+   "median_abs_error_ms": 0.09387637738950821,
+   "max_abs_error_ms": 0.4223245157391961,
+   "truth_in_interval": 1.0,
+   "false_alarms": 0,
+   "decided_with_zero_offset": 10
+  },
+  "weak": {
+   "decided": 1,
+   "undetermined": 39,
+   "median_abs_error_ms": 3.0,
+   "max_abs_error_ms": 3.0,
+   "truth_in_interval": 1.0,
+   "false_alarms": 0,
+   "decided_with_zero_offset": 1
+  },
+  "constant": {
+   "decided": 0,
+   "undetermined": 40,
+   "median_abs_error_ms": null,
+   "max_abs_error_ms": null,
+   "truth_in_interval": null,
+   "false_alarms": 0,
+   "decided_with_zero_offset": 0
+  },
+  "still": {
+   "decided": 0,
+   "undetermined": 40,
+   "median_abs_error_ms": null,
+   "max_abs_error_ms": null,
+   "truth_in_interval": null,
+   "false_alarms": 0,
+   "decided_with_zero_offset": 0
+  }
+ }
+}

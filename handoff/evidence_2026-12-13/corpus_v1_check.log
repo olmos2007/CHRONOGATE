@@ -1,0 +1,6 @@
+corpus v1 (SYNTHETIC)
+  clock_shift          AS EXPECTED  changes=20 affected=20 {'affected': {'FAIL': 20}, 'unaffected': {'PASS': 80}}
+  transport_delay      AS EXPECTED  changes=200 affected=20 {'affected': {'PASS': 20}, 'unaffected': {'PASS': 80}}
+  lost_candidate       AS EXPECTED  changes=10 affected=10 {'affected': {'INDETERMINATE': 10}, 'unaffected': {'PASS': 90}}
+  restart              AS EXPECTED  changes=101 affected=50 {'affected': {'INDETERMINATE': 50}, 'unaffected': {'PASS': 50}}
+  weak_observability   AS EXPECTED  changes=20 affected=10 {'affected': {'INDETERMINATE': 10}, 'unaffected': {'PASS': 90}}

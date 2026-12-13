@@ -127,6 +127,39 @@ static void test_skew_uncertainty(void)
     CHECK_EQ_U64(g_col.by_type[CG_EV_ALIGN_OK], 1);
 }
 
+/* S32-04 (V3.3): the upper skew bound is max(h_i - l_j) over DIFFERENT samples i != j.
+ * GPS and RADAR exact at t, IMU at t +/- 15 ms. The true skew is at most 15 ms <= 20 ms for every
+ * admissible true time, so the window is OK. The V3.2 bound max(h) - min(l) = 30 ms compared the IMU
+ * interval with itself and reported SKEW_UNCERTAIN. */
+static void test_skew_upper_bound_excludes_self_pairs(void)
+{
+    cg_ingest_result_t r;
+    const uint64_t t = T0 + 100 * MS;
+    init_core("", T0);
+    in1(mkframe(3, 1, 1, 0, t), t + MS, &r);
+    in1(with_unc(mkframe(1, 1, 1, 0, t), 15000000u), t + MS, &r);
+    in1(mkframe(2, 1, 1, 0, t), t + MS, &r);
+    in1(mkframe(1, 1, 1, 1, t + 40 * MS), t + 41 * MS, &r);
+    in1(mkframe(2, 1, 1, 1, t + 80 * MS), t + 81 * MS, &r);
+    CHECK_EQ_U64(g_col.by_type[CG_EV_SKEW_UNCERTAIN], 0);
+    CHECK_EQ_U64(g_col.by_type[CG_EV_ALIGN_OK], 1);
+    for (uint32_t i = 0; i < g_col.n; ++i) {
+        if (g_col.ev[i].type == CG_EV_ALIGN_OK) {
+            CHECK_EQ_U64(g_col.ev[i].value, 0);                 /* nominal skew */
+            CHECK_EQ_U64(g_col.ev[i].uncertainty_ns, 15000000); /* upper - nominal */
+        }
+    }
+    /* Same configuration with the IMU interval 25 ms wide: the upper bound 25 ms straddles 20 ms. */
+    init_core("", T0);
+    in1(mkframe(3, 1, 1, 0, t), t + MS, &r);
+    in1(with_unc(mkframe(1, 1, 1, 0, t), 25000000u), t + MS, &r);
+    in1(mkframe(2, 1, 1, 0, t), t + MS, &r);
+    in1(mkframe(1, 1, 1, 1, t + 40 * MS), t + 41 * MS, &r);
+    in1(mkframe(2, 1, 1, 1, t + 80 * MS), t + 81 * MS, &r);
+    CHECK_EQ_U64(g_col.by_type[CG_EV_SKEW_UNCERTAIN], 1);
+    CHECK_EQ_U64(g_col.by_type[CG_EV_ALIGN_OK], 0);
+}
+
 /* ---------------- P1-04: epochs, stale boots, forced closure ---------------- */
 
 static void test_member_restart_purges_old_epoch(void)
@@ -251,6 +284,7 @@ int main(void)
     RUN(test_domain_mismatch_rejected_before_sequence);
     RUN(test_age_uncertainty);
     RUN(test_skew_uncertainty);
+    RUN(test_skew_upper_bound_excludes_self_pairs);
     RUN(test_member_restart_purges_old_epoch);
     RUN(test_reference_restart_aborts_windows);
     RUN(test_old_boot_packet_is_stale_epoch);

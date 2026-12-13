@@ -65,8 +65,12 @@ jobs:
                               expected='SKEW_EXCEEDED' if lo>20000000 else 'SKEW_UNCERTAIN' if hi>20000000 else 'OK'
                               assert status==expected,w
                           counts[status]+=1
-                      proven=sum(w['status']=='SKEW_EXCEEDED' and int(w['pressure'])==0 for w in rows)
-                      verdict='FAIL' if proven else 'UNKNOWN' if pressure or counts['OK']!=len(rows) else 'PASS_OBSERVED'
+                      # schema /3: each window carries its verdict (status x evidence); recompute it here too
+                      for w in rows:
+                          assert w['verdict']==('INDETERMINATE' if w['evidence']!='COMPLETE' else
+                              {'OK':'PASS','SKEW_EXCEEDED':'FAIL'}.get(w['status'],'INDETERMINATE')),w
+                      proven=sum(w['verdict']=='FAIL' for w in rows)
+                      verdict='FAIL' if proven else 'PASS_OBSERVED' if all(w['verdict']=='PASS' for w in rows) else 'UNKNOWN'
                       print('CROSSCHECK',name,batch,len(rows),dict(counts),pressure,verdict,flush=True)
                       assert obs['windows']==len(rows) and obs['window_statuses']==counts
                       assert obs['pressure_windows']==pressure
@@ -77,7 +81,7 @@ jobs:
                       print(f"|{name}|{batch}|{len(rows)}|{counts['OK']}|{counts['SKEW_EXCEEDED']}|{counts['INCOMPLETE']}|{pressure}|{verdict}|",file=summary)
                       covered.add(verdict)
           assert covered=={'FAIL','UNKNOWN','PASS_OBSERVED'},covered
-          call(sys.executable,'tests/tools/test_strict_pressure.py','build/cg_host_sim')
+          call(sys.executable,'tests/tools/test_strict_pressure.py','build/cg_host_sim','build/cg_runcheck')
           print('PASS 16 Monitor/Intelligence comparisons plus strict pressure abort')
           print('\nFAIL means a detected signal violation. UNKNOWN means insufficient evidence. Pressure overlaps the outcome columns.\n\n    '+Path('profile.log').read_text().replace('\n','\n    '),file=summary)
           summary.close()
