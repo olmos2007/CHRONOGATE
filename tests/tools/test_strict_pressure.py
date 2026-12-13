@@ -31,3 +31,18 @@ with tempfile.TemporaryDirectory() as td:
     assert s['frames_accepted']==256 and s['samples_evicted']==0,s
     assert c['status']=='INCOMPLETE' and c['frames_sent']==256 and c['dropped_batches']==1,c
     print('strict: declared 40 Hz, sent 1 kHz -> full queue -> bounded BUSY -> controlled abort, 256 accepted, no pressure eviction')
+
+    # R32-02: the adaptive policy on the same traffic: BUSY until samples become reclaimable, then the
+    # retry succeeds. A BUSY reply and a retry are counted separately and both validators check them.
+    (d/'adaptive.conf').write_text((d/'strict.conf').read_text().replace('overflow_policy = strict_backpressure', 'overflow_policy = backpressure'))
+    p = subprocess.run([sys.argv[1],'-c',str(d/'adaptive.conf'),'-s',str(d/'scenario.csv'),'-o',str(d/'adaptive'),'-r','adaptive','-b','1'],cwd=ROOT,capture_output=True,text=True,timeout=30)
+    assert p.returncode==0,(p.returncode,p.stdout,p.stderr)
+    c=json.loads((d/'adaptive/client_summary.json').read_text())
+    assert c['status']=='COMPLETE' and c['busy_replies']>0 and c['retry_attempts']==c['busy_replies'] and c['dropped_batches']==0,c
+    assert c['batch_attempts']==c['batches']+c['retry_attempts'],c
+    if len(sys.argv) > 2:
+        r = subprocess.run([sys.argv[2], str(d/'adaptive'), '--host'], capture_output=True, text=True)
+        assert r.returncode==0, r.stdout+r.stderr
+        a = subprocess.run([sys.executable, str(ROOT/'tools/analyze_run.py'), str(d/'adaptive'), '--mode', 'host'], capture_output=True, text=True)
+        assert a.returncode==0, a.stdout+a.stderr
+    print(f"adaptive: {c['busy_replies']} BUSY replies, {c['retry_attempts']} retries, all {c['batches']} batches delivered; sealed and verified")

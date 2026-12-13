@@ -2,28 +2,64 @@
 
 #include <stddef.h>
 
+cg_limit_t cg_limit_unlimited(void)
+{
+    cg_limit_t l;
+    l.kind = CG_LIMIT_UNLIMITED;
+    l.ns = 0;
+    return l;
+}
+
+cg_limit_t cg_limit_after(uint64_t ns)
+{
+    cg_limit_t l;
+    l.kind = CG_LIMIT_LIMITED;
+    l.ns = ns;
+    return l;
+}
+
 static uint64_t earliest(const cg_budget_t *b)
 {
+    if (!b->phase_limited) return b->run_deadline_ns;
     return b->phase_deadline_ns < b->run_deadline_ns ? b->phase_deadline_ns : b->run_deadline_ns;
+}
+
+cg_budget_state_t cg_budget_state(const cg_budget_t *b, uint64_t now_ns)
+{
+    if (!b->phase_limited && b->run_deadline_ns == UINT64_MAX) return CG_BUDGET_STATE_UNLIMITED;
+    return now_ns >= earliest(b) ? CG_BUDGET_STATE_EXPIRED : CG_BUDGET_STATE_LIMITED;
+}
+
+const char *cg_budget_state_name(cg_budget_state_t s)
+{
+    switch (s) {
+    case CG_BUDGET_STATE_UNLIMITED: return "UNLIMITED";
+    case CG_BUDGET_STATE_LIMITED: return "LIMITED";
+    case CG_BUDGET_STATE_EXPIRED: return "EXPIRED";
+    default: return "UNKNOWN";
+    }
 }
 
 void cg_budget_init(cg_budget_t *b, uint64_t run_deadline_ns)
 {
     b->run_deadline_ns = run_deadline_ns;
     b->phase_deadline_ns = UINT64_MAX;
+    b->phase_limited = 0;
 }
 
-void cg_budget_set_phase(cg_budget_t *b, uint64_t now_ns, uint64_t phase_limit_ns)
+void cg_budget_set_phase(cg_budget_t *b, uint64_t now_ns, cg_limit_t phase_limit)
 {
     uint64_t d;
-    if (phase_limit_ns == 0u) { b->phase_deadline_ns = UINT64_MAX; return; }
-    d = now_ns > UINT64_MAX - phase_limit_ns ? UINT64_MAX : now_ns + phase_limit_ns;
+    if (phase_limit.kind == CG_LIMIT_UNLIMITED) { cg_budget_clear_phase(b); return; }
+    d = now_ns > UINT64_MAX - phase_limit.ns ? UINT64_MAX : now_ns + phase_limit.ns;
     b->phase_deadline_ns = d < b->run_deadline_ns ? d : b->run_deadline_ns;
+    b->phase_limited = 1;
 }
 
 void cg_budget_clear_phase(cg_budget_t *b)
 {
     b->phase_deadline_ns = UINT64_MAX;
+    b->phase_limited = 0;
 }
 
 cg_budget_status_t cg_budget_clip(const cg_budget_t *b, uint64_t now_ns, uint64_t local_ns, uint64_t *out_ns)
@@ -44,12 +80,9 @@ cg_budget_status_t cg_budget_sleep_target(const cg_budget_t *b, uint64_t now_ns,
     return target_ns >= end ? CG_BUDGET_EXPIRED : CG_BUDGET_OK;
 }
 
-void cg_budget_on_busy(cg_budget_t *b, uint32_t attempt, uint64_t now_ns, uint64_t busy_limit_ns)
+void cg_budget_on_busy(cg_budget_t *b, uint32_t attempt, uint64_t now_ns, cg_limit_t busy_limit)
 {
-    if (attempt == 1u) {
-        if (busy_limit_ns == 0u) b->phase_deadline_ns = now_ns;
-        else cg_budget_set_phase(b, now_ns, busy_limit_ns);
-    }
+    if (attempt == 1u) cg_budget_set_phase(b, now_ns, busy_limit);
 }
 
 cg_budget_status_t cg_budget_retry(const cg_budget_t *b, uint64_t now_ns, uint32_t attempt,

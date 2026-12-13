@@ -1,5 +1,5 @@
 {
-  "schema": "chronogate.client_summary/2",
+  "schema": "chronogate.client_summary/3",
   "run_id": "normal_host",
   "mode": "host",
   "status": "COMPLETE",
@@ -13,7 +13,8 @@
   "frames_rejected": 0,
   "batches": 1601,
   "batch_attempts": 1601,
-  "busy_retries": 0,
+  "busy_replies": 0,
+  "retry_attempts": 0,
   "dropped_batches": 0,
   "ipc_timeouts": 0,
   "ipc_errors": 0,

@@ -21,7 +21,7 @@ Required counters must be present and be JSON integers (a string `"1"`, `null` o
 |---|---|
 | server | `sessions, batches, busy_batches, frames_received, frames_accepted, frames_rejected, events_total, anomalies_total, log_events_written, log_batches_written, log_events_dropped, log_batches_dropped, log_windows_written, log_windows_dropped, windows_closed, samples_evicted` |
 | server (/3 only) | `ledger_merges, ref_contract_violations, samples_lost_RETENTION, samples_lost_EVICTED, samples_lost_OVERFLOW, samples_lost_CONTRACT` |
-| client | `frames_planned, frames_sent, frames_accepted, frames_rejected, batches, batch_attempts, busy_retries, dropped_batches` |
+| client (/3) | `frames_planned, frames_sent, frames_accepted, frames_rejected, batches, batch_attempts, busy_replies, retry_attempts, dropped_batches` (legacy /2: `busy_retries` instead of the two) |
 
 The per-status / reason / evidence / verdict window counters are required through the ledger check (they must equal the counts in `windows.csv`).
 
@@ -68,6 +68,10 @@ A window row is checked against the group of the sealed `config.conf` (the same 
 * the window's outcome event in `events.csv` carries `value` = `skew_ns`, or `members − matched` for `INCOMPLETE` (no value check for `ABORTED`).
 
 A row whose status is consistent with its own bounds but not with the configuration (for example `OK` with a 400 ms skew under `max_skew = 20ms`) is rejected by both validators.
+
+## R32-02. Client attempts
+
+`retry_attempts <= busy_replies`, `retry_attempts <= batch_attempts`, `batch_attempts - retry_attempts <= batches`; when the client status is COMPLETE, `busy_replies = retry_attempts + dropped_batches`; on QNX, the number of `ipc.csv` rows with status 2 (BUSY) equals `busy_replies`.
 
 ## S32-01. Retention envelope
 

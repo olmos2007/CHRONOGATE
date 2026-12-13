@@ -203,7 +203,11 @@ CASES = [
     ("server ledger_merges -0", json_value("server_summary.json", "ledger_merges", "-0"), False, None),
     ("server log_events_dropped -1", json_value("server_summary.json", "log_events_dropped", "-1"), False, None),
     ("server busy_batches 2^64", json_value("server_summary.json", "busy_batches", U64_OVER), False, None),
-    ("client busy_retries 00", json_value("client_summary.json", "busy_retries", "00"), False, None),
+    ("client retry_attempts 00", json_value("client_summary.json", "retry_attempts", "00"), False, None),
+    # R32-02: retries are sent attempts, BUSY replies received replies
+    ("client retry_attempts > busy_replies", json_value("client_summary.json", "retry_attempts", "1"), False, "inconsistent"),
+    ("client busy_replies without retry or drop", json_value("client_summary.json", "busy_replies", "1"), False,
+     "busy_replies != retry_attempts + dropped_batches"),
     # J2: required counters are integers, identity fields are strings
     ("server frames_accepted \"1588\"", json_value("server_summary.json", "frames_accepted", '"1588"'), False, None),
     ("server samples_evicted null", json_value("server_summary.json", "samples_evicted", "null"), False, None),

@@ -117,7 +117,11 @@ SERVER_COUNTERS = ("sessions", "batches", "busy_batches", "frames_received", "fr
                    "samples_evicted")
 SERVER_COUNTERS_V3 = ("ledger_merges", "ref_contract_violations")   # + samples_lost_<reason>
 CLIENT_COUNTERS = ("frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts",
-                   "busy_retries", "dropped_batches")
+                   "busy_replies", "retry_attempts", "dropped_batches")
+CLIENT_COUNTERS_V2 = ("frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts",
+                      "busy_retries", "dropped_batches")   # V3.2: busy_retries counted BUSY replies (R32-02)
+CLIENT_SCHEMA, CLIENT_SCHEMA_LEGACY = "chronogate.client_summary/3", "chronogate.client_summary/2"
+STATUS_BUSY = 2
 
 
 def canonical_u64(text):
@@ -424,7 +428,7 @@ def validate(run_dir, mode, allow_incomplete):
                 raise StrictError(f"{name}: identity field {key} is not a JSON string")
     if server.get("schema") not in (SERVER_SCHEMA, SERVER_SCHEMA_LEGACY):
         raise StrictError("server summary schema mismatch")
-    if client.get("schema") != "chronogate.client_summary/2":
+    if client.get("schema") != (CLIENT_SCHEMA_LEGACY if legacy else CLIENT_SCHEMA):
         raise StrictError("client summary schema mismatch")
     for name, summ in (("server", server), ("client", client)):
         if summ.get("mode") != mode:
@@ -439,10 +443,17 @@ def validate(run_dir, mode, allow_incomplete):
         if summ.get("status") != "COMPLETE":
             problems.append(f"{name} summary status is not COMPLETE")
     server_keys = SERVER_COUNTERS + (() if legacy else SERVER_COUNTERS_V3 + tuple(f"samples_lost_{r}" for r in LOSS_REASONS))
-    for name, summ, keys in (("server", server, server_keys), ("client", client, CLIENT_COUNTERS)):
+    for name, summ, keys in (("server", server, server_keys), ("client", client, CLIENT_COUNTERS_V2 if legacy else CLIENT_COUNTERS)):
         for key in keys:
             if type(summ.get(key)) is not int or not 0 <= summ[key] <= U64_MAX:
                 raise StrictError(f"{name}: missing or invalid counter {key}")
+    if not legacy:
+        # R32-02: retries are sent attempts, BUSY replies are received replies
+        b, a, busy, r, dr = (client[k] for k in ("batches", "batch_attempts", "busy_replies", "retry_attempts", "dropped_batches"))
+        if r > busy or r > a or a - r > b:
+            raise StrictError("client: batch_attempts, retry_attempts and busy_replies are inconsistent")
+        if client.get("status") == "COMPLETE" and busy != r + dr:
+            raise StrictError("client: busy_replies != retry_attempts + dropped_batches")
     if server["sessions"] != 1:
         raise StrictError("expected exactly one session")
     for key in ("frames_accepted", "frames_rejected"):
@@ -496,6 +507,8 @@ def validate(run_dir, mode, allow_incomplete):
         raise StrictError("batches.csv rows != log_batches_written")
     if ipc is not None and len(ipc) != client.get("batch_attempts"):
         raise StrictError("ipc.csv rows != batch_attempts")
+    if ipc is not None and not legacy and sum(r["status"] == STATUS_BUSY for r in ipc) != client["busy_replies"]:
+        raise StrictError("ipc.csv BUSY rows != busy_replies")
     if server.get("frames_received") != client.get("frames_sent"):
         raise StrictError("server frames_received != client frames_sent")
     if mode == "host" and any(b["handler_ns"] != 0 for b in batches):

@@ -110,7 +110,7 @@ Manual use:
 `--on-busy drop|abort`, `--shutdown`, `--overwrite`, `--fsync`. How it behaves:
 
 * **Deadlines.** Every sleep, send, retry and control request is clipped to one run deadline plus a per-phase deadline (`core/cg_budget.c`). It never sleeps towards a send time that lies beyond the deadline.
-* **Retry policy (V3.1).** The first request uses the IPC/run budget, the BUSY phase begins only on the first explicit BUSY reply. Zero retry pause means immediate retry; a zero BUSY budget disables retries. An IPC is not started with less than min(1 ms, configured timeout) left. Host and QNX share these portable decisions, but still have separate orchestration and transport.
+* **Retry policy (V3.1).** The first request uses the IPC/run budget, the BUSY phase begins only on the first explicit BUSY reply. Zero retry pause means immediate retry. Since V3.3 a phase limit is explicit (`cg_limit_t`: UNLIMITED, or LIMITED to N ns where LIMITED 0 has already expired); `--busy-deadline-ms` takes N > 0 or `none` (no BUSY time limit) and refuses `0` - use `--retries 0` for no retries (R32-01). An IPC is not started with less than min(1 ms, configured timeout) left. Host and QNX share these portable decisions, but still have separate orchestration and transport.
 * **Unknown outcomes.** A timeout or transport error ends the run as INCOMPLETE without resending, because the outcome is unknown. Only an explicit BUSY is retried, with the same `request_id`.
 * **Clock failures.** A failed clock read or sleep makes the run ERROR. It is never logged as a zero measurement.
 

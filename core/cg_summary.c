@@ -302,7 +302,7 @@ int cg_client_summary_write(const cg_client_summary_t *c, const char *path, int 
     cg_reasons_t r;
     const char *status = cg_client_status(c, &r);
     cg_json_begin(&j);
-    cg_json_str(&j, "schema", "chronogate.client_summary/2");
+    cg_json_str(&j, "schema", "chronogate.client_summary/3");
     cg_json_str(&j, "run_id", c->run_id);
     cg_json_str(&j, "mode", c->mode);
     cg_json_str(&j, "status", status);
@@ -316,7 +316,8 @@ int cg_client_summary_write(const cg_client_summary_t *c, const char *path, int 
     cg_json_u64(&j, "frames_rejected", c->frames_rejected);
     cg_json_u64(&j, "batches", c->batches);
     cg_json_u64(&j, "batch_attempts", c->batch_attempts);
-    cg_json_u64(&j, "busy_retries", c->busy_retries);
+    cg_json_u64(&j, "busy_replies", c->busy_replies);
+    cg_json_u64(&j, "retry_attempts", c->retry_attempts);
     cg_json_u64(&j, "dropped_batches", c->dropped_batches);
     cg_json_u64(&j, "ipc_timeouts", c->ipc_timeouts);
     cg_json_u64(&j, "ipc_errors", c->ipc_errors);

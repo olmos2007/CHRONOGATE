@@ -230,8 +230,8 @@ static const char *const k_server_counters[] = {
     "ref_contract_violations"
 };
 static const char *const k_client_counters[] = {
-    "frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts", "busy_retries",
-    "dropped_batches"
+    "frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts", "busy_replies",
+    "retry_attempts", "dropped_batches"
 };
 
 static void check_required_counters(const jobj_t *srv, const jobj_t *cli)
@@ -504,6 +504,40 @@ static int req_cmp(const void *a, const void *b)
 }
 
 /* C2: (request_id, attempt) is the correlation key of batches.csv and ipc.csv: unique, both >= 1. */
+/* R32-02: a retry is a sent attempt after the first, a BUSY reply is counted when received.
+ * retry_attempts <= busy_replies; every attempt is a first attempt of a batch or a retry; on a COMPLETE
+ * client every BUSY reply was followed by a retry or by giving the batch up. */
+static void check_client_attempts(const jobj_t *cli, int complete)
+{
+    uint64_t batches = 0, attempts = 0, busy = 0, retries = 0, dropped = 0;
+    if (get_u64(cli, "batches", &batches) != 0 || get_u64(cli, "batch_attempts", &attempts) != 0 ||
+        get_u64(cli, "busy_replies", &busy) != 0 || get_u64(cli, "retry_attempts", &retries) != 0 ||
+        get_u64(cli, "dropped_batches", &dropped) != 0) return; /* reported as missing counters */
+    if (retries > busy || retries > attempts || attempts - retries > batches)
+        fail("client: batch_attempts, retry_attempts and busy_replies are inconsistent", NULL, NULL);
+    else if (complete && (dropped > busy || busy - dropped != retries))
+        fail("client: busy_replies != retry_attempts + dropped_batches", NULL, NULL);
+}
+
+/* rows of a CSV file whose column col equals value (QNX ipc.csv: BUSY replies) */
+static uint64_t count_column_value(const char *dir, const char *name, int col, const char *value, int columns)
+{
+    char path[600];
+    char line[2048];
+    char *f[32];
+    uint64_t n = 0;
+    FILE *fp;
+    if (cg_path_join(path, sizeof(path), dir, name) != 0 || (fp = fopen(path, "rb")) == NULL) return 0;
+    if (fgets(line, sizeof(line), fp) != NULL) {
+        while (fgets(line, sizeof(line), fp) != NULL) {
+            line[strcspn(line, "\n")] = '\0';
+            if (split(line, f, 32) == columns && strcmp(f[col], value) == 0) n++;
+        }
+    }
+    (void)fclose(fp);
+    return n;
+}
+
 static void check_request_keys(const char *dir, const char *name, int col_req, int col_att, int columns)
 {
     char path[600];
@@ -780,7 +814,7 @@ int main(int argc, char **argv)
             fail("legacy server summary schema /2 (V3.2): window evidence was not recorded; "
                  "regenerate the run with tools/rerun_legacy.py", NULL, NULL);
         else if (get_str(&srv, "schema") == NULL || strcmp(get_str(&srv, "schema"), "chronogate.server_summary/3") != 0) fail("server summary schema", NULL, NULL);
-        if (get_str(&cli, "schema") == NULL || strcmp(get_str(&cli, "schema"), "chronogate.client_summary/2") != 0) fail("client summary schema", NULL, NULL);
+        if (get_str(&cli, "schema") == NULL || strcmp(get_str(&cli, "schema"), "chronogate.client_summary/3") != 0) fail("client summary schema", NULL, NULL);
         if (run_id == NULL || !cg_run_id_valid(run_id)) { fail("server summary run_id invalid", NULL, NULL); run_id = NULL; }
         if (run_id != NULL && (get_str(&cli, "run_id") == NULL || strcmp(get_str(&cli, "run_id"), run_id) != 0)) fail("run_id differs between summaries", NULL, NULL);
         if (get_str(&srv, "mode") == NULL || strcmp(get_str(&srv, "mode"), mode) != 0) fail("server summary mode is not %s", mode, NULL);
@@ -788,6 +822,7 @@ int main(int argc, char **argv)
         if (ss == NULL || strcmp(ss, "COMPLETE") != 0) fail("server status is %s", ss != NULL ? ss : "missing", NULL);
         if (cs == NULL || strcmp(cs, "COMPLETE") != 0) fail("client status is %s", cs != NULL ? cs : "missing", NULL);
         check_required_counters(&srv, &cli);
+        check_client_attempts(&cli, cs != NULL && strcmp(cs, "COMPLETE") == 0);
         if (need_u64(&srv, "server", "sessions") != 1u) fail("expected exactly one session", NULL, NULL);
         v_srv = need_u64(&srv, "server", "frames_received");
         v_cli = need_u64(&cli, "client", "frames_sent");
@@ -866,6 +901,8 @@ int main(int argc, char **argv)
                 check_request_keys(dir, "ipc.csv", 1, 3, 12);
                 uint64_t v = 0;
                 if (get_u64(&cli, "batch_attempts", &v) != 0 || v != files[4].rows) fail("ipc.csv rows != batch_attempts", NULL, NULL);
+                if (get_u64(&cli, "busy_replies", &v) != 0 || v != count_column_value(dir, "ipc.csv", 4, "2", 12))
+                    fail("ipc.csv BUSY rows != busy_replies", NULL, NULL);
             }
         }
     }

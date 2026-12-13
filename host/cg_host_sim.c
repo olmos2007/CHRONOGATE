@@ -326,6 +326,7 @@ int main(int argc, char **argv)
             msg.info.attempt++;
             cg_server_dispatch(&g_server, &msg, bytes, HOST_CLIENT_ID, now, &reply, &res);
             g_cs.batch_attempts++;
+            if (msg.info.attempt > 1u) g_cs.retry_attempts++;   /* R32-02: a retry is a sent attempt */
             if (res.kind != CG_DISPATCH_REPLY) {
                 fprintf(stderr, "batch rejected by validation: errno %d\n", res.error);
                 g_cs.ipc_errors++;
@@ -350,8 +351,8 @@ int main(int argc, char **argv)
             }
             {
                 uint64_t pause = 0;
-                g_cs.busy_retries++;
-                cg_budget_on_busy(&retry_budget, msg.info.attempt, now, BUSY_DEADLINE_NS);
+                g_cs.busy_replies++;
+                cg_budget_on_busy(&retry_budget, msg.info.attempt, now, cg_limit_after(BUSY_DEADLINE_NS));
                 if (cg_budget_retry(&retry_budget, now, msg.info.attempt, UINT32_MAX, BUSY_RETRY_NS, &pause) != CG_BUDGET_OK) {
                     g_cs.dropped_batches++;
                     if (cfg.overflow_policy == CG_OVERFLOW_STRICT_BACKPRESSURE) {
