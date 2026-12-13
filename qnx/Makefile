@@ -1,5 +1,5 @@
 # Builds cg_monitor, cg_replay, cg_runcheck and the unit tests for QNX SDP 8.0 with qcc.
-# NOT yet run with a real SDP: see docs/target_validation.md.
+# Built with QNX SDP 8.0 (qcc 12.2.0) on a Windows host on 2026-12-13: see docs/qnx_qemu_run.md.
 #
 #   source ~/qnx800/qnxsdp-env.sh            # Linux/macOS host (qnxsdp-env.bat on Windows)
 #   make -C qnx                              # x86_64 target (QEMU / x86 board)
@@ -48,7 +48,8 @@ tests: $(TEST_BINS)
 $(STAMP): FORCE
 	@mkdir -p $(OUT)
 	@echo '$(CC) $(ALL_CFLAGS) $(MONITOR_DEFS)' > $(STAMP).new
-	@if cmp -s $(STAMP).new $(STAMP); then rm -f $(STAMP).new; else mv $(STAMP).new $(STAMP); fi
+	@# no cmp: the SDP's Windows host tools do not ship it (only cat/mv/rm); compare with the shell
+	@if [ -f $(STAMP) ] && [ "$$(cat $(STAMP).new)" = "$$(cat $(STAMP))" ]; then rm -f $(STAMP).new; else mv $(STAMP).new $(STAMP); fi
 
 $(OUT)/obj/%.o: ../%.c $(STAMP)
 	@mkdir -p $(dir $@)

@@ -1,6 +1,6 @@
 #!/bin/sh
 # run_qnx.sh - supervisor of one CHRONOGATE run on the QNX target (Swiss-clock P0-07).
-# NOT yet executed on a real target (see docs/target_validation.md).
+# Executed on a QNX 8.0 x86_64 QEMU target on 2026-12-13 (docs/qnx_qemu_run.md); not yet on hardware.
 #
 #   scripts/run_qnx.sh RUN_ID [CONFIG] [extra cg_replay arguments...]
 #
@@ -242,7 +242,9 @@ done
 
 # ---- RUN ----
 PHASE=RUN
-"$BIN/cg_replay" -c "$SNAPSHOT" -o "$RUN_DIR" -r "$RUN_ID" "$@" > "$REP_OUT" 2>&1 &
+# ${1+"$@"}, not "$@": with set -u the QNX 8.0 ksh treats an empty "$@" as an unset parameter
+# ("@: parameter not set") and the run never starts (found on the first QEMU run, 2026-12-13).
+"$BIN/cg_replay" -c "$SNAPSHOT" -o "$RUN_DIR" -r "$RUN_ID" ${1+"$@"} > "$REP_OUT" 2>&1 &
 REP_PID=$!
 if wait_bounded "$REP_PID" "$(limit_for "$REPLAY_TIMEOUT_S")"; then
     REP_RC=$WAIT_RC

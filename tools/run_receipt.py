@@ -38,6 +38,10 @@ def publish(target, receipt):
             stream.flush()
             os.fsync(stream.fileno())
         os.link(staged, target)  # FileExistsError if a receipt is already there
+    if os.name == "nt":
+        # Windows cannot open a directory to fsync it (EACCES); the receipt's bytes are already
+        # fsynced and NTFS journals the new directory entry. Found when sealing the first QNX runs.
+        return
     dfd = os.open(target.parent, os.O_RDONLY)
     try:
         os.fsync(dfd)

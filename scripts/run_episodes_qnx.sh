@@ -1,6 +1,6 @@
 #!/bin/sh
 # run_episodes_qnx.sh - the three demonstration episodes and the use cases on the QNX target (QEMU or board).
-# NOT yet executed on a target: prepared so that the QNX session is execution only.
+# First executed on a QNX 8.0 x86_64 QEMU target on 2026-12-13 (docs/qnx_qemu_run.md).
 #
 #   scripts/run_episodes_qnx.sh            (on the target, from the directory holding config/ and scripts/)
 #
