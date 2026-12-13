@@ -279,11 +279,19 @@ def render(report):
     rows=''.join(f'<tr><td>{esc(n)}</td><td>{esc(report["nodes"][n]["label"])}</td><td>{esc(v["status"])}</td><td><pre>{esc(json.dumps(v,ensure_ascii=False,indent=2))}</pre></td></tr>' for n,v in report['observations'].items())
     inc=''.join(f'<details><summary>#{x["id"]} {esc(x["entity"])} — {x["events"]} events</summary><pre>{esc(json.dumps(x,ensure_ascii=False,indent=2))}</pre></details>' for x in report['incidents'])
     other=esc(json.dumps({'observed_trends':report['observed_trends'],'what_if_source_unavailable':report['what_if_source_unavailable'],'limitations':report['limitations']},ensure_ascii=False,indent=2))
-    return f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CHRONOGATE Intelligence</title><style>body{{font:16px system-ui;max-width:1150px;margin:32px auto;padding:0 18px;color:#17243a}}table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;border-bottom:1px solid #cbd5e1;padding:12px;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}details{{padding:12px;border-bottom:1px solid #cbd5e1}}small{{color:#52647b}}</style><h1>CHRONOGATE — Intelligence &amp; Resilience</h1><p>Run {esc(report["run_id"])} · {esc(report["mode"])} · {esc(report["integrity"])}</p><small>Historical evidence, not a live or safety assessment.</small><h2>Temporal contracts and dependency observations</h2><table><tr><th>Node</th><th>Label</th><th>Status</th><th>Evidence summary</th></tr>{rows}</table><h2>Incident reconstruction</h2>{inc}<h2>Trends and structural what-if</h2><pre>{other}</pre></html>'
+    return f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CHRONOGATE Intelligence</title><style>body{{font:16px system-ui;max-width:1150px;margin:32px auto;padding:0 18px;color:#17243a}}table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;border-bottom:1px solid #cbd5e1;padding:12px;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}}details{{padding:12px;border-bottom:1px solid #cbd5e1}}small{{color:#52647b}}</style><h1>CHRONOGATE — Intelligence &amp; Resilience</h1><p>Run {esc(report["run_id"])} · {esc(report["mode"])} · {esc(report["integrity"])}</p><small>Historical evidence, not a live or safety assessment.</small><h2>Temporal contracts and dependency observations</h2><table><tr><th>Node</th><th>Label</th><th>Status</th><th>Evidence summary</th></tr>{rows}</table>{early_html(report)}<h2>Incident reconstruction</h2>{inc}<h2>Trends and structural what-if</h2><pre>{other}</pre></html>'
+
+
+def early_html(report):
+    esc=lambda s:html.escape(str(s),quote=True)
+    ew=report.get('early_warning')
+    if not ew: return ''
+    rows=''.join(f'<tr><td>{esc(x["source"])}</td><td>{esc(x["kind"])}</td><td>{x["alarm_s"]:.2f} s</td><td>{esc(x["segment"])}</td><td>{esc(x["calibration"])}</td></tr>' for x in ew['alarms']) or '<tr><td colspan="5">no alarm</td></tr>'
+    return f'<h2>Early warning (experimental)</h2><p><small>{esc(ew["note"])}</small></p><table><tr><th>Source</th><th>Detector</th><th>Alarm</th><th>Segment</th><th>Calibration</th></tr>{rows}</table>'
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('run_dir'); p.add_argument('--mode',required=True,choices=['host','qnx']); p.add_argument('--policy'); p.add_argument('--out',required=True,help='new output directory outside sealed run'); a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('run_dir'); p.add_argument('--mode',required=True,choices=['host','qnx']); p.add_argument('--policy'); p.add_argument('--out',required=True,help='new output directory outside sealed run'); p.add_argument('--calibration',help='normal run of the same configuration: adds the experimental early_warning section (tools/early_warning.py)'); a=p.parse_args()
     try:
         policy={}
         if a.policy:
@@ -294,6 +302,11 @@ def main():
         run=load_run(a.run_dir,a.mode)
         report=diagnostics(run,policy,a.mode)
         report['receipt']=run['receipt']
+        if a.calibration:
+            import early_warning
+            cal=load_run(a.calibration,a.mode)
+            if early_warning.source_signature(cal)!=early_warning.source_signature(run): raise StrictError('calibration run has other sources')
+            report['early_warning']=early_warning.analyse(run,cal)
         out=Path(a.out).resolve(); src=Path(a.run_dir).resolve()
         if out==src or src in out.parents or out.exists(): raise StrictError('output must be a new directory outside the sealed run')
         # Prepare both files before publishing the new directory; never change sealed input.
