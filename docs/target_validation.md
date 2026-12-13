@@ -112,6 +112,7 @@ Until then, present it as a **host-tested prototype**, with no QNX figures.
 | 2026-12-13 | same | same | d3d7710 | T45b `demo.conf` | PASS | COMPLETE, VERIFIED, 7/7 faults |
 | 2026-12-13 | same | same | d3d7710 | T48 repeat d2 | PASS (statuses) | 100/100 windows: same status, reason, evidence, verdict; same 17 event types; `AGE_EXCEEDED` 1 vs 3 (emulated timing) |
 | 2026-12-13 | same | same | d3d7710 | Episodes + use cases | 5 AS EXPECTED, vibration DIFFERS | host window counts in all six; vibration: 37,809 `AGE_EXCEEDED` vs 128 (emulator too slow for 37,810 frames/s) |
+| 2026-12-13 | same | same | 64659d1 | Avionics arbiter (`qnx/cg_arbiter`) | PASS | built without warnings; `test_arbiter` 317/317 on the target; `target_check.sh`: resource manager and line process byte-identical on 30,001 frames, 0 mismatches against the reference model (`arbiter/summary.txt`); no timing claim |
 | 2026-12-13 | same | same | 005bdb4 (before the fixes) | first attempts | FAIL | `run_qnx.sh` `"$@"` under `set -u`; `cg_replay` without the client automaton: both fixed in d3d7710 (`docs/qnx_qemu_run.md`) |
 
 ## Swiss Clock R2 — additional blocked target gates
