@@ -197,7 +197,12 @@ def read_csv(name, blob, header, types=None, row_budget=None):
 
 
 def parse_csv_rows(name, lines, header, types, row_budget):
-    rows = []
+    return list(iter_csv_rows(name, lines, header, types, row_budget))
+
+
+def iter_csv_rows(name, lines, header, types, row_budget=None):
+    """One typed row at a time (the streaming verifier keeps none of them)."""
+    types = types or "r" + "u" * (len(header) - 1)
     reader = csv.reader(lines, strict=True)
     try:
         first = next(reader)
@@ -218,8 +223,7 @@ def parse_csv_rows(name, lines, header, types, row_budget):
                 row[key] = parse_field(code, val)
             except ValueError:
                 raise StrictError(f"{name}:{lineno}: invalid value {val!r} in column {key}") from None
-        rows.append(row)
-    return rows
+        yield row
 
 
 def _unique_object(pairs):
@@ -256,7 +260,7 @@ def load_json_blob(name, blob):
         raise StrictError(f"{name}: {exc}")
 
 
-def load_verified(run_dir, mode, allow_incomplete, spools=None, hashes=None):
+def load_verified(run_dir, mode, allow_incomplete, spools=None, hashes=None, byte_budget=None):
     """Reads the manifest and every expected file once, hashing while reading; returns
     (manifest, {name: bytes or spooled snapshot}, problems, manifest_sha256). With an ExitStack,
     CSV files are copied into private spooled temporary files (in memory up to 1 MiB, then on disk),
@@ -296,7 +300,7 @@ def load_verified(run_dir, mode, allow_incomplete, spools=None, hashes=None):
     if mode == "host" and os.path.lexists(os.path.join(run_dir, "ipc.csv")):
         problems.append("host run with an ipc.csv: mixed artefacts")
     data = {}
-    remaining = MAX_TOTAL_BYTES
+    remaining = MAX_TOTAL_BYTES if byte_budget is None else byte_budget
     for name in expected:
         path = os.path.join(run_dir, name)
         if os.path.islink(path) or not os.path.isfile(path):
@@ -504,6 +508,14 @@ def validate(run_dir, mode, allow_incomplete):
 def validate_snapshot(run_dir, mode, allow_incomplete, spools):
     hashes = {}
     manifest, data, problems, manifest_sha = load_verified(run_dir, mode, allow_incomplete, spools, hashes)
+    head = validate_head(run_dir, mode, allow_incomplete, manifest, data, problems, manifest_sha, hashes)
+    server, client, legacy, run_id, receipt, execution, config = head
+    return validate_rows(run_dir, mode, allow_incomplete, manifest, data, problems, head)
+
+
+def validate_head(run_dir, mode, allow_incomplete, manifest, data, problems, manifest_sha, hashes):
+    """Summaries, cross-file hashes, supervisor record and receipt: everything but the CSV rows.
+    Shared by the exact reader and the streaming verifier (tools/stream_verify.py)."""
     server = load_json_blob("server_summary.json", data.get("server_summary.json"))
     client = load_json_blob("client_summary.json", data.get("client_summary.json"))
     legacy = server.get("schema") == SERVER_SCHEMA_LEGACY
@@ -567,10 +579,15 @@ def validate_snapshot(run_dir, mode, allow_incomplete, spools):
         problems.append(f"supervisor status is {execution}")
     if problems and not allow_incomplete:
         raise StrictError("; ".join(problems[:4]))
-    row_budget = [MAX_TOTAL_ROWS]
     config = load_config(data.get("config.conf") or b"")
     if not legacy and server.get("capacity_envelope") != capacity_envelope(config[0], config[3]):
         raise StrictError("server: capacity_envelope differs from the config.conf snapshot")
+    return server, client, legacy, run_id, receipt, execution, config
+
+
+def validate_rows(run_dir, mode, allow_incomplete, manifest, data, problems, head):
+    server, client, legacy, run_id, receipt, execution, config = head
+    row_budget = [MAX_TOTAL_ROWS]
     events = read_csv("events.csv", data.pop("events.csv", None), EVENTS_HEADER, EVENTS_TYPES, row_budget=row_budget)
     windows = read_csv("windows.csv", data.pop("windows.csv", None), WINDOWS_HEADER_V2 if legacy else WINDOWS_HEADER,
                        WINDOWS_TYPES_V2 if legacy else WINDOWS_TYPES, row_budget=row_budget)
@@ -915,7 +932,11 @@ def main():
     try:
         run = load_run(args.run_dir, args.mode, args.allow_incomplete)
     except StrictError as exc:
-        print(f"analyze_run: REJECTED ({exc})", file=sys.stderr)
+        # an input budget is not a verdict on the run: say so, and name the streaming verifier
+        if "budget exceeded" in str(exc):
+            print(f"analyze_run: RESOURCE_LIMIT ({exc}); tools/stream_verify.py verifies long runs", file=sys.stderr)
+        else:
+            print(f"analyze_run: REJECTED ({exc})", file=sys.stderr)
         return 2
     except OSError as exc:
         print(f"analyze_run: {exc}", file=sys.stderr)

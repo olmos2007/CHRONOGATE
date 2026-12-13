@@ -142,6 +142,10 @@ Fields:
 
 `run_status.txt` is generated after validation, not sealed in the existing manifest schema. Python analysis checks it when present, including run_id, FINALIZE and zero exits/signals for COMPLETE. Manual runs without it are labelled NOT_RECORDED. `execution_status`, `integrity` and `temporal_quality` are distinct: a COMPLETE run may have anomalies. This cross-check is not a signature or an authenticated final envelope.
 
+### Long runs: streaming verifier (V3.3 stage D3)
+
+`analyze_run.py` holds every parsed row and stops at 128 MiB / 250,000 rows with RESOURCE_LIMIT. `tools/stream_verify.py RUN --mode host|qnx [--quota ROWS] [--max-bytes N] [--json OUT]` applies the same contract in one pass with bounded memory and answers VERIFIED (with the exact reader's receipt, byte for byte), REJECTED or RESOURCE_LIMIT (a quota or an order that would need a full-file join; nothing is claimed). A monitor-written run holds one window and one IPC attempt in its joins. Percentiles are exact up to `--quota` kept values. Spooled snapshots use temporary disk beyond 1 MiB per file.
+
 ### Final receipt (V3.3 stage D1, S-08)
 
 `tools/run_receipt.py RUN --mode host|qnx --write PATH` publishes `chronogate.receipt/1` after one strict validation; `--verify PATH` re-validates the run and compares field by field. The receipt holds the run ID, mode, the SHA-256 of the exact manifest bytes and of its canonical form, the manifest, server and client statuses and schemas, the client automaton outcome, the SHA-256 and parsed fields of `run_status.txt` (status, end phase, every exit code and signal count), `execution`, `validation` (VERIFIED/UNVERIFIED), `terminal_status` and its own canonical SHA-256.

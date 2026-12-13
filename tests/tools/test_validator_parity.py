@@ -10,6 +10,7 @@ Then, on separate copies:
   * Python - the harness writes its own COMPLETE manifest (sha256, bytes, rows) for the mutated
              files, so `analyze_run.py --mode host` judges the content without relying on C.
 Both verdicts must agree with the expected one. The untouched copy must be accepted by both.
+The streaming verifier (tools/stream_verify.py, D3) reads the Python copy and must give the same verdict.
 """
 import hashlib
 import json
@@ -22,6 +23,7 @@ import sys
 SIM, CHECK, WORK = sys.argv[1:4]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ANALYZE = [sys.executable, os.path.join(ROOT, "tools", "analyze_run.py")]
+STREAM = [sys.executable, os.path.join(ROOT, "tools", "stream_verify.py")]
 CSV_ROWS = ("events.csv", "batches.csv", "windows.csv")
 FILES = ("config.conf", "scenario.csv", "events.csv", "batches.csv", "windows.csv",
          "server_summary.json", "client_summary.json")
@@ -260,6 +262,11 @@ for i, (name, act, accept, message) in enumerate(CASES):
            f"C: {c_out}\nPython: {p_out}")
     if message is not None:
         expect(message in c_out and message in p_out, f"{name}: both name the rule ({message})", f"C: {c_out}\nPython: {p_out}")
+    # D3: the streaming verifier reads the same copy and must reach the exact reader's verdict
+    rs = run(STREAM + [dp, "--mode", "host"])
+    s_verdict = (rs.stdout.split() or ["?"])[0]
+    expect(s_verdict == ("VERIFIED" if p_ok else "REJECTED"),
+           f"{name}: streaming verifier agrees with the exact reader ({s_verdict})", rs.stdout + rs.stderr)
 
 print(f"validator parity: {len(CASES)} cases, {failures} failed")
 sys.exit(1 if failures else 0)
