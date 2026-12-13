@@ -231,7 +231,7 @@ static const char *const k_server_counters[] = {
 };
 static const char *const k_client_counters[] = {
     "frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts", "busy_replies",
-    "retry_attempts", "dropped_batches"
+    "retry_attempts", "dropped_batches", "skipped_operations", "failed_operations"
 };
 
 static void check_required_counters(const jobj_t *srv, const jobj_t *cli)
@@ -517,6 +517,13 @@ static void check_client_attempts(const jobj_t *cli, int complete)
         fail("client: batch_attempts, retry_attempts and busy_replies are inconsistent", NULL, NULL);
     else if (complete && (dropped > busy || busy - dropped != retries))
         fail("client: busy_replies != retry_attempts + dropped_batches", NULL, NULL);
+    if (complete) {
+        uint64_t skipped = 0, failed = 0;
+        const char *o = get_str(cli, "outcome");
+        if (get_u64(cli, "skipped_operations", &skipped) == 0 && get_u64(cli, "failed_operations", &failed) == 0 &&
+            (skipped != 0u || failed != 0u || o == NULL || strcmp(o, "COMPLETE") != 0))
+            fail("client: COMPLETE with a skipped or failed operation, or another automaton outcome", NULL, NULL);
+    }
 }
 
 /* rows of a CSV file whose column col equals value (QNX ipc.csv: BUSY replies) */

@@ -13,7 +13,7 @@ A JSON literal in a summary or manifest is `true`, `false`, `null`, a string, an
 
 ## J2. Required fields and their JSON types
 
-Identity fields must be JSON strings when present: `schema`, `run_id`, `mode`, `status`, `config_sha256`, `config_digest` (both summaries), `capacity_envelope` (server) and `scenario_sha256` (client).
+Identity fields must be JSON strings when present: `schema`, `run_id`, `mode`, `status`, `config_sha256`, `config_digest` (both summaries), `capacity_envelope` (server), `scenario_sha256` and `outcome` (client).
 
 Required counters must be present and be JSON integers (a string `"1"`, `null` or `true` is invalid):
 
@@ -21,7 +21,7 @@ Required counters must be present and be JSON integers (a string `"1"`, `null` o
 |---|---|
 | server | `sessions, batches, busy_batches, frames_received, frames_accepted, frames_rejected, events_total, anomalies_total, log_events_written, log_batches_written, log_events_dropped, log_batches_dropped, log_windows_written, log_windows_dropped, windows_closed, samples_evicted` |
 | server (/3 only) | `ledger_merges, ref_contract_violations, samples_lost_RETENTION, samples_lost_EVICTED, samples_lost_OVERFLOW, samples_lost_CONTRACT` |
-| client (/3) | `frames_planned, frames_sent, frames_accepted, frames_rejected, batches, batch_attempts, busy_replies, retry_attempts, dropped_batches` (legacy /2: `busy_retries` instead of the two) |
+| client (/3) | `frames_planned, frames_sent, frames_accepted, frames_rejected, batches, batch_attempts, busy_replies, retry_attempts, dropped_batches, skipped_operations, failed_operations` (legacy /2: `busy_retries` instead of the two) |
 
 The per-status / reason / evidence / verdict window counters are required through the ledger check (they must equal the counts in `windows.csv`).
 
@@ -71,7 +71,7 @@ A row whose status is consistent with its own bounds but not with the configurat
 
 ## R32-02. Client attempts
 
-`retry_attempts <= busy_replies`, `retry_attempts <= batch_attempts`, `batch_attempts - retry_attempts <= batches`; when the client status is COMPLETE, `busy_replies = retry_attempts + dropped_batches`; on QNX, the number of `ipc.csv` rows with status 2 (BUSY) equals `busy_replies`.
+`retry_attempts <= busy_replies`, `retry_attempts <= batch_attempts`, `batch_attempts - retry_attempts <= batches`; when the client status is COMPLETE, `busy_replies = retry_attempts + dropped_batches`, `skipped_operations = failed_operations = 0` and `outcome` (the client automaton's) is `COMPLETE`; on QNX, the number of `ipc.csv` rows with status 2 (BUSY) equals `busy_replies`.
 
 ## S32-01. Retention envelope
 

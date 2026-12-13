@@ -104,6 +104,9 @@ typedef struct {
     uint64_t batches, batch_attempts, dropped_batches;
     uint64_t busy_replies;     /* BUSY replies received (R32-02) */
     uint64_t retry_attempts;   /* attempts after the first of a batch, actually sent */
+    uint64_t skipped_operations; /* FLUSH / STATS not started (data phase not clean, or no budget) */
+    uint64_t failed_operations;  /* FLUSH / STATS started without success */
+    const char *outcome;       /* cg_client_outcome_name() of the client automaton */
     uint64_t ipc_timeouts, ipc_errors, protocol_errors;
     uint64_t clock_errors;      /* a failed clock read or sleep: the run's measurements are void (P0-06) */
     int connected, hello_ok;

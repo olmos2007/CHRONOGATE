@@ -318,6 +318,9 @@ int cg_client_summary_write(const cg_client_summary_t *c, const char *path, int 
     cg_json_u64(&j, "batch_attempts", c->batch_attempts);
     cg_json_u64(&j, "busy_replies", c->busy_replies);
     cg_json_u64(&j, "retry_attempts", c->retry_attempts);
+    cg_json_u64(&j, "skipped_operations", c->skipped_operations);
+    cg_json_u64(&j, "failed_operations", c->failed_operations);
+    cg_json_str(&j, "outcome", c->outcome != NULL ? c->outcome : "NOT_RECORDED");
     cg_json_u64(&j, "dropped_batches", c->dropped_batches);
     cg_json_u64(&j, "ipc_timeouts", c->ipc_timeouts);
     cg_json_u64(&j, "ipc_errors", c->ipc_errors);

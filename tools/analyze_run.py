@@ -110,14 +110,14 @@ U64_MAX = 2**64 - 1
 # J2: identity fields that must be JSON strings, counters that must be canonical JSON integers
 SERVER_IDENTITY = ("schema", "run_id", "mode", "status", "config_sha256", "config_digest", "capacity_envelope")
 BUFFER_SLOTS, ENVELOPE_RESERVE = 256, 2     # CG_SOURCE_BUFFER_CAPACITY, CG_ENVELOPE_RESERVE
-CLIENT_IDENTITY = ("schema", "run_id", "mode", "status", "config_sha256", "config_digest", "scenario_sha256")
+CLIENT_IDENTITY = ("schema", "run_id", "mode", "status", "config_sha256", "config_digest", "scenario_sha256", "outcome")
 SERVER_COUNTERS = ("sessions", "batches", "busy_batches", "frames_received", "frames_accepted", "frames_rejected",
                    "events_total", "anomalies_total", "log_events_written", "log_batches_written", "log_events_dropped",
                    "log_batches_dropped", "log_windows_written", "log_windows_dropped", "windows_closed",
                    "samples_evicted")
 SERVER_COUNTERS_V3 = ("ledger_merges", "ref_contract_violations")   # + samples_lost_<reason>
 CLIENT_COUNTERS = ("frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts",
-                   "busy_replies", "retry_attempts", "dropped_batches")
+                   "busy_replies", "retry_attempts", "dropped_batches", "skipped_operations", "failed_operations")
 CLIENT_COUNTERS_V2 = ("frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts",
                       "busy_retries", "dropped_batches")   # V3.2: busy_retries counted BUSY replies (R32-02)
 CLIENT_SCHEMA, CLIENT_SCHEMA_LEGACY = "chronogate.client_summary/3", "chronogate.client_summary/2"
@@ -454,6 +454,9 @@ def validate(run_dir, mode, allow_incomplete):
             raise StrictError("client: batch_attempts, retry_attempts and busy_replies are inconsistent")
         if client.get("status") == "COMPLETE" and busy != r + dr:
             raise StrictError("client: busy_replies != retry_attempts + dropped_batches")
+        if client.get("status") == "COMPLETE" and (client["skipped_operations"] or client["failed_operations"]
+                                                   or client.get("outcome") != "COMPLETE"):
+            raise StrictError("client: COMPLETE with a skipped or failed operation, or another automaton outcome")
     if server["sessions"] != 1:
         raise StrictError("expected exactly one session")
     for key in ("frames_accepted", "frames_rejected"):

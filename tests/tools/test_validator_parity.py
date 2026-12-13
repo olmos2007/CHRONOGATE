@@ -206,6 +206,10 @@ CASES = [
     ("client retry_attempts 00", json_value("client_summary.json", "retry_attempts", "00"), False, None),
     # R32-02: retries are sent attempts, BUSY replies received replies
     ("client retry_attempts > busy_replies", json_value("client_summary.json", "retry_attempts", "1"), False, "inconsistent"),
+    ("client failed_operations 1 on a COMPLETE client", json_value("client_summary.json", "failed_operations", "1"),
+     False, "skipped or failed"),
+    ("client outcome INCOMPLETE on a COMPLETE client", json_value("client_summary.json", "outcome", '"INCOMPLETE"'),
+     False, "automaton outcome"),
     ("client busy_replies without retry or drop", json_value("client_summary.json", "busy_replies", "1"), False,
      "busy_replies != retry_attempts + dropped_batches"),
     # J2: required counters are integers, identity fields are strings

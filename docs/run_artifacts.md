@@ -132,6 +132,7 @@ COMPLETE requires all of these:
 Fields:
 
 * **Frames:** `frames_planned/sent/accepted/rejected`.
+* **Client automaton (V3.3, `core/cg_client_fsm.c`):** `outcome` (COMPLETE, INCOMPLETE, STRICT_STOP, DEADLINE, CLOCK_ERROR, UNKNOWN_OUTCOME, PROTOCOL_ERROR, INTERRUPTED, CONNECT_FAILED, HELLO_FAILED, SOURCE_ERROR), `skipped_operations` (FLUSH / STATS not started: the data phase did not end cleanly, or no budget was left), `failed_operations` (started without success).
 * **Batches:** `batches` (logical, = the last `request_id`), `batch_attempts`, `busy_replies` (BUSY replies received), `retry_attempts` (attempts after the first of a batch, counted when sent), `dropped_batches`. Schema /3 (V3.3, R32-02) replaces `busy_retries`, which in V3.2 counted BUSY replies under a retry's name. Both validators check `retry_attempts <= busy_replies`, `batch_attempts - retry_attempts <= batches`, on a COMPLETE client `busy_replies = retry_attempts + dropped_batches`, and on QNX that `ipc.csv` has `busy_replies` rows with status BUSY (2). A schema /2 client summary is read only together with a /2 server summary.
 * **Errors:** `ipc_timeouts`, `ipc_errors`, `protocol_errors`, `clock_errors`.
 * **Control requests:** `flush_ok`, `flush_logs_drained`, `flush_windows_closed`, `stats_ok`, `stats_frames_received`, `stats_anomalies`.

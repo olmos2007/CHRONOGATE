@@ -32,6 +32,7 @@ add_library(cg_core STATIC
   core/cg_summary.c
   core/cg_runio.c
   core/cg_client.c
+  core/cg_client_fsm.c
   core/cg_budget.c
   simulator/cg_scenario.c
   replay/cg_scenario_io.c
@@ -52,7 +53,7 @@ target_link_libraries(cg_runcheck PRIVATE cg_core)
 add_executable(cg_monotime tools/cg_monotime.c)
 
 enable_testing()
-foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log lifecycle)
+foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log lifecycle client_fsm)
   add_executable(test_${t} tests/unit/test_${t}.c)
   target_link_libraries(test_${t} PRIVATE cg_core)
   target_include_directories(test_${t} PRIVATE tests/unit)
