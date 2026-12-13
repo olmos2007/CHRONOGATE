@@ -61,6 +61,93 @@
    "require": {
     "FAIL": 0
    }
+  },
+  "distributed_nodes": {
+   "config": "config/usecases/distributed_nodes.conf",
+   "use_case": "Three nodes on their own clocks; node C leaves for 2 s and returns rebooted (generation 2).",
+   "windows": {
+    "1:60": "PASS",
+    "1:61": "INDETERMINATE",
+    "1:96": "INDETERMINATE",
+    "1:97": "INDETERMINATE",
+    "1:101": "INDETERMINATE",
+    "1:102": "PASS",
+    "1:160": "PASS"
+   },
+   "events": {
+    "SOURCE_SILENT": 1,
+    "SOURCE_RECOVERED": 1,
+    "SOURCE_RESTART": 1,
+    "WINDOW_ABORTED": 5
+   },
+   "host_counts": {
+    "PASS": 119,
+    "FAIL": 0,
+    "INDETERMINATE": 41
+   },
+   "require": {
+    "FAIL": 0,
+    "INDETERMINATE": 41
+   }
+  },
+  "vibration": {
+   "config": "config/usecases/vibration.conf",
+   "use_case": "Keyphasor 50 Hz with a 25.6 kHz accelerometer and a 12.8 kHz acoustic sensor; a 25 ms accelerometer burst lost, 10 ms of acoustic samples 25 ms late.",
+   "windows": {
+    "1:20": "PASS",
+    "1:21": "INDETERMINATE",
+    "1:22": "INDETERMINATE",
+    "1:23": "PASS",
+    "1:35": "PASS",
+    "1:36": "INDETERMINATE",
+    "1:37": "PASS",
+    "1:50": "PASS"
+   },
+   "events": {
+    "ACCEPT": 37810,
+    "GAP_CONFIRMED": 2,
+    "STALE_SEQUENCE": 128,
+    "AGE_EXCEEDED": 128,
+    "BACKPRESSURE": 0,
+    "QUEUE_OVERFLOW": 0
+   },
+   "host_counts": {
+    "PASS": 47,
+    "FAIL": 0,
+    "INDETERMINATE": 3
+   },
+   "require": {
+    "FAIL": 0,
+    "INDETERMINATE": 3
+   }
+  },
+  "microgrid": {
+   "config": "config/usecases/microgrid.conf",
+   "use_case": "Microgrid: utility grid fails at 2 s (PMU silent); PV inverter loses time sync 3-4 s (clock 15 ms behind).",
+   "windows": {
+    "1:30": "PASS",
+    "1:31": "FAIL",
+    "1:40": "FAIL",
+    "1:41": "PASS",
+    "1:60": "PASS",
+    "2:20": "PASS",
+    "2:21": "INDETERMINATE",
+    "2:60": "INDETERMINATE"
+   },
+   "events": {
+    "SOURCE_SILENT": 1,
+    "SKEW_EXCEEDED": 10,
+    "FUTURE_TIMESTAMP": 0
+   },
+   "host_counts": {
+    "PASS": 70,
+    "FAIL": 10,
+    "INDETERMINATE": 40
+   },
+   "require": {
+    "FAIL": 10,
+    "INDETERMINATE": 40
+   }
   }
  }
 }

@@ -1,10 +1,11 @@
 # CHRONOGATE: what is claimed, and on what evidence
 
-Every claim below names the test or log that backs it. "Host" means Linux (gcc ASan/UBSan, Release, clang). **Nothing has yet been compiled or run on QNX SDP 8.0**; those gates are listed in `docs/target_validation.md` and are marked TARGET-PENDING here.
+Every claim below names the test or log that backs it. "Host" means Linux (gcc ASan/UBSan, Release, clang). **QNX SDP 8.0: built (qcc 12.2.0, no warnings) and run on a QNX 8.0 x86_64 target in QEMU with software emulation (TCG) on 2026-12-13** (`docs/qnx_qemu_run.md`): 19/19 unit tests; all 6 episodes and use cases sealed with the host's window counts and every selected verdict as expected (vibration differs only in its `AGE_EXCEEDED` count, because the emulator cannot deliver 37,810 frames/s in time); `demo.conf` 7/7 faults; the avionics arbiter's resource manager answers 30,001 frames exactly like the host process and the reference model. Nothing has run on hardware or with hardware acceleration; QEMU timing is not real-time timing. The remaining gates are listed in `docs/target_validation.md` and are marked TARGET-PENDING here.
 
 Status keys:
 - **HOST**: verified by automated tests on Linux.
 - **FORMAL**: also checked by an SMT model, an exact solver or an exhaustive/brute-force oracle.
+- **QEMU**: verified on QNX 8.0 x86_64 in QEMU (software emulation); functional results only, no real-time figures.
 - **TARGET-PENDING**: the code exists; the QNX result does not.
 
 ## What CHRONOGATE is
@@ -28,7 +29,7 @@ A temporal-integrity monitor for multi-sensor streams (observe-only), plus an of
 | M4 | Each window carries evidence (COMPLETE / PARTIAL / UNKNOWN) and a verdict (PASS / FAIL / INDETERMINATE); a loss can never turn into a PASS | HOST | `lifecycle`, `strict_pressure`, `e2e_*` |
 | M5 | `strict_backpressure` refuses to start when the retention envelope exceeds the 256-slot buffer | HOST | `resource_envelope` |
 | M6 | Phase limits are explicit (UNLIMITED / LIMITED / EXPIRED); a request is never resent after an unknown outcome | HOST | `budget`, `client_fsm` (10 scenarios) |
-| M7 | One portable client automaton shared by the host simulator; same history on two adapters | HOST | `client_fsm`; QNX `cg_replay` uses the shared `cg_after_attempt` and remains TARGET-PENDING |
+| M7 | One portable client automaton shared by the host simulator and `cg_replay`; same history on two adapters | HOST, QEMU | `client_fsm`; since the first target run `cg_replay` drives the same automaton through QNX adapters (`docs/qnx_qemu_run.md`) |
 | M8 | Clock calibration gives an interval that contains the true capture time when the declared bounds hold | FORMAL | `calib` (300 traces; exact LP within 4 ns). A module only, not yet in the mapping path |
 | M9 | A boot UUID maps to a monotonic generation; a rollback is refused as STALE_EPOCH | HOST | `generation` |
 
@@ -65,6 +66,9 @@ Five isolated experiments in `research/` with their verdicts in `research/RESULT
 | T3 | Corpus v1: five transforms of one SYNTHETIC recording give their stated results; the injection log is not in the monitor's input | HOST | `corpus` |
 | T4 | The holdover interval holds the truth on synthetic thermal crystals with the 30 s F1 window | HOST (synthetic) | `holdover`, `research_programs` |
 | T5 | Run comparison keys windows by reference event and names the cause | HOST | `run_diff` |
+| U1 | Distributed nodes: while a node is gone its windows are INDETERMINATE, never PASS; trust returns with its new generation without a monitor restart | HOST | `usecases` (distributed_nodes); Qnet transport not implemented or tested |
+| U2 | High-rate stream (25.6 kHz, one frame per sample): lost and late samples located to window, sensor and exact count, memory bound verified before the run, no silent drop | HOST | `usecases` (vibration); host throughput only |
+| U3 | Microgrid: a lost grid feed is INDETERMINATE, not guessed; a source's loss of time sync is a proven FAIL naming the source, for exactly the affected instants | HOST | `usecases` (microgrid) |
 
 Research programs 1–3 (`docs/research_programs.md`) are scaffolds on synthetic data; their hardware parts are PROPOSED and claim nothing.
 
@@ -79,7 +83,7 @@ No certification or flight-safety claim. Synthetic aircraft and engine models; t
 | A3 | Autopilot scenario: with CHRONOGATE verdicts the arbiter keeps AoA below 12° (max 11.14°) through six injected controller misbehaviours; fed with latest values called PASS it reaches 17.8°, without it 25° | HOST (synthetic) | `avionics` (`scripts/avionics.sh`, sealed run, receipt) |
 | A4 | Reconfiguration on lane loss: lane B within 59 ms of the ADC_1 loss, FALLBACK within 49 ms of the ADC_2 clock fault, lane A again 539 ms after ADC_1 returns; a lane is used only with a PASS verdict | HOST (synthetic) | `avionics` |
 | A5 | Engine twin: degradation found 4.55 s after onset without false alarm when only PASS windows are used; a latest-value twin false-alarms at 12.1 s on a 500 ms transport delay | HOST (synthetic) | `avionics` |
-| A6 | The arbiter as a QNX resource manager (`/dev/cg_arbiter`, devctl STEP / STATUS / RESET) decides exactly like the host process | TARGET-PENDING | `qnx/cg_arbiter/`, `scripts/arbiter_target_bundle.sh`, `target_check.sh`; syntax check against header stubs only |
+| A6 | The arbiter as a QNX resource manager (`/dev/cg_arbiter`, devctl STEP / STATUS / RESET) decides exactly like the host process | QEMU | `qnx/cg_arbiter/target_check.sh` on QNX 8.0 x86_64: 30,001 frames, resource manager and line process byte-identical, 0 mismatches against the reference model; `test_arbiter` 317/317 on the target (`docs/qnx_evidence/2026-12-13_qemu_x86_64/arbiter/`). No timing claim |
 
 Not claimed: hard real-time behaviour or WCET of the arbiter, a hypervisor or onboard deployment of the twin, actuator or process isolation, the generator of isolated services (idea not implemented), and the arbiter reading verdicts directly from the monitor (the demo driver passes them in the request).
 
@@ -94,4 +98,4 @@ Not claimed: hard real-time behaviour or WCET of the arbiter, a hypervisor or on
 | `scripts/run_qnx.sh`, `scripts/run_qnx_bench.sh` | — | Supervised runs on the target |
 | `qnx/cg_arbiter/cg_arbiter_rm.c`, `cg_arbiter_client.c` | `resmgr_attach`, `iofunc_func_init`, `iofunc_attr_init`, `iofunc_open_default`, `iofunc_devctl_default`, `resmgr_msgget`, `dispatch_block` / `dispatch_handler`, `devctl` (`__DIOTF`, `__DIOF`, `__DION`), `pthread_setschedparam(SCHED_FIFO)` | Command arbiter as a resource manager (separate `qnx/cg_arbiter/Makefile`, not part of the monitor build) |
 
-Status: TARGET-PENDING. The sources pass a syntax check against QNX header stubs on Linux; the SDP 8.0 build, the target unit tests and the day-1 probe are in `docs/target_validation.md`.
+Status: QEMU. Built with SDP 8.0 and run on QNX 8.0 x86_64 in QEMU (software emulation) on 2026-12-13: the build, the 19 target unit tests, the day-1 probe, the episodes and T45a/T45b are recorded in `docs/qnx_qemu_run.md` and `docs/target_validation.md`. Hardware, real-time figures and the fault-injection gates remain TARGET-PENDING.

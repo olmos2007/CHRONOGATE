@@ -1,0 +1,2 @@
+cg_runcheck: INCOMPLETE /tmp/chronogate_runs/vibration
+  - client status is TIMEOUT

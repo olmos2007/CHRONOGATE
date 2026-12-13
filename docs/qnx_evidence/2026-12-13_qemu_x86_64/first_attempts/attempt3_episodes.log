@@ -1,0 +1,13 @@
+run_qnx: COMPLETE (/tmp/chronogate_runs/normal) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode normal: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: COMPLETE (/tmp/chronogate_runs/clock_offset) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode clock_offset: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: COMPLETE (/tmp/chronogate_runs/lost_candidate) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode lost_candidate: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: COMPLETE (/tmp/chronogate_runs/distributed_nodes) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode distributed_nodes: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: INCOMPLETE (/tmp/chronogate_runs/vibration) phase=STOP replay=1 monitor=0 runcheck=1
+episode vibration: run_qnx.sh exit 1 (status=INCOMPLETE)
+run_qnx: COMPLETE (/tmp/chronogate_runs/microgrid) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode microgrid: run_qnx.sh exit 0 (status=COMPLETE)
+exit=1

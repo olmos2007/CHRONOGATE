@@ -140,7 +140,7 @@ Degradation is flagged only from windows whose evidence was COMPLETE and whose v
 without judgement are skipped, never guessed. The twin runs on the host in Python; "onboard" and "one QNX
 hypervisor" in the original idea are not demonstrated (section 5).
 
-## 4. The arbiter as a QNX resource manager (TARGET-PENDING)
+## 4. The arbiter as a QNX resource manager (QEMU)
 
 The same core is offered on QNX as a resource manager, `qnx/cg_arbiter/cg_arbiter_rm.c`, at
 `/dev/cg_arbiter`:
@@ -163,7 +163,7 @@ The same core is offered on QNX as a resource manager, `qnx/cg_arbiter/cg_arbite
   with `resmgr_msgget()` after the header (a short message becomes a FALLBACK frame, like a malformed
   line), `ENOSYS` for unknown commands, the reply as header plus payload in two parts.
 
-Target check, prepared but not yet run:
+Target check (run on QNX 8.0 x86_64 in QEMU on 2026-12-13, below):
 
 ```sh
 sh scripts/arbiter_target_bundle.sh runs/arbiter_target       # host: frames.csv + reference answers
@@ -175,8 +175,13 @@ python3 tests/tools/test_arbiter_formal.py check runs/arbiter_target/expected.cs
 ```
 
 `qnx/cg_arbiter/Makefile` is separate from `qnx/Makefile` on purpose: the monitor's QNX build neither needs
-nor runs it. Only a syntax check against QNX header stubs has been done on Linux; nothing has been compiled
-with `qcc` or run on QNX.
+nor runs it. On 2026-12-13 it was built with SDP 8.0 (qcc 12.2.0, no warnings, no source change) and run on
+QNX 8.0 x86_64 in QEMU with software emulation (`docs/qnx_qemu_run.md`, evidence in
+`docs/qnx_evidence/2026-12-13_qemu_x86_64/arbiter/`): `test_arbiter` 317 of 317 checks on the target; the
+resource manager and the line process gave byte-identical answers to the 30,001 frames (572 malformed on
+purpose), and both match the independent reference model with 0 mismatches. This is a functional result:
+the 0.98 ms slowest frame the client measured is an emulation figure, and the arbiter's timing on QNX
+hardware is still unmeasured.
 
 ## 5. What was cut, and why
 
@@ -185,7 +190,7 @@ with `qcc` or run on QNX.
 | 1. Automatic reconfiguration of control loops | **Demonstrated** for sensor-lane loss (A → B → fallback → A) with dwell and hysteresis | Actuator and control-surface loss, and isolating a failing *process* without a reboot, need a real partitioned system (QNX adaptive partitioning, a process manager); not built. |
 | 2. Onboard digital twin on one QNX hypervisor | **Demonstrated on the host**: calibration, residual CUSUM, degradation found only on proven windows | No hypervisor, no guest partitions, no accelerated airframe model in this repository; claiming them would be untrue. |
 | 3. Generator of isolated services (resource managers, priorities, access policies) from a physical model | **Not implemented** | It needs a model format, a code generator and a policy model, each larger than the deadline allows and none checkable on the host in a way that means anything. The hand-written resource manager in section 4 is what such a generator would emit for one service; the envelope file and the run's configuration digest are the inputs it would start from. |
-| 4. Independent formal arbiter for an AI autopilot | **Demonstrated**: separate process, integer decision path, SMT proofs, differential tests, QNX resource manager TARGET-PENDING | Hard real-time behaviour is not claimed: no WCET analysis, no measurement on QNX yet. |
+| 4. Independent formal arbiter for an AI autopilot | **Demonstrated**: separate process, integer decision path, SMT proofs, differential tests, QNX resource manager run in QEMU with identical answers | Hard real-time behaviour is not claimed: no WCET analysis, no timing measurement on QNX hardware yet. |
 
 Also not done: the arbiter reading verdicts directly from the monitor (today the driver passes them in the
 request), the arbiter owning the actuator path, and any timing figure on QNX.

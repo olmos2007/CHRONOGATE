@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>CHRONOGATE run vibration</title><style>
+:root{--surface:#ffffff;--page:#f9f9f9;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
+--good:#0aac23;--warning:#fbb315;--critical:#dc3c3d;--onwarn:#0b0b0b}
+@media (prefers-color-scheme: dark){:root{--surface:#191919;--page:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;
+--grid:#303030;--axis:#474747}}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}h3{font-size:15px;margin:16px 0 6px}
+.sub{color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:14px 16px;margin:10px 0}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}.tile{background:var(--surface);border:1px solid var(--grid);
+border-radius:8px;padding:10px 14px;min-width:120px}.tile b{display:block;font-size:24px}
+.tile span{color:var(--ink2)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--grid);
+vertical-align:top}th{color:var(--ink2);font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
+.badge{display:inline-block;border-radius:4px;padding:0 6px;font-weight:600;font-size:12px;color:var(--ink);
+background:var(--surface);border:1.5px solid}.badge i{font-style:normal;margin-right:3px}
+.badge.good{border-color:var(--good)}.badge.good i{color:var(--good)}.badge.critical{border-color:var(--critical)}
+.badge.critical i{color:var(--critical)}.badge.warning{border-color:var(--warning)}.badge.warning i{color:#b07d00}
+details>summary{cursor:pointer;color:var(--ink2)}
+.card pre{white-space:pre-wrap;margin:6px 0 0}
+svg text{fill:var(--ink2);font-size:11px}.grid{stroke:var(--grid)}.axis{stroke:var(--axis)}
+.limit{stroke:var(--ink);stroke-dasharray:5 4}.m-good{fill:var(--good);stroke:var(--good)}
+.m-critical{fill:var(--critical);stroke:var(--critical)}.m-warning{fill:var(--warning);stroke:var(--warning)}
+.mark{stroke-width:2}.hit{fill:transparent;stroke:none;cursor:default}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);
+border-radius:6px;padding:6px 8px;font-size:12px;display:none;max-width:420px;white-space:pre-wrap;z-index:9}
+.legend span{margin-right:14px;color:var(--ink2)}
+.warn{border-left:4px solid var(--warning)}.bad{border-left:4px solid var(--critical)}
+</style></head><body><main><h1>CHRONOGATE run <code>vibration</code></h1>
+<div class='sub'>mode qnx · terminal status <b>COMPLETE</b> · validation VERIFIED · 50 windows</div>
+<div class='tiles' style='margin-top:12px'><div class='tile'><b>47</b><span><span class="badge good"><i>✓</i>PASS</span></span></div><div class='tile'><b>0</b><span><span class="badge critical"><i>✕</i>FAIL</span></span></div><div class='tile'><b>3</b><span><span class="badge warning"><i>?</i>INDETERMINATE</span></span></div><div class='tile'><b>38019</b><span>anomaly events</span></div></div>
+<h2>What produced it, what went in, what it proves</h2><div class='panel'>
+<table><tr><th>provenance</th><td class='mono'>not supplied (run scripts/reproduce.sh to record git revision and build)</td></tr><tr><th>config.conf sha256</th><td class='mono'>04cdb14b281900270e55b139942ad0af6eb86dcad1dafd006f299d1fa7816a99</td></tr><tr><th>scenario.csv sha256</th><td class='mono'>94745e3eff9d1e7cfd6bbe27e9267f57ecb046e384d5a2bf8c5c1638bc4617dc</td></tr><tr><th>server summary schema</th><td class='mono'>chronogate.server_summary/3</td></tr><tr><th>manifest sha256</th><td class='mono'>07116e1d23b08c92959eb91be57cc560845b703e04764f630a954572d3a9a17f</td></tr><tr><th>receipt schema</th><td class='mono'>chronogate.receipt/1</td></tr><tr><th>receipt sha256</th><td class='mono'>ab8966c7c2b57959f275181174a0a046b9b70650b4baf54e85fec8b007b8ec9a</td></tr><tr><th>execution (supervisor)</th><td class='mono'>COMPLETE</td></tr></table></div>
+<h2>Window verdicts</h2><div class='legend'><span>vertical bar: proven interval [L, U] of the true skew</span><span>dot: nominal skew</span><span>triangle: no skew (member missing or window aborted)</span><span><span class="badge good"><i>✓</i>PASS</span> <span class="badge critical"><i>✕</i>FAIL</span> <span class="badge warning"><i>?</i>INDETERMINATE</span></span></div>
+<h3>Group 1: reference KEYPHASOR, members 2, 3</h3><div class='panel'><svg viewBox="0 0 1040 300" width="100%" role="img" aria-label="Skew bounds per window, group 1"><line class="grid" x1="56" x2="1024" y1="242.0" y2="242.0"/><text x="50" y="246.0" text-anchor="end">0</text><line class="grid" x1="56" x2="1024" y1="196.4" y2="196.4"/><text x="50" y="200.4" text-anchor="end">0.02</text><line class="grid" x1="56" x2="1024" y1="150.8" y2="150.8"/><text x="50" y="154.8" text-anchor="end">0.04</text><line class="grid" x1="56" x2="1024" y1="105.2" y2="105.2"/><text x="50" y="109.2" text-anchor="end">0.06</text><line class="grid" x1="56" x2="1024" y1="59.6" y2="59.6"/><text x="50" y="63.6" text-anchor="end">0.08</text><line class="grid" x1="56" x2="1024" y1="14.0" y2="14.0"/><text x="50" y="18.0" text-anchor="end">0.1</text><text x="14" y="128.0" transform="rotate(-90 14 128.0)" text-anchor="middle">skew, ms</text><line class="axis" x1="56" x2="1024" y1="242" y2="242"/><text x="56.0" y="256" text-anchor="middle">0.0</text><text x="249.6" y="256" text-anchor="middle">0.2</text><text x="443.2" y="256" text-anchor="middle">0.4</text><text x="636.8" y="256" text-anchor="middle">0.6</text><text x="830.4" y="256" text-anchor="middle">0.8</text><text x="1024.0" y="256" text-anchor="middle">1.0</text><text x="540.0" y="270" text-anchor="middle">reference time since first window, s</text><line class="limit" x1="56" x2="1024" y1="128.0" y2="128.0"/><text x="1024" y="124.0" text-anchor="end">max_skew 0.05 ms</text><text x="50" y="290" text-anchor="end">no skew</text><line class="mark m-good" x1="56.0" x2="56.0" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="56.0" cy="152.9" r="3.5"/><rect class="hit" x="50.0" y="140.1" width="12" height="25.7" data-tip="window 1:1  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="75.8" x2="75.8" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="75.8" cy="152.9" r="3.5"/><rect class="hit" x="69.8" y="140.1" width="12" height="25.7" data-tip="window 1:2  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="95.5" x2="95.5" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="95.5" cy="152.9" r="3.5"/><rect class="hit" x="89.5" y="140.1" width="12" height="25.7" data-tip="window 1:3  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="115.3" x2="115.3" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="115.3" cy="152.9" r="3.5"/><rect class="hit" x="109.3" y="140.1" width="12" height="25.7" data-tip="window 1:4  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="135.0" x2="135.0" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="135.0" cy="152.9" r="3.5"/><rect class="hit" x="129.0" y="140.1" width="12" height="25.7" data-tip="window 1:5  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="154.8" x2="154.8" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="154.8" cy="152.9" r="3.5"/><rect class="hit" x="148.8" y="140.1" width="12" height="25.7" data-tip="window 1:6  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="174.5" x2="174.5" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="174.5" cy="152.9" r="3.5"/><rect class="hit" x="168.5" y="140.1" width="12" height="25.7" data-tip="window 1:7  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="194.3" x2="194.3" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="194.3" cy="152.9" r="3.5"/><rect class="hit" x="188.3" y="140.1" width="12" height="25.7" data-tip="window 1:8  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="214.0" x2="214.0" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="214.0" cy="152.9" r="3.5"/><rect class="hit" x="208.0" y="140.1" width="12" height="25.7" data-tip="window 1:9  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="233.8" x2="233.8" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="233.8" cy="152.9" r="3.5"/><rect class="hit" x="227.8" y="140.1" width="12" height="25.7" data-tip="window 1:10  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="253.6" x2="253.6" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="253.6" cy="152.9" r="3.5"/><rect class="hit" x="247.6" y="140.1" width="12" height="25.7" data-tip="window 1:11  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="273.3" x2="273.3" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="273.3" cy="152.9" r="3.5"/><rect class="hit" x="267.3" y="140.1" width="12" height="25.7" data-tip="window 1:12  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="293.1" x2="293.1" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="293.1" cy="152.9" r="3.5"/><rect class="hit" x="287.1" y="140.1" width="12" height="25.7" data-tip="window 1:13  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="312.8" x2="312.8" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="312.8" cy="152.9" r="3.5"/><rect class="hit" x="306.8" y="140.1" width="12" height="25.7" data-tip="window 1:14  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="332.6" x2="332.6" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="332.6" cy="152.9" r="3.5"/><rect class="hit" x="326.6" y="140.1" width="12" height="25.7" data-tip="window 1:15  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="352.3" x2="352.3" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="352.3" cy="152.9" r="3.5"/><rect class="hit" x="346.3" y="140.1" width="12" height="25.7" data-tip="window 1:16  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="372.1" x2="372.1" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="372.1" cy="152.9" r="3.5"/><rect class="hit" x="366.1" y="140.1" width="12" height="25.7" data-tip="window 1:17  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="391.8" x2="391.8" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="391.8" cy="152.9" r="3.5"/><rect class="hit" x="385.8" y="140.1" width="12" height="25.7" data-tip="window 1:18  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="411.6" x2="411.6" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="411.6" cy="152.9" r="3.5"/><rect class="hit" x="405.6" y="140.1" width="12" height="25.7" data-tip="window 1:19  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="431.3" x2="431.3" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="431.3" cy="152.9" r="3.5"/><rect class="hit" x="425.3" y="140.1" width="12" height="25.7" data-tip="window 1:20  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><path class="mark m-warning" d="M447.1,290 L455.1,290 L451.1,282 Z"/><rect class="hit" x="445.1" y="278" width="12" height="16" data-tip="window 1:21  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing ACCEL_BEARING (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M466.9,290 L474.9,290 L470.9,282 Z"/><rect class="hit" x="464.9" y="278" width="12" height="16" data-tip="window 1:22  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing ACCEL_BEARING (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><line class="mark m-good" x1="490.6" x2="490.6" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="490.6" cy="152.9" r="3.5"/><rect class="hit" x="484.6" y="140.1" width="12" height="25.7" data-tip="window 1:23  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="510.4" x2="510.4" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="510.4" cy="152.9" r="3.5"/><rect class="hit" x="504.4" y="140.1" width="12" height="25.7" data-tip="window 1:24  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="530.1" x2="530.1" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="530.1" cy="152.9" r="3.5"/><rect class="hit" x="524.1" y="140.1" width="12" height="25.7" data-tip="window 1:25  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="549.9" x2="549.9" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="549.9" cy="152.9" r="3.5"/><rect class="hit" x="543.9" y="140.1" width="12" height="25.7" data-tip="window 1:26  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="569.6" x2="569.6" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="569.6" cy="152.9" r="3.5"/><rect class="hit" x="563.6" y="140.1" width="12" height="25.7" data-tip="window 1:27  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="589.4" x2="589.4" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="589.4" cy="152.9" r="3.5"/><rect class="hit" x="583.4" y="140.1" width="12" height="25.7" data-tip="window 1:28  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="609.1" x2="609.1" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="609.1" cy="152.9" r="3.5"/><rect class="hit" x="603.1" y="140.1" width="12" height="25.7" data-tip="window 1:29  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="628.9" x2="628.9" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="628.9" cy="152.9" r="3.5"/><rect class="hit" x="622.9" y="140.1" width="12" height="25.7" data-tip="window 1:30  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="648.7" x2="648.7" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="648.7" cy="152.9" r="3.5"/><rect class="hit" x="642.7" y="140.1" width="12" height="25.7" data-tip="window 1:31  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="668.4" x2="668.4" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="668.4" cy="152.9" r="3.5"/><rect class="hit" x="662.4" y="140.1" width="12" height="25.7" data-tip="window 1:32  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="688.2" x2="688.2" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="688.2" cy="152.9" r="3.5"/><rect class="hit" x="682.2" y="140.1" width="12" height="25.7" data-tip="window 1:33  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="707.9" x2="707.9" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="707.9" cy="152.9" r="3.5"/><rect class="hit" x="701.9" y="140.1" width="12" height="25.7" data-tip="window 1:34  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="727.7" x2="727.7" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="727.7" cy="152.9" r="3.5"/><rect class="hit" x="721.7" y="140.1" width="12" height="25.7" data-tip="window 1:35  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><path class="mark m-warning" d="M743.4,290 L751.4,290 L747.4,282 Z"/><rect class="hit" x="741.4" y="278" width="12" height="16" data-tip="window 1:36  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing ACOUSTIC (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><line class="mark m-good" x1="767.2" x2="767.2" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="767.2" cy="152.9" r="3.5"/><rect class="hit" x="761.2" y="140.1" width="12" height="25.7" data-tip="window 1:37  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="786.9" x2="786.9" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="786.9" cy="152.9" r="3.5"/><rect class="hit" x="780.9" y="140.1" width="12" height="25.7" data-tip="window 1:38  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="806.7" x2="806.7" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="806.7" cy="152.9" r="3.5"/><rect class="hit" x="800.7" y="140.1" width="12" height="25.7" data-tip="window 1:39  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="826.4" x2="826.4" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="826.4" cy="152.9" r="3.5"/><rect class="hit" x="820.4" y="140.1" width="12" height="25.7" data-tip="window 1:40  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="846.2" x2="846.2" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="846.2" cy="152.9" r="3.5"/><rect class="hit" x="840.2" y="140.1" width="12" height="25.7" data-tip="window 1:41  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="866.0" x2="866.0" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="866.0" cy="152.9" r="3.5"/><rect class="hit" x="860.0" y="140.1" width="12" height="25.7" data-tip="window 1:42  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="885.7" x2="885.7" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="885.7" cy="152.9" r="3.5"/><rect class="hit" x="879.7" y="140.1" width="12" height="25.7" data-tip="window 1:43  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="905.5" x2="905.5" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="905.5" cy="152.9" r="3.5"/><rect class="hit" x="899.5" y="140.1" width="12" height="25.7" data-tip="window 1:44  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="925.2" x2="925.2" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="925.2" cy="152.9" r="3.5"/><rect class="hit" x="919.2" y="140.1" width="12" height="25.7" data-tip="window 1:45  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="945.0" x2="945.0" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="945.0" cy="152.9" r="3.5"/><rect class="hit" x="939.0" y="140.1" width="12" height="25.7" data-tip="window 1:46  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="964.7" x2="964.7" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="964.7" cy="152.9" r="3.5"/><rect class="hit" x="958.7" y="140.1" width="12" height="25.7" data-tip="window 1:47  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="984.5" x2="984.5" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="984.5" cy="152.9" r="3.5"/><rect class="hit" x="978.5" y="140.1" width="12" height="25.7" data-tip="window 1:48  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="1004.2" x2="1004.2" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="1004.2" cy="152.9" r="3.5"/><rect class="hit" x="998.2" y="140.1" width="12" height="25.7" data-tip="window 1:49  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="1024.0" x2="1024.0" y1="159.8" y2="146.1"/><circle class="mark m-good" cx="1024.0" cy="152.9" r="3.5"/><rect class="hit" x="1018.0" y="140.1" width="12" height="25.7" data-tip="window 1:50  PASS (OK)
+Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are."/></svg></div>
+<h2>Window cards: FAIL and INDETERMINATE</h2>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:21</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 1:21 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #20 (generation 1) at 1125220363933 ns
+  max_skew 0.050 ms; selected 1 of 2 members
+    reference KEYPHASOR #20     gen 1  capture 1125220363933 ns ± 0 ns -&gt; [1125220363933, 1125220363933]
+    member    ACOUSTIC #5121   gen 1  capture 1125220390625 ns ± 2000 ns -&gt; [1125220388625, 1125220392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+    missing   ACCEL_BEARING  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 1 of 2 members selected; missing ACCEL_BEARING (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:22</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 1:22 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed READY]
+  reference KEYPHASOR #21 (generation 1) at 1125240363933 ns
+  max_skew 0.050 ms; selected 1 of 2 members
+    reference KEYPHASOR #21     gen 1  capture 1125240363933 ns ± 0 ns -&gt; [1125240363933, 1125240363933]
+    member    ACOUSTIC #5377   gen 1  capture 1125240390625 ns ± 2000 ns -&gt; [1125240388625, 1125240392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+    missing   ACCEL_BEARING  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #10840 at 3.425 ms &gt; tolerance 0.020 ms
+  decision: Incomplete: 1 of 2 members selected; missing ACCEL_BEARING (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:36</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 1:36 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #35 (generation 1) at 1125520363933 ns
+  max_skew 0.050 ms; selected 1 of 2 members
+    reference KEYPHASOR #35     gen 1  capture 1125520363933 ns ± 0 ns -&gt; [1125520363933, 1125520363933]
+    member    ACCEL_BEARING #17920  gen 1  capture 1125520351562 ns ± 1000 ns -&gt; [1125520350562, 1125520352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    missing   ACOUSTIC  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 1 of 2 members selected; missing ACOUSTIC (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<details><summary>47 PASS windows (cards)</summary>
+<div class='panel card'><pre class='mono'>Window 1:1 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #0 (generation 1) at 1124820363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #0      gen 1  capture 1124820363933 ns ± 0 ns -&gt; [1124820363933, 1124820363933]
+    member    ACCEL_BEARING #0      gen 1  capture 1124820351562 ns ± 1000 ns -&gt; [1124820350562, 1124820352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #1      gen 1  capture 1124820390625 ns ± 2000 ns -&gt; [1124820388625, 1124820392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#1 vs ACCEL_BEARING#0); U 0.042 ms (ACOUSTIC#1 vs ACCEL_BEARING#0)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:2 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #1 (generation 1) at 1124840363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #1      gen 1  capture 1124840363933 ns ± 0 ns -&gt; [1124840363933, 1124840363933]
+    member    ACCEL_BEARING #512    gen 1  capture 1124840351562 ns ± 1000 ns -&gt; [1124840350562, 1124840352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #257    gen 1  capture 1124840390625 ns ± 2000 ns -&gt; [1124840388625, 1124840392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#257 vs ACCEL_BEARING#512); U 0.042 ms (ACOUSTIC#257 vs ACCEL_BEARING#512)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:3 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #2 (generation 1) at 1124860363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #2      gen 1  capture 1124860363933 ns ± 0 ns -&gt; [1124860363933, 1124860363933]
+    member    ACCEL_BEARING #1024   gen 1  capture 1124860351562 ns ± 1000 ns -&gt; [1124860350562, 1124860352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #513    gen 1  capture 1124860390625 ns ± 2000 ns -&gt; [1124860388625, 1124860392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#513 vs ACCEL_BEARING#1024); U 0.042 ms (ACOUSTIC#513 vs ACCEL_BEARING#1024)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:4 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #3 (generation 1) at 1124880363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #3      gen 1  capture 1124880363933 ns ± 0 ns -&gt; [1124880363933, 1124880363933]
+    member    ACCEL_BEARING #1536   gen 1  capture 1124880351562 ns ± 1000 ns -&gt; [1124880350562, 1124880352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #769    gen 1  capture 1124880390625 ns ± 2000 ns -&gt; [1124880388625, 1124880392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#769 vs ACCEL_BEARING#1536); U 0.042 ms (ACOUSTIC#769 vs ACCEL_BEARING#1536)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:5 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #4 (generation 1) at 1124900363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #4      gen 1  capture 1124900363933 ns ± 0 ns -&gt; [1124900363933, 1124900363933]
+    member    ACCEL_BEARING #2048   gen 1  capture 1124900351562 ns ± 1000 ns -&gt; [1124900350562, 1124900352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #1025   gen 1  capture 1124900390625 ns ± 2000 ns -&gt; [1124900388625, 1124900392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#1025 vs ACCEL_BEARING#2048); U 0.042 ms (ACOUSTIC#1025 vs ACCEL_BEARING#2048)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:6 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #5 (generation 1) at 1124920363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #5      gen 1  capture 1124920363933 ns ± 0 ns -&gt; [1124920363933, 1124920363933]
+    member    ACCEL_BEARING #2560   gen 1  capture 1124920351562 ns ± 1000 ns -&gt; [1124920350562, 1124920352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #1281   gen 1  capture 1124920390625 ns ± 2000 ns -&gt; [1124920388625, 1124920392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#1281 vs ACCEL_BEARING#2560); U 0.042 ms (ACOUSTIC#1281 vs ACCEL_BEARING#2560)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:7 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #6 (generation 1) at 1124940363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #6      gen 1  capture 1124940363933 ns ± 0 ns -&gt; [1124940363933, 1124940363933]
+    member    ACCEL_BEARING #3072   gen 1  capture 1124940351562 ns ± 1000 ns -&gt; [1124940350562, 1124940352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #1537   gen 1  capture 1124940390625 ns ± 2000 ns -&gt; [1124940388625, 1124940392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#1537 vs ACCEL_BEARING#3072); U 0.042 ms (ACOUSTIC#1537 vs ACCEL_BEARING#3072)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:8 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #7 (generation 1) at 1124960363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #7      gen 1  capture 1124960363933 ns ± 0 ns -&gt; [1124960363933, 1124960363933]
+    member    ACCEL_BEARING #3584   gen 1  capture 1124960351562 ns ± 1000 ns -&gt; [1124960350562, 1124960352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #1793   gen 1  capture 1124960390625 ns ± 2000 ns -&gt; [1124960388625, 1124960392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#1793 vs ACCEL_BEARING#3584); U 0.042 ms (ACOUSTIC#1793 vs ACCEL_BEARING#3584)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:9 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #8 (generation 1) at 1124980363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #8      gen 1  capture 1124980363933 ns ± 0 ns -&gt; [1124980363933, 1124980363933]
+    member    ACCEL_BEARING #4096   gen 1  capture 1124980351562 ns ± 1000 ns -&gt; [1124980350562, 1124980352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #2049   gen 1  capture 1124980390625 ns ± 2000 ns -&gt; [1124980388625, 1124980392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#2049 vs ACCEL_BEARING#4096); U 0.042 ms (ACOUSTIC#2049 vs ACCEL_BEARING#4096)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:10 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #9 (generation 1) at 1125000363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #9      gen 1  capture 1125000363933 ns ± 0 ns -&gt; [1125000363933, 1125000363933]
+    member    ACCEL_BEARING #4608   gen 1  capture 1125000351562 ns ± 1000 ns -&gt; [1125000350562, 1125000352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #2305   gen 1  capture 1125000390625 ns ± 2000 ns -&gt; [1125000388625, 1125000392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#2305 vs ACCEL_BEARING#4608); U 0.042 ms (ACOUSTIC#2305 vs ACCEL_BEARING#4608)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:11 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #10 (generation 1) at 1125020363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #10     gen 1  capture 1125020363933 ns ± 0 ns -&gt; [1125020363933, 1125020363933]
+    member    ACCEL_BEARING #5120   gen 1  capture 1125020351562 ns ± 1000 ns -&gt; [1125020350562, 1125020352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #2561   gen 1  capture 1125020390625 ns ± 2000 ns -&gt; [1125020388625, 1125020392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#2561 vs ACCEL_BEARING#5120); U 0.042 ms (ACOUSTIC#2561 vs ACCEL_BEARING#5120)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:12 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #11 (generation 1) at 1125040363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #11     gen 1  capture 1125040363933 ns ± 0 ns -&gt; [1125040363933, 1125040363933]
+    member    ACCEL_BEARING #5632   gen 1  capture 1125040351562 ns ± 1000 ns -&gt; [1125040350562, 1125040352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #2817   gen 1  capture 1125040390625 ns ± 2000 ns -&gt; [1125040388625, 1125040392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#2817 vs ACCEL_BEARING#5632); U 0.042 ms (ACOUSTIC#2817 vs ACCEL_BEARING#5632)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:13 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #12 (generation 1) at 1125060363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #12     gen 1  capture 1125060363933 ns ± 0 ns -&gt; [1125060363933, 1125060363933]
+    member    ACCEL_BEARING #6144   gen 1  capture 1125060351562 ns ± 1000 ns -&gt; [1125060350562, 1125060352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #3073   gen 1  capture 1125060390625 ns ± 2000 ns -&gt; [1125060388625, 1125060392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#3073 vs ACCEL_BEARING#6144); U 0.042 ms (ACOUSTIC#3073 vs ACCEL_BEARING#6144)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:14 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #13 (generation 1) at 1125080363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #13     gen 1  capture 1125080363933 ns ± 0 ns -&gt; [1125080363933, 1125080363933]
+    member    ACCEL_BEARING #6656   gen 1  capture 1125080351562 ns ± 1000 ns -&gt; [1125080350562, 1125080352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #3329   gen 1  capture 1125080390625 ns ± 2000 ns -&gt; [1125080388625, 1125080392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#3329 vs ACCEL_BEARING#6656); U 0.042 ms (ACOUSTIC#3329 vs ACCEL_BEARING#6656)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:15 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #14 (generation 1) at 1125100363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #14     gen 1  capture 1125100363933 ns ± 0 ns -&gt; [1125100363933, 1125100363933]
+    member    ACCEL_BEARING #7168   gen 1  capture 1125100351562 ns ± 1000 ns -&gt; [1125100350562, 1125100352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #3585   gen 1  capture 1125100390625 ns ± 2000 ns -&gt; [1125100388625, 1125100392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#3585 vs ACCEL_BEARING#7168); U 0.042 ms (ACOUSTIC#3585 vs ACCEL_BEARING#7168)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:16 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #15 (generation 1) at 1125120363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #15     gen 1  capture 1125120363933 ns ± 0 ns -&gt; [1125120363933, 1125120363933]
+    member    ACCEL_BEARING #7680   gen 1  capture 1125120351562 ns ± 1000 ns -&gt; [1125120350562, 1125120352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #3841   gen 1  capture 1125120390625 ns ± 2000 ns -&gt; [1125120388625, 1125120392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#3841 vs ACCEL_BEARING#7680); U 0.042 ms (ACOUSTIC#3841 vs ACCEL_BEARING#7680)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:17 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #16 (generation 1) at 1125140363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #16     gen 1  capture 1125140363933 ns ± 0 ns -&gt; [1125140363933, 1125140363933]
+    member    ACCEL_BEARING #8192   gen 1  capture 1125140351562 ns ± 1000 ns -&gt; [1125140350562, 1125140352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #4097   gen 1  capture 1125140390625 ns ± 2000 ns -&gt; [1125140388625, 1125140392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#4097 vs ACCEL_BEARING#8192); U 0.042 ms (ACOUSTIC#4097 vs ACCEL_BEARING#8192)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:18 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #17 (generation 1) at 1125160363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #17     gen 1  capture 1125160363933 ns ± 0 ns -&gt; [1125160363933, 1125160363933]
+    member    ACCEL_BEARING #8704   gen 1  capture 1125160351562 ns ± 1000 ns -&gt; [1125160350562, 1125160352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #4353   gen 1  capture 1125160390625 ns ± 2000 ns -&gt; [1125160388625, 1125160392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#4353 vs ACCEL_BEARING#8704); U 0.042 ms (ACOUSTIC#4353 vs ACCEL_BEARING#8704)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:19 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #18 (generation 1) at 1125180363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #18     gen 1  capture 1125180363933 ns ± 0 ns -&gt; [1125180363933, 1125180363933]
+    member    ACCEL_BEARING #9216   gen 1  capture 1125180351562 ns ± 1000 ns -&gt; [1125180350562, 1125180352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #4609   gen 1  capture 1125180390625 ns ± 2000 ns -&gt; [1125180388625, 1125180392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#4609 vs ACCEL_BEARING#9216); U 0.042 ms (ACOUSTIC#4609 vs ACCEL_BEARING#9216)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:20 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #19 (generation 1) at 1125200363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #19     gen 1  capture 1125200363933 ns ± 0 ns -&gt; [1125200363933, 1125200363933]
+    member    ACCEL_BEARING #9728   gen 1  capture 1125200351562 ns ± 1000 ns -&gt; [1125200350562, 1125200352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #4865   gen 1  capture 1125200390625 ns ± 2000 ns -&gt; [1125200388625, 1125200392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#4865 vs ACCEL_BEARING#9728); U 0.042 ms (ACOUSTIC#4865 vs ACCEL_BEARING#9728)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:23 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #22 (generation 1) at 1125260363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #22     gen 1  capture 1125260363933 ns ± 0 ns -&gt; [1125260363933, 1125260363933]
+    member    ACCEL_BEARING #11264  gen 1  capture 1125260351562 ns ± 1000 ns -&gt; [1125260350562, 1125260352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #5633   gen 1  capture 1125260390625 ns ± 2000 ns -&gt; [1125260388625, 1125260392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#5633 vs ACCEL_BEARING#11264); U 0.042 ms (ACOUSTIC#5633 vs ACCEL_BEARING#11264)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:24 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #23 (generation 1) at 1125280363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #23     gen 1  capture 1125280363933 ns ± 0 ns -&gt; [1125280363933, 1125280363933]
+    member    ACCEL_BEARING #11776  gen 1  capture 1125280351562 ns ± 1000 ns -&gt; [1125280350562, 1125280352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #5889   gen 1  capture 1125280390625 ns ± 2000 ns -&gt; [1125280388625, 1125280392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#5889 vs ACCEL_BEARING#11776); U 0.042 ms (ACOUSTIC#5889 vs ACCEL_BEARING#11776)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:25 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #24 (generation 1) at 1125300363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #24     gen 1  capture 1125300363933 ns ± 0 ns -&gt; [1125300363933, 1125300363933]
+    member    ACCEL_BEARING #12288  gen 1  capture 1125300351562 ns ± 1000 ns -&gt; [1125300350562, 1125300352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #6145   gen 1  capture 1125300390625 ns ± 2000 ns -&gt; [1125300388625, 1125300392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#6145 vs ACCEL_BEARING#12288); U 0.042 ms (ACOUSTIC#6145 vs ACCEL_BEARING#12288)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:26 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #25 (generation 1) at 1125320363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #25     gen 1  capture 1125320363933 ns ± 0 ns -&gt; [1125320363933, 1125320363933]
+    member    ACCEL_BEARING #12800  gen 1  capture 1125320351562 ns ± 1000 ns -&gt; [1125320350562, 1125320352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #6401   gen 1  capture 1125320390625 ns ± 2000 ns -&gt; [1125320388625, 1125320392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#6401 vs ACCEL_BEARING#12800); U 0.042 ms (ACOUSTIC#6401 vs ACCEL_BEARING#12800)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:27 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #26 (generation 1) at 1125340363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #26     gen 1  capture 1125340363933 ns ± 0 ns -&gt; [1125340363933, 1125340363933]
+    member    ACCEL_BEARING #13312  gen 1  capture 1125340351562 ns ± 1000 ns -&gt; [1125340350562, 1125340352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #6657   gen 1  capture 1125340390625 ns ± 2000 ns -&gt; [1125340388625, 1125340392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#6657 vs ACCEL_BEARING#13312); U 0.042 ms (ACOUSTIC#6657 vs ACCEL_BEARING#13312)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:28 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #27 (generation 1) at 1125360363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #27     gen 1  capture 1125360363933 ns ± 0 ns -&gt; [1125360363933, 1125360363933]
+    member    ACCEL_BEARING #13824  gen 1  capture 1125360351562 ns ± 1000 ns -&gt; [1125360350562, 1125360352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #6913   gen 1  capture 1125360390625 ns ± 2000 ns -&gt; [1125360388625, 1125360392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#6913 vs ACCEL_BEARING#13824); U 0.042 ms (ACOUSTIC#6913 vs ACCEL_BEARING#13824)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:29 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #28 (generation 1) at 1125380363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #28     gen 1  capture 1125380363933 ns ± 0 ns -&gt; [1125380363933, 1125380363933]
+    member    ACCEL_BEARING #14336  gen 1  capture 1125380351562 ns ± 1000 ns -&gt; [1125380350562, 1125380352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #7169   gen 1  capture 1125380390625 ns ± 2000 ns -&gt; [1125380388625, 1125380392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#7169 vs ACCEL_BEARING#14336); U 0.042 ms (ACOUSTIC#7169 vs ACCEL_BEARING#14336)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:30 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #29 (generation 1) at 1125400363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #29     gen 1  capture 1125400363933 ns ± 0 ns -&gt; [1125400363933, 1125400363933]
+    member    ACCEL_BEARING #14848  gen 1  capture 1125400351562 ns ± 1000 ns -&gt; [1125400350562, 1125400352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #7425   gen 1  capture 1125400390625 ns ± 2000 ns -&gt; [1125400388625, 1125400392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#7425 vs ACCEL_BEARING#14848); U 0.042 ms (ACOUSTIC#7425 vs ACCEL_BEARING#14848)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:31 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #30 (generation 1) at 1125420363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #30     gen 1  capture 1125420363933 ns ± 0 ns -&gt; [1125420363933, 1125420363933]
+    member    ACCEL_BEARING #15360  gen 1  capture 1125420351562 ns ± 1000 ns -&gt; [1125420350562, 1125420352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #7681   gen 1  capture 1125420390625 ns ± 2000 ns -&gt; [1125420388625, 1125420392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#7681 vs ACCEL_BEARING#15360); U 0.042 ms (ACOUSTIC#7681 vs ACCEL_BEARING#15360)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:32 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #31 (generation 1) at 1125440363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #31     gen 1  capture 1125440363933 ns ± 0 ns -&gt; [1125440363933, 1125440363933]
+    member    ACCEL_BEARING #15872  gen 1  capture 1125440351562 ns ± 1000 ns -&gt; [1125440350562, 1125440352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #7937   gen 1  capture 1125440390625 ns ± 2000 ns -&gt; [1125440388625, 1125440392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#7937 vs ACCEL_BEARING#15872); U 0.042 ms (ACOUSTIC#7937 vs ACCEL_BEARING#15872)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:33 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #32 (generation 1) at 1125460363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #32     gen 1  capture 1125460363933 ns ± 0 ns -&gt; [1125460363933, 1125460363933]
+    member    ACCEL_BEARING #16384  gen 1  capture 1125460351562 ns ± 1000 ns -&gt; [1125460350562, 1125460352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #8193   gen 1  capture 1125460390625 ns ± 2000 ns -&gt; [1125460388625, 1125460392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#8193 vs ACCEL_BEARING#16384); U 0.042 ms (ACOUSTIC#8193 vs ACCEL_BEARING#16384)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:34 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #33 (generation 1) at 1125480363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #33     gen 1  capture 1125480363933 ns ± 0 ns -&gt; [1125480363933, 1125480363933]
+    member    ACCEL_BEARING #16896  gen 1  capture 1125480351562 ns ± 1000 ns -&gt; [1125480350562, 1125480352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #8449   gen 1  capture 1125480390625 ns ± 2000 ns -&gt; [1125480388625, 1125480392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#8449 vs ACCEL_BEARING#16896); U 0.042 ms (ACOUSTIC#8449 vs ACCEL_BEARING#16896)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:35 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #34 (generation 1) at 1125500363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #34     gen 1  capture 1125500363933 ns ± 0 ns -&gt; [1125500363933, 1125500363933]
+    member    ACCEL_BEARING #17408  gen 1  capture 1125500351562 ns ± 1000 ns -&gt; [1125500350562, 1125500352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #8705   gen 1  capture 1125500390625 ns ± 2000 ns -&gt; [1125500388625, 1125500392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#8705 vs ACCEL_BEARING#17408); U 0.042 ms (ACOUSTIC#8705 vs ACCEL_BEARING#17408)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:37 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #36 (generation 1) at 1125540363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #36     gen 1  capture 1125540363933 ns ± 0 ns -&gt; [1125540363933, 1125540363933]
+    member    ACCEL_BEARING #18432  gen 1  capture 1125540351562 ns ± 1000 ns -&gt; [1125540350562, 1125540352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #9217   gen 1  capture 1125540390625 ns ± 2000 ns -&gt; [1125540388625, 1125540392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#9217 vs ACCEL_BEARING#18432); U 0.042 ms (ACOUSTIC#9217 vs ACCEL_BEARING#18432)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:38 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #37 (generation 1) at 1125560363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #37     gen 1  capture 1125560363933 ns ± 0 ns -&gt; [1125560363933, 1125560363933]
+    member    ACCEL_BEARING #18944  gen 1  capture 1125560351562 ns ± 1000 ns -&gt; [1125560350562, 1125560352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #9473   gen 1  capture 1125560390625 ns ± 2000 ns -&gt; [1125560388625, 1125560392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#9473 vs ACCEL_BEARING#18944); U 0.042 ms (ACOUSTIC#9473 vs ACCEL_BEARING#18944)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:39 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #38 (generation 1) at 1125580363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #38     gen 1  capture 1125580363933 ns ± 0 ns -&gt; [1125580363933, 1125580363933]
+    member    ACCEL_BEARING #19456  gen 1  capture 1125580351562 ns ± 1000 ns -&gt; [1125580350562, 1125580352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #9729   gen 1  capture 1125580390625 ns ± 2000 ns -&gt; [1125580388625, 1125580392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#9729 vs ACCEL_BEARING#19456); U 0.042 ms (ACOUSTIC#9729 vs ACCEL_BEARING#19456)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:40 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #39 (generation 1) at 1125600363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #39     gen 1  capture 1125600363933 ns ± 0 ns -&gt; [1125600363933, 1125600363933]
+    member    ACCEL_BEARING #19968  gen 1  capture 1125600351562 ns ± 1000 ns -&gt; [1125600350562, 1125600352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #9985   gen 1  capture 1125600390625 ns ± 2000 ns -&gt; [1125600388625, 1125600392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#9985 vs ACCEL_BEARING#19968); U 0.042 ms (ACOUSTIC#9985 vs ACCEL_BEARING#19968)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:41 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #40 (generation 1) at 1125620363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #40     gen 1  capture 1125620363933 ns ± 0 ns -&gt; [1125620363933, 1125620363933]
+    member    ACCEL_BEARING #20480  gen 1  capture 1125620351562 ns ± 1000 ns -&gt; [1125620350562, 1125620352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #10241  gen 1  capture 1125620390625 ns ± 2000 ns -&gt; [1125620388625, 1125620392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#10241 vs ACCEL_BEARING#20480); U 0.042 ms (ACOUSTIC#10241 vs ACCEL_BEARING#20480)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:42 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #41 (generation 1) at 1125640363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #41     gen 1  capture 1125640363933 ns ± 0 ns -&gt; [1125640363933, 1125640363933]
+    member    ACCEL_BEARING #20992  gen 1  capture 1125640351562 ns ± 1000 ns -&gt; [1125640350562, 1125640352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #10497  gen 1  capture 1125640390625 ns ± 2000 ns -&gt; [1125640388625, 1125640392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#10497 vs ACCEL_BEARING#20992); U 0.042 ms (ACOUSTIC#10497 vs ACCEL_BEARING#20992)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:43 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #42 (generation 1) at 1125660363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #42     gen 1  capture 1125660363933 ns ± 0 ns -&gt; [1125660363933, 1125660363933]
+    member    ACCEL_BEARING #21504  gen 1  capture 1125660351562 ns ± 1000 ns -&gt; [1125660350562, 1125660352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #10753  gen 1  capture 1125660390625 ns ± 2000 ns -&gt; [1125660388625, 1125660392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#10753 vs ACCEL_BEARING#21504); U 0.042 ms (ACOUSTIC#10753 vs ACCEL_BEARING#21504)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:44 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #43 (generation 1) at 1125680363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #43     gen 1  capture 1125680363933 ns ± 0 ns -&gt; [1125680363933, 1125680363933]
+    member    ACCEL_BEARING #22016  gen 1  capture 1125680351562 ns ± 1000 ns -&gt; [1125680350562, 1125680352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #11009  gen 1  capture 1125680390625 ns ± 2000 ns -&gt; [1125680388625, 1125680392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#11009 vs ACCEL_BEARING#22016); U 0.042 ms (ACOUSTIC#11009 vs ACCEL_BEARING#22016)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:45 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #44 (generation 1) at 1125700363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #44     gen 1  capture 1125700363933 ns ± 0 ns -&gt; [1125700363933, 1125700363933]
+    member    ACCEL_BEARING #22528  gen 1  capture 1125700351562 ns ± 1000 ns -&gt; [1125700350562, 1125700352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #11265  gen 1  capture 1125700390625 ns ± 2000 ns -&gt; [1125700388625, 1125700392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#11265 vs ACCEL_BEARING#22528); U 0.042 ms (ACOUSTIC#11265 vs ACCEL_BEARING#22528)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:46 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #45 (generation 1) at 1125720363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #45     gen 1  capture 1125720363933 ns ± 0 ns -&gt; [1125720363933, 1125720363933]
+    member    ACCEL_BEARING #23040  gen 1  capture 1125720351562 ns ± 1000 ns -&gt; [1125720350562, 1125720352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #11521  gen 1  capture 1125720390625 ns ± 2000 ns -&gt; [1125720388625, 1125720392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#11521 vs ACCEL_BEARING#23040); U 0.042 ms (ACOUSTIC#11521 vs ACCEL_BEARING#23040)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:47 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #46 (generation 1) at 1125740363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #46     gen 1  capture 1125740363933 ns ± 0 ns -&gt; [1125740363933, 1125740363933]
+    member    ACCEL_BEARING #23552  gen 1  capture 1125740351562 ns ± 1000 ns -&gt; [1125740350562, 1125740352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #11777  gen 1  capture 1125740390625 ns ± 2000 ns -&gt; [1125740388625, 1125740392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#11777 vs ACCEL_BEARING#23552); U 0.042 ms (ACOUSTIC#11777 vs ACCEL_BEARING#23552)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:48 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #47 (generation 1) at 1125760363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #47     gen 1  capture 1125760363933 ns ± 0 ns -&gt; [1125760363933, 1125760363933]
+    member    ACCEL_BEARING #24064  gen 1  capture 1125760351562 ns ± 1000 ns -&gt; [1125760350562, 1125760352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #12033  gen 1  capture 1125760390625 ns ± 2000 ns -&gt; [1125760388625, 1125760392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#12033 vs ACCEL_BEARING#24064); U 0.042 ms (ACOUSTIC#12033 vs ACCEL_BEARING#24064)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:49 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #48 (generation 1) at 1125780363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #48     gen 1  capture 1125780363933 ns ± 0 ns -&gt; [1125780363933, 1125780363933]
+    member    ACCEL_BEARING #24576  gen 1  capture 1125780351562 ns ± 1000 ns -&gt; [1125780350562, 1125780352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #12289  gen 1  capture 1125780390625 ns ± 2000 ns -&gt; [1125780388625, 1125780392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#12289 vs ACCEL_BEARING#24576); U 0.042 ms (ACOUSTIC#12289 vs ACCEL_BEARING#24576)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:50 (session 1)  PASS  [OK, evidence COMPLETE, closed TIMEOUT]
+  reference KEYPHASOR #49 (generation 1) at 1125800363933 ns
+  max_skew 0.050 ms; selected 2 of 2 members
+    reference KEYPHASOR #49     gen 1  capture 1125800363933 ns ± 0 ns -&gt; [1125800363933, 1125800363933]
+    member    ACCEL_BEARING #25088  gen 1  capture 1125800351562 ns ± 1000 ns -&gt; [1125800350562, 1125800352562]  |Δref| 0.012 ms (tolerance 0.020 ms)
+    member    ACOUSTIC #12545  gen 1  capture 1125800390625 ns ± 2000 ns -&gt; [1125800388625, 1125800392625]  |Δref| 0.027 ms (tolerance 0.040 ms)
+  skew 0.039 ms; L 0.036 ms (ACOUSTIC#12545 vs ACCEL_BEARING#25088); U 0.042 ms (ACOUSTIC#12545 vs ACCEL_BEARING#25088)
+  decision: Skew 0.039 ms nominal; the true skew lies in [L, U] = [0.036 ms, 0.042 ms] against max_skew 0.050 ms. U = 0.042 ms &lt;= 0.050 ms: within the limit whatever the true capture times are.</pre></div>
+</details>
+<h2>Anomaly events</h2><div class='panel'><table><tr><th>event</th><th class='num'>count</th></tr><tr><td>AGE_EXCEEDED</td><td class='num'>37809</td></tr><tr><td>ALIGN_INCOMPLETE</td><td class='num'>3</td></tr><tr><td>GAP_CONFIRMED</td><td class='num'>2</td></tr><tr><td>GAP_PENDING</td><td class='num'>2</td></tr><tr><td>NO_MATCH_IN_WINDOW</td><td class='num'>1</td></tr><tr><td>SOURCE_NEVER_SEEN</td><td class='num'>3</td></tr><tr><td>SOURCE_SILENT</td><td class='num'>69</td></tr><tr><td>STALE_SEQUENCE</td><td class='num'>128</td></tr><tr><td>WINDOW_TIMEOUT</td><td class='num'>2</td></tr></table></div>
+<h2>Windows (table view)</h2><details><summary>all windows</summary><div class='panel'><table><tr><th class='num'>window</th><th>verdict</th><th>status</th><th>evidence</th><th class='num'>skew ms</th><th class='num'>L ms</th><th class='num'>U ms</th><th>close</th></tr>
+<tr><td class='num'>1:1</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:2</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:3</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:4</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:5</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:6</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:7</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:8</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:9</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:10</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:11</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:12</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:13</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:14</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:15</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:16</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:17</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:18</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:19</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:20</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:21</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:22</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:23</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:24</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:25</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:26</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:27</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:28</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:29</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:30</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:31</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:32</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:33</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:34</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:35</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:36</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:37</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:38</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:39</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:40</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:41</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:42</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:43</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:44</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:45</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:46</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:47</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:48</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:49</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:50</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.039</td><td class='num'>0.036</td><td class='num'>0.042</td><td>TIMEOUT</td></tr>
+</table></div></details>
+<p class='sub' style='margin-top:24px'>Generated by tools/run_report.py from a run that verified (manifest sizes and SHA-256, validation contract). Linux host results say nothing about QNX timing.</p></main><div id='tip'></div><script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+ el.addEventListener('mousemove',e=>{tip.textContent=el.dataset.tip;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+14,window.innerWidth-440)+'px';tip.style.top=(e.clientY+14)+'px';});
+ el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
+</script></body></html>
