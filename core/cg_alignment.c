@@ -413,8 +413,12 @@ static int nearest(const cg_align_member_t *m, uint64_t t, const cg_sample_t **o
     if (ub < m->count) best = &m->samples[ub];
     if (ub > 0u) {
         const cg_sample_t *prev = &m->samples[ub - 1u];
-        /* tie -> earlier sample */
+        /* tie -> earlier sample (a test build flips it to show run_diff an implementation change) */
+#if defined(CG_TEST_TIE_LATER) && CG_TEST_TIE_LATER
+        if (best == NULL || absdiff(prev->t_ns, t) < absdiff(best->t_ns, t)) best = prev;
+#else
         if (best == NULL || absdiff(prev->t_ns, t) <= absdiff(best->t_ns, t)) best = prev;
+#endif
     }
     /* Equal nominal timestamps can represent distinct accepted frames. Choose
      * the lowest uncertainty at the selected time, independently of insertion

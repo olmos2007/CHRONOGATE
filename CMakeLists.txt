@@ -49,6 +49,16 @@ endif()
 
 add_executable(cg_host_sim host/cg_host_sim.c)
 target_link_libraries(cg_host_sim PRIVATE cg_core)
+# Test-only mutant: ties between two member samples go to the later one. Used by the run_diff test as a
+# known implementation change that moves selections without changing the totals.
+get_target_property(CG_CORE_SOURCES cg_core SOURCES)
+add_executable(cg_host_sim_tie_later host/cg_host_sim.c ${CG_CORE_SOURCES})
+target_include_directories(cg_host_sim_tie_later PRIVATE include)
+target_compile_definitions(cg_host_sim_tie_later PRIVATE CG_TEST_TIE_LATER=1)
+if(CG_SANITIZE AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(cg_host_sim_tie_later PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_options(cg_host_sim_tie_later PRIVATE -fsanitize=address,undefined)
+endif()
 add_executable(cg_runcheck tools/cg_runcheck.c)
 target_link_libraries(cg_runcheck PRIVATE cg_core)
 
@@ -254,6 +264,21 @@ if(Python3_Interpreter_FOUND)
                    $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/early_warning
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(early_warning PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
+  # Observation overhead benchmark (ci/overhead.c; full matrix: scripts/overhead.sh, docs/overhead_host.md)
+  add_executable(overhead ci/overhead.c)
+  target_include_directories(overhead PRIVATE tests/unit)
+  target_link_libraries(overhead PRIVATE cg_core)
+  add_test(NAME overhead
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_overhead.py
+                   $<TARGET_FILE:overhead> ${CMAKE_BINARY_DIR}/overhead_work)
+  set_tests_properties(overhead PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # Run-to-run comparison keyed by reference events; a tie-break mutant is the known implementation change
+  add_test(NAME run_diff
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_run_diff.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_host_sim_tie_later> $<TARGET_FILE:cg_runcheck>
+                   ${CMAKE_BINARY_DIR}/run_diff
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(run_diff PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
   # Stage G: research experiments, smoke run only (full numbers in research/results/g_results.json)
   add_test(NAME research_g
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_research_g.py
