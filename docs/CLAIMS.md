@@ -68,6 +68,21 @@ Five isolated experiments in `research/` with their verdicts in `research/RESULT
 
 Research programs 1–3 (`docs/research_programs.md`) are scaffolds on synthetic data; their hardware parts are PROPOSED and claim nothing.
 
+## Avionics demonstrations (host, outside the monitor; `docs/avionics.md`)
+
+No certification or flight-safety claim. Synthetic aircraft and engine models; the "AI autopilot" is a scripted command generator.
+
+| ID | Claim | Level | Evidence |
+|---|---|---|---|
+| A1 | The command arbiter keeps every output in the mode's box, falls back when no lane is trusted, never uses an untrusted lane, ignores the command's values in FALLBACK, and enforces the AoA, low-speed, bank, exposure and rate rules and the re-engage and lane-return dwells | FORMAL (reference model) | `arbiter_smt`: 92 of 92 properties on 5 envelopes, vacuity checks; for the model, not a proof of the C |
+| A2 | The C arbiter decides exactly like the independent reference model, malformed and non-finite input included | HOST | `arbiter_diff` (60,000 frames, 200 sequences), `arbiter_stream` (30,001 frames, one state), `arbiter` (317 checks); 0 mismatches |
+| A3 | Autopilot scenario: with CHRONOGATE verdicts the arbiter keeps AoA below 12° (max 11.14°) through six injected controller misbehaviours; fed with latest values called PASS it reaches 17.8°, without it 25° | HOST (synthetic) | `avionics` (`scripts/avionics.sh`, sealed run, receipt) |
+| A4 | Reconfiguration on lane loss: lane B within 59 ms of the ADC_1 loss, FALLBACK within 49 ms of the ADC_2 clock fault, lane A again 539 ms after ADC_1 returns; a lane is used only with a PASS verdict | HOST (synthetic) | `avionics` |
+| A5 | Engine twin: degradation found 4.55 s after onset without false alarm when only PASS windows are used; a latest-value twin false-alarms at 12.1 s on a 500 ms transport delay | HOST (synthetic) | `avionics` |
+| A6 | The arbiter as a QNX resource manager (`/dev/cg_arbiter`, devctl STEP / STATUS / RESET) decides exactly like the host process | TARGET-PENDING | `qnx/cg_arbiter/`, `scripts/arbiter_target_bundle.sh`, `target_check.sh`; syntax check against header stubs only |
+
+Not claimed: hard real-time behaviour or WCET of the arbiter, a hypervisor or onboard deployment of the twin, actuator or process isolation, the generator of isolated services (idea not implemented), and the arbiter reading verdicts directly from the monitor (the demo driver passes them in the request).
+
 ## Where QNX is used
 
 | File | QNX functions | Role |
@@ -77,5 +92,6 @@ Research programs 1–3 (`docs/research_programs.md`) are scaffolds on synthetic
 | `qnx/common/cg_qnx_util.h` | `clock_gettime(CLOCK_MONOTONIC)`, `clock_nanosleep(TIMER_ABSTIME)` | Monotonic time and absolute sleeps |
 | `qnx/Makefile` | `qcc -Vgcc_ntox86_64` (or `gcc_ntoaarch64le`) | Builds the two programs, the core and the unit tests for QNX |
 | `scripts/run_qnx.sh`, `scripts/run_qnx_bench.sh` | — | Supervised runs on the target |
+| `qnx/cg_arbiter/cg_arbiter_rm.c`, `cg_arbiter_client.c` | `resmgr_attach`, `iofunc_func_init`, `iofunc_attr_init`, `iofunc_open_default`, `iofunc_devctl_default`, `resmgr_msgget`, `dispatch_block` / `dispatch_handler`, `devctl` (`__DIOTF`, `__DIOF`, `__DION`), `pthread_setschedparam(SCHED_FIFO)` | Command arbiter as a resource manager (separate `qnx/cg_arbiter/Makefile`, not part of the monitor build) |
 
 Status: TARGET-PENDING. The sources pass a syntax check against QNX header stubs on Linux; the SDP 8.0 build, the target unit tests and the day-1 probe are in `docs/target_validation.md`.

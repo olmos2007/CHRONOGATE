@@ -64,6 +64,17 @@ target_link_libraries(cg_runcheck PRIVATE cg_core)
 
 add_executable(cg_monotime tools/cg_monotime.c)
 
+# Command arbiter for an untrusted controller (docs/avionics.md): a separate library and process.
+# It does not link the monitor core and the monitor does not link it; it only reads verdicts.
+add_library(cg_arbiter STATIC arbiter/cg_arbiter.c arbiter/cg_arbiter_wire.c)
+target_include_directories(cg_arbiter PUBLIC include)
+if(CG_SANITIZE AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(cg_arbiter PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_options(cg_arbiter PUBLIC -fsanitize=address,undefined)
+endif()
+add_executable(cg_arbiter_host arbiter/cg_arbiter_host.c)
+target_link_libraries(cg_arbiter_host PRIVATE cg_arbiter)
+
 enable_testing()
 foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log lifecycle client_fsm generation)
   add_executable(test_${t} tests/unit/test_${t}.c)
@@ -77,6 +88,11 @@ target_link_libraries(test_split_fuzz PRIVATE cg_core)
 target_include_directories(test_split_fuzz PRIVATE tests/unit)
 add_test(NAME split_fuzz COMMAND test_split_fuzz 3000 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 set_tests_properties(split_fuzz PROPERTIES LABELS "slow")
+# Command arbiter: every rule on hand-made frames, the float boundary, invariants over 200000 random frames
+add_executable(test_arbiter tests/unit/test_arbiter.c)
+target_link_libraries(test_arbiter PRIVATE cg_arbiter m)
+target_include_directories(test_arbiter PRIVATE tests/unit)
+add_test(NAME arbiter COMMAND test_arbiter WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 # ---------------------------------------------------------------------------
 # End-to-end host cases (tests/e2e/run_case.cmake): pass/fail is decided by the exit code,
@@ -207,6 +223,23 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME lifecycle_smt COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_lifecycle_smt.py
            $<TARGET_FILE:lifecycle_trace_driver>)
   set_tests_properties(lifecycle_smt PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77 LABELS formal ENVIRONMENT "${CG_SAN_ENV}")
+  # Command arbiter: the C process against the independent reference (60000 frames), and SMT proofs
+  add_test(NAME arbiter_diff COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_arbiter_formal.py diff
+           $<TARGET_FILE:cg_arbiter_host> ${CMAKE_SOURCE_DIR}/config/avionics/arbiter.conf 200)
+  set_tests_properties(arbiter_diff PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  add_test(NAME arbiter_smt COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_arbiter_formal.py smt
+           ${CMAKE_SOURCE_DIR}/config/avionics/arbiter.conf)
+  set_tests_properties(arbiter_smt PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77 LABELS formal)
+  # one long frame file through the process in batch mode, as on the target (qnx/cg_arbiter/target_check.sh)
+  add_test(NAME arbiter_stream COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_arbiter_formal.py
+           stream $<TARGET_FILE:cg_arbiter_host> ${CMAKE_SOURCE_DIR}/config/avionics/arbiter.conf 100)
+  set_tests_properties(arbiter_stream PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # Avionics demonstrations (docs/avionics.md): arbiter, reconfiguration and engine twin end to end
+  add_test(NAME avionics
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_avionics.py
+                   ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/avionics
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(avionics PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
   add_test(NAME skew_bounds_smt COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_skew_bounds_smt.py $<TARGET_FILE:alignment_oracle_driver>)
   set_tests_properties(skew_bounds_smt PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 LABELS formal ENVIRONMENT "${CG_SAN_ENV}")
 endif()
