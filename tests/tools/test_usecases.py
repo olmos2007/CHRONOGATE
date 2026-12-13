@@ -30,6 +30,10 @@ CARDS = {
                   ("1:22", "missing ACCEL_BEARING (NO_MATCH_IN_WINDOW)"),
                   ("1:36", "missing ACOUSTIC (NO_MATCH_IN_WINDOW)"),
                   ("1:23", "within the limit whatever the true capture times are")],
+    "microgrid": [("1:31", "L = 15.500 ms > 8.000 ms: the limit is exceeded whatever the true capture times are"),
+                  ("1:31", "PV_INVERTER#30"),
+                  ("2:21", "missing GRID_PMU"),
+                  ("1:41", "within the limit")],
 }
 # use case -> {(event type, source id): value} that must appear (exact loss sizes)
 VALUES = {

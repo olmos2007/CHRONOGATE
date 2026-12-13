@@ -39,7 +39,22 @@ Recorded in `docs/commit_log_swiss.txt` (base `8752375`):
 
 State after F: 51 of 51 CTest tests pass with gcc ASan/UBSan and in Release; 46 of 46 non-slow tests pass with clang. Logs are in `handoff/evidence_2026-12-13/`.
 
+## 13 December: review integration and use cases
+
+| Item | What | Evidence |
+|---|---|---|
+| — | Window cards from the monitor's own selection (`WINDOW_MEMBER`); both validators re-measure skew, L and U | `validator_parity`, `episodes` |
+| — | One-command reproduction, self-contained HTML report, JUnit XML; three QEMU episodes prepared | `episodes` |
+| — | G1 early warning in the Intelligence report; G3 holdover forecast beside the F1 interval (F1 window 30 s) | `early_warning`, `holdover` |
+| — | Run comparison by reference event; observation overhead on the host; ROS 2 / MCAP import of two topics | `run_diff`, `overhead`, `mcap_import` |
+| — | Corpus v1 (synthetic): five transforms, hidden injection log, expected results | `corpus` |
+| — | Research programs 1–3: host scaffolds on synthetic data, hardware parts PROPOSED | `research_programs` |
+| U1 | Use case: distributed nodes leaving and rejoining with a new generation | `usecases` |
+| U2 | Use case: 25.6 kHz vibration stream, burst loss and late samples located exactly | `usecases` |
+| U3 | Use case: microgrid on grid loss, PV inverter loses time sync | `usecases` |
+
 ## Still open
 
-- QNX SDP 8.0 build, target unit tests and the day-1 probe (`docs/target_validation.md`).
+- QNX SDP 8.0 build, target unit tests and the day-1 probe (`docs/target_validation.md`); the episodes and use cases on the target (`scripts/run_episodes_qnx.sh`).
+- Qnet: the monitor attaches a local name; cross-node producers are not implemented.
 - Demo video.

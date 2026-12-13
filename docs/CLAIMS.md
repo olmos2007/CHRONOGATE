@@ -67,6 +67,7 @@ Five isolated experiments in `research/` with their verdicts in `research/RESULT
 | T5 | Run comparison keys windows by reference event and names the cause | HOST | `run_diff` |
 | U1 | Distributed nodes: while a node is gone its windows are INDETERMINATE, never PASS; trust returns with its new generation without a monitor restart | HOST | `usecases` (distributed_nodes); Qnet transport not implemented or tested |
 | U2 | High-rate stream (25.6 kHz, one frame per sample): lost and late samples located to window, sensor and exact count, memory bound verified before the run, no silent drop | HOST | `usecases` (vibration); host throughput only |
+| U3 | Microgrid: a lost grid feed is INDETERMINATE, not guessed; a source's loss of time sync is a proven FAIL naming the source, for exactly the affected instants | HOST | `usecases` (microgrid) |
 
 Research programs 1–3 (`docs/research_programs.md`) are scaffolds on synthetic data; their hardware parts are PROPOSED and claim nothing.
 

@@ -120,6 +120,34 @@
     "FAIL": 0,
     "INDETERMINATE": 3
    }
+  },
+  "microgrid": {
+   "config": "config/usecases/microgrid.conf",
+   "use_case": "Microgrid: utility grid fails at 2 s (PMU silent); PV inverter loses time sync 3-4 s (clock 15 ms behind).",
+   "windows": {
+    "1:30": "PASS",
+    "1:31": "FAIL",
+    "1:40": "FAIL",
+    "1:41": "PASS",
+    "1:60": "PASS",
+    "2:20": "PASS",
+    "2:21": "INDETERMINATE",
+    "2:60": "INDETERMINATE"
+   },
+   "events": {
+    "SOURCE_SILENT": 1,
+    "SKEW_EXCEEDED": 10,
+    "FUTURE_TIMESTAMP": 0
+   },
+   "host_counts": {
+    "PASS": 70,
+    "FAIL": 10,
+    "INDETERMINATE": 40
+   },
+   "require": {
+    "FAIL": 10,
+    "INDETERMINATE": 40
+   }
   }
  }
 }

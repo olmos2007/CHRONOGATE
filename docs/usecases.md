@@ -76,3 +76,35 @@ The monitor keeps a sample only while a window could still need it. Samples betw
 The flow back-pressures (BUSY) instead of dropping silently. The emergency-stop loop stays outside CHRONOGATE; nothing here can block it.
 
 **Limit.** The exact reader of the validator handles up to 250,000 CSV rows per run, so this host scenario lasts 1 s. Longer runs go through the streaming verifier (`tools/stream_verify.py`).
+
+## 3. Microgrid on loss of the utility grid
+
+**Situation.** An autonomous microgrid controller at a hospital or a pumping station. When the utility grid fails, it balances solar, storage and critical loads within milliseconds. A balancing step is only valid if its inputs describe the same instant. CHRONOGATE does not balance anything. For each decision instant it tells the controller one of three things, with the reason:
+- the inputs are provably consistent in time;
+- they are provably not;
+- it cannot be decided.
+
+**Scenario** (`config/usecases/microgrid.conf`, 6 s).
+- **Group 1, island balance.** The point-of-interconnection meter is the reference (10 Hz decision instants, the controller's clock). The members are the PV inverter (10 Hz, millisecond counter, 500 µs uncertainty), the battery BMS (50 Hz, microsecond counter) and the critical-load feeder meter (50 Hz). max_skew is 8 ms.
+- **Group 2, grid sync.** The controller's grid-side voltage sensor (10 Hz) is the reference, and the utility-side PMU (50 Hz, GPS-disciplined) is the member. max_skew is 2 ms.
+- **2.0 s: the utility grid fails.** The PMU goes silent for the rest of the run.
+- **3.0–4.0 s: the PV inverter loses its time synchronisation.** Its PTP master was the grid-side gateway, and its clock falls 15 ms behind until it re-syncs.
+
+**Expected and host result** (120 windows): 70 PASS, 10 FAIL, 40 INDETERMINATE.
+
+| Group | Windows | Time | Verdict | Why (window card) |
+|---|---|---|---|---|
+| island balance | 1..30, 41..60 | 0–2.9 s, 4.0–5.9 s | PASS | e.g. skew 3 ms, U ≤ 8 ms |
+| island balance | 31..40 | 3.0–3.9 s | FAIL | PV_INVERTER vs CRITICAL_LOAD: [L, U] = [15.5, 16.5] ms, L > 8 ms, the limit is exceeded whatever the true capture times are |
+| grid sync | 1..20 | 0–1.9 s | PASS | U = 1 µs against 2 ms |
+| grid sync | 21..60 | 2.0 s on | INDETERMINATE | missing GRID_PMU (timeout); one SOURCE_SILENT |
+
+**What it shows.**
+- After the grid is lost, the island-balance inputs stay provably consistent: battery, load and PV are still decided. The missing grid is reported, not guessed.
+- The PV inverter's loss of time synchronisation is caught as a proven FAIL for exactly the decision instants it affects, with the source named. It returns to PASS once the inverter re-syncs.
+
+**Two limits shown by building this scenario.**
+- With the inverter's clock *ahead* of true time by 15 ms (larger than its 8 ms delivery latency), its stamps lie in the future on arrival. The monitor refuses them (FUTURE_TIMESTAMP), so the windows become INDETERMINATE, not FAIL. The scenario uses a clock that is *behind*. Both are correct answers; only the second can be proven wrong.
+- A source belongs to one group only, so the grid-sync group needs its own reference sensor.
+
+The emergency switching itself is out of scope. CHRONOGATE only observes.
