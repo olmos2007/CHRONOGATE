@@ -76,6 +76,10 @@ Built with QNX SDP 8.0.6 (`qcc` 12.2.0, no warnings) and run on QNX 8.0 x86_64 i
 
 English README, `docs/ARCHITECTURE.md`, `docs/RESULTS.md` (host CI: gcc ASan+UBSan 66/66, Release 60/60, clang 60/60), `docs/BUILD_AND_RUN.md`; internal files moved from the repository root to `docs/history/` and `docs/evidence/`.
 
+## 13 December: full test pass (#6)
+
+A second, complete pass on the host matrix and on QNX 8.0 in QEMU after a clean rebuild, now including the avionics scenarios with the QNX monitor and the QNX arbiter process: every figure equal to the host's. `tools/avionics_sim.py --mode qnx` and `tools/arbiter_over_ssh.py` were added for it. Analysis and risks: `docs/TEST_REPORT.md`.
+
 ## Still open
 
 - QNX hardware, or QEMU with hardware acceleration, and real-time figures (`docs/target_validation.md`).

@@ -10,6 +10,7 @@ current state.
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | components, QNX process model, window lifecycle, evidence chain, what runs where |
 | [RESULTS.md](RESULTS.md) | every test result with its environment and evidence |
+| [TEST_REPORT.md](TEST_REPORT.md) | full pass on host and QNX 8.0 in QEMU, every difference explained, risks for reviewers |
 | [CLAIMS.md](CLAIMS.md) | every claim, its status (HOST, FORMAL, QEMU, TARGET-PENDING) and the test behind it |
 | [qnx_qemu_run.md](qnx_qemu_run.md) | the first QNX 8.0 run in QEMU: setup, results, defects found, how to reproduce |
 | [IMPROVEMENTS_SINCE_2026-11-02.md](IMPROVEMENTS_SINCE_2026-11-02.md) | what was built after the hackathon started |

@@ -243,7 +243,7 @@ not implemented. Details and limits: [avionics.md](avionics.md).
 | `cg_monitor` + `cg_replay` over native message passing | `cg_host_sim` runs the same dispatch and core in virtual time | six scenarios, `normal.conf`, `demo.conf`, repeat run | not yet |
 | `cg_runcheck` | yes | yes (on the target, inside the supervisor) | not yet |
 | Python validator, receipts, reports, Intelligence | yes | no (artefacts are copied back to the host) | no |
-| Arbiter | host process and tests | resource manager, 30,001 frames identical | not yet |
+| Arbiter | host process and tests | resource manager, 30,001 frames identical; the target's arbiter process drives the avionics demo with the host's figures | not yet |
 | Timing figures | Linux only, labelled as such | emulation figures, not QNX performance | not measured |
 
 The host simulator uses virtual time. It validates the logic and the file formats and says nothing about QNX
