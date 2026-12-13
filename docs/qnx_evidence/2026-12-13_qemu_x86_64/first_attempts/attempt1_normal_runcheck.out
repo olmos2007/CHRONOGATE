@@ -1,0 +1,5 @@
+cg_runcheck: INCOMPLETE /tmp/chronogate_runs/normal
+  - missing or unreadable file scenario.csv
+  - missing or unreadable file ipc.csv
+  - missing or unreadable file client_summary.json
+  - client_summary.json is not valid JSON

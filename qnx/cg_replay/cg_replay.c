@@ -1,4 +1,10 @@
-/* cg_replay - CHRONOGATE client process (QNX SDP 8.0). NOT built or run on a target yet.
+/* cg_replay - CHRONOGATE client process (QNX SDP 8.0). Built with SDP 8.0 and run on a QNX 8.0
+ * x86_64 QEMU target on 2026-12-13 (docs/qnx_qemu_run.md).
+ *
+ * Since that first target run the session is driven by the portable client automaton
+ * (cg_client_fsm, V3.3 stage C), the same one as the host simulator: the first run showed that
+ * cg_replay still had its own loop and never recorded the automaton outcome, so both validators
+ * (rightly) refused every QNX run as "COMPLETE with another automaton outcome".
  *
  * Finds the monitor by name (name_open, bounded retries on ENOENT), sends HELLO, then plays a
  * scenario in real time: SIMULATE (generated from the config) or REPLAY (-s scenario.csv).
@@ -40,6 +46,7 @@
 #include "../common/cg_qnx_util.h"
 #include "cg_budget.h"
 #include "cg_client.h"
+#include "cg_client_fsm.h"
 #include "cg_config.h"
 #include "cg_dispatch.h"
 #include "cg_protocol.h"
@@ -156,29 +163,138 @@ static int parse_args(int argc, char **argv, options_t *o)
     return 0;
 }
 
-static int connect_monitor(const char *name, uint32_t attempts, const cg_budget_t *budget)
+/* Adapters of the portable client automaton (cg_client_fsm, V3.3 stage C) on QNX message passing.
+ * The automaton takes every decision (deadlines, BUSY retries, unknown outcomes, FLUSH/STATS,
+ * skipped and failed operations); these functions only move bytes and read the clock. */
+typedef struct {
+    const options_t *o;
+    const cg_config_t *cfg;
+    const cg_scenario_frame_t *frames;
+    size_t count;
+    cg_batcher_t batcher;
+    int batcher_ready;
+    uint32_t server_max_batch;   /* from HELLO_ACK; 0 until then */
+    uint64_t t0;
+    int coid;
+    FILE *log;
+    uint64_t last_send_offset;   /* unscaled offset of the current batch, for ipc.csv */
+} qnx_client_t;
+
+static int qc_now(void *ctx, uint64_t *now_ns)
 {
-    for (uint32_t i = 0; i < attempts && !g_stop; ++i) {
-        uint64_t now = 0;
-        uint64_t pause = 0;
-        if (cg_qnx_now(&now) != 0) { g_cs.clock_errors++; return -1; }
-        if (cg_budget_clip(budget, now, 100u * MS, &pause) != CG_BUDGET_OK) {
-            g_cs.deadline_exceeded = 1;
-            fprintf(stderr, "cg_replay: run deadline reached while looking for the monitor\n");
-            return -1;
+    (void)ctx;
+    return cg_qnx_now(now_ns) == 0 ? 0 : -1;
+}
+
+static int qc_sleep_until(void *ctx, uint64_t target_ns)
+{
+    int e;
+    (void)ctx;
+    while ((e = cg_qnx_sleep_until(target_ns)) == EINTR && !g_stop) { }
+    if (g_stop) return 0;   /* the automaton checks stop_requested before its next step */
+    if (e != 0) fprintf(stderr, "cg_replay: clock_nanosleep: %s\n", strerror(e));
+    return e == 0 ? 0 : -1;
+}
+
+/* name_open itself is not covered by TimerTimeout (several kernel calls): a monitor that never
+ * answers the connect is caught by the supervisor's watchdog (target test T27). */
+static cg_io_result_t qc_connect(void *ctx, uint64_t timeout_ns)
+{
+    qnx_client_t *q = (qnx_client_t *)ctx;
+    (void)timeout_ns;
+    q->coid = name_open(q->cfg->service_name, 0);
+    if (q->coid != -1) return CG_IO_OK;
+    if (errno == ENOENT) return CG_IO_NOT_FOUND;
+    fprintf(stderr, "cg_replay: name_open(%s): %s\n", q->cfg->service_name, strerror(errno));
+    return CG_IO_TRANSPORT;
+}
+
+static int ipc_call(int coid, const void *req, size_t req_len, void *rep, size_t rep_cap,
+                    uint64_t timeout_ns, size_t *rep_len);
+
+static cg_io_result_t qc_call(void *ctx, const void *req, size_t req_len, void *rep, size_t rep_cap,
+                              uint64_t timeout_ns, size_t *rep_len)
+{
+    qnx_client_t *q = (qnx_client_t *)ctx;
+    cg_message_header_wire_t hd;
+    const int e = ipc_call(q->coid, req, req_len, rep, rep_cap, timeout_ns, rep_len);
+    memcpy(&hd, req, sizeof(hd));
+    if (e == 0) {
+        if (hd.message_type == CG_MSG_HELLO && *rep_len >= sizeof(cg_hello_ack_wire_t)) {
+            const cg_hello_ack_wire_t *ack = (const cg_hello_ack_wire_t *)rep;
+            q->server_max_batch = ack->max_batch;
         }
-        /* name_open itself is not covered by TimerTimeout (several kernel calls): a monitor that
-         * never answers the connect is caught by the supervisor's watchdog (target test T27) */
-        const int coid = name_open(name, 0);
-        if (coid != -1) return coid;
-        if (errno != ENOENT) {
-            fprintf(stderr, "cg_replay: name_open(%s): %s\n", name, strerror(errno));
-            return -1;
-        }
-        if (cg_qnx_sleep_ns(pause) != 0 && !g_stop) { g_cs.clock_errors++; return -1; }
+        return CG_IO_OK;
     }
-    fprintf(stderr, "cg_replay: monitor '%s' not found (is cg_monitor running?)\n", name);
-    return -1;
+    fprintf(stderr, "cg_replay: MsgSend(0x%04x): %s\n", (unsigned)hd.message_type, strerror(e));
+    /* SEND and REPLY timeouts are both armed: either way the request may have been executed */
+    return e == ETIMEDOUT ? CG_IO_REPLY_TIMEOUT : CG_IO_TRANSPORT;
+}
+
+static int qc_next_batch(void *ctx, cg_frame_batch_wire_t *msg, uint32_t *n, uint64_t *send_offset_ns)
+{
+    qnx_client_t *q = (qnx_client_t *)ctx;
+    const cg_scenario_frame_t *picked[CG_MAX_BATCH];
+    size_t k = 0;
+    uint64_t offset = 0;
+    cg_batch_status_t st;
+    if (!q->batcher_ready) {
+        uint32_t mb = q->o->max_batch;
+        if (q->server_max_batch != 0u && mb > q->server_max_batch) mb = q->server_max_batch;
+        if (cg_batcher_init(&q->batcher, q->frames, q->count, q->o->batch_period_ns, mb) != 0) {
+            fprintf(stderr, "cg_replay: bad batch options\n");
+            return -1;
+        }
+        q->batcher_ready = 1;
+        printf("cg_replay: connected, max_batch %" PRIu32 ", %zu frames to send\n", mb, q->count);
+        fflush(stdout);
+    }
+    st = cg_batcher_next(&q->batcher, &offset, picked, CG_MAX_BATCH, &k);
+    if (st == CG_BATCH_EOF) return 0;
+    if (st != CG_BATCH_READY) { fprintf(stderr, "cg_replay: batcher error\n"); return -1; }
+    for (size_t i = 0; i < k; ++i) {
+        uint64_t common = 0;
+        if (cg_rebase_signed(q->t0, picked[i]->capture_offset_ns, q->o->speed, &common) != 0 ||
+            cg_build_wire_frame(q->cfg, picked[i], common, &msg->frames[i]) != 0) {
+            fprintf(stderr, "cg_replay: cannot build a frame for source %" PRIu32 "\n", picked[i]->source_id);
+            return -1;
+        }
+    }
+    q->last_send_offset = offset;
+    /* the automaton sends at schedule_origin + offset: give it the offset on this run's time scale */
+    if (q->o->speed > 0.0) {
+        if (cg_scale_offset(offset, q->o->speed, send_offset_ns) != 0) {
+            fprintf(stderr, "cg_replay: send time not representable\n");
+            return -1;
+        }
+    } else {
+        *send_offset_ns = 0;
+    }
+    *n = (uint32_t)k;
+    return 1;
+}
+
+/* one ipc.csv row per attempt (status -1: no reply; -2: the clock failed around the attempt) */
+static void qc_on_attempt(void *ctx, const cg_client_attempt_t *a)
+{
+    qnx_client_t *q = (qnx_client_t *)ctx;
+    const cg_batch_ack_wire_t *ack = a->ack;
+    if (q->log == NULL) return;
+    if (fprintf(q->log, "%s,%" PRIu64 ",%" PRIu32 ",%" PRIu32 ",%d,%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64
+                ",%u,%u,%u\n",
+                q->o->run_id, a->request_id, a->frames, a->attempt,
+                g_cs.clock_errors != 0u ? -2 : (ack != NULL ? (int)ack->header.status : -1), q->last_send_offset,
+                a->end_ns >= a->start_ns ? a->end_ns - a->start_ns : 0u, ack != NULL ? ack->core_processing_ns : 0u,
+                ack != NULL ? ack->server_receive_ns : 0u, ack != NULL ? ack->accepted_frames : 0u,
+                ack != NULL ? ack->rejected_frames : 0u, ack != NULL ? ack->queue_depth : 0u) < 0) {
+        g_cs.ipc_log_ok = 0;
+    }
+}
+
+static int qc_stop_requested(void *ctx)
+{
+    (void)ctx;
+    return g_stop != 0;
 }
 
 /* One bounded request/reply. Returns 0 and the reply length, or the errno of the failure. */
@@ -220,21 +336,6 @@ static int control(int coid, uint16_t type, void *rep, size_t rep_cap, uint64_t 
     return 0;
 }
 
-/* control() limited by the budget: -1 (and deadline_exceeded) if nothing is left */
-static int control_bounded(int coid, const cg_budget_t *budget, uint16_t type, void *rep, size_t rep_cap,
-                           uint64_t ipc_timeout_ns, size_t *rep_len)
-{
-    uint64_t now = 0;
-    uint64_t tmo = 0;
-    if (cg_qnx_now(&now) != 0) { g_cs.clock_errors++; return -1; }
-    if (cg_budget_ipc(budget, now, ipc_timeout_ns, &tmo) != CG_BUDGET_OK) {
-        g_cs.deadline_exceeded = 1;
-        fprintf(stderr, "cg_replay: no time left for request 0x%04x\n", type);
-        return -1;
-    }
-    return control(coid, type, rep, rep_cap, tmo, rep_len);
-}
-
 int main(int argc, char **argv)
 {
     options_t o;
@@ -247,14 +348,10 @@ int main(int argc, char **argv)
     cg_scenario_bounds_t bounds;
     int coid = -1;
     FILE *log = NULL;
-    cg_batcher_t batcher;
     uint64_t t0 = 0;
     uint64_t now = 0;
     uint64_t run_deadline = 0;
     uint64_t scaled = 0;
-    uint64_t ipc_tmo = 0;
-    cg_budget_t budget;
-    int stop_run = 0;
     int rc = 1;
     struct sigaction sa;
     const char *status;
@@ -356,7 +453,6 @@ int main(int argc, char **argv)
         goto summary;
     }
     g_cs.startup_error = 0;
-    cg_budget_init(&budget, run_deadline);
     {
         /* P0-03: BUSY lasts at most one group timeout + one tick once the buffered samples have
          * waited; a shorter BUSY budget would give up on batches the monitor is about to accept */
@@ -369,218 +465,61 @@ int main(int argc, char **argv)
                     o.busy_deadline.ns / MS, need / MS);
         }
     }
-
-    coid = connect_monitor(cfg.service_name, o.connect_retries, &budget);
-    if (coid == -1) goto summary;
-    g_cs.connected = 1;
-
     {
-        cg_hello_msg_wire_t hello;
-        cg_hello_ack_wire_t ack;
-        size_t len = 0;
-        char why[96];
-        int e;
-        memset(&hello, 0, sizeof(hello));
-        cg_build_request_header(&hello.header, CG_MSG_HELLO, sizeof(hello), 0, 0);
-        hello.hello.min_protocol_version = CG_PROTOCOL_VERSION;
-        hello.hello.max_protocol_version = CG_PROTOCOL_VERSION;
-        memcpy(hello.hello.config_digest, g_digest, CG_DIGEST_BYTES);
-        if (cg_qnx_now(&now) != 0) { g_cs.clock_errors++; goto summary; }
-        if (cg_budget_ipc(&budget, now, o.ipc_timeout_ns, &ipc_tmo) != CG_BUDGET_OK) {
-            g_cs.deadline_exceeded = 1;
-            goto summary;
-        }
-        e = ipc_call(coid, &hello, sizeof(hello), &ack, sizeof(ack), ipc_tmo, &len);
-        if (e != 0) {
-            fprintf(stderr, "cg_replay: HELLO: %s\n", strerror(e));
-            count_ipc_failure(e);
-            goto summary;
-        }
-        if (cg_check_hello_ack(&ack, len, g_digest, why, sizeof(why)) != CG_ACK_OK) {
-            fprintf(stderr, "cg_replay: %s\n", why);
-            goto summary;
-        }
-        g_cs.hello_ok = 1;
-        if (o.max_batch > ack.max_batch) o.max_batch = ack.max_batch;
-        printf("cg_replay: connected, protocol %u, max_batch %u, %zu frames to send\n",
-               ack.negotiated_version, o.max_batch, count);
-    }
-    if (cg_batcher_init(&batcher, frames, count, o.batch_period_ns, o.max_batch) != 0) {
-        fprintf(stderr, "cg_replay: bad batch options\n");
-        stop_run = 1;
-    }
-
-    while (!stop_run && !g_stop) {
-        const cg_scenario_frame_t *picked[CG_MAX_BATCH];
-        cg_frame_batch_wire_t msg;
-        uint64_t send_offset = 0;
-        uint64_t target = 0;
-        size_t n = 0;
-        size_t bytes;
-        const cg_batch_status_t st = cg_batcher_next(&batcher, &send_offset, picked, CG_MAX_BATCH, &n);
-
-        if (st == CG_BATCH_EOF) break;
-        if (st != CG_BATCH_READY || cg_scale_offset(send_offset, o.speed, &scaled) != 0 ||
-            cg_u64_add(t0, scaled, &target) != 0) {
-            fprintf(stderr, "cg_replay: send time not representable\n");
-            g_cs.protocol_errors++;
-            break;
-        }
-        if (cg_qnx_now(&now) != 0) { g_cs.clock_errors++; break; }
-        /* P0-06 (T24): never start a sleep towards a send time beyond the deadline */
-        if (cg_budget_sleep_target(&budget, now, o.speed > 0.0 ? target : now) != CG_BUDGET_OK) {
-            g_cs.deadline_exceeded = 1;
-            break;
-        }
-        if (o.speed > 0.0) {
-            int e;
-            while ((e = cg_qnx_sleep_until(target)) == EINTR && !g_stop) { }
-            if (g_stop) break;
-            if (e != 0) { fprintf(stderr, "cg_replay: clock_nanosleep: %s\n", strerror(e)); g_cs.clock_errors++; break; }
-            if (cg_qnx_now(&now) != 0) { g_cs.clock_errors++; break; }
-        }
-        for (size_t i = 0; i < n; ++i) {
-            uint64_t common = 0;
-            if (cg_rebase_signed(t0, picked[i]->capture_offset_ns, o.speed, &common) != 0 ||
-                cg_build_wire_frame(&cfg, picked[i], common, &msg.frames[i]) != 0) {
-                fprintf(stderr, "cg_replay: cannot build a frame for source %" PRIu32 "\n", picked[i]->source_id);
-                stop_run = 1;
-            }
-        }
-        if (stop_run) { g_cs.protocol_errors++; break; }
-        bytes = CG_BATCH_PREFIX_BYTES + n * sizeof(cg_frame_wire_t);
-        cg_build_request_header(&msg.header, CG_MSG_FRAME_BATCH, (uint32_t)bytes, (uint32_t)n, sizeof(cg_frame_wire_t));
-        g_cs.batches++;
-        msg.info.request_id = g_cs.batches; /* P1-04: one id per logical batch, kept across BUSY retries */
-        msg.info.attempt = 0;
-        msg.info.reserved0 = 0;
-        cg_budget_clear_phase(&budget); /* the first send is not a BUSY retry */
-
-        for (;;) {
-            cg_batch_ack_wire_t ack;
-            size_t len = 0;
-            uint64_t ts = 0;
-            uint64_t te = 0;
-            char why[96];
-            cg_ack_kind_t kind = CG_ACK_INVALID;
-            int e;
-
-            if (g_stop) break; /* never retry after a stop request */
-            if (cg_qnx_now(&ts) != 0) { g_cs.clock_errors++; stop_run = 1; break; }
-            if (cg_budget_ipc(&budget, ts, o.ipc_timeout_ns, &ipc_tmo) != CG_BUDGET_OK) {
-                if (ts >= run_deadline || run_deadline - ts < (o.ipc_timeout_ns < MS ? o.ipc_timeout_ns : MS)) {
-                    g_cs.deadline_exceeded = 1;
-                    stop_run = 1;
-                } else {
-                    g_cs.dropped_batches++;      /* this batch's BUSY budget is spent */
-                    if (o.abort_on_busy) stop_run = 1;
-                }
-                break;
-            }
-            msg.info.attempt++;
-            if (msg.info.attempt > 1u) g_cs.retry_attempts++;   /* R32-02: counted when sent */
-            e = ipc_call(coid, &msg, bytes, &ack, sizeof(ack), ipc_tmo, &len);
-            if (cg_qnx_now(&te) != 0) {
-                /* the outcome may be known, the measurement is not: never log a fake 0 */
-                g_cs.clock_errors++;
-                stop_run = 1;
-                te = ts;
-            }
-            g_cs.batch_attempts++;
-            if (e == 0) {
-                kind = cg_check_batch_ack(&ack, len, (uint32_t)n, msg.info.request_id, msg.info.attempt, why, sizeof(why));
-            }
-            if (log != NULL &&
-                fprintf(log, "%s,%" PRIu64 ",%zu,%u,%d,%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%u,%u,%u\n",
-                        o.run_id, msg.info.request_id, n, msg.info.attempt,
-                        g_cs.clock_errors != 0u ? -2 : (e == 0 ? (int)ack.header.status : -1), send_offset,
-                        te >= ts ? te - ts : 0u, e == 0 ? ack.core_processing_ns : 0u,
-                        e == 0 ? ack.server_receive_ns : 0u, e == 0 ? ack.accepted_frames : 0u,
-                        e == 0 ? ack.rejected_frames : 0u, e == 0 ? ack.queue_depth : 0u) < 0) {
-                g_cs.ipc_log_ok = 0;
-            }
-            uint64_t pause = 0;
-            const cg_send_step_t step = cg_after_attempt(&budget, e == 0, kind, !stop_run, te,
-                msg.info.attempt, o.retries, o.busy_deadline, o.retry_sleep_ns, &pause);
-            if (step == CG_SEND_UNKNOWN_OUTCOME) {
-                /* unknown outcome: end the run, do not resend (audit P0-03) */
-                fprintf(stderr, "cg_replay: MsgSend(FRAME_BATCH): %s\n", strerror(e));
-                count_ipc_failure(e);
-                stop_run = 1;
-                break;
-            }
-            if (step == CG_SEND_DONE) {
-                g_cs.frames_sent += n;
-                g_cs.frames_accepted += ack.accepted_frames;
-                g_cs.frames_rejected += ack.rejected_frames;
-                break;
-            }
-            if (stop_run) break;
-            if (step != CG_SEND_RETRY && step != CG_SEND_EXHAUSTED) {
-                fprintf(stderr, "cg_replay: %s\n", why);
-                g_cs.protocol_errors++;
-                stop_run = 1;
-                break;
-            }
-            g_cs.busy_replies++;
-            {
-                if (step == CG_SEND_EXHAUSTED) {
-                    if (te >= run_deadline) {
-                        g_cs.deadline_exceeded = 1;
-                        stop_run = 1;
-                    } else {
-                        if (o.abort_on_busy) {
-                            fprintf(stderr, "cg_replay: monitor stayed BUSY, aborting\n");
-                            stop_run = 1;
-                        }
-                        g_cs.dropped_batches++;
-                    }
-                    break;
-                }
-                if (pause != 0u && cg_qnx_sleep_ns(pause) != 0 && !g_stop) {
-                    g_cs.clock_errors++; stop_run = 1; break;
-                }
-            }
-        }
-        cg_budget_clear_phase(&budget);
-    }
-    if (g_stop) g_cs.interrupted = 1;
-
-    /* control requests only after a clean data phase; never after a stop request; each one gets
-     * only what is left of the control phase and of the run (P0-06) */
-    if (!stop_run && !g_stop && !g_cs.deadline_exceeded && g_cs.clock_errors == 0u &&
-        cg_qnx_now(&now) != 0) g_cs.clock_errors++;
-    if (!stop_run && !g_stop && !g_cs.deadline_exceeded && g_cs.clock_errors == 0u) {
-        cg_flush_ack_wire_t fa;
-        cg_stats_reply_wire_t st;
-        size_t len = 0;
-        char why[96];
-        cg_budget_set_phase(&budget, now, cg_limit_after(o.ipc_timeout_ns > UINT64_MAX / 3u ? UINT64_MAX : 3u * o.ipc_timeout_ns));
-        if (control_bounded(coid, &budget, CG_MSG_FLUSH, &fa, sizeof(fa), o.ipc_timeout_ns, &len) == 0) {
-            if (cg_check_flush_ack(&fa, len, why, sizeof(why)) == CG_ACK_OK) {
-                g_cs.flush_ok = 1;
-                g_cs.flush_logs_drained = (fa.flush_flags & CG_FLUSH_LOGS_DRAINED) != 0u;
-                g_cs.flush_windows_closed = fa.windows_closed;
-                printf("cg_replay: FLUSH windows_closed=%u windows_timed_out=%u events=%u logs_drained=%d\n",
-                       fa.windows_closed, fa.windows_timed_out, fa.events_emitted, g_cs.flush_logs_drained);
-            } else {
-                fprintf(stderr, "cg_replay: %s\n", why);
-                g_cs.protocol_errors++;
-            }
-        }
-        if (!g_stop && control_bounded(coid, &budget, CG_MSG_GET_STATS, &st, sizeof(st), o.ipc_timeout_ns, &len) == 0) {
-            if (cg_check_stats_reply(&st, len, why, sizeof(why)) == CG_ACK_OK) {
-                g_cs.stats_ok = 1;
-                g_cs.stats_frames_received = st.frames_received;
-                g_cs.stats_anomalies = st.anomalies_total;
-            } else {
-                fprintf(stderr, "cg_replay: %s\n", why);
-                g_cs.protocol_errors++;
-            }
-        }
-        if (o.send_shutdown && !g_stop) {
+        /* V3.3 stage C on the target: the same portable automaton (cg_client_fsm) as the host
+         * simulator decides connect, HELLO, pacing, BUSY retries, unknown outcomes, FLUSH and STATS;
+         * the adapters above only move bytes over QNX message passing and read CLOCK_MONOTONIC. */
+        static qnx_client_t qc;   /* static: the batcher holds the frame cursor for the whole run */
+        cg_client_t client;
+        cg_client_params_t p;
+        cg_client_io_t io;
+        cg_client_outcome_t out;
+        memset(&qc, 0, sizeof(qc));
+        qc.o = &o;
+        qc.cfg = &cfg;
+        qc.frames = frames;
+        qc.count = count;
+        qc.t0 = t0;
+        qc.coid = -1;
+        qc.log = log;
+        memset(&p, 0, sizeof(p));
+        p.run_deadline_ns = run_deadline;
+        p.schedule_origin_ns = t0;
+        p.paced = o.speed > 0.0;
+        p.connect_attempts = o.connect_retries > 0u ? o.connect_retries : 1u;
+        p.connect_pause_ns = 100u * MS;
+        p.ipc_timeout_ns = o.ipc_timeout_ns;
+        p.busy_limit = o.busy_deadline;
+        p.retries = o.retries;
+        p.retry_pause_ns = o.retry_sleep_ns;
+        p.stop_on_busy = o.abort_on_busy;
+        p.control_limit_ns = o.ipc_timeout_ns > UINT64_MAX / 3u ? UINT64_MAX : 3u * o.ipc_timeout_ns;
+        p.config_digest = g_digest;
+        memset(&io, 0, sizeof(io));
+        io.ctx = &qc;
+        io.now = qc_now;
+        io.sleep_until = qc_sleep_until;
+        io.connect = qc_connect;
+        io.call = qc_call;
+        io.next_batch = qc_next_batch;
+        io.on_attempt = qc_on_attempt;
+        io.stop_requested = qc_stop_requested;
+        out = cg_client_run(&client, &g_cs, &p, &io);
+        coid = qc.coid;
+        if (out == CG_OUT_CONNECT_FAILED && !g_cs.connected)
+            fprintf(stderr, "cg_replay: monitor '%s' not found (is cg_monitor running?)\n", cfg.service_name);
+        if (client.why[0] != '\0' && (out == CG_OUT_PROTOCOL_ERROR || out == CG_OUT_HELLO_FAILED))
+            fprintf(stderr, "cg_replay: %s\n", client.why);
+        if (g_cs.flush_ok)
+            printf("cg_replay: FLUSH windows_closed=%" PRIu64 " logs_drained=%d\n", g_cs.flush_windows_closed,
+                   g_cs.flush_logs_drained);
+        printf("cg_replay: automaton outcome %s after %" PRIu32 " state entries\n", cg_client_outcome_name(out),
+               client.trace_len);
+        if (out == CG_OUT_COMPLETE && o.send_shutdown && !g_stop) {
             cg_shutdown_ack_wire_t sd;
-            if (control_bounded(coid, &budget, CG_MSG_SHUTDOWN, &sd, sizeof(sd), o.ipc_timeout_ns, &len) == 0) {
+            size_t len = 0;
+            char why[96];
+            if (control(coid, CG_MSG_SHUTDOWN, &sd, sizeof(sd), o.ipc_timeout_ns, &len) == 0) {
                 const cg_ack_kind_t k = cg_check_shutdown_ack(&sd, len, why, sizeof(why));
                 if (k == CG_ACK_INVALID) g_cs.protocol_errors++;
                 printf("cg_replay: SHUTDOWN %s\n", k == CG_ACK_OK ? "accepted" : why);

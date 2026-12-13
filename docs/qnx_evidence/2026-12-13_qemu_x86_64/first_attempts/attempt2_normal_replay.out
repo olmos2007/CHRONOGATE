@@ -1,0 +1,3 @@
+cg_replay: connected, protocol 3, max_batch 32, 1601 frames to send
+cg_replay: FLUSH windows_closed=100 windows_timed_out=0 events=0 logs_drained=1
+cg_replay: COMPLETE sent 1601/1601 frames in 1601 batches (1601 attempts, 0 BUSY replies, 0 retries, 0 dropped)

@@ -1,0 +1,53 @@
+﻿===== n1
+cg_runcheck: VERIFIED /tmp/final/gate/n1
+run n1 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1601}
+  core_ns (OK batches): {'n': 1601, 'p50': 61159, 'p95': 168069, 'p99': 415745, 'p99_9': 4723460, 'max': 7356594}
+  handler_ns: {'n': 1601, 'p50': 84703, 'p95': 212061, 'p99': 486930, 'p99_9': 5391563, 'max': 7421349}
+  rtt_ns (OK attempts): {'n': 1601, 'p50': 562579, 'p95': 1342158, 'p99': 2563370, 'p99_9': 6127307, 'max': 8611217}
+  windows: 100 closed, {'OK/READY': 100}, pressure-flagged 0
+  evidence: {'COMPLETE': 100}, verdict (max_skew): {'PASS': 100}
+  log drain: max 5101986 ns, over the 5000000 ns budget 1 times, histogram {'le_10us': 15, 'le_100us': 398, 'le_1ms': 1397, 'le_10ms': 20, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 0/0
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {}
+===== d1
+cg_runcheck: VERIFIED /tmp/final/gate/d1
+run d1 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1588}
+  core_ns (OK batches): {'n': 1588, 'p50': 66413, 'p95': 206831, 'p99': 696398, 'p99_9': 2335684, 'max': 2851542}
+  handler_ns: {'n': 1588, 'p50': 90809, 'p95': 264543, 'p99': 835682, 'p99_9': 2596380, 'max': 3211495}
+  rtt_ns (OK attempts): {'n': 1588, 'p50': 607578, 'p95': 1643026, 'p99': 3286529, 'p99_9': 6837737, 'max': 12187668}
+  windows: 100 closed, {'INCOMPLETE/READY': 5, 'INCOMPLETE/TIMEOUT': 3, 'OK/READY': 91, 'SKEW_EXCEEDED/READY': 1}, pressure-flagged 0
+  evidence: {'COMPLETE': 100}, verdict (max_skew): {'FAIL': 1, 'INDETERMINATE': 8, 'PASS': 91}
+  log drain: max 6877553 ns, over the 5000000 ns budget 1 times, histogram {'le_10us': 6, 'le_100us': 345, 'le_1ms': 1418, 'le_10ms': 50, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 7/7
+    fault 1 drop      source 1: matched by GAP_PENDING, also {'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'GAP_CONFIRMED': 1}
+    fault 2 duplicate source 1: matched by DUPLICATE
+    fault 3 reorder   source 1: matched by REORDERED, also {'GAP_PENDING': 1}
+    fault 4 delay     source 2: matched by LATE_SAMPLE, also {'GAP_PENDING': 1, 'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'REORDERED': 1, 'AGE_EXCEEDED': 1}
+    fault 5 skew      source 3: matched by SKEW_EXCEEDED
+    fault 6 restart   source 2: matched by SOURCE_RESTART
+    fault 7 drop      source 2: matched by GAP_PENDING, also {'SOURCE_SILENT': 1, 'WINDOW_TIMEOUT': 3, 'ALIGN_INCOMPLETE': 6, 'NO_MATCH_IN_WINDOW': 3, 'GAP_CONFIRMED': 1}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {}
+===== d2
+cg_runcheck: VERIFIED /tmp/final/gate/d2
+run d2 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1588}
+  core_ns (OK batches): {'n': 1588, 'p50': 68159, 'p95': 182004, 'p99': 431844, 'p99_9': 1218591, 'max': 2998830}
+  handler_ns: {'n': 1588, 'p50': 93741, 'p95': 241900, 'p99': 478573, 'p99_9': 1263504, 'max': 3500956}
+  rtt_ns (OK attempts): {'n': 1588, 'p50': 634700, 'p95': 1293901, 'p99': 1886565, 'p99_9': 3603774, 'max': 3963262}
+  windows: 100 closed, {'INCOMPLETE/READY': 5, 'INCOMPLETE/TIMEOUT': 3, 'OK/READY': 91, 'SKEW_EXCEEDED/READY': 1}, pressure-flagged 0
+  evidence: {'COMPLETE': 100}, verdict (max_skew): {'FAIL': 1, 'INDETERMINATE': 8, 'PASS': 91}
+  log drain: max 6229798 ns, over the 5000000 ns budget 1 times, histogram {'le_10us': 35, 'le_100us': 341, 'le_1ms': 1409, 'le_10ms': 33, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 7/7
+    fault 1 drop      source 1: matched by GAP_PENDING, also {'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'GAP_CONFIRMED': 1}
+    fault 2 duplicate source 1: matched by DUPLICATE
+    fault 3 reorder   source 1: matched by REORDERED, also {'GAP_PENDING': 1}
+    fault 4 delay     source 2: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 3, 'GAP_PENDING': 1, 'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'REORDERED': 1}
+    fault 5 skew      source 3: matched by SKEW_EXCEEDED
+    fault 6 restart   source 2: matched by SOURCE_RESTART
+    fault 7 drop      source 2: matched by GAP_PENDING, also {'SOURCE_SILENT': 1, 'WINDOW_TIMEOUT': 3, 'ALIGN_INCOMPLETE': 6, 'NO_MATCH_IN_WINDOW': 3, 'GAP_CONFIRMED': 1}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {}

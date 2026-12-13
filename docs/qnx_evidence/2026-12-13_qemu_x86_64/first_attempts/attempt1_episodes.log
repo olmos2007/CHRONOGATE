@@ -1,0 +1,19 @@
+scripts/run_qnx.sh[245]: @: parameter not set
+run_qnx: INCOMPLETE (/tmp/chronogate_runs/normal) phase=STOP replay=1 monitor=1 runcheck=1
+episode normal: run_qnx.sh exit 1 (status=INCOMPLETE)
+scripts/run_qnx.sh[245]: @: parameter not set
+run_qnx: INCOMPLETE (/tmp/chronogate_runs/clock_offset) phase=STOP replay=1 monitor=1 runcheck=1
+episode clock_offset: run_qnx.sh exit 1 (status=INCOMPLETE)
+scripts/run_qnx.sh[245]: @: parameter not set
+run_qnx: INCOMPLETE (/tmp/chronogate_runs/lost_candidate) phase=STOP replay=1 monitor=1 runcheck=1
+episode lost_candidate: run_qnx.sh exit 1 (status=INCOMPLETE)
+scripts/run_qnx.sh[245]: @: parameter not set
+run_qnx: INCOMPLETE (/tmp/chronogate_runs/distributed_nodes) phase=STOP replay=1 monitor=1 runcheck=1
+episode distributed_nodes: run_qnx.sh exit 1 (status=INCOMPLETE)
+scripts/run_qnx.sh[245]: @: parameter not set
+run_qnx: INCOMPLETE (/tmp/chronogate_runs/vibration) phase=STOP replay=1 monitor=1 runcheck=1
+episode vibration: run_qnx.sh exit 1 (status=INCOMPLETE)
+scripts/run_qnx.sh[245]: @: parameter not set
+run_qnx: INCOMPLETE (/tmp/chronogate_runs/microgrid) phase=STOP replay=1 monitor=1 runcheck=1
+episode microgrid: run_qnx.sh exit 1 (status=INCOMPLETE)
+exit=1

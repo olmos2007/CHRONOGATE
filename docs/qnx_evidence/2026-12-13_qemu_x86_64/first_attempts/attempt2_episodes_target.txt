@@ -1,0 +1,7 @@
+uname: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+episode normal: run_qnx.sh exit 1 (status=INCOMPLETE)
+episode clock_offset: run_qnx.sh exit 1 (status=INCOMPLETE)
+episode lost_candidate: run_qnx.sh exit 1 (status=INCOMPLETE)
+episode distributed_nodes: run_qnx.sh exit 1 (status=INCOMPLETE)
+episode vibration: run_qnx.sh exit 1 (status=INCOMPLETE)
+episode microgrid: run_qnx.sh exit 1 (status=INCOMPLETE)
