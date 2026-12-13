@@ -9,6 +9,7 @@ Response:
 """
 import math
 import subprocess
+import sys
 
 
 def fmt_float(x):
@@ -41,6 +42,8 @@ def parse_response(line):
 class ArbiterProcess:
     def __init__(self, binary, config, summary=None):
         cmd = [binary, "-c", config]
+        if binary.endswith(".py"):           # a stand-in such as tools/arbiter_over_ssh.py
+            cmd.insert(0, sys.executable)
         if summary:
             cmd += ["--summary", summary]
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,

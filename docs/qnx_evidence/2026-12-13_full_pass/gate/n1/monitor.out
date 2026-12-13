@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 32141330, chid 1), run n1 in /tmp/full/gate/n1, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1601 frames=1601 rejected=0 anomalies=1 drain_max=3996985ns ticks=220 late_ticks=0

@@ -4,6 +4,8 @@ This is the first time CHRONOGATE was compiled with the real QNX SDP 8.0 and run
 
 All artefacts are in [`qnx_evidence/2026-12-13_qemu_x86_64/`](qnx_evidence/2026-12-13_qemu_x86_64/).
 
+A second, complete pass on the same target later that day (clean rebuild, all of the below again, plus the avionics scenarios with the QNX monitor and the QNX arbiter process) and the host test matrix are in [`TEST_REPORT.md`](TEST_REPORT.md), with evidence in [`qnx_evidence/2026-12-13_full_pass/`](qnx_evidence/2026-12-13_full_pass/).
+
 ## Setup
 
 | Item | Value |

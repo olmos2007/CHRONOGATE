@@ -1,0 +1,365 @@
+host checks of the full target pass (Windows host, Python 3.14), repo 8483fd5; absolute result paths shortened to paths in this folder
+### receipt write normal
+CONSISTENT normal COMPLETE 8424bf2fa694413d0c1956bcfac3db6b4e1011989805a5e7606b48f6e8fecdf2
+exit=0
+
+### receipt verify normal
+CONSISTENT normal COMPLETE 8424bf2fa694413d0c1956bcfac3db6b4e1011989805a5e7606b48f6e8fecdf2
+exit=0
+
+### check_episode normal
+episode normal: receipt 8424bf2fa694413d…  terminal COMPLETE
+  counts PASS 100 (host 100), FAIL 0 (host 0), INDETERMINATE 0 (host 0)
+  window 1:1: PASS (expected PASS)
+  window 1:50: PASS (expected PASS)
+  window 1:100: PASS (expected PASS)
+episode normal: AS EXPECTED
+exit=0
+
+### run_report normal
+episodes\normal.report.html
+exit=0
+
+### receipt write clock_offset
+CONSISTENT clock_offset COMPLETE 18bf45c9d4f2a0f9c8e6994175fec455e079b04345ebfe65154f4308ceda6d51
+exit=0
+
+### receipt verify clock_offset
+CONSISTENT clock_offset COMPLETE 18bf45c9d4f2a0f9c8e6994175fec455e079b04345ebfe65154f4308ceda6d51
+exit=0
+
+### check_episode clock_offset
+episode clock_offset: receipt 18bf45c9d4f2a0f9…  terminal COMPLETE
+  counts PASS 80 (host 80), FAIL 20 (host 20), INDETERMINATE 0 (host 0)
+  window 1:20: PASS (expected PASS)
+  window 1:21: FAIL (expected FAIL)
+  window 1:30: FAIL (expected FAIL)
+  window 1:40: FAIL (expected FAIL)
+  window 1:41: PASS (expected PASS)
+episode clock_offset: AS EXPECTED
+exit=0
+
+### run_report clock_offset
+episodes\clock_offset.report.html
+exit=0
+
+### receipt write lost_candidate
+CONSISTENT lost_candidate COMPLETE a44286d84eda059d1de20ae353428808c09784c6ce2e0067d6e86394b95613e1
+exit=0
+
+### receipt verify lost_candidate
+CONSISTENT lost_candidate COMPLETE a44286d84eda059d1de20ae353428808c09784c6ce2e0067d6e86394b95613e1
+exit=0
+
+### check_episode lost_candidate
+episode lost_candidate: receipt a44286d84eda059d…  terminal COMPLETE
+  counts PASS 80 (host 80), FAIL 0 (host 0), INDETERMINATE 17 (host 17)
+  window 1:30: PASS (expected PASS)
+  window 1:31: INDETERMINATE (expected INDETERMINATE)
+  window 1:40: INDETERMINATE (expected INDETERMINATE)
+  window 1:60: PASS (expected PASS)
+episode lost_candidate: AS EXPECTED
+exit=0
+
+### run_report lost_candidate
+episodes\lost_candidate.report.html
+exit=0
+
+### receipt write distributed_nodes
+CONSISTENT distributed_nodes COMPLETE f3235112b30391088b87766739a7d3f92b1d66026bcf05331f209c1c1752fabd
+exit=0
+
+### receipt verify distributed_nodes
+CONSISTENT distributed_nodes COMPLETE f3235112b30391088b87766739a7d3f92b1d66026bcf05331f209c1c1752fabd
+exit=0
+
+### check_episode distributed_nodes
+episode distributed_nodes: receipt f3235112b3039108…  terminal COMPLETE
+  counts PASS 119 (host 119), FAIL 0 (host 0), INDETERMINATE 41 (host 41)
+  window 1:60: PASS (expected PASS)
+  window 1:61: INDETERMINATE (expected INDETERMINATE)
+  window 1:96: INDETERMINATE (expected INDETERMINATE)
+  window 1:97: INDETERMINATE (expected INDETERMINATE)
+  window 1:101: INDETERMINATE (expected INDETERMINATE)
+  window 1:102: PASS (expected PASS)
+  window 1:160: PASS (expected PASS)
+episode distributed_nodes: AS EXPECTED
+exit=0
+
+### run_report distributed_nodes
+episodes\distributed_nodes.report.html
+exit=0
+
+### receipt write vibration
+CONSISTENT vibration COMPLETE 36e9ccd53d5d9a7dc7a5e4200c302dd1565a9d977311c501155227550c92974c
+exit=0
+
+### receipt verify vibration
+CONSISTENT vibration COMPLETE 36e9ccd53d5d9a7dc7a5e4200c302dd1565a9d977311c501155227550c92974c
+exit=0
+
+### check_episode vibration
+episode vibration: receipt 36e9ccd53d5d9a7d…  terminal COMPLETE
+  counts PASS 47 (host 47), FAIL 0 (host 0), INDETERMINATE 3 (host 3)
+  window 1:20: PASS (expected PASS)
+  window 1:21: INDETERMINATE (expected INDETERMINATE)
+  window 1:22: INDETERMINATE (expected INDETERMINATE)
+  window 1:23: PASS (expected PASS)
+  window 1:35: PASS (expected PASS)
+  window 1:36: INDETERMINATE (expected INDETERMINATE)
+  window 1:37: PASS (expected PASS)
+  window 1:50: PASS (expected PASS)
+  DIFFERS: AGE_EXCEEDED events: 37809, expected 128
+episode vibration: DIFFERS
+exit=1
+
+### run_report vibration
+episodes\vibration.report.html
+exit=0
+
+### receipt write microgrid
+CONSISTENT microgrid COMPLETE 4a0c18182ca8d77e0b8f804ee83c1028492bd88b436eae3d4118f5aaa50926b5
+exit=0
+
+### receipt verify microgrid
+CONSISTENT microgrid COMPLETE 4a0c18182ca8d77e0b8f804ee83c1028492bd88b436eae3d4118f5aaa50926b5
+exit=0
+
+### check_episode microgrid
+episode microgrid: receipt 4a0c18182ca8d77e…  terminal COMPLETE
+  counts PASS 70 (host 70), FAIL 10 (host 10), INDETERMINATE 40 (host 40)
+  window 1:30: PASS (expected PASS)
+  window 1:31: FAIL (expected FAIL)
+  window 1:40: FAIL (expected FAIL)
+  window 1:41: PASS (expected PASS)
+  window 1:60: PASS (expected PASS)
+  window 2:20: PASS (expected PASS)
+  window 2:21: INDETERMINATE (expected INDETERMINATE)
+  window 2:60: INDETERMINATE (expected INDETERMINATE)
+episode microgrid: AS EXPECTED
+exit=0
+
+### run_report microgrid
+episodes\microgrid.report.html
+exit=0
+
+### receipt write gate n1
+CONSISTENT n1 COMPLETE 97af6bc97962ea5294efe36eba7b98c141cdd2f8b2f69766cf32f52b05066bb8
+exit=0
+
+### analyze_run gate n1
+run n1 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1601}
+  core_ns (OK batches): {'n': 1601, 'p50': 66960, 'p95': 156436, 'p99': 273488, 'p99_9': 3343803, 'max': 6185750}
+  handler_ns: {'n': 1601, 'p50': 94571, 'p95': 201976, 'p99': 337157, 'p99_9': 3360822, 'max': 7205195}
+  rtt_ns (OK attempts): {'n': 1601, 'p50': 605201, 'p95': 1155068, 'p99': 1652870, 'p99_9': 3838120, 'max': 8015815}
+  windows: 100 closed, {'OK/READY': 100}, pressure-flagged 0
+  evidence: {'COMPLETE': 100}, verdict (max_skew): {'PASS': 100}
+  log drain: max 3996985 ns, over the 5000000 ns budget 0 times, histogram {'le_10us': 35, 'le_100us': 301, 'le_1ms': 1454, 'le_10ms': 36, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 0/0
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {}
+exit=0
+
+### receipt write gate d1
+CONSISTENT d1 COMPLETE 040f8a7362520b188c25638b335723380894383b5f90a384c43f737a6bfa3bca
+exit=0
+
+### analyze_run gate d1
+run d1 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1588}
+  core_ns (OK batches): {'n': 1588, 'p50': 66735, 'p95': 153443, 'p99': 355894, 'p99_9': 3494851, 'max': 6349673}
+  handler_ns: {'n': 1588, 'p50': 92630, 'p95': 201795, 'p99': 418275, 'p99_9': 3517667, 'max': 7645896}
+  rtt_ns (OK attempts): {'n': 1588, 'p50': 631413, 'p95': 1119924, 'p99': 1885025, 'p99_9': 4325698, 'max': 8695137}
+  windows: 100 closed, {'INCOMPLETE/READY': 5, 'INCOMPLETE/TIMEOUT': 3, 'OK/READY': 91, 'SKEW_EXCEEDED/READY': 1}, pressure-flagged 0
+  evidence: {'COMPLETE': 100}, verdict (max_skew): {'FAIL': 1, 'INDETERMINATE': 8, 'PASS': 91}
+  log drain: max 18809839 ns, over the 5000000 ns budget 1 times, histogram {'le_10us': 18, 'le_100us': 290, 'le_1ms': 1457, 'le_10ms': 47, 'le_100ms': 1, 'gt_100ms': 0}
+  faults matched: 7/7
+    fault 1 drop      source 1: matched by GAP_PENDING, also {'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'GAP_CONFIRMED': 1}
+    fault 2 duplicate source 1: matched by DUPLICATE
+    fault 3 reorder   source 1: matched by REORDERED, also {'GAP_PENDING': 1}
+    fault 4 delay     source 2: matched by LATE_SAMPLE, also {'GAP_PENDING': 1, 'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'REORDERED': 1, 'AGE_EXCEEDED': 1}
+    fault 5 skew      source 3: matched by SKEW_EXCEEDED
+    fault 6 restart   source 2: matched by SOURCE_RESTART
+    fault 7 drop      source 2: matched by GAP_PENDING, also {'SOURCE_SILENT': 1, 'WINDOW_TIMEOUT': 3, 'ALIGN_INCOMPLETE': 6, 'NO_MATCH_IN_WINDOW': 3, 'GAP_CONFIRMED': 1}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {}
+exit=0
+
+### receipt write gate d2
+CONSISTENT d2 COMPLETE 4bc05572028cdd6645cf50717394f914eae33062cb253ccef9b2a1bef8bb7dc2
+exit=0
+
+### analyze_run gate d2
+run d2 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1588}
+  core_ns (OK batches): {'n': 1588, 'p50': 65083, 'p95': 156399, 'p99': 428025, 'p99_9': 3196873, 'max': 5679615}
+  handler_ns: {'n': 1588, 'p50': 88906, 'p95': 196323, 'p99': 453684, 'p99_9': 3218191, 'max': 6441350}
+  rtt_ns (OK attempts): {'n': 1588, 'p50': 603756, 'p95': 1095394, 'p99': 1644558, 'p99_9': 4888300, 'max': 7239776}
+  windows: 100 closed, {'INCOMPLETE/READY': 5, 'INCOMPLETE/TIMEOUT': 3, 'OK/READY': 91, 'SKEW_EXCEEDED/READY': 1}, pressure-flagged 0
+  evidence: {'COMPLETE': 100}, verdict (max_skew): {'FAIL': 1, 'INDETERMINATE': 8, 'PASS': 91}
+  log drain: max 4617212 ns, over the 5000000 ns budget 0 times, histogram {'le_10us': 27, 'le_100us': 295, 'le_1ms': 1458, 'le_10ms': 33, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 7/7
+    fault 1 drop      source 1: matched by GAP_PENDING, also {'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'GAP_CONFIRMED': 1}
+    fault 2 duplicate source 1: matched by DUPLICATE
+    fault 3 reorder   source 1: matched by REORDERED, also {'GAP_PENDING': 1}
+    fault 4 delay     source 2: matched by LATE_SAMPLE, also {'GAP_PENDING': 1, 'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'REORDERED': 1, 'AGE_EXCEEDED': 1}
+    fault 5 skew      source 3: matched by SKEW_EXCEEDED
+    fault 6 restart   source 2: matched by SOURCE_RESTART
+    fault 7 drop      source 2: matched by GAP_PENDING, also {'SOURCE_SILENT': 1, 'WINDOW_TIMEOUT': 3, 'ALIGN_INCOMPLETE': 6, 'NO_MATCH_IN_WINDOW': 3, 'GAP_CONFIRMED': 1}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {}
+exit=0
+
+### run_diff d1 d2
+cause: IMPLEMENTATION  (configuration same, scenario same)
+totals A {'PASS': 91, 'INDETERMINATE': 8, 'FAIL': 1}  B {'PASS': 91, 'INDETERMINATE': 8, 'FAIL': 1}  equal; 100 windows compared, 92 differ
+  group 1 ref GPS#0@1 (window 1 / 1): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#1@1 (window 2 / 2): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#2@1 (window 3 / 3): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#3@1 (window 4 / 4): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#4@1 (window 5 / 5): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#5@1 (window 6 / 6): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#6@1 (window 7 / 7): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#7@1 (window 8 / 8): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#8@1 (window 9 / 9): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#9@1 (window 10 / 10): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#10@1 (window 11 / 11): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#11@1 (window 12 / 12): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#12@1 (window 13 / 13): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#13@1 (window 14 / 14): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#14@1 (window 15 / 15): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#15@1 (window 16 / 16): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#16@1 (window 17 / 17): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#17@1 (window 18 / 18): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#18@1 (window 19 / 19): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#19@1 (window 20 / 20): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#20@1 (window 21 / 21): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#21@1 (window 22 / 22): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#22@1 (window 23 / 23): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#23@1 (window 24 / 24): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#24@1 (window 25 / 25): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#25@1 (window 26 / 26): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#26@1 (window 27 / 27): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#27@1 (window 28 / 28): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#28@1 (window 29 / 29): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#29@1 (window 30 / 30): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#31@1 (window 32 / 32): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#32@1 (window 33 / 33): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#33@1 (window 34 / 34): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#34@1 (window 35 / 35): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#35@1 (window 36 / 36): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#36@1 (window 37 / 37): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#37@1 (window 38 / 38): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#38@1 (window 39 / 39): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#39@1 (window 40 / 40): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#41@1 (window 42 / 42): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#42@1 (window 43 / 43): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#43@1 (window 44 / 44): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#44@1 (window 45 / 45): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#45@1 (window 46 / 46): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#46@1 (window 47 / 47): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#47@1 (window 48 / 48): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#48@1 (window 49 / 49): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#49@1 (window 50 / 50): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#50@1 (window 51 / 51): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#51@1 (window 52 / 52): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#52@1 (window 53 / 53): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#53@1 (window 54 / 54): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#54@1 (window 55 / 55): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#55@1 (window 56 / 56): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#56@1 (window 57 / 57): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#57@1 (window 58 / 58): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#58@1 (window 59 / 59): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#59@1 (window 60 / 60): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#60@1 (window 61 / 61): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#61@1 (window 62 / 62): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#62@1 (window 63 / 63): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#63@1 (window 64 / 64): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#64@1 (window 65 / 65): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#65@1 (window 66 / 66): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#66@1 (window 67 / 67): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#67@1 (window 68 / 68): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#68@1 (window 69 / 69): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#69@1 (window 70 / 70): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#70@1 (window 71 / 71): skew_ns 23000703 -> 23000464; lower_ns 22999703 -> 22999464; upper_ns 23001703 -> 23001464
+  group 1 ref GPS#71@1 (window 72 / 72): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#72@1 (window 73 / 73): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#73@1 (window 74 / 74): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#74@1 (window 75 / 75): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#75@1 (window 76 / 76): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#76@1 (window 77 / 77): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#77@1 (window 78 / 78): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#78@1 (window 79 / 79): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#79@1 (window 80 / 80): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#86@1 (window 87 / 87): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#87@1 (window 88 / 88): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#88@1 (window 89 / 89): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#89@1 (window 90 / 90): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#90@1 (window 91 / 91): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#91@1 (window 92 / 92): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#92@1 (window 93 / 93): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#93@1 (window 94 / 94): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#94@1 (window 95 / 95): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#95@1 (window 96 / 96): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#96@1 (window 97 / 97): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#97@1 (window 98 / 98): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#98@1 (window 99 / 99): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+  group 1 ref GPS#99@1 (window 100 / 100): skew_ns 1999297 -> 1999536; lower_ns 1998297 -> 1998536; upper_ns 2000297 -> 2000536
+exit=1
+
+### t48 compare d1 d2
+event column: event_type; window columns compared: ['group_id', 'window_id', 'status', 'close_reason', 'evidence', 'verdict', 'evidence_flags']
+event types d1: 17, d2: 17; differing counts: none
+windows d1: 100, d2: 100; differing status/reason: 0
+T48: SAME
+exit=0
+
+### receipt write avionics autopilot
+CONSISTENT autopilot COMPLETE 4e78a3fe6585d569f10e5e9979a7a428e1e2f2ac70322be4bc20d4ea355919dd
+exit=0
+
+### analyze_run avionics autopilot
+run autopilot (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 11500}
+  core_ns (OK batches): {'n': 11500, 'p50': 59621, 'p95': 129897, 'p99': 301706, 'p99_9': 1028161, 'max': 5645722}
+  handler_ns: {'n': 11500, 'p50': 75929, 'p95': 161336, 'p99': 368415, 'p99_9': 1270676, 'max': 6403629}
+  rtt_ns (OK attempts): {'n': 11500, 'p50': 515790, 'p95': 992452, 'p99': 1524887, 'p99_9': 3974011, 'max': 21026815}
+  windows: 3000 closed, {'ABORTED/RESTART': 1, 'INCOMPLETE/READY': 1, 'INCOMPLETE/TIMEOUT': 500, 'OK/FLUSH': 2, 'OK/READY': 2427, 'OK/TIMEOUT': 20, 'SKEW_EXCEEDED/READY': 49}, pressure-flagged 0
+  evidence: {'COMPLETE': 2999, 'UNKNOWN': 1}, verdict (max_skew): {'FAIL': 49, 'INDETERMINATE': 502, 'PASS': 2449}
+  log drain: max 20782383 ns, over the 5000000 ns budget 5 times, histogram {'le_10us': 847, 'le_100us': 3085, 'le_1ms': 10100, 'le_10ms': 519, 'le_100ms': 3, 'gt_100ms': 0}
+  faults matched: 1/2
+    fault 2 restart   source 2: matched by SOURCE_RESTART, also {'WINDOW_TIMEOUT': 19, 'ALIGN_INCOMPLETE': 19, 'AGE_EXCEEDED': 1, 'WINDOW_ABORTED': 1}
+    fault 3 skew      source 5: NOT matched, also {'NO_MATCH_IN_WINDOW': 1, 'ALIGN_INCOMPLETE': 1, 'SKEW_EXCEEDED': 49}
+  explained by configuration: {}
+  unattributed candidates (not confirmed false positives): {'SOURCE_NEVER_SEEN': 6, 'AGE_EXCEEDED': 9, 'WINDOW_TIMEOUT': 481, 'ALIGN_INCOMPLETE': 481, 'SOURCE_SILENT': 1}
+exit=0
+
+### receipt write avionics twin
+CONSISTENT twin COMPLETE d45b635fe84cf7f4e7fb8fb40f236e22604aaa6bd47b911b00da186219552a7a
+exit=0
+
+### analyze_run avionics twin
+run twin (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 3560}
+  core_ns (OK batches): {'n': 3560, 'p50': 84140, 'p95': 165880, 'p99': 300058, 'p99_9': 1431312, 'max': 3695108}
+  handler_ns: {'n': 3560, 'p50': 115598, 'p95': 210701, 'p99': 386668, 'p99_9': 1489521, 'max': 4406575}
+  rtt_ns (OK attempts): {'n': 3560, 'p50': 710561, 'p95': 1303295, 'p99': 2028693, 'p99_9': 3216098, 'max': 5119686}
+  windows: 1200 closed, {'INCOMPLETE/READY': 2, 'INCOMPLETE/TIMEOUT': 158, 'OK/FLUSH': 1, 'OK/READY': 1037, 'OK/TIMEOUT': 2}, pressure-flagged 0
+  evidence: {'COMPLETE': 1200}, verdict (max_skew): {'INDETERMINATE': 160, 'PASS': 1040}
+  log drain: max 20864447 ns, over the 5000000 ns budget 3 times, histogram {'le_10us': 731, 'le_100us': 5296, 'le_1ms': 3129, 'le_10ms': 498, 'le_100ms': 1, 'gt_100ms': 0}
+  faults matched: 2/2
+    fault 1 delay     source 2: matched by LATE_SAMPLE, also {'WINDOW_TIMEOUT': 119, 'ALIGN_INCOMPLETE': 120, 'SOURCE_SILENT': 1, 'AGE_EXCEEDED': 120, 'LATE_SAMPLE': 119, 'GAP_PENDING': 1, 'NO_MATCH_IN_WINDOW': 1, 'REORDERED': 6}
+    fault 2 drop      source 3: matched by GAP_PENDING, also {'WINDOW_TIMEOUT': 39, 'ALIGN_INCOMPLETE': 40, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 1, 'GAP_CONFIRMED': 1}
+  explained by configuration: {}
+  unattributed candidates (not confirmed false positives): {'REORDERED': 3}
+exit=0
+
+### arbiter check rm.out
+check: 30001 frames, 0 mismatches
+exit=0
+
+### arbiter check host.out
+check: 30001 frames, 0 mismatches
+exit=0
+

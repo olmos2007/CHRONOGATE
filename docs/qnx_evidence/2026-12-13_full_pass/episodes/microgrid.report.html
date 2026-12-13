@@ -1,0 +1,1211 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>CHRONOGATE run microgrid</title><style>
+:root{--surface:#ffffff;--page:#f9f9f9;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
+--good:#0aac23;--warning:#fbb315;--critical:#dc3c3d;--onwarn:#0b0b0b}
+@media (prefers-color-scheme: dark){:root{--surface:#191919;--page:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;
+--grid:#303030;--axis:#474747}}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}h3{font-size:15px;margin:16px 0 6px}
+.sub{color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:14px 16px;margin:10px 0}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}.tile{background:var(--surface);border:1px solid var(--grid);
+border-radius:8px;padding:10px 14px;min-width:120px}.tile b{display:block;font-size:24px}
+.tile span{color:var(--ink2)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--grid);
+vertical-align:top}th{color:var(--ink2);font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
+.badge{display:inline-block;border-radius:4px;padding:0 6px;font-weight:600;font-size:12px;color:var(--ink);
+background:var(--surface);border:1.5px solid}.badge i{font-style:normal;margin-right:3px}
+.badge.good{border-color:var(--good)}.badge.good i{color:var(--good)}.badge.critical{border-color:var(--critical)}
+.badge.critical i{color:var(--critical)}.badge.warning{border-color:var(--warning)}.badge.warning i{color:#b07d00}
+details>summary{cursor:pointer;color:var(--ink2)}
+.card pre{white-space:pre-wrap;margin:6px 0 0}
+svg text{fill:var(--ink2);font-size:11px}.grid{stroke:var(--grid)}.axis{stroke:var(--axis)}
+.limit{stroke:var(--ink);stroke-dasharray:5 4}.m-good{fill:var(--good);stroke:var(--good)}
+.m-critical{fill:var(--critical);stroke:var(--critical)}.m-warning{fill:var(--warning);stroke:var(--warning)}
+.mark{stroke-width:2}.hit{fill:transparent;stroke:none;cursor:default}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);
+border-radius:6px;padding:6px 8px;font-size:12px;display:none;max-width:420px;white-space:pre-wrap;z-index:9}
+.legend span{margin-right:14px;color:var(--ink2)}
+.warn{border-left:4px solid var(--warning)}.bad{border-left:4px solid var(--critical)}
+</style></head><body><main><h1>CHRONOGATE run <code>microgrid</code></h1>
+<div class='sub'>mode qnx · terminal status <b>COMPLETE</b> · validation VERIFIED · 120 windows</div>
+<div class='tiles' style='margin-top:12px'><div class='tile'><b>70</b><span><span class="badge good"><i>✓</i>PASS</span></span></div><div class='tile'><b>10</b><span><span class="badge critical"><i>✕</i>FAIL</span></span></div><div class='tile'><b>40</b><span><span class="badge warning"><i>?</i>INDETERMINATE</span></span></div><div class='tile'><b>91</b><span>anomaly events</span></div></div>
+<h2>What produced it, what went in, what it proves</h2><div class='panel'>
+<table><tr><th>provenance</th><td class='mono'>not supplied (run scripts/reproduce.sh to record git revision and build)</td></tr><tr><th>config.conf sha256</th><td class='mono'>25ecfa66ff7d16ad9fc86c7d6a10ddd36e8bb1b8f980d8d0eb915b156fe981b4</td></tr><tr><th>scenario.csv sha256</th><td class='mono'>fde556c221d8c1541132a5428e02a67173385925e081bcc5a6809cb1ce748388</td></tr><tr><th>server summary schema</th><td class='mono'>chronogate.server_summary/3</td></tr><tr><th>manifest sha256</th><td class='mono'>74c3de2b7d92daae882de3d5da09d3322017c7f3b814bf0975594c5253cc81db</td></tr><tr><th>receipt schema</th><td class='mono'>chronogate.receipt/1</td></tr><tr><th>receipt sha256</th><td class='mono'>4a0c18182ca8d77e0b8f804ee83c1028492bd88b436eae3d4118f5aaa50926b5</td></tr><tr><th>execution (supervisor)</th><td class='mono'>COMPLETE</td></tr></table></div>
+<h2>Window verdicts</h2><div class='legend'><span>vertical bar: proven interval [L, U] of the true skew</span><span>dot: nominal skew</span><span>triangle: no skew (member missing or window aborted)</span><span><span class="badge good"><i>✓</i>PASS</span> <span class="badge critical"><i>✕</i>FAIL</span> <span class="badge warning"><i>?</i>INDETERMINATE</span></span></div>
+<h3>Group 1: reference POI_METER, members 2, 3, 4</h3><div class='panel'><svg viewBox="0 0 1040 300" width="100%" role="img" aria-label="Skew bounds per window, group 1"><line class="grid" x1="56" x2="1024" y1="242.0" y2="242.0"/><text x="50" y="246.0" text-anchor="end">0</text><line class="grid" x1="56" x2="1024" y1="196.4" y2="196.4"/><text x="50" y="200.4" text-anchor="end">5</text><line class="grid" x1="56" x2="1024" y1="150.8" y2="150.8"/><text x="50" y="154.8" text-anchor="end">10</text><line class="grid" x1="56" x2="1024" y1="105.2" y2="105.2"/><text x="50" y="109.2" text-anchor="end">15</text><line class="grid" x1="56" x2="1024" y1="59.6" y2="59.6"/><text x="50" y="63.6" text-anchor="end">20</text><line class="grid" x1="56" x2="1024" y1="14.0" y2="14.0"/><text x="50" y="18.0" text-anchor="end">25</text><text x="14" y="128.0" transform="rotate(-90 14 128.0)" text-anchor="middle">skew, ms</text><line class="axis" x1="56" x2="1024" y1="242" y2="242"/><text x="56.0" y="256" text-anchor="middle">0.0</text><text x="249.6" y="256" text-anchor="middle">1.2</text><text x="443.2" y="256" text-anchor="middle">2.4</text><text x="636.8" y="256" text-anchor="middle">3.5</text><text x="830.4" y="256" text-anchor="middle">4.7</text><text x="1024.0" y="256" text-anchor="middle">5.9</text><text x="540.0" y="270" text-anchor="middle">reference time since first window, s</text><line class="limit" x1="56" x2="1024" y1="169.0" y2="169.0"/><text x="1024" y="165.0" text-anchor="end">max_skew 8 ms</text><text x="50" y="290" text-anchor="end">no skew</text><line class="mark m-good" x1="56.0" x2="56.0" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="56.0" cy="214.6" r="3.5"/><rect class="hit" x="50.0" y="208.6" width="12" height="12.0" data-tip="window 1:1  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="72.4" x2="72.4" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="72.4" cy="214.6" r="3.5"/><rect class="hit" x="66.4" y="208.6" width="12" height="12.0" data-tip="window 1:2  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="88.8" x2="88.8" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="88.8" cy="214.6" r="3.5"/><rect class="hit" x="82.8" y="208.6" width="12" height="12.0" data-tip="window 1:3  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="105.2" x2="105.2" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="105.2" cy="214.6" r="3.5"/><rect class="hit" x="99.2" y="208.6" width="12" height="12.0" data-tip="window 1:4  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="121.6" x2="121.6" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="121.6" cy="214.6" r="3.5"/><rect class="hit" x="115.6" y="208.6" width="12" height="12.0" data-tip="window 1:5  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="138.0" x2="138.0" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="138.0" cy="214.6" r="3.5"/><rect class="hit" x="132.0" y="208.6" width="12" height="12.0" data-tip="window 1:6  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="154.4" x2="154.4" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="154.4" cy="214.6" r="3.5"/><rect class="hit" x="148.4" y="208.6" width="12" height="12.0" data-tip="window 1:7  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="170.8" x2="170.8" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="170.8" cy="214.6" r="3.5"/><rect class="hit" x="164.8" y="208.6" width="12" height="12.0" data-tip="window 1:8  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="187.3" x2="187.3" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="187.3" cy="214.6" r="3.5"/><rect class="hit" x="181.3" y="208.6" width="12" height="12.0" data-tip="window 1:9  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="203.7" x2="203.7" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="203.7" cy="214.6" r="3.5"/><rect class="hit" x="197.7" y="208.6" width="12" height="12.0" data-tip="window 1:10  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="220.1" x2="220.1" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="220.1" cy="214.6" r="3.5"/><rect class="hit" x="214.1" y="208.6" width="12" height="12.0" data-tip="window 1:11  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="236.5" x2="236.5" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="236.5" cy="214.6" r="3.5"/><rect class="hit" x="230.5" y="208.6" width="12" height="12.0" data-tip="window 1:12  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="252.9" x2="252.9" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="252.9" cy="214.6" r="3.5"/><rect class="hit" x="246.9" y="208.6" width="12" height="12.0" data-tip="window 1:13  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="269.3" x2="269.3" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="269.3" cy="214.6" r="3.5"/><rect class="hit" x="263.3" y="208.6" width="12" height="12.0" data-tip="window 1:14  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="285.7" x2="285.7" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="285.7" cy="214.6" r="3.5"/><rect class="hit" x="279.7" y="208.6" width="12" height="12.0" data-tip="window 1:15  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="302.1" x2="302.1" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="302.1" cy="214.6" r="3.5"/><rect class="hit" x="296.1" y="208.6" width="12" height="12.0" data-tip="window 1:16  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="318.5" x2="318.5" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="318.5" cy="214.6" r="3.5"/><rect class="hit" x="312.5" y="208.6" width="12" height="12.0" data-tip="window 1:17  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="334.9" x2="334.9" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="334.9" cy="214.6" r="3.5"/><rect class="hit" x="328.9" y="208.6" width="12" height="12.0" data-tip="window 1:18  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="351.3" x2="351.3" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="351.3" cy="214.6" r="3.5"/><rect class="hit" x="345.3" y="208.6" width="12" height="12.0" data-tip="window 1:19  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="367.7" x2="367.7" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="367.7" cy="214.6" r="3.5"/><rect class="hit" x="361.7" y="208.6" width="12" height="12.0" data-tip="window 1:20  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="384.1" x2="384.1" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="384.1" cy="214.6" r="3.5"/><rect class="hit" x="378.1" y="208.6" width="12" height="12.0" data-tip="window 1:21  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="400.5" x2="400.5" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="400.5" cy="214.6" r="3.5"/><rect class="hit" x="394.5" y="208.6" width="12" height="12.0" data-tip="window 1:22  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="416.9" x2="416.9" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="416.9" cy="214.6" r="3.5"/><rect class="hit" x="410.9" y="208.6" width="12" height="12.0" data-tip="window 1:23  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="433.4" x2="433.4" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="433.4" cy="214.6" r="3.5"/><rect class="hit" x="427.4" y="208.6" width="12" height="12.0" data-tip="window 1:24  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="449.8" x2="449.8" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="449.8" cy="214.6" r="3.5"/><rect class="hit" x="443.8" y="208.6" width="12" height="12.0" data-tip="window 1:25  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="466.2" x2="466.2" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="466.2" cy="214.6" r="3.5"/><rect class="hit" x="460.2" y="208.6" width="12" height="12.0" data-tip="window 1:26  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="482.6" x2="482.6" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="482.6" cy="214.6" r="3.5"/><rect class="hit" x="476.6" y="208.6" width="12" height="12.0" data-tip="window 1:27  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="499.0" x2="499.0" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="499.0" cy="214.6" r="3.5"/><rect class="hit" x="493.0" y="208.6" width="12" height="12.0" data-tip="window 1:28  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="515.4" x2="515.4" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="515.4" cy="214.6" r="3.5"/><rect class="hit" x="509.4" y="208.6" width="12" height="12.0" data-tip="window 1:29  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="531.8" x2="531.8" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="531.8" cy="214.6" r="3.5"/><rect class="hit" x="525.8" y="208.6" width="12" height="12.0" data-tip="window 1:30  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-critical" x1="548.2" x2="548.2" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="548.2" cy="96.0" r="3.5"/><rect class="hit" x="542.2" y="85.4" width="12" height="21.1" data-tip="window 1:31  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="564.6" x2="564.6" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="564.6" cy="96.0" r="3.5"/><rect class="hit" x="558.6" y="85.4" width="12" height="21.1" data-tip="window 1:32  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="581.0" x2="581.0" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="581.0" cy="96.0" r="3.5"/><rect class="hit" x="575.0" y="85.4" width="12" height="21.1" data-tip="window 1:33  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="597.4" x2="597.4" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="597.4" cy="96.0" r="3.5"/><rect class="hit" x="591.4" y="85.4" width="12" height="21.1" data-tip="window 1:34  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="613.8" x2="613.8" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="613.8" cy="96.0" r="3.5"/><rect class="hit" x="607.8" y="85.4" width="12" height="21.1" data-tip="window 1:35  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="630.2" x2="630.2" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="630.2" cy="96.0" r="3.5"/><rect class="hit" x="624.2" y="85.4" width="12" height="21.1" data-tip="window 1:36  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="646.6" x2="646.6" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="646.6" cy="96.0" r="3.5"/><rect class="hit" x="640.6" y="85.4" width="12" height="21.1" data-tip="window 1:37  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="663.1" x2="663.1" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="663.1" cy="96.0" r="3.5"/><rect class="hit" x="657.1" y="85.4" width="12" height="21.1" data-tip="window 1:38  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="679.5" x2="679.5" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="679.5" cy="96.0" r="3.5"/><rect class="hit" x="673.5" y="85.4" width="12" height="21.1" data-tip="window 1:39  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-critical" x1="695.9" x2="695.9" y1="100.5" y2="91.4"/><circle class="mark m-critical" cx="695.9" cy="96.0" r="3.5"/><rect class="hit" x="689.9" y="85.4" width="12" height="21.1" data-tip="window 1:40  FAIL (SKEW_EXCEEDED)
+Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are."/><line class="mark m-good" x1="712.3" x2="712.3" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="712.3" cy="214.6" r="3.5"/><rect class="hit" x="706.3" y="208.6" width="12" height="12.0" data-tip="window 1:41  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="728.7" x2="728.7" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="728.7" cy="214.6" r="3.5"/><rect class="hit" x="722.7" y="208.6" width="12" height="12.0" data-tip="window 1:42  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="745.1" x2="745.1" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="745.1" cy="214.6" r="3.5"/><rect class="hit" x="739.1" y="208.6" width="12" height="12.0" data-tip="window 1:43  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="761.5" x2="761.5" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="761.5" cy="214.6" r="3.5"/><rect class="hit" x="755.5" y="208.6" width="12" height="12.0" data-tip="window 1:44  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="777.9" x2="777.9" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="777.9" cy="214.6" r="3.5"/><rect class="hit" x="771.9" y="208.6" width="12" height="12.0" data-tip="window 1:45  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="794.3" x2="794.3" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="794.3" cy="214.6" r="3.5"/><rect class="hit" x="788.3" y="208.6" width="12" height="12.0" data-tip="window 1:46  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="810.7" x2="810.7" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="810.7" cy="214.6" r="3.5"/><rect class="hit" x="804.7" y="208.6" width="12" height="12.0" data-tip="window 1:47  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="827.1" x2="827.1" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="827.1" cy="214.6" r="3.5"/><rect class="hit" x="821.1" y="208.6" width="12" height="12.0" data-tip="window 1:48  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="843.5" x2="843.5" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="843.5" cy="214.6" r="3.5"/><rect class="hit" x="837.5" y="208.6" width="12" height="12.0" data-tip="window 1:49  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="859.9" x2="859.9" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="859.9" cy="214.6" r="3.5"/><rect class="hit" x="853.9" y="208.6" width="12" height="12.0" data-tip="window 1:50  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="876.3" x2="876.3" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="876.3" cy="214.6" r="3.5"/><rect class="hit" x="870.3" y="208.6" width="12" height="12.0" data-tip="window 1:51  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="892.7" x2="892.7" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="892.7" cy="214.6" r="3.5"/><rect class="hit" x="886.7" y="208.6" width="12" height="12.0" data-tip="window 1:52  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="909.2" x2="909.2" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="909.2" cy="214.6" r="3.5"/><rect class="hit" x="903.2" y="208.6" width="12" height="12.0" data-tip="window 1:53  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="925.6" x2="925.6" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="925.6" cy="214.6" r="3.5"/><rect class="hit" x="919.6" y="208.6" width="12" height="12.0" data-tip="window 1:54  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="942.0" x2="942.0" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="942.0" cy="214.6" r="3.5"/><rect class="hit" x="936.0" y="208.6" width="12" height="12.0" data-tip="window 1:55  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="958.4" x2="958.4" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="958.4" cy="214.6" r="3.5"/><rect class="hit" x="952.4" y="208.6" width="12" height="12.0" data-tip="window 1:56  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="974.8" x2="974.8" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="974.8" cy="214.6" r="3.5"/><rect class="hit" x="968.8" y="208.6" width="12" height="12.0" data-tip="window 1:57  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="991.2" x2="991.2" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="991.2" cy="214.6" r="3.5"/><rect class="hit" x="985.2" y="208.6" width="12" height="12.0" data-tip="window 1:58  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="1007.6" x2="1007.6" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="1007.6" cy="214.6" r="3.5"/><rect class="hit" x="1001.6" y="208.6" width="12" height="12.0" data-tip="window 1:59  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="1024.0" x2="1024.0" y1="214.6" y2="212.6"/><circle class="mark m-good" cx="1024.0" cy="214.6" r="3.5"/><rect class="hit" x="1018.0" y="208.6" width="12" height="12.0" data-tip="window 1:60  PASS (OK)
+Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are."/></svg></div>
+<h3>Group 2: reference GRID_SIDE_VOLTAGE, members 5</h3><div class='panel'><svg viewBox="0 0 1040 300" width="100%" role="img" aria-label="Skew bounds per window, group 2"><line class="grid" x1="56" x2="1024" y1="242.0" y2="242.0"/><text x="50" y="246.0" text-anchor="end">0</text><line class="grid" x1="56" x2="1024" y1="196.4" y2="196.4"/><text x="50" y="200.4" text-anchor="end">0.5</text><line class="grid" x1="56" x2="1024" y1="150.8" y2="150.8"/><text x="50" y="154.8" text-anchor="end">1</text><line class="grid" x1="56" x2="1024" y1="105.2" y2="105.2"/><text x="50" y="109.2" text-anchor="end">1.5</text><line class="grid" x1="56" x2="1024" y1="59.6" y2="59.6"/><text x="50" y="63.6" text-anchor="end">2</text><line class="grid" x1="56" x2="1024" y1="14.0" y2="14.0"/><text x="50" y="18.0" text-anchor="end">2.5</text><text x="14" y="128.0" transform="rotate(-90 14 128.0)" text-anchor="middle">skew, ms</text><line class="axis" x1="56" x2="1024" y1="242" y2="242"/><text x="56.0" y="256" text-anchor="middle">0.0</text><text x="249.6" y="256" text-anchor="middle">1.2</text><text x="443.2" y="256" text-anchor="middle">2.4</text><text x="636.8" y="256" text-anchor="middle">3.5</text><text x="830.4" y="256" text-anchor="middle">4.7</text><text x="1024.0" y="256" text-anchor="middle">5.9</text><text x="540.0" y="270" text-anchor="middle">reference time since first window, s</text><line class="limit" x1="56" x2="1024" y1="59.6" y2="59.6"/><text x="1024" y="55.6" text-anchor="end">max_skew 2 ms</text><text x="50" y="290" text-anchor="end">no skew</text><line class="mark m-good" x1="56.0" x2="56.0" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="56.0" cy="242.0" r="3.5"/><rect class="hit" x="50.0" y="235.9" width="12" height="12.1" data-tip="window 2:1  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="72.4" x2="72.4" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="72.4" cy="242.0" r="3.5"/><rect class="hit" x="66.4" y="235.9" width="12" height="12.1" data-tip="window 2:2  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="88.8" x2="88.8" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="88.8" cy="242.0" r="3.5"/><rect class="hit" x="82.8" y="235.9" width="12" height="12.1" data-tip="window 2:3  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="105.2" x2="105.2" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="105.2" cy="242.0" r="3.5"/><rect class="hit" x="99.2" y="235.9" width="12" height="12.1" data-tip="window 2:4  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="121.6" x2="121.6" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="121.6" cy="242.0" r="3.5"/><rect class="hit" x="115.6" y="235.9" width="12" height="12.1" data-tip="window 2:5  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="138.0" x2="138.0" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="138.0" cy="242.0" r="3.5"/><rect class="hit" x="132.0" y="235.9" width="12" height="12.1" data-tip="window 2:6  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="154.4" x2="154.4" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="154.4" cy="242.0" r="3.5"/><rect class="hit" x="148.4" y="235.9" width="12" height="12.1" data-tip="window 2:7  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="170.8" x2="170.8" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="170.8" cy="242.0" r="3.5"/><rect class="hit" x="164.8" y="235.9" width="12" height="12.1" data-tip="window 2:8  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="187.3" x2="187.3" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="187.3" cy="242.0" r="3.5"/><rect class="hit" x="181.3" y="235.9" width="12" height="12.1" data-tip="window 2:9  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="203.7" x2="203.7" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="203.7" cy="242.0" r="3.5"/><rect class="hit" x="197.7" y="235.9" width="12" height="12.1" data-tip="window 2:10  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="220.1" x2="220.1" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="220.1" cy="242.0" r="3.5"/><rect class="hit" x="214.1" y="235.9" width="12" height="12.1" data-tip="window 2:11  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="236.5" x2="236.5" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="236.5" cy="242.0" r="3.5"/><rect class="hit" x="230.5" y="235.9" width="12" height="12.1" data-tip="window 2:12  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="252.9" x2="252.9" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="252.9" cy="242.0" r="3.5"/><rect class="hit" x="246.9" y="235.9" width="12" height="12.1" data-tip="window 2:13  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="269.3" x2="269.3" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="269.3" cy="242.0" r="3.5"/><rect class="hit" x="263.3" y="235.9" width="12" height="12.1" data-tip="window 2:14  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="285.7" x2="285.7" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="285.7" cy="242.0" r="3.5"/><rect class="hit" x="279.7" y="235.9" width="12" height="12.1" data-tip="window 2:15  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="302.1" x2="302.1" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="302.1" cy="242.0" r="3.5"/><rect class="hit" x="296.1" y="235.9" width="12" height="12.1" data-tip="window 2:16  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="318.5" x2="318.5" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="318.5" cy="242.0" r="3.5"/><rect class="hit" x="312.5" y="235.9" width="12" height="12.1" data-tip="window 2:17  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="334.9" x2="334.9" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="334.9" cy="242.0" r="3.5"/><rect class="hit" x="328.9" y="235.9" width="12" height="12.1" data-tip="window 2:18  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="351.3" x2="351.3" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="351.3" cy="242.0" r="3.5"/><rect class="hit" x="345.3" y="235.9" width="12" height="12.1" data-tip="window 2:19  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="367.7" x2="367.7" y1="242.0" y2="240.0"/><circle class="mark m-good" cx="367.7" cy="242.0" r="3.5"/><rect class="hit" x="361.7" y="235.9" width="12" height="12.1" data-tip="window 2:20  PASS (OK)
+Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are."/><path class="mark m-warning" d="M380.1,290 L388.1,290 L384.1,282 Z"/><rect class="hit" x="378.1" y="278" width="12" height="16" data-tip="window 2:21  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M396.5,290 L404.5,290 L400.5,282 Z"/><rect class="hit" x="394.5" y="278" width="12" height="16" data-tip="window 2:22  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M412.9,290 L420.9,290 L416.9,282 Z"/><rect class="hit" x="410.9" y="278" width="12" height="16" data-tip="window 2:23  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M429.4,290 L437.4,290 L433.4,282 Z"/><rect class="hit" x="427.4" y="278" width="12" height="16" data-tip="window 2:24  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M445.8,290 L453.8,290 L449.8,282 Z"/><rect class="hit" x="443.8" y="278" width="12" height="16" data-tip="window 2:25  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M462.2,290 L470.2,290 L466.2,282 Z"/><rect class="hit" x="460.2" y="278" width="12" height="16" data-tip="window 2:26  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M478.6,290 L486.6,290 L482.6,282 Z"/><rect class="hit" x="476.6" y="278" width="12" height="16" data-tip="window 2:27  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M495.0,290 L503.0,290 L499.0,282 Z"/><rect class="hit" x="493.0" y="278" width="12" height="16" data-tip="window 2:28  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M511.4,290 L519.4,290 L515.4,282 Z"/><rect class="hit" x="509.4" y="278" width="12" height="16" data-tip="window 2:29  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M527.8,290 L535.8,290 L531.8,282 Z"/><rect class="hit" x="525.8" y="278" width="12" height="16" data-tip="window 2:30  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M544.2,290 L552.2,290 L548.2,282 Z"/><rect class="hit" x="542.2" y="278" width="12" height="16" data-tip="window 2:31  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M560.6,290 L568.6,290 L564.6,282 Z"/><rect class="hit" x="558.6" y="278" width="12" height="16" data-tip="window 2:32  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M577.0,290 L585.0,290 L581.0,282 Z"/><rect class="hit" x="575.0" y="278" width="12" height="16" data-tip="window 2:33  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M593.4,290 L601.4,290 L597.4,282 Z"/><rect class="hit" x="591.4" y="278" width="12" height="16" data-tip="window 2:34  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M609.8,290 L617.8,290 L613.8,282 Z"/><rect class="hit" x="607.8" y="278" width="12" height="16" data-tip="window 2:35  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M626.2,290 L634.2,290 L630.2,282 Z"/><rect class="hit" x="624.2" y="278" width="12" height="16" data-tip="window 2:36  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M642.6,290 L650.6,290 L646.6,282 Z"/><rect class="hit" x="640.6" y="278" width="12" height="16" data-tip="window 2:37  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M659.1,290 L667.1,290 L663.1,282 Z"/><rect class="hit" x="657.1" y="278" width="12" height="16" data-tip="window 2:38  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M675.5,290 L683.5,290 L679.5,282 Z"/><rect class="hit" x="673.5" y="278" width="12" height="16" data-tip="window 2:39  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M691.9,290 L699.9,290 L695.9,282 Z"/><rect class="hit" x="689.9" y="278" width="12" height="16" data-tip="window 2:40  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M708.3,290 L716.3,290 L712.3,282 Z"/><rect class="hit" x="706.3" y="278" width="12" height="16" data-tip="window 2:41  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M724.7,290 L732.7,290 L728.7,282 Z"/><rect class="hit" x="722.7" y="278" width="12" height="16" data-tip="window 2:42  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M741.1,290 L749.1,290 L745.1,282 Z"/><rect class="hit" x="739.1" y="278" width="12" height="16" data-tip="window 2:43  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M757.5,290 L765.5,290 L761.5,282 Z"/><rect class="hit" x="755.5" y="278" width="12" height="16" data-tip="window 2:44  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M773.9,290 L781.9,290 L777.9,282 Z"/><rect class="hit" x="771.9" y="278" width="12" height="16" data-tip="window 2:45  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M790.3,290 L798.3,290 L794.3,282 Z"/><rect class="hit" x="788.3" y="278" width="12" height="16" data-tip="window 2:46  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M806.7,290 L814.7,290 L810.7,282 Z"/><rect class="hit" x="804.7" y="278" width="12" height="16" data-tip="window 2:47  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M823.1,290 L831.1,290 L827.1,282 Z"/><rect class="hit" x="821.1" y="278" width="12" height="16" data-tip="window 2:48  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M839.5,290 L847.5,290 L843.5,282 Z"/><rect class="hit" x="837.5" y="278" width="12" height="16" data-tip="window 2:49  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M855.9,290 L863.9,290 L859.9,282 Z"/><rect class="hit" x="853.9" y="278" width="12" height="16" data-tip="window 2:50  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M872.3,290 L880.3,290 L876.3,282 Z"/><rect class="hit" x="870.3" y="278" width="12" height="16" data-tip="window 2:51  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M888.7,290 L896.7,290 L892.7,282 Z"/><rect class="hit" x="886.7" y="278" width="12" height="16" data-tip="window 2:52  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M905.2,290 L913.2,290 L909.2,282 Z"/><rect class="hit" x="903.2" y="278" width="12" height="16" data-tip="window 2:53  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M921.6,290 L929.6,290 L925.6,282 Z"/><rect class="hit" x="919.6" y="278" width="12" height="16" data-tip="window 2:54  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M938.0,290 L946.0,290 L942.0,282 Z"/><rect class="hit" x="936.0" y="278" width="12" height="16" data-tip="window 2:55  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M954.4,290 L962.4,290 L958.4,282 Z"/><rect class="hit" x="952.4" y="278" width="12" height="16" data-tip="window 2:56  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M970.8,290 L978.8,290 L974.8,282 Z"/><rect class="hit" x="968.8" y="278" width="12" height="16" data-tip="window 2:57  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M987.2,290 L995.2,290 L991.2,282 Z"/><rect class="hit" x="985.2" y="278" width="12" height="16" data-tip="window 2:58  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M1003.6,290 L1011.6,290 L1007.6,282 Z"/><rect class="hit" x="1001.6" y="278" width="12" height="16" data-tip="window 2:59  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (MEMBER_NOT_READY). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M1020.0,290 L1028.0,290 L1024.0,282 Z"/><rect class="hit" x="1018.0" y="278" width="12" height="16" data-tip="window 2:60  INDETERMINATE (INCOMPLETE)
+Incomplete: 0 of 1 members selected; missing GRID_PMU (MEMBER_NOT_READY). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/></svg></div>
+<h2>Window cards: FAIL and INDETERMINATE</h2>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:31</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:31 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #30 (generation 1) at 2043750014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #30     gen 1  capture 2043750014129 ns ± 0 ns -&gt; [2043750014129, 2043750014129]
+    member    PV_INVERTER #30     gen 1  capture 2043737000000 ns ± 500000 ns -&gt; [2043736500000, 2043737500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #150    gen 1  capture 2043751014000 ns ± 100000 ns -&gt; [2043750914000, 2043751114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #150    gen 1  capture 2043753014129 ns ± 0 ns -&gt; [2043753014129, 2043753014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#150 vs PV_INVERTER#30); U 16.514 ms (CRITICAL_LOAD#150 vs PV_INVERTER#30)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:32</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:32 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #31 (generation 1) at 2043850014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #31     gen 1  capture 2043850014129 ns ± 0 ns -&gt; [2043850014129, 2043850014129]
+    member    PV_INVERTER #31     gen 1  capture 2043837000000 ns ± 500000 ns -&gt; [2043836500000, 2043837500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #155    gen 1  capture 2043851014000 ns ± 100000 ns -&gt; [2043850914000, 2043851114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #155    gen 1  capture 2043853014129 ns ± 0 ns -&gt; [2043853014129, 2043853014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#155 vs PV_INVERTER#31); U 16.514 ms (CRITICAL_LOAD#155 vs PV_INVERTER#31)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:33</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:33 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #32 (generation 1) at 2043950014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #32     gen 1  capture 2043950014129 ns ± 0 ns -&gt; [2043950014129, 2043950014129]
+    member    PV_INVERTER #32     gen 1  capture 2043937000000 ns ± 500000 ns -&gt; [2043936500000, 2043937500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #160    gen 1  capture 2043951014000 ns ± 100000 ns -&gt; [2043950914000, 2043951114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #160    gen 1  capture 2043953014129 ns ± 0 ns -&gt; [2043953014129, 2043953014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#160 vs PV_INVERTER#32); U 16.514 ms (CRITICAL_LOAD#160 vs PV_INVERTER#32)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:34</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:34 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #33 (generation 1) at 2044050014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #33     gen 1  capture 2044050014129 ns ± 0 ns -&gt; [2044050014129, 2044050014129]
+    member    PV_INVERTER #33     gen 1  capture 2044037000000 ns ± 500000 ns -&gt; [2044036500000, 2044037500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #165    gen 1  capture 2044051014000 ns ± 100000 ns -&gt; [2044050914000, 2044051114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #165    gen 1  capture 2044053014129 ns ± 0 ns -&gt; [2044053014129, 2044053014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#165 vs PV_INVERTER#33); U 16.514 ms (CRITICAL_LOAD#165 vs PV_INVERTER#33)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:35</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:35 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #34 (generation 1) at 2044150014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #34     gen 1  capture 2044150014129 ns ± 0 ns -&gt; [2044150014129, 2044150014129]
+    member    PV_INVERTER #34     gen 1  capture 2044137000000 ns ± 500000 ns -&gt; [2044136500000, 2044137500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #170    gen 1  capture 2044151014000 ns ± 100000 ns -&gt; [2044150914000, 2044151114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #170    gen 1  capture 2044153014129 ns ± 0 ns -&gt; [2044153014129, 2044153014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#170 vs PV_INVERTER#34); U 16.514 ms (CRITICAL_LOAD#170 vs PV_INVERTER#34)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:36</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:36 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #35 (generation 1) at 2044250014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #35     gen 1  capture 2044250014129 ns ± 0 ns -&gt; [2044250014129, 2044250014129]
+    member    PV_INVERTER #35     gen 1  capture 2044237000000 ns ± 500000 ns -&gt; [2044236500000, 2044237500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #175    gen 1  capture 2044251014000 ns ± 100000 ns -&gt; [2044250914000, 2044251114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #175    gen 1  capture 2044253014129 ns ± 0 ns -&gt; [2044253014129, 2044253014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#175 vs PV_INVERTER#35); U 16.514 ms (CRITICAL_LOAD#175 vs PV_INVERTER#35)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:37</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:37 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #36 (generation 1) at 2044350014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #36     gen 1  capture 2044350014129 ns ± 0 ns -&gt; [2044350014129, 2044350014129]
+    member    PV_INVERTER #36     gen 1  capture 2044337000000 ns ± 500000 ns -&gt; [2044336500000, 2044337500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #180    gen 1  capture 2044351014000 ns ± 100000 ns -&gt; [2044350914000, 2044351114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #180    gen 1  capture 2044353014129 ns ± 0 ns -&gt; [2044353014129, 2044353014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#180 vs PV_INVERTER#36); U 16.514 ms (CRITICAL_LOAD#180 vs PV_INVERTER#36)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:38</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:38 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #37 (generation 1) at 2044450014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #37     gen 1  capture 2044450014129 ns ± 0 ns -&gt; [2044450014129, 2044450014129]
+    member    PV_INVERTER #37     gen 1  capture 2044437000000 ns ± 500000 ns -&gt; [2044436500000, 2044437500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #185    gen 1  capture 2044451014000 ns ± 100000 ns -&gt; [2044450914000, 2044451114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #185    gen 1  capture 2044453014129 ns ± 0 ns -&gt; [2044453014129, 2044453014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#185 vs PV_INVERTER#37); U 16.514 ms (CRITICAL_LOAD#185 vs PV_INVERTER#37)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:39</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:39 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #38 (generation 1) at 2044550014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #38     gen 1  capture 2044550014129 ns ± 0 ns -&gt; [2044550014129, 2044550014129]
+    member    PV_INVERTER #38     gen 1  capture 2044537000000 ns ± 500000 ns -&gt; [2044536500000, 2044537500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #190    gen 1  capture 2044551014000 ns ± 100000 ns -&gt; [2044550914000, 2044551114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #190    gen 1  capture 2044553014129 ns ± 0 ns -&gt; [2044553014129, 2044553014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#190 vs PV_INVERTER#38); U 16.514 ms (CRITICAL_LOAD#190 vs PV_INVERTER#38)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card bad'><span class="badge critical"><i>✕</i>FAIL</span> <b>window 1:40</b> <span class='sub'>SKEW_EXCEEDED, evidence COMPLETE</span><pre class='mono'>Window 1:40 (session 1)  FAIL  [SKEW_EXCEEDED, evidence COMPLETE, closed READY]
+  reference POI_METER #39 (generation 1) at 2044650014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #39     gen 1  capture 2044650014129 ns ± 0 ns -&gt; [2044650014129, 2044650014129]
+    member    PV_INVERTER #39     gen 1  capture 2044637000000 ns ± 500000 ns -&gt; [2044636500000, 2044637500000]  |Δref| 13.014 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #195    gen 1  capture 2044651014000 ns ± 100000 ns -&gt; [2044650914000, 2044651114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #195    gen 1  capture 2044653014129 ns ± 0 ns -&gt; [2044653014129, 2044653014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 16.014 ms; L 15.514 ms (CRITICAL_LOAD#195 vs PV_INVERTER#39); U 16.514 ms (CRITICAL_LOAD#195 vs PV_INVERTER#39)
+  decision: Skew 16.014 ms nominal; the true skew lies in [L, U] = [15.514 ms, 16.514 ms] against max_skew 8.000 ms. L = 15.514 ms &gt; 8.000 ms: the limit is exceeded whatever the true capture times are.</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:21</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:21 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #20 (generation 1) at 2042750014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #20     gen 1  capture 2042750014129 ns ± 0 ns -&gt; [2042750014129, 2042750014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:22</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:22 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #21 (generation 1) at 2042850014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #21     gen 1  capture 2042850014129 ns ± 0 ns -&gt; [2042850014129, 2042850014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:23</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:23 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #22 (generation 1) at 2042950014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #22     gen 1  capture 2042950014129 ns ± 0 ns -&gt; [2042950014129, 2042950014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:24</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:24 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #23 (generation 1) at 2043050014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #23     gen 1  capture 2043050014129 ns ± 0 ns -&gt; [2043050014129, 2043050014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:25</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:25 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #24 (generation 1) at 2043150014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #24     gen 1  capture 2043150014129 ns ± 0 ns -&gt; [2043150014129, 2043150014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:26</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:26 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #25 (generation 1) at 2043250014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #25     gen 1  capture 2043250014129 ns ± 0 ns -&gt; [2043250014129, 2043250014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:27</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:27 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #26 (generation 1) at 2043350014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #26     gen 1  capture 2043350014129 ns ± 0 ns -&gt; [2043350014129, 2043350014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:28</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:28 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #27 (generation 1) at 2043450014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #27     gen 1  capture 2043450014129 ns ± 0 ns -&gt; [2043450014129, 2043450014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:29</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:29 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #28 (generation 1) at 2043550014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #28     gen 1  capture 2043550014129 ns ± 0 ns -&gt; [2043550014129, 2043550014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:30</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:30 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #29 (generation 1) at 2043650014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #29     gen 1  capture 2043650014129 ns ± 0 ns -&gt; [2043650014129, 2043650014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:31</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:31 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #30 (generation 1) at 2043750014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #30     gen 1  capture 2043750014129 ns ± 0 ns -&gt; [2043750014129, 2043750014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:32</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:32 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #31 (generation 1) at 2043850014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #31     gen 1  capture 2043850014129 ns ± 0 ns -&gt; [2043850014129, 2043850014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:33</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:33 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #32 (generation 1) at 2043950014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #32     gen 1  capture 2043950014129 ns ± 0 ns -&gt; [2043950014129, 2043950014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:34</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:34 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #33 (generation 1) at 2044050014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #33     gen 1  capture 2044050014129 ns ± 0 ns -&gt; [2044050014129, 2044050014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:35</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:35 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #34 (generation 1) at 2044150014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #34     gen 1  capture 2044150014129 ns ± 0 ns -&gt; [2044150014129, 2044150014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:36</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:36 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #35 (generation 1) at 2044250014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #35     gen 1  capture 2044250014129 ns ± 0 ns -&gt; [2044250014129, 2044250014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:37</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:37 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #36 (generation 1) at 2044350014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #36     gen 1  capture 2044350014129 ns ± 0 ns -&gt; [2044350014129, 2044350014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:38</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:38 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #37 (generation 1) at 2044450014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #37     gen 1  capture 2044450014129 ns ± 0 ns -&gt; [2044450014129, 2044450014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:39</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:39 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #38 (generation 1) at 2044550014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #38     gen 1  capture 2044550014129 ns ± 0 ns -&gt; [2044550014129, 2044550014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:40</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:40 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #39 (generation 1) at 2044650014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #39     gen 1  capture 2044650014129 ns ± 0 ns -&gt; [2044650014129, 2044650014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:41</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:41 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #40 (generation 1) at 2044750014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #40     gen 1  capture 2044750014129 ns ± 0 ns -&gt; [2044750014129, 2044750014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:42</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:42 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #41 (generation 1) at 2044850014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #41     gen 1  capture 2044850014129 ns ± 0 ns -&gt; [2044850014129, 2044850014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:43</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:43 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #42 (generation 1) at 2044950014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #42     gen 1  capture 2044950014129 ns ± 0 ns -&gt; [2044950014129, 2044950014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:44</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:44 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #43 (generation 1) at 2045050014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #43     gen 1  capture 2045050014129 ns ± 0 ns -&gt; [2045050014129, 2045050014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:45</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:45 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #44 (generation 1) at 2045150014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #44     gen 1  capture 2045150014129 ns ± 0 ns -&gt; [2045150014129, 2045150014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:46</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:46 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #45 (generation 1) at 2045250014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #45     gen 1  capture 2045250014129 ns ± 0 ns -&gt; [2045250014129, 2045250014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:47</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:47 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #46 (generation 1) at 2045350014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #46     gen 1  capture 2045350014129 ns ± 0 ns -&gt; [2045350014129, 2045350014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:48</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:48 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #47 (generation 1) at 2045450014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #47     gen 1  capture 2045450014129 ns ± 0 ns -&gt; [2045450014129, 2045450014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:49</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:49 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #48 (generation 1) at 2045550014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #48     gen 1  capture 2045550014129 ns ± 0 ns -&gt; [2045550014129, 2045550014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:50</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:50 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #49 (generation 1) at 2045650014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #49     gen 1  capture 2045650014129 ns ± 0 ns -&gt; [2045650014129, 2045650014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:51</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:51 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #50 (generation 1) at 2045750014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #50     gen 1  capture 2045750014129 ns ± 0 ns -&gt; [2045750014129, 2045750014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:52</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:52 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #51 (generation 1) at 2045850014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #51     gen 1  capture 2045850014129 ns ± 0 ns -&gt; [2045850014129, 2045850014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:53</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:53 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #52 (generation 1) at 2045950014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #52     gen 1  capture 2045950014129 ns ± 0 ns -&gt; [2045950014129, 2045950014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:54</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:54 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #53 (generation 1) at 2046050014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #53     gen 1  capture 2046050014129 ns ± 0 ns -&gt; [2046050014129, 2046050014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:55</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:55 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #54 (generation 1) at 2046150014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #54     gen 1  capture 2046150014129 ns ± 0 ns -&gt; [2046150014129, 2046150014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:56</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:56 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #55 (generation 1) at 2046250014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #55     gen 1  capture 2046250014129 ns ± 0 ns -&gt; [2046250014129, 2046250014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:57</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:57 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #56 (generation 1) at 2046350014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #56     gen 1  capture 2046350014129 ns ± 0 ns -&gt; [2046350014129, 2046350014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:58</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:58 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed TIMEOUT]
+  reference GRID_SIDE_VOLTAGE #57 (generation 1) at 2046450014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #57     gen 1  capture 2046450014129 ns ± 0 ns -&gt; [2046450014129, 2046450014129]
+    missing   GRID_PMU  WINDOW_TIMEOUT: the member was not ready when the window timeout ran out
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:59</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:59 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed FLUSH]
+  reference GRID_SIDE_VOLTAGE #58 (generation 1) at 2046550014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #58     gen 1  capture 2046550014129 ns ± 0 ns -&gt; [2046550014129, 2046550014129]
+    missing   GRID_PMU  MEMBER_NOT_READY: the window was closed early (FLUSH / OVERFLOW / DISCONNECT) before the member was ready
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (MEMBER_NOT_READY). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 2:60</b> <span class='sub'>INCOMPLETE, evidence COMPLETE</span><pre class='mono'>Window 2:60 (session 1)  INDETERMINATE  [INCOMPLETE, evidence COMPLETE, closed FLUSH]
+  reference GRID_SIDE_VOLTAGE #59 (generation 1) at 2046650014129 ns
+  max_skew 2.000 ms; selected 0 of 1 members
+    reference GRID_SIDE_VOLTAGE #59     gen 1  capture 2046650014129 ns ± 0 ns -&gt; [2046650014129, 2046650014129]
+    missing   GRID_PMU  MEMBER_NOT_READY: the window was closed early (FLUSH / OVERFLOW / DISCONNECT) before the member was ready
+  decision: Incomplete: 0 of 1 members selected; missing GRID_PMU (MEMBER_NOT_READY). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<details><summary>70 PASS windows (cards)</summary>
+<div class='panel card'><pre class='mono'>Window 2:1 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #0 (generation 1) at 2040750014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #0      gen 1  capture 2040750014129 ns ± 0 ns -&gt; [2040750014129, 2040750014129]
+    member    GRID_PMU #0      gen 1  capture 2040750014100 ns ± 1000 ns -&gt; [2040750013100, 2040750015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#0 vs GRID_SIDE_VOLTAGE#0); U 0.001 ms (GRID_SIDE_VOLTAGE#0 vs GRID_PMU#0)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:1 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #0 (generation 1) at 2040750014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #0      gen 1  capture 2040750014129 ns ± 0 ns -&gt; [2040750014129, 2040750014129]
+    member    PV_INVERTER #0      gen 1  capture 2040752000000 ns ± 500000 ns -&gt; [2040751500000, 2040752500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #0      gen 1  capture 2040751014000 ns ± 100000 ns -&gt; [2040750914000, 2040751114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #0      gen 1  capture 2040753014129 ns ± 0 ns -&gt; [2040753014129, 2040753014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#0 vs POI_METER#0); U 3.000 ms (CRITICAL_LOAD#0 vs POI_METER#0)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:2 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #1 (generation 1) at 2040850014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #1      gen 1  capture 2040850014129 ns ± 0 ns -&gt; [2040850014129, 2040850014129]
+    member    GRID_PMU #5      gen 1  capture 2040850014100 ns ± 1000 ns -&gt; [2040850013100, 2040850015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#1 vs GRID_SIDE_VOLTAGE#1); U 0.001 ms (GRID_SIDE_VOLTAGE#1 vs GRID_PMU#5)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:2 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #1 (generation 1) at 2040850014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #1      gen 1  capture 2040850014129 ns ± 0 ns -&gt; [2040850014129, 2040850014129]
+    member    PV_INVERTER #1      gen 1  capture 2040852000000 ns ± 500000 ns -&gt; [2040851500000, 2040852500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #5      gen 1  capture 2040851014000 ns ± 100000 ns -&gt; [2040850914000, 2040851114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #5      gen 1  capture 2040853014129 ns ± 0 ns -&gt; [2040853014129, 2040853014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#5 vs POI_METER#1); U 3.000 ms (CRITICAL_LOAD#5 vs POI_METER#1)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:3 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #2 (generation 1) at 2040950014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #2      gen 1  capture 2040950014129 ns ± 0 ns -&gt; [2040950014129, 2040950014129]
+    member    GRID_PMU #10     gen 1  capture 2040950014100 ns ± 1000 ns -&gt; [2040950013100, 2040950015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#2 vs GRID_SIDE_VOLTAGE#2); U 0.001 ms (GRID_SIDE_VOLTAGE#2 vs GRID_PMU#10)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:3 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #2 (generation 1) at 2040950014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #2      gen 1  capture 2040950014129 ns ± 0 ns -&gt; [2040950014129, 2040950014129]
+    member    PV_INVERTER #2      gen 1  capture 2040952000000 ns ± 500000 ns -&gt; [2040951500000, 2040952500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #10     gen 1  capture 2040951014000 ns ± 100000 ns -&gt; [2040950914000, 2040951114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #10     gen 1  capture 2040953014129 ns ± 0 ns -&gt; [2040953014129, 2040953014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#10 vs POI_METER#2); U 3.000 ms (CRITICAL_LOAD#10 vs POI_METER#2)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:4 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #3 (generation 1) at 2041050014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #3      gen 1  capture 2041050014129 ns ± 0 ns -&gt; [2041050014129, 2041050014129]
+    member    GRID_PMU #15     gen 1  capture 2041050014100 ns ± 1000 ns -&gt; [2041050013100, 2041050015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#3 vs GRID_SIDE_VOLTAGE#3); U 0.001 ms (GRID_SIDE_VOLTAGE#3 vs GRID_PMU#15)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:4 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #3 (generation 1) at 2041050014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #3      gen 1  capture 2041050014129 ns ± 0 ns -&gt; [2041050014129, 2041050014129]
+    member    PV_INVERTER #3      gen 1  capture 2041052000000 ns ± 500000 ns -&gt; [2041051500000, 2041052500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #15     gen 1  capture 2041051014000 ns ± 100000 ns -&gt; [2041050914000, 2041051114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #15     gen 1  capture 2041053014129 ns ± 0 ns -&gt; [2041053014129, 2041053014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#15 vs POI_METER#3); U 3.000 ms (CRITICAL_LOAD#15 vs POI_METER#3)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:5 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #4 (generation 1) at 2041150014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #4      gen 1  capture 2041150014129 ns ± 0 ns -&gt; [2041150014129, 2041150014129]
+    member    GRID_PMU #20     gen 1  capture 2041150014100 ns ± 1000 ns -&gt; [2041150013100, 2041150015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#4 vs GRID_SIDE_VOLTAGE#4); U 0.001 ms (GRID_SIDE_VOLTAGE#4 vs GRID_PMU#20)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:5 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #4 (generation 1) at 2041150014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #4      gen 1  capture 2041150014129 ns ± 0 ns -&gt; [2041150014129, 2041150014129]
+    member    PV_INVERTER #4      gen 1  capture 2041152000000 ns ± 500000 ns -&gt; [2041151500000, 2041152500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #20     gen 1  capture 2041151014000 ns ± 100000 ns -&gt; [2041150914000, 2041151114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #20     gen 1  capture 2041153014129 ns ± 0 ns -&gt; [2041153014129, 2041153014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#20 vs POI_METER#4); U 3.000 ms (CRITICAL_LOAD#20 vs POI_METER#4)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:6 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #5 (generation 1) at 2041250014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #5      gen 1  capture 2041250014129 ns ± 0 ns -&gt; [2041250014129, 2041250014129]
+    member    GRID_PMU #25     gen 1  capture 2041250014100 ns ± 1000 ns -&gt; [2041250013100, 2041250015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#5 vs GRID_SIDE_VOLTAGE#5); U 0.001 ms (GRID_SIDE_VOLTAGE#5 vs GRID_PMU#25)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:6 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #5 (generation 1) at 2041250014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #5      gen 1  capture 2041250014129 ns ± 0 ns -&gt; [2041250014129, 2041250014129]
+    member    PV_INVERTER #5      gen 1  capture 2041252000000 ns ± 500000 ns -&gt; [2041251500000, 2041252500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #25     gen 1  capture 2041251014000 ns ± 100000 ns -&gt; [2041250914000, 2041251114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #25     gen 1  capture 2041253014129 ns ± 0 ns -&gt; [2041253014129, 2041253014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#25 vs POI_METER#5); U 3.000 ms (CRITICAL_LOAD#25 vs POI_METER#5)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:7 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #6 (generation 1) at 2041350014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #6      gen 1  capture 2041350014129 ns ± 0 ns -&gt; [2041350014129, 2041350014129]
+    member    GRID_PMU #30     gen 1  capture 2041350014100 ns ± 1000 ns -&gt; [2041350013100, 2041350015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#6 vs GRID_SIDE_VOLTAGE#6); U 0.001 ms (GRID_SIDE_VOLTAGE#6 vs GRID_PMU#30)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:7 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #6 (generation 1) at 2041350014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #6      gen 1  capture 2041350014129 ns ± 0 ns -&gt; [2041350014129, 2041350014129]
+    member    PV_INVERTER #6      gen 1  capture 2041352000000 ns ± 500000 ns -&gt; [2041351500000, 2041352500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #30     gen 1  capture 2041351014000 ns ± 100000 ns -&gt; [2041350914000, 2041351114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #30     gen 1  capture 2041353014129 ns ± 0 ns -&gt; [2041353014129, 2041353014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#30 vs POI_METER#6); U 3.000 ms (CRITICAL_LOAD#30 vs POI_METER#6)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:8 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #7 (generation 1) at 2041450014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #7      gen 1  capture 2041450014129 ns ± 0 ns -&gt; [2041450014129, 2041450014129]
+    member    GRID_PMU #35     gen 1  capture 2041450014100 ns ± 1000 ns -&gt; [2041450013100, 2041450015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#7 vs GRID_SIDE_VOLTAGE#7); U 0.001 ms (GRID_SIDE_VOLTAGE#7 vs GRID_PMU#35)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:8 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #7 (generation 1) at 2041450014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #7      gen 1  capture 2041450014129 ns ± 0 ns -&gt; [2041450014129, 2041450014129]
+    member    PV_INVERTER #7      gen 1  capture 2041452000000 ns ± 500000 ns -&gt; [2041451500000, 2041452500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #35     gen 1  capture 2041451014000 ns ± 100000 ns -&gt; [2041450914000, 2041451114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #35     gen 1  capture 2041453014129 ns ± 0 ns -&gt; [2041453014129, 2041453014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#35 vs POI_METER#7); U 3.000 ms (CRITICAL_LOAD#35 vs POI_METER#7)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:9 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #8 (generation 1) at 2041550014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #8      gen 1  capture 2041550014129 ns ± 0 ns -&gt; [2041550014129, 2041550014129]
+    member    GRID_PMU #40     gen 1  capture 2041550014100 ns ± 1000 ns -&gt; [2041550013100, 2041550015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#8 vs GRID_SIDE_VOLTAGE#8); U 0.001 ms (GRID_SIDE_VOLTAGE#8 vs GRID_PMU#40)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:9 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #8 (generation 1) at 2041550014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #8      gen 1  capture 2041550014129 ns ± 0 ns -&gt; [2041550014129, 2041550014129]
+    member    PV_INVERTER #8      gen 1  capture 2041552000000 ns ± 500000 ns -&gt; [2041551500000, 2041552500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #40     gen 1  capture 2041551014000 ns ± 100000 ns -&gt; [2041550914000, 2041551114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #40     gen 1  capture 2041553014129 ns ± 0 ns -&gt; [2041553014129, 2041553014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#40 vs POI_METER#8); U 3.000 ms (CRITICAL_LOAD#40 vs POI_METER#8)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:10 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #9 (generation 1) at 2041650014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #9      gen 1  capture 2041650014129 ns ± 0 ns -&gt; [2041650014129, 2041650014129]
+    member    GRID_PMU #45     gen 1  capture 2041650014100 ns ± 1000 ns -&gt; [2041650013100, 2041650015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#9 vs GRID_SIDE_VOLTAGE#9); U 0.001 ms (GRID_SIDE_VOLTAGE#9 vs GRID_PMU#45)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:10 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #9 (generation 1) at 2041650014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #9      gen 1  capture 2041650014129 ns ± 0 ns -&gt; [2041650014129, 2041650014129]
+    member    PV_INVERTER #9      gen 1  capture 2041652000000 ns ± 500000 ns -&gt; [2041651500000, 2041652500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #45     gen 1  capture 2041651014000 ns ± 100000 ns -&gt; [2041650914000, 2041651114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #45     gen 1  capture 2041653014129 ns ± 0 ns -&gt; [2041653014129, 2041653014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#45 vs POI_METER#9); U 3.000 ms (CRITICAL_LOAD#45 vs POI_METER#9)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:11 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #10 (generation 1) at 2041750014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #10     gen 1  capture 2041750014129 ns ± 0 ns -&gt; [2041750014129, 2041750014129]
+    member    GRID_PMU #50     gen 1  capture 2041750014100 ns ± 1000 ns -&gt; [2041750013100, 2041750015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#10 vs GRID_SIDE_VOLTAGE#10); U 0.001 ms (GRID_SIDE_VOLTAGE#10 vs GRID_PMU#50)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:11 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #10 (generation 1) at 2041750014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #10     gen 1  capture 2041750014129 ns ± 0 ns -&gt; [2041750014129, 2041750014129]
+    member    PV_INVERTER #10     gen 1  capture 2041752000000 ns ± 500000 ns -&gt; [2041751500000, 2041752500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #50     gen 1  capture 2041751014000 ns ± 100000 ns -&gt; [2041750914000, 2041751114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #50     gen 1  capture 2041753014129 ns ± 0 ns -&gt; [2041753014129, 2041753014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#50 vs POI_METER#10); U 3.000 ms (CRITICAL_LOAD#50 vs POI_METER#10)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:12 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #11 (generation 1) at 2041850014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #11     gen 1  capture 2041850014129 ns ± 0 ns -&gt; [2041850014129, 2041850014129]
+    member    GRID_PMU #55     gen 1  capture 2041850014100 ns ± 1000 ns -&gt; [2041850013100, 2041850015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#11 vs GRID_SIDE_VOLTAGE#11); U 0.001 ms (GRID_SIDE_VOLTAGE#11 vs GRID_PMU#55)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:12 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #11 (generation 1) at 2041850014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #11     gen 1  capture 2041850014129 ns ± 0 ns -&gt; [2041850014129, 2041850014129]
+    member    PV_INVERTER #11     gen 1  capture 2041852000000 ns ± 500000 ns -&gt; [2041851500000, 2041852500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #55     gen 1  capture 2041851014000 ns ± 100000 ns -&gt; [2041850914000, 2041851114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #55     gen 1  capture 2041853014129 ns ± 0 ns -&gt; [2041853014129, 2041853014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#55 vs POI_METER#11); U 3.000 ms (CRITICAL_LOAD#55 vs POI_METER#11)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:13 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #12 (generation 1) at 2041950014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #12     gen 1  capture 2041950014129 ns ± 0 ns -&gt; [2041950014129, 2041950014129]
+    member    GRID_PMU #60     gen 1  capture 2041950014100 ns ± 1000 ns -&gt; [2041950013100, 2041950015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#12 vs GRID_SIDE_VOLTAGE#12); U 0.001 ms (GRID_SIDE_VOLTAGE#12 vs GRID_PMU#60)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:13 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #12 (generation 1) at 2041950014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #12     gen 1  capture 2041950014129 ns ± 0 ns -&gt; [2041950014129, 2041950014129]
+    member    PV_INVERTER #12     gen 1  capture 2041952000000 ns ± 500000 ns -&gt; [2041951500000, 2041952500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #60     gen 1  capture 2041951014000 ns ± 100000 ns -&gt; [2041950914000, 2041951114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #60     gen 1  capture 2041953014129 ns ± 0 ns -&gt; [2041953014129, 2041953014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#60 vs POI_METER#12); U 3.000 ms (CRITICAL_LOAD#60 vs POI_METER#12)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:14 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #13 (generation 1) at 2042050014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #13     gen 1  capture 2042050014129 ns ± 0 ns -&gt; [2042050014129, 2042050014129]
+    member    GRID_PMU #65     gen 1  capture 2042050014100 ns ± 1000 ns -&gt; [2042050013100, 2042050015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#13 vs GRID_SIDE_VOLTAGE#13); U 0.001 ms (GRID_SIDE_VOLTAGE#13 vs GRID_PMU#65)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:14 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #13 (generation 1) at 2042050014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #13     gen 1  capture 2042050014129 ns ± 0 ns -&gt; [2042050014129, 2042050014129]
+    member    PV_INVERTER #13     gen 1  capture 2042052000000 ns ± 500000 ns -&gt; [2042051500000, 2042052500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #65     gen 1  capture 2042051014000 ns ± 100000 ns -&gt; [2042050914000, 2042051114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #65     gen 1  capture 2042053014129 ns ± 0 ns -&gt; [2042053014129, 2042053014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#65 vs POI_METER#13); U 3.000 ms (CRITICAL_LOAD#65 vs POI_METER#13)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:15 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #14 (generation 1) at 2042150014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #14     gen 1  capture 2042150014129 ns ± 0 ns -&gt; [2042150014129, 2042150014129]
+    member    GRID_PMU #70     gen 1  capture 2042150014100 ns ± 1000 ns -&gt; [2042150013100, 2042150015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#14 vs GRID_SIDE_VOLTAGE#14); U 0.001 ms (GRID_SIDE_VOLTAGE#14 vs GRID_PMU#70)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:15 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #14 (generation 1) at 2042150014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #14     gen 1  capture 2042150014129 ns ± 0 ns -&gt; [2042150014129, 2042150014129]
+    member    PV_INVERTER #14     gen 1  capture 2042152000000 ns ± 500000 ns -&gt; [2042151500000, 2042152500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #70     gen 1  capture 2042151014000 ns ± 100000 ns -&gt; [2042150914000, 2042151114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #70     gen 1  capture 2042153014129 ns ± 0 ns -&gt; [2042153014129, 2042153014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#70 vs POI_METER#14); U 3.000 ms (CRITICAL_LOAD#70 vs POI_METER#14)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:16 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #15 (generation 1) at 2042250014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #15     gen 1  capture 2042250014129 ns ± 0 ns -&gt; [2042250014129, 2042250014129]
+    member    GRID_PMU #75     gen 1  capture 2042250014100 ns ± 1000 ns -&gt; [2042250013100, 2042250015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#15 vs GRID_SIDE_VOLTAGE#15); U 0.001 ms (GRID_SIDE_VOLTAGE#15 vs GRID_PMU#75)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:16 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #15 (generation 1) at 2042250014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #15     gen 1  capture 2042250014129 ns ± 0 ns -&gt; [2042250014129, 2042250014129]
+    member    PV_INVERTER #15     gen 1  capture 2042252000000 ns ± 500000 ns -&gt; [2042251500000, 2042252500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #75     gen 1  capture 2042251014000 ns ± 100000 ns -&gt; [2042250914000, 2042251114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #75     gen 1  capture 2042253014129 ns ± 0 ns -&gt; [2042253014129, 2042253014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#75 vs POI_METER#15); U 3.000 ms (CRITICAL_LOAD#75 vs POI_METER#15)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:17 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #16 (generation 1) at 2042350014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #16     gen 1  capture 2042350014129 ns ± 0 ns -&gt; [2042350014129, 2042350014129]
+    member    GRID_PMU #80     gen 1  capture 2042350014100 ns ± 1000 ns -&gt; [2042350013100, 2042350015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#16 vs GRID_SIDE_VOLTAGE#16); U 0.001 ms (GRID_SIDE_VOLTAGE#16 vs GRID_PMU#80)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:17 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #16 (generation 1) at 2042350014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #16     gen 1  capture 2042350014129 ns ± 0 ns -&gt; [2042350014129, 2042350014129]
+    member    PV_INVERTER #16     gen 1  capture 2042352000000 ns ± 500000 ns -&gt; [2042351500000, 2042352500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #80     gen 1  capture 2042351014000 ns ± 100000 ns -&gt; [2042350914000, 2042351114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #80     gen 1  capture 2042353014129 ns ± 0 ns -&gt; [2042353014129, 2042353014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#80 vs POI_METER#16); U 3.000 ms (CRITICAL_LOAD#80 vs POI_METER#16)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:18 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #17 (generation 1) at 2042450014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #17     gen 1  capture 2042450014129 ns ± 0 ns -&gt; [2042450014129, 2042450014129]
+    member    GRID_PMU #85     gen 1  capture 2042450014100 ns ± 1000 ns -&gt; [2042450013100, 2042450015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#17 vs GRID_SIDE_VOLTAGE#17); U 0.001 ms (GRID_SIDE_VOLTAGE#17 vs GRID_PMU#85)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:18 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #17 (generation 1) at 2042450014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #17     gen 1  capture 2042450014129 ns ± 0 ns -&gt; [2042450014129, 2042450014129]
+    member    PV_INVERTER #17     gen 1  capture 2042452000000 ns ± 500000 ns -&gt; [2042451500000, 2042452500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #85     gen 1  capture 2042451014000 ns ± 100000 ns -&gt; [2042450914000, 2042451114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #85     gen 1  capture 2042453014129 ns ± 0 ns -&gt; [2042453014129, 2042453014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#85 vs POI_METER#17); U 3.000 ms (CRITICAL_LOAD#85 vs POI_METER#17)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:19 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #18 (generation 1) at 2042550014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #18     gen 1  capture 2042550014129 ns ± 0 ns -&gt; [2042550014129, 2042550014129]
+    member    GRID_PMU #90     gen 1  capture 2042550014100 ns ± 1000 ns -&gt; [2042550013100, 2042550015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#18 vs GRID_SIDE_VOLTAGE#18); U 0.001 ms (GRID_SIDE_VOLTAGE#18 vs GRID_PMU#90)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:19 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #18 (generation 1) at 2042550014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #18     gen 1  capture 2042550014129 ns ± 0 ns -&gt; [2042550014129, 2042550014129]
+    member    PV_INVERTER #18     gen 1  capture 2042552000000 ns ± 500000 ns -&gt; [2042551500000, 2042552500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #90     gen 1  capture 2042551014000 ns ± 100000 ns -&gt; [2042550914000, 2042551114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #90     gen 1  capture 2042553014129 ns ± 0 ns -&gt; [2042553014129, 2042553014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#90 vs POI_METER#18); U 3.000 ms (CRITICAL_LOAD#90 vs POI_METER#18)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 2:20 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GRID_SIDE_VOLTAGE #19 (generation 1) at 2042650014129 ns
+  max_skew 2.000 ms; selected 1 of 1 members
+    reference GRID_SIDE_VOLTAGE #19     gen 1  capture 2042650014129 ns ± 0 ns -&gt; [2042650014129, 2042650014129]
+    member    GRID_PMU #95     gen 1  capture 2042650014100 ns ± 1000 ns -&gt; [2042650013100, 2042650015100]  |Δref| 0.000 ms (tolerance 5.000 ms)
+  skew 0.000 ms; L 0.000 ms (GRID_SIDE_VOLTAGE#19 vs GRID_SIDE_VOLTAGE#19); U 0.001 ms (GRID_SIDE_VOLTAGE#19 vs GRID_PMU#95)
+  decision: Skew 0.000 ms nominal; the true skew lies in [L, U] = [0.000 ms, 0.001 ms] against max_skew 2.000 ms. U = 0.001 ms &lt;= 2.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:20 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #19 (generation 1) at 2042650014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #19     gen 1  capture 2042650014129 ns ± 0 ns -&gt; [2042650014129, 2042650014129]
+    member    PV_INVERTER #19     gen 1  capture 2042652000000 ns ± 500000 ns -&gt; [2042651500000, 2042652500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #95     gen 1  capture 2042651014000 ns ± 100000 ns -&gt; [2042650914000, 2042651114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #95     gen 1  capture 2042653014129 ns ± 0 ns -&gt; [2042653014129, 2042653014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#95 vs POI_METER#19); U 3.000 ms (CRITICAL_LOAD#95 vs POI_METER#19)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:21 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #20 (generation 1) at 2042750014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #20     gen 1  capture 2042750014129 ns ± 0 ns -&gt; [2042750014129, 2042750014129]
+    member    PV_INVERTER #20     gen 1  capture 2042752000000 ns ± 500000 ns -&gt; [2042751500000, 2042752500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #100    gen 1  capture 2042751014000 ns ± 100000 ns -&gt; [2042750914000, 2042751114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #100    gen 1  capture 2042753014129 ns ± 0 ns -&gt; [2042753014129, 2042753014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#100 vs POI_METER#20); U 3.000 ms (CRITICAL_LOAD#100 vs POI_METER#20)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:22 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #21 (generation 1) at 2042850014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #21     gen 1  capture 2042850014129 ns ± 0 ns -&gt; [2042850014129, 2042850014129]
+    member    PV_INVERTER #21     gen 1  capture 2042852000000 ns ± 500000 ns -&gt; [2042851500000, 2042852500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #105    gen 1  capture 2042851014000 ns ± 100000 ns -&gt; [2042850914000, 2042851114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #105    gen 1  capture 2042853014129 ns ± 0 ns -&gt; [2042853014129, 2042853014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#105 vs POI_METER#21); U 3.000 ms (CRITICAL_LOAD#105 vs POI_METER#21)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:23 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #22 (generation 1) at 2042950014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #22     gen 1  capture 2042950014129 ns ± 0 ns -&gt; [2042950014129, 2042950014129]
+    member    PV_INVERTER #22     gen 1  capture 2042952000000 ns ± 500000 ns -&gt; [2042951500000, 2042952500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #110    gen 1  capture 2042951014000 ns ± 100000 ns -&gt; [2042950914000, 2042951114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #110    gen 1  capture 2042953014129 ns ± 0 ns -&gt; [2042953014129, 2042953014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#110 vs POI_METER#22); U 3.000 ms (CRITICAL_LOAD#110 vs POI_METER#22)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:24 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #23 (generation 1) at 2043050014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #23     gen 1  capture 2043050014129 ns ± 0 ns -&gt; [2043050014129, 2043050014129]
+    member    PV_INVERTER #23     gen 1  capture 2043052000000 ns ± 500000 ns -&gt; [2043051500000, 2043052500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #115    gen 1  capture 2043051014000 ns ± 100000 ns -&gt; [2043050914000, 2043051114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #115    gen 1  capture 2043053014129 ns ± 0 ns -&gt; [2043053014129, 2043053014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#115 vs POI_METER#23); U 3.000 ms (CRITICAL_LOAD#115 vs POI_METER#23)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:25 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #24 (generation 1) at 2043150014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #24     gen 1  capture 2043150014129 ns ± 0 ns -&gt; [2043150014129, 2043150014129]
+    member    PV_INVERTER #24     gen 1  capture 2043152000000 ns ± 500000 ns -&gt; [2043151500000, 2043152500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #120    gen 1  capture 2043151014000 ns ± 100000 ns -&gt; [2043150914000, 2043151114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #120    gen 1  capture 2043153014129 ns ± 0 ns -&gt; [2043153014129, 2043153014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#120 vs POI_METER#24); U 3.000 ms (CRITICAL_LOAD#120 vs POI_METER#24)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:26 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #25 (generation 1) at 2043250014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #25     gen 1  capture 2043250014129 ns ± 0 ns -&gt; [2043250014129, 2043250014129]
+    member    PV_INVERTER #25     gen 1  capture 2043252000000 ns ± 500000 ns -&gt; [2043251500000, 2043252500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #125    gen 1  capture 2043251014000 ns ± 100000 ns -&gt; [2043250914000, 2043251114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #125    gen 1  capture 2043253014129 ns ± 0 ns -&gt; [2043253014129, 2043253014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#125 vs POI_METER#25); U 3.000 ms (CRITICAL_LOAD#125 vs POI_METER#25)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:27 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #26 (generation 1) at 2043350014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #26     gen 1  capture 2043350014129 ns ± 0 ns -&gt; [2043350014129, 2043350014129]
+    member    PV_INVERTER #26     gen 1  capture 2043352000000 ns ± 500000 ns -&gt; [2043351500000, 2043352500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #130    gen 1  capture 2043351014000 ns ± 100000 ns -&gt; [2043350914000, 2043351114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #130    gen 1  capture 2043353014129 ns ± 0 ns -&gt; [2043353014129, 2043353014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#130 vs POI_METER#26); U 3.000 ms (CRITICAL_LOAD#130 vs POI_METER#26)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:28 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #27 (generation 1) at 2043450014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #27     gen 1  capture 2043450014129 ns ± 0 ns -&gt; [2043450014129, 2043450014129]
+    member    PV_INVERTER #27     gen 1  capture 2043452000000 ns ± 500000 ns -&gt; [2043451500000, 2043452500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #135    gen 1  capture 2043451014000 ns ± 100000 ns -&gt; [2043450914000, 2043451114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #135    gen 1  capture 2043453014129 ns ± 0 ns -&gt; [2043453014129, 2043453014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#135 vs POI_METER#27); U 3.000 ms (CRITICAL_LOAD#135 vs POI_METER#27)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:29 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #28 (generation 1) at 2043550014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #28     gen 1  capture 2043550014129 ns ± 0 ns -&gt; [2043550014129, 2043550014129]
+    member    PV_INVERTER #28     gen 1  capture 2043552000000 ns ± 500000 ns -&gt; [2043551500000, 2043552500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #140    gen 1  capture 2043551014000 ns ± 100000 ns -&gt; [2043550914000, 2043551114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #140    gen 1  capture 2043553014129 ns ± 0 ns -&gt; [2043553014129, 2043553014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#140 vs POI_METER#28); U 3.000 ms (CRITICAL_LOAD#140 vs POI_METER#28)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:30 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #29 (generation 1) at 2043650014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #29     gen 1  capture 2043650014129 ns ± 0 ns -&gt; [2043650014129, 2043650014129]
+    member    PV_INVERTER #29     gen 1  capture 2043652000000 ns ± 500000 ns -&gt; [2043651500000, 2043652500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #145    gen 1  capture 2043651014000 ns ± 100000 ns -&gt; [2043650914000, 2043651114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #145    gen 1  capture 2043653014129 ns ± 0 ns -&gt; [2043653014129, 2043653014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#145 vs POI_METER#29); U 3.000 ms (CRITICAL_LOAD#145 vs POI_METER#29)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:41 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #40 (generation 1) at 2044750014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #40     gen 1  capture 2044750014129 ns ± 0 ns -&gt; [2044750014129, 2044750014129]
+    member    PV_INVERTER #40     gen 1  capture 2044752000000 ns ± 500000 ns -&gt; [2044751500000, 2044752500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #200    gen 1  capture 2044751014000 ns ± 100000 ns -&gt; [2044750914000, 2044751114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #200    gen 1  capture 2044753014129 ns ± 0 ns -&gt; [2044753014129, 2044753014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#200 vs POI_METER#40); U 3.000 ms (CRITICAL_LOAD#200 vs POI_METER#40)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:42 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #41 (generation 1) at 2044850014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #41     gen 1  capture 2044850014129 ns ± 0 ns -&gt; [2044850014129, 2044850014129]
+    member    PV_INVERTER #41     gen 1  capture 2044852000000 ns ± 500000 ns -&gt; [2044851500000, 2044852500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #205    gen 1  capture 2044851014000 ns ± 100000 ns -&gt; [2044850914000, 2044851114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #205    gen 1  capture 2044853014129 ns ± 0 ns -&gt; [2044853014129, 2044853014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#205 vs POI_METER#41); U 3.000 ms (CRITICAL_LOAD#205 vs POI_METER#41)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:43 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #42 (generation 1) at 2044950014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #42     gen 1  capture 2044950014129 ns ± 0 ns -&gt; [2044950014129, 2044950014129]
+    member    PV_INVERTER #42     gen 1  capture 2044952000000 ns ± 500000 ns -&gt; [2044951500000, 2044952500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #210    gen 1  capture 2044951014000 ns ± 100000 ns -&gt; [2044950914000, 2044951114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #210    gen 1  capture 2044953014129 ns ± 0 ns -&gt; [2044953014129, 2044953014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#210 vs POI_METER#42); U 3.000 ms (CRITICAL_LOAD#210 vs POI_METER#42)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:44 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #43 (generation 1) at 2045050014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #43     gen 1  capture 2045050014129 ns ± 0 ns -&gt; [2045050014129, 2045050014129]
+    member    PV_INVERTER #43     gen 1  capture 2045052000000 ns ± 500000 ns -&gt; [2045051500000, 2045052500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #215    gen 1  capture 2045051014000 ns ± 100000 ns -&gt; [2045050914000, 2045051114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #215    gen 1  capture 2045053014129 ns ± 0 ns -&gt; [2045053014129, 2045053014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#215 vs POI_METER#43); U 3.000 ms (CRITICAL_LOAD#215 vs POI_METER#43)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:45 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #44 (generation 1) at 2045150014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #44     gen 1  capture 2045150014129 ns ± 0 ns -&gt; [2045150014129, 2045150014129]
+    member    PV_INVERTER #44     gen 1  capture 2045152000000 ns ± 500000 ns -&gt; [2045151500000, 2045152500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #220    gen 1  capture 2045151014000 ns ± 100000 ns -&gt; [2045150914000, 2045151114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #220    gen 1  capture 2045153014129 ns ± 0 ns -&gt; [2045153014129, 2045153014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#220 vs POI_METER#44); U 3.000 ms (CRITICAL_LOAD#220 vs POI_METER#44)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:46 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #45 (generation 1) at 2045250014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #45     gen 1  capture 2045250014129 ns ± 0 ns -&gt; [2045250014129, 2045250014129]
+    member    PV_INVERTER #45     gen 1  capture 2045252000000 ns ± 500000 ns -&gt; [2045251500000, 2045252500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #225    gen 1  capture 2045251014000 ns ± 100000 ns -&gt; [2045250914000, 2045251114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #225    gen 1  capture 2045253014129 ns ± 0 ns -&gt; [2045253014129, 2045253014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#225 vs POI_METER#45); U 3.000 ms (CRITICAL_LOAD#225 vs POI_METER#45)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:47 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #46 (generation 1) at 2045350014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #46     gen 1  capture 2045350014129 ns ± 0 ns -&gt; [2045350014129, 2045350014129]
+    member    PV_INVERTER #46     gen 1  capture 2045352000000 ns ± 500000 ns -&gt; [2045351500000, 2045352500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #230    gen 1  capture 2045351014000 ns ± 100000 ns -&gt; [2045350914000, 2045351114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #230    gen 1  capture 2045353014129 ns ± 0 ns -&gt; [2045353014129, 2045353014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#230 vs POI_METER#46); U 3.000 ms (CRITICAL_LOAD#230 vs POI_METER#46)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:48 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #47 (generation 1) at 2045450014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #47     gen 1  capture 2045450014129 ns ± 0 ns -&gt; [2045450014129, 2045450014129]
+    member    PV_INVERTER #47     gen 1  capture 2045452000000 ns ± 500000 ns -&gt; [2045451500000, 2045452500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #235    gen 1  capture 2045451014000 ns ± 100000 ns -&gt; [2045450914000, 2045451114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #235    gen 1  capture 2045453014129 ns ± 0 ns -&gt; [2045453014129, 2045453014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#235 vs POI_METER#47); U 3.000 ms (CRITICAL_LOAD#235 vs POI_METER#47)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:49 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #48 (generation 1) at 2045550014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #48     gen 1  capture 2045550014129 ns ± 0 ns -&gt; [2045550014129, 2045550014129]
+    member    PV_INVERTER #48     gen 1  capture 2045552000000 ns ± 500000 ns -&gt; [2045551500000, 2045552500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #240    gen 1  capture 2045551014000 ns ± 100000 ns -&gt; [2045550914000, 2045551114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #240    gen 1  capture 2045553014129 ns ± 0 ns -&gt; [2045553014129, 2045553014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#240 vs POI_METER#48); U 3.000 ms (CRITICAL_LOAD#240 vs POI_METER#48)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:50 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #49 (generation 1) at 2045650014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #49     gen 1  capture 2045650014129 ns ± 0 ns -&gt; [2045650014129, 2045650014129]
+    member    PV_INVERTER #49     gen 1  capture 2045652000000 ns ± 500000 ns -&gt; [2045651500000, 2045652500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #245    gen 1  capture 2045651014000 ns ± 100000 ns -&gt; [2045650914000, 2045651114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #245    gen 1  capture 2045653014129 ns ± 0 ns -&gt; [2045653014129, 2045653014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#245 vs POI_METER#49); U 3.000 ms (CRITICAL_LOAD#245 vs POI_METER#49)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:51 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #50 (generation 1) at 2045750014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #50     gen 1  capture 2045750014129 ns ± 0 ns -&gt; [2045750014129, 2045750014129]
+    member    PV_INVERTER #50     gen 1  capture 2045752000000 ns ± 500000 ns -&gt; [2045751500000, 2045752500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #250    gen 1  capture 2045751014000 ns ± 100000 ns -&gt; [2045750914000, 2045751114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #250    gen 1  capture 2045753014129 ns ± 0 ns -&gt; [2045753014129, 2045753014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#250 vs POI_METER#50); U 3.000 ms (CRITICAL_LOAD#250 vs POI_METER#50)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:52 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #51 (generation 1) at 2045850014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #51     gen 1  capture 2045850014129 ns ± 0 ns -&gt; [2045850014129, 2045850014129]
+    member    PV_INVERTER #51     gen 1  capture 2045852000000 ns ± 500000 ns -&gt; [2045851500000, 2045852500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #255    gen 1  capture 2045851014000 ns ± 100000 ns -&gt; [2045850914000, 2045851114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #255    gen 1  capture 2045853014129 ns ± 0 ns -&gt; [2045853014129, 2045853014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#255 vs POI_METER#51); U 3.000 ms (CRITICAL_LOAD#255 vs POI_METER#51)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:53 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #52 (generation 1) at 2045950014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #52     gen 1  capture 2045950014129 ns ± 0 ns -&gt; [2045950014129, 2045950014129]
+    member    PV_INVERTER #52     gen 1  capture 2045952000000 ns ± 500000 ns -&gt; [2045951500000, 2045952500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #260    gen 1  capture 2045951014000 ns ± 100000 ns -&gt; [2045950914000, 2045951114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #260    gen 1  capture 2045953014129 ns ± 0 ns -&gt; [2045953014129, 2045953014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#260 vs POI_METER#52); U 3.000 ms (CRITICAL_LOAD#260 vs POI_METER#52)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:54 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #53 (generation 1) at 2046050014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #53     gen 1  capture 2046050014129 ns ± 0 ns -&gt; [2046050014129, 2046050014129]
+    member    PV_INVERTER #53     gen 1  capture 2046052000000 ns ± 500000 ns -&gt; [2046051500000, 2046052500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #265    gen 1  capture 2046051014000 ns ± 100000 ns -&gt; [2046050914000, 2046051114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #265    gen 1  capture 2046053014129 ns ± 0 ns -&gt; [2046053014129, 2046053014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#265 vs POI_METER#53); U 3.000 ms (CRITICAL_LOAD#265 vs POI_METER#53)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:55 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #54 (generation 1) at 2046150014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #54     gen 1  capture 2046150014129 ns ± 0 ns -&gt; [2046150014129, 2046150014129]
+    member    PV_INVERTER #54     gen 1  capture 2046152000000 ns ± 500000 ns -&gt; [2046151500000, 2046152500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #270    gen 1  capture 2046151014000 ns ± 100000 ns -&gt; [2046150914000, 2046151114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #270    gen 1  capture 2046153014129 ns ± 0 ns -&gt; [2046153014129, 2046153014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#270 vs POI_METER#54); U 3.000 ms (CRITICAL_LOAD#270 vs POI_METER#54)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:56 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #55 (generation 1) at 2046250014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #55     gen 1  capture 2046250014129 ns ± 0 ns -&gt; [2046250014129, 2046250014129]
+    member    PV_INVERTER #55     gen 1  capture 2046252000000 ns ± 500000 ns -&gt; [2046251500000, 2046252500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #275    gen 1  capture 2046251014000 ns ± 100000 ns -&gt; [2046250914000, 2046251114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #275    gen 1  capture 2046253014129 ns ± 0 ns -&gt; [2046253014129, 2046253014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#275 vs POI_METER#55); U 3.000 ms (CRITICAL_LOAD#275 vs POI_METER#55)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:57 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #56 (generation 1) at 2046350014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #56     gen 1  capture 2046350014129 ns ± 0 ns -&gt; [2046350014129, 2046350014129]
+    member    PV_INVERTER #56     gen 1  capture 2046352000000 ns ± 500000 ns -&gt; [2046351500000, 2046352500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #280    gen 1  capture 2046351014000 ns ± 100000 ns -&gt; [2046350914000, 2046351114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #280    gen 1  capture 2046353014129 ns ± 0 ns -&gt; [2046353014129, 2046353014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#280 vs POI_METER#56); U 3.000 ms (CRITICAL_LOAD#280 vs POI_METER#56)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:58 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #57 (generation 1) at 2046450014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #57     gen 1  capture 2046450014129 ns ± 0 ns -&gt; [2046450014129, 2046450014129]
+    member    PV_INVERTER #57     gen 1  capture 2046452000000 ns ± 500000 ns -&gt; [2046451500000, 2046452500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #285    gen 1  capture 2046451014000 ns ± 100000 ns -&gt; [2046450914000, 2046451114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #285    gen 1  capture 2046453014129 ns ± 0 ns -&gt; [2046453014129, 2046453014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#285 vs POI_METER#57); U 3.000 ms (CRITICAL_LOAD#285 vs POI_METER#57)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:59 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference POI_METER #58 (generation 1) at 2046550014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #58     gen 1  capture 2046550014129 ns ± 0 ns -&gt; [2046550014129, 2046550014129]
+    member    PV_INVERTER #58     gen 1  capture 2046552000000 ns ± 500000 ns -&gt; [2046551500000, 2046552500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #290    gen 1  capture 2046551014000 ns ± 100000 ns -&gt; [2046550914000, 2046551114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #290    gen 1  capture 2046553014129 ns ± 0 ns -&gt; [2046553014129, 2046553014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#290 vs POI_METER#58); U 3.000 ms (CRITICAL_LOAD#290 vs POI_METER#58)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:60 (session 1)  PASS  [OK, evidence COMPLETE, closed FLUSH]
+  reference POI_METER #59 (generation 1) at 2046650014129 ns
+  max_skew 8.000 ms; selected 3 of 3 members
+    reference POI_METER #59     gen 1  capture 2046650014129 ns ± 0 ns -&gt; [2046650014129, 2046650014129]
+    member    PV_INVERTER #59     gen 1  capture 2046652000000 ns ± 500000 ns -&gt; [2046651500000, 2046652500000]  |Δref| 1.986 ms (tolerance 20.000 ms)
+    member    BATTERY_BMS #295    gen 1  capture 2046651014000 ns ± 100000 ns -&gt; [2046650914000, 2046651114000]  |Δref| 1.000 ms (tolerance 10.000 ms)
+    member    CRITICAL_LOAD #295    gen 1  capture 2046653014129 ns ± 0 ns -&gt; [2046653014129, 2046653014129]  |Δref| 3.000 ms (tolerance 10.000 ms)
+  skew 3.000 ms; L 3.000 ms (CRITICAL_LOAD#295 vs POI_METER#59); U 3.000 ms (CRITICAL_LOAD#295 vs POI_METER#59)
+  decision: Skew 3.000 ms nominal; the true skew lies in [L, U] = [3.000 ms, 3.000 ms] against max_skew 8.000 ms. U = 3.000 ms &lt;= 8.000 ms: within the limit whatever the true capture times are.</pre></div>
+</details>
+<h2>Anomaly events</h2><div class='panel'><table><tr><th>event</th><th class='num'>count</th></tr><tr><td>ALIGN_INCOMPLETE</td><td class='num'>40</td></tr><tr><td>MEMBER_NOT_READY</td><td class='num'>2</td></tr><tr><td>SKEW_EXCEEDED</td><td class='num'>10</td></tr><tr><td>SOURCE_SILENT</td><td class='num'>1</td></tr><tr><td>WINDOW_TIMEOUT</td><td class='num'>38</td></tr></table></div>
+<h2>Windows (table view)</h2><details><summary>all windows</summary><div class='panel'><table><tr><th class='num'>window</th><th>verdict</th><th>status</th><th>evidence</th><th class='num'>skew ms</th><th class='num'>L ms</th><th class='num'>U ms</th><th>close</th></tr>
+<tr><td class='num'>2:1</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:1</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:2</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:2</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:3</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:3</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:4</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:4</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:5</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:5</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:6</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:6</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:7</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:7</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:8</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:8</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:9</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:9</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:10</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:10</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:11</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:11</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:12</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:12</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:13</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:13</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:14</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:14</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:15</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:15</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:16</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:16</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:17</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:17</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:18</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:18</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:19</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:19</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:20</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.001</td><td>READY</td></tr>
+<tr><td class='num'>1:20</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>1:21</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:21</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:22</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:22</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:23</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:23</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:24</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:24</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:25</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:25</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:26</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:26</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:27</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:27</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:28</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:28</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:29</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:29</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:30</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:30</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:31</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:31</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:32</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:32</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:33</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:33</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:34</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:34</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:35</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:35</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:36</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:36</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:37</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:37</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:38</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:38</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:39</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:39</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:40</td><td>FAIL</td><td>SKEW_EXCEEDED</td><td>COMPLETE</td><td class='num'>16.014</td><td class='num'>15.514</td><td class='num'>16.514</td><td>READY</td></tr>
+<tr><td class='num'>2:40</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:41</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:41</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:42</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:42</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:43</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:43</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:44</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:44</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:45</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:45</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:46</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:46</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:47</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:47</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:48</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:48</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:49</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:49</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:50</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:50</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:51</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:51</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:52</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:52</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:53</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:53</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:54</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:54</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:55</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:55</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:56</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:56</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:57</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:57</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:58</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>2:58</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>TIMEOUT</td></tr>
+<tr><td class='num'>1:59</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>READY</td></tr>
+<tr><td class='num'>1:60</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>3.000</td><td class='num'>3.000</td><td class='num'>3.000</td><td>FLUSH</td></tr>
+<tr><td class='num'>2:59</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>FLUSH</td></tr>
+<tr><td class='num'>2:60</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>COMPLETE</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>FLUSH</td></tr>
+</table></div></details>
+<p class='sub' style='margin-top:24px'>Generated by tools/run_report.py from a run that verified (manifest sizes and SHA-256, validation contract). Linux host results say nothing about QNX timing.</p></main><div id='tip'></div><script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+ el.addEventListener('mousemove',e=>{tip.textContent=el.dataset.tip;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+14,window.innerWidth-440)+'px';tip.style.top=(e.clientY+14)+'px';});
+ el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
+</script></body></html>

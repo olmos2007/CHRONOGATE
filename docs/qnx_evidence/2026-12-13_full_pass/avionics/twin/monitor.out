@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 35471378, chid 1), run twin in /tmp/full/avionics/twin, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=3560 frames=3560 rejected=0 anomalies=574 drain_max=20864447ns ticks=6090 late_ticks=4

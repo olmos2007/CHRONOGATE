@@ -1,0 +1,7 @@
+﻿make: Entering directory 'C:/Users/User/qnx800/work/chronogate/qnx/cg_arbiter'
+rm -rf ../build/gcc_ntox86_64/arbiter
+qcc -Vgcc_ntox86_64 -O2 -g -std=gnu11 -Wall -Wextra -Wshadow -D_QNX_SOURCE -I../../include cg_arbiter_rm.c ../../arbiter/cg_arbiter.c ../../arbiter/cg_arbiter_wire.c -o ../build/gcc_ntox86_64/arbiter/cg_arbiter_rm -lm
+qcc -Vgcc_ntox86_64 -O2 -g -std=gnu11 -Wall -Wextra -Wshadow -D_QNX_SOURCE -I../../include cg_arbiter_client.c ../../arbiter/cg_arbiter.c ../../arbiter/cg_arbiter_wire.c -o ../build/gcc_ntox86_64/arbiter/cg_arbiter_client -lm
+qcc -Vgcc_ntox86_64 -O2 -g -std=gnu11 -Wall -Wextra -Wshadow -D_QNX_SOURCE -I../../include ../../arbiter/cg_arbiter_host.c ../../arbiter/cg_arbiter.c ../../arbiter/cg_arbiter_wire.c -o ../build/gcc_ntox86_64/arbiter/cg_arbiter_host -lm
+qcc -Vgcc_ntox86_64 -O2 -g -std=gnu11 -Wall -Wextra -Wshadow -D_QNX_SOURCE -I../../include -I../../tests/unit ../../tests/unit/test_arbiter.c ../../arbiter/cg_arbiter.c ../../arbiter/cg_arbiter_wire.c -o ../build/gcc_ntox86_64/arbiter/test_arbiter -lm
+make: Leaving directory 'C:/Users/User/qnx800/work/chronogate/qnx/cg_arbiter'

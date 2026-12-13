@@ -6,7 +6,8 @@ monitor stays observe-only and its verdicts are unchanged.
 
 > **No certification or flight-safety claim.** The aircraft and the engine are small synthetic models, the
 > "AI autopilot" is a scripted command generator with injected misbehaviour, and nothing here has flown,
-> been reviewed against DO-178C / DO-330 or run on QNX yet. The arbiter is a demonstration of a
+> been reviewed against DO-178C / DO-330 or run on QNX hardware. The scenarios have run on QNX 8.0 in QEMU
+> (software emulation; `docs/TEST_REPORT.md`), with the same results as on the host. The arbiter is a demonstration of a
 > run-time assurance pattern (a simple, checkable component supervising a complex one), not a flight
 > control law. Status of every claim: `docs/CLAIMS.md`, section "Avionics demonstrations".
 
@@ -194,3 +195,9 @@ hardware is still unmeasured.
 
 Also not done: the arbiter reading verdicts directly from the monitor (today the driver passes them in the
 request), the arbiter owning the actuator path, and any timing figure on QNX.
+
+On QNX 8.0 in QEMU (2026-12-13, `docs/TEST_REPORT.md`): `autopilot.conf` and `twin.conf` ran through the QNX
+monitor, and `tools/avionics_sim.py --mode qnx` flew the mission against the QNX build of the arbiter process
+on the target (`tools/arbiter_over_ssh.py`, lock-step). Every check of `tools/check_avionics.py --strict-counts`
+passed with the host's figures (11.14°, 59 / 49 / 539 ms, 4.55 s). Those figures are in scenario time, so
+they show the same verdicts and decisions, not QNX timing.

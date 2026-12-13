@@ -1,0 +1,1037 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>CHRONOGATE run lost_candidate</title><style>
+:root{--surface:#ffffff;--page:#f9f9f9;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
+--good:#0aac23;--warning:#fbb315;--critical:#dc3c3d;--onwarn:#0b0b0b}
+@media (prefers-color-scheme: dark){:root{--surface:#191919;--page:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;
+--grid:#303030;--axis:#474747}}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}h3{font-size:15px;margin:16px 0 6px}
+.sub{color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:14px 16px;margin:10px 0}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}.tile{background:var(--surface);border:1px solid var(--grid);
+border-radius:8px;padding:10px 14px;min-width:120px}.tile b{display:block;font-size:24px}
+.tile span{color:var(--ink2)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--grid);
+vertical-align:top}th{color:var(--ink2);font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
+.badge{display:inline-block;border-radius:4px;padding:0 6px;font-weight:600;font-size:12px;color:var(--ink);
+background:var(--surface);border:1.5px solid}.badge i{font-style:normal;margin-right:3px}
+.badge.good{border-color:var(--good)}.badge.good i{color:var(--good)}.badge.critical{border-color:var(--critical)}
+.badge.critical i{color:var(--critical)}.badge.warning{border-color:var(--warning)}.badge.warning i{color:#b07d00}
+details>summary{cursor:pointer;color:var(--ink2)}
+.card pre{white-space:pre-wrap;margin:6px 0 0}
+svg text{fill:var(--ink2);font-size:11px}.grid{stroke:var(--grid)}.axis{stroke:var(--axis)}
+.limit{stroke:var(--ink);stroke-dasharray:5 4}.m-good{fill:var(--good);stroke:var(--good)}
+.m-critical{fill:var(--critical);stroke:var(--critical)}.m-warning{fill:var(--warning);stroke:var(--warning)}
+.mark{stroke-width:2}.hit{fill:transparent;stroke:none;cursor:default}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);
+border-radius:6px;padding:6px 8px;font-size:12px;display:none;max-width:420px;white-space:pre-wrap;z-index:9}
+.legend span{margin-right:14px;color:var(--ink2)}
+.warn{border-left:4px solid var(--warning)}.bad{border-left:4px solid var(--critical)}
+</style></head><body><main><h1>CHRONOGATE run <code>lost_candidate</code></h1>
+<div class='sub'>mode qnx · terminal status <b>COMPLETE</b> · validation VERIFIED · 97 windows</div>
+<div class='tiles' style='margin-top:12px'><div class='tile'><b>80</b><span><span class="badge good"><i>✓</i>PASS</span></span></div><div class='tile'><b>0</b><span><span class="badge critical"><i>✕</i>FAIL</span></span></div><div class='tile'><b>17</b><span><span class="badge warning"><i>?</i>INDETERMINATE</span></span></div><div class='tile'><b>4884</b><span>anomaly events</span></div></div>
+<h2>What produced it, what went in, what it proves</h2><div class='panel'>
+<table><tr><th>provenance</th><td class='mono'>not supplied (run scripts/reproduce.sh to record git revision and build)</td></tr><tr><th>config.conf sha256</th><td class='mono'>fbdaba2ef06e1f25e3e02b6ba9dcf7c2df13b55dd7ce78e7760712bc4422e5d6</td></tr><tr><th>scenario.csv sha256</th><td class='mono'>89f4cab3a4be70bfcf0cc5faaad2bfbc4dc49acfef42a3b67f0dc017048c6ce6</td></tr><tr><th>server summary schema</th><td class='mono'>chronogate.server_summary/3</td></tr><tr><th>manifest sha256</th><td class='mono'>04fb77e7a13386b4ee4e559058f1eea8c6d08c2a74d74c5d7cd2548fdde5764d</td></tr><tr><th>receipt schema</th><td class='mono'>chronogate.receipt/1</td></tr><tr><th>receipt sha256</th><td class='mono'>a44286d84eda059d1de20ae353428808c09784c6ce2e0067d6e86394b95613e1</td></tr><tr><th>execution (supervisor)</th><td class='mono'>COMPLETE</td></tr></table></div>
+<h2>Window verdicts</h2><div class='legend'><span>vertical bar: proven interval [L, U] of the true skew</span><span>dot: nominal skew</span><span>triangle: no skew (member missing or window aborted)</span><span><span class="badge good"><i>✓</i>PASS</span> <span class="badge critical"><i>✕</i>FAIL</span> <span class="badge warning"><i>?</i>INDETERMINATE</span></span></div>
+<h3>Group 1: reference GPS, members 1, 2</h3><div class='panel'><svg viewBox="0 0 1040 300" width="100%" role="img" aria-label="Skew bounds per window, group 1"><line class="grid" x1="56" x2="1024" y1="242.0" y2="242.0"/><text x="50" y="246.0" text-anchor="end">0</text><line class="grid" x1="56" x2="1024" y1="196.4" y2="196.4"/><text x="50" y="200.4" text-anchor="end">5</text><line class="grid" x1="56" x2="1024" y1="150.8" y2="150.8"/><text x="50" y="154.8" text-anchor="end">10</text><line class="grid" x1="56" x2="1024" y1="105.2" y2="105.2"/><text x="50" y="109.2" text-anchor="end">15</text><line class="grid" x1="56" x2="1024" y1="59.6" y2="59.6"/><text x="50" y="63.6" text-anchor="end">20</text><line class="grid" x1="56" x2="1024" y1="14.0" y2="14.0"/><text x="50" y="18.0" text-anchor="end">25</text><text x="14" y="128.0" transform="rotate(-90 14 128.0)" text-anchor="middle">skew, ms</text><line class="axis" x1="56" x2="1024" y1="242" y2="242"/><text x="56.0" y="256" text-anchor="middle">0.0</text><text x="249.6" y="256" text-anchor="middle">2.0</text><text x="443.2" y="256" text-anchor="middle">4.0</text><text x="636.8" y="256" text-anchor="middle">5.9</text><text x="830.4" y="256" text-anchor="middle">7.9</text><text x="1024.0" y="256" text-anchor="middle">9.9</text><text x="540.0" y="270" text-anchor="middle">reference time since first window, s</text><line class="limit" x1="56" x2="1024" y1="59.6" y2="59.6"/><text x="1024" y="55.6" text-anchor="end">max_skew 20 ms</text><text x="50" y="290" text-anchor="end">no skew</text><line class="mark m-good" x1="56.0" x2="56.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="56.0" cy="223.8" r="3.5"/><rect class="hit" x="50.0" y="217.8" width="12" height="12.0" data-tip="window 1:1  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="65.8" x2="65.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="65.8" cy="223.8" r="3.5"/><rect class="hit" x="59.8" y="217.8" width="12" height="12.0" data-tip="window 1:2  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="75.6" x2="75.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="75.6" cy="223.8" r="3.5"/><rect class="hit" x="69.6" y="217.8" width="12" height="12.0" data-tip="window 1:3  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="85.3" x2="85.3" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="85.3" cy="223.8" r="3.5"/><rect class="hit" x="79.3" y="217.8" width="12" height="12.0" data-tip="window 1:4  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="95.1" x2="95.1" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="95.1" cy="223.8" r="3.5"/><rect class="hit" x="89.1" y="217.8" width="12" height="12.0" data-tip="window 1:5  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="104.9" x2="104.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="104.9" cy="223.8" r="3.5"/><rect class="hit" x="98.9" y="217.8" width="12" height="12.0" data-tip="window 1:6  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="114.7" x2="114.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="114.7" cy="223.8" r="3.5"/><rect class="hit" x="108.7" y="217.8" width="12" height="12.0" data-tip="window 1:7  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="124.4" x2="124.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="124.4" cy="223.8" r="3.5"/><rect class="hit" x="118.4" y="217.8" width="12" height="12.0" data-tip="window 1:8  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="134.2" x2="134.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="134.2" cy="223.8" r="3.5"/><rect class="hit" x="128.2" y="217.8" width="12" height="12.0" data-tip="window 1:9  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="144.0" x2="144.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="144.0" cy="223.8" r="3.5"/><rect class="hit" x="138.0" y="217.8" width="12" height="12.0" data-tip="window 1:10  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="153.8" x2="153.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="153.8" cy="223.8" r="3.5"/><rect class="hit" x="147.8" y="217.8" width="12" height="12.0" data-tip="window 1:11  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="163.6" x2="163.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="163.6" cy="223.8" r="3.5"/><rect class="hit" x="157.6" y="217.8" width="12" height="12.0" data-tip="window 1:12  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="173.3" x2="173.3" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="173.3" cy="223.8" r="3.5"/><rect class="hit" x="167.3" y="217.8" width="12" height="12.0" data-tip="window 1:13  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="183.1" x2="183.1" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="183.1" cy="223.8" r="3.5"/><rect class="hit" x="177.1" y="217.8" width="12" height="12.0" data-tip="window 1:14  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="192.9" x2="192.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="192.9" cy="223.8" r="3.5"/><rect class="hit" x="186.9" y="217.8" width="12" height="12.0" data-tip="window 1:15  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="202.7" x2="202.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="202.7" cy="223.8" r="3.5"/><rect class="hit" x="196.7" y="217.8" width="12" height="12.0" data-tip="window 1:16  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="212.4" x2="212.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="212.4" cy="223.8" r="3.5"/><rect class="hit" x="206.4" y="217.8" width="12" height="12.0" data-tip="window 1:17  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="222.2" x2="222.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="222.2" cy="223.8" r="3.5"/><rect class="hit" x="216.2" y="217.8" width="12" height="12.0" data-tip="window 1:18  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="232.0" x2="232.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="232.0" cy="223.8" r="3.5"/><rect class="hit" x="226.0" y="217.8" width="12" height="12.0" data-tip="window 1:19  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="241.8" x2="241.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="241.8" cy="223.8" r="3.5"/><rect class="hit" x="235.8" y="217.8" width="12" height="12.0" data-tip="window 1:20  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="251.6" x2="251.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="251.6" cy="223.8" r="3.5"/><rect class="hit" x="245.6" y="217.8" width="12" height="12.0" data-tip="window 1:21  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="261.3" x2="261.3" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="261.3" cy="223.8" r="3.5"/><rect class="hit" x="255.3" y="217.8" width="12" height="12.0" data-tip="window 1:22  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="271.1" x2="271.1" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="271.1" cy="223.8" r="3.5"/><rect class="hit" x="265.1" y="217.8" width="12" height="12.0" data-tip="window 1:23  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="280.9" x2="280.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="280.9" cy="223.8" r="3.5"/><rect class="hit" x="274.9" y="217.8" width="12" height="12.0" data-tip="window 1:24  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="290.7" x2="290.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="290.7" cy="223.8" r="3.5"/><rect class="hit" x="284.7" y="217.8" width="12" height="12.0" data-tip="window 1:25  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="300.4" x2="300.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="300.4" cy="223.8" r="3.5"/><rect class="hit" x="294.4" y="217.8" width="12" height="12.0" data-tip="window 1:26  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="310.2" x2="310.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="310.2" cy="223.8" r="3.5"/><rect class="hit" x="304.2" y="217.8" width="12" height="12.0" data-tip="window 1:27  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="320.0" x2="320.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="320.0" cy="223.8" r="3.5"/><rect class="hit" x="314.0" y="217.8" width="12" height="12.0" data-tip="window 1:28  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="329.8" x2="329.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="329.8" cy="223.8" r="3.5"/><rect class="hit" x="323.8" y="217.8" width="12" height="12.0" data-tip="window 1:29  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="339.6" x2="339.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="339.6" cy="223.8" r="3.5"/><rect class="hit" x="333.6" y="217.8" width="12" height="12.0" data-tip="window 1:30  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><path class="mark m-warning" d="M345.3,290 L353.3,290 L349.3,282 Z"/><rect class="hit" x="343.3" y="278" width="12" height="16" data-tip="window 1:31  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M355.1,290 L363.1,290 L359.1,282 Z"/><rect class="hit" x="353.1" y="278" width="12" height="16" data-tip="window 1:32  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M364.9,290 L372.9,290 L368.9,282 Z"/><rect class="hit" x="362.9" y="278" width="12" height="16" data-tip="window 1:33  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M374.7,290 L382.7,290 L378.7,282 Z"/><rect class="hit" x="372.7" y="278" width="12" height="16" data-tip="window 1:34  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M384.4,290 L392.4,290 L388.4,282 Z"/><rect class="hit" x="382.4" y="278" width="12" height="16" data-tip="window 1:35  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M394.2,290 L402.2,290 L398.2,282 Z"/><rect class="hit" x="392.2" y="278" width="12" height="16" data-tip="window 1:36  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M404.0,290 L412.0,290 L408.0,282 Z"/><rect class="hit" x="402.0" y="278" width="12" height="16" data-tip="window 1:37  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M413.8,290 L421.8,290 L417.8,282 Z"/><rect class="hit" x="411.8" y="278" width="12" height="16" data-tip="window 1:38  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M423.6,290 L431.6,290 L427.6,282 Z"/><rect class="hit" x="421.6" y="278" width="12" height="16" data-tip="window 1:39  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M433.3,290 L441.3,290 L437.3,282 Z"/><rect class="hit" x="431.3" y="278" width="12" height="16" data-tip="window 1:40  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M443.1,290 L451.1,290 L447.1,282 Z"/><rect class="hit" x="441.1" y="278" width="12" height="16" data-tip="window 1:41  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M452.9,290 L460.9,290 L456.9,282 Z"/><rect class="hit" x="450.9" y="278" width="12" height="16" data-tip="window 1:42  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M462.7,290 L470.7,290 L466.7,282 Z"/><rect class="hit" x="460.7" y="278" width="12" height="16" data-tip="window 1:43  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M472.4,290 L480.4,290 L476.4,282 Z"/><rect class="hit" x="470.4" y="278" width="12" height="16" data-tip="window 1:44  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M482.2,290 L490.2,290 L486.2,282 Z"/><rect class="hit" x="480.2" y="278" width="12" height="16" data-tip="window 1:45  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M492.0,290 L500.0,290 L496.0,282 Z"/><rect class="hit" x="490.0" y="278" width="12" height="16" data-tip="window 1:46  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><path class="mark m-warning" d="M501.8,290 L509.8,290 L505.8,282 Z"/><rect class="hit" x="499.8" y="278" width="12" height="16" data-tip="window 1:48  INDETERMINATE (INCOMPLETE)
+Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/><line class="mark m-good" x1="544.9" x2="544.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="544.9" cy="223.8" r="3.5"/><rect class="hit" x="538.9" y="217.8" width="12" height="12.0" data-tip="window 1:47  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="554.7" x2="554.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="554.7" cy="223.8" r="3.5"/><rect class="hit" x="548.7" y="217.8" width="12" height="12.0" data-tip="window 1:49  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="564.4" x2="564.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="564.4" cy="223.8" r="3.5"/><rect class="hit" x="558.4" y="217.8" width="12" height="12.0" data-tip="window 1:50  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="574.2" x2="574.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="574.2" cy="223.8" r="3.5"/><rect class="hit" x="568.2" y="217.8" width="12" height="12.0" data-tip="window 1:51  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="584.0" x2="584.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="584.0" cy="223.8" r="3.5"/><rect class="hit" x="578.0" y="217.8" width="12" height="12.0" data-tip="window 1:52  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="593.8" x2="593.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="593.8" cy="223.8" r="3.5"/><rect class="hit" x="587.8" y="217.8" width="12" height="12.0" data-tip="window 1:53  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="603.6" x2="603.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="603.6" cy="223.8" r="3.5"/><rect class="hit" x="597.6" y="217.8" width="12" height="12.0" data-tip="window 1:54  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="613.3" x2="613.3" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="613.3" cy="223.8" r="3.5"/><rect class="hit" x="607.3" y="217.8" width="12" height="12.0" data-tip="window 1:55  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="623.1" x2="623.1" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="623.1" cy="223.8" r="3.5"/><rect class="hit" x="617.1" y="217.8" width="12" height="12.0" data-tip="window 1:56  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="632.9" x2="632.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="632.9" cy="223.8" r="3.5"/><rect class="hit" x="626.9" y="217.8" width="12" height="12.0" data-tip="window 1:57  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="642.7" x2="642.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="642.7" cy="223.8" r="3.5"/><rect class="hit" x="636.7" y="217.8" width="12" height="12.0" data-tip="window 1:58  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="652.4" x2="652.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="652.4" cy="223.8" r="3.5"/><rect class="hit" x="646.4" y="217.8" width="12" height="12.0" data-tip="window 1:59  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="662.2" x2="662.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="662.2" cy="223.8" r="3.5"/><rect class="hit" x="656.2" y="217.8" width="12" height="12.0" data-tip="window 1:60  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="672.0" x2="672.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="672.0" cy="223.8" r="3.5"/><rect class="hit" x="666.0" y="217.8" width="12" height="12.0" data-tip="window 1:61  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="681.8" x2="681.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="681.8" cy="223.8" r="3.5"/><rect class="hit" x="675.8" y="217.8" width="12" height="12.0" data-tip="window 1:62  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="691.6" x2="691.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="691.6" cy="223.8" r="3.5"/><rect class="hit" x="685.6" y="217.8" width="12" height="12.0" data-tip="window 1:63  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="701.3" x2="701.3" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="701.3" cy="223.8" r="3.5"/><rect class="hit" x="695.3" y="217.8" width="12" height="12.0" data-tip="window 1:64  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="711.1" x2="711.1" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="711.1" cy="223.8" r="3.5"/><rect class="hit" x="705.1" y="217.8" width="12" height="12.0" data-tip="window 1:65  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="720.9" x2="720.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="720.9" cy="223.8" r="3.5"/><rect class="hit" x="714.9" y="217.8" width="12" height="12.0" data-tip="window 1:66  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="730.7" x2="730.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="730.7" cy="223.8" r="3.5"/><rect class="hit" x="724.7" y="217.8" width="12" height="12.0" data-tip="window 1:67  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="740.4" x2="740.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="740.4" cy="223.8" r="3.5"/><rect class="hit" x="734.4" y="217.8" width="12" height="12.0" data-tip="window 1:68  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="750.2" x2="750.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="750.2" cy="223.8" r="3.5"/><rect class="hit" x="744.2" y="217.8" width="12" height="12.0" data-tip="window 1:69  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="760.0" x2="760.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="760.0" cy="223.8" r="3.5"/><rect class="hit" x="754.0" y="217.8" width="12" height="12.0" data-tip="window 1:70  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="769.8" x2="769.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="769.8" cy="223.8" r="3.5"/><rect class="hit" x="763.8" y="217.8" width="12" height="12.0" data-tip="window 1:71  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="779.6" x2="779.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="779.6" cy="223.8" r="3.5"/><rect class="hit" x="773.6" y="217.8" width="12" height="12.0" data-tip="window 1:72  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="789.3" x2="789.3" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="789.3" cy="223.8" r="3.5"/><rect class="hit" x="783.3" y="217.8" width="12" height="12.0" data-tip="window 1:73  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="799.1" x2="799.1" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="799.1" cy="223.8" r="3.5"/><rect class="hit" x="793.1" y="217.8" width="12" height="12.0" data-tip="window 1:74  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="808.9" x2="808.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="808.9" cy="223.8" r="3.5"/><rect class="hit" x="802.9" y="217.8" width="12" height="12.0" data-tip="window 1:75  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="818.7" x2="818.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="818.7" cy="223.8" r="3.5"/><rect class="hit" x="812.7" y="217.8" width="12" height="12.0" data-tip="window 1:76  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="828.4" x2="828.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="828.4" cy="223.8" r="3.5"/><rect class="hit" x="822.4" y="217.8" width="12" height="12.0" data-tip="window 1:77  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="838.2" x2="838.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="838.2" cy="223.8" r="3.5"/><rect class="hit" x="832.2" y="217.8" width="12" height="12.0" data-tip="window 1:78  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="848.0" x2="848.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="848.0" cy="223.8" r="3.5"/><rect class="hit" x="842.0" y="217.8" width="12" height="12.0" data-tip="window 1:79  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="857.8" x2="857.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="857.8" cy="223.8" r="3.5"/><rect class="hit" x="851.8" y="217.8" width="12" height="12.0" data-tip="window 1:80  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="867.6" x2="867.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="867.6" cy="223.8" r="3.5"/><rect class="hit" x="861.6" y="217.8" width="12" height="12.0" data-tip="window 1:81  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="877.3" x2="877.3" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="877.3" cy="223.8" r="3.5"/><rect class="hit" x="871.3" y="217.8" width="12" height="12.0" data-tip="window 1:82  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="887.1" x2="887.1" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="887.1" cy="223.8" r="3.5"/><rect class="hit" x="881.1" y="217.8" width="12" height="12.0" data-tip="window 1:83  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="896.9" x2="896.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="896.9" cy="223.8" r="3.5"/><rect class="hit" x="890.9" y="217.8" width="12" height="12.0" data-tip="window 1:84  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="906.7" x2="906.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="906.7" cy="223.8" r="3.5"/><rect class="hit" x="900.7" y="217.8" width="12" height="12.0" data-tip="window 1:85  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="916.4" x2="916.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="916.4" cy="223.8" r="3.5"/><rect class="hit" x="910.4" y="217.8" width="12" height="12.0" data-tip="window 1:86  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="926.2" x2="926.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="926.2" cy="223.8" r="3.5"/><rect class="hit" x="920.2" y="217.8" width="12" height="12.0" data-tip="window 1:87  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="936.0" x2="936.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="936.0" cy="223.8" r="3.5"/><rect class="hit" x="930.0" y="217.8" width="12" height="12.0" data-tip="window 1:88  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="945.8" x2="945.8" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="945.8" cy="223.8" r="3.5"/><rect class="hit" x="939.8" y="217.8" width="12" height="12.0" data-tip="window 1:89  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="955.6" x2="955.6" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="955.6" cy="223.8" r="3.5"/><rect class="hit" x="949.6" y="217.8" width="12" height="12.0" data-tip="window 1:90  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="965.3" x2="965.3" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="965.3" cy="223.8" r="3.5"/><rect class="hit" x="959.3" y="217.8" width="12" height="12.0" data-tip="window 1:91  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="975.1" x2="975.1" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="975.1" cy="223.8" r="3.5"/><rect class="hit" x="969.1" y="217.8" width="12" height="12.0" data-tip="window 1:92  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="984.9" x2="984.9" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="984.9" cy="223.8" r="3.5"/><rect class="hit" x="978.9" y="217.8" width="12" height="12.0" data-tip="window 1:93  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="994.7" x2="994.7" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="994.7" cy="223.8" r="3.5"/><rect class="hit" x="988.7" y="217.8" width="12" height="12.0" data-tip="window 1:94  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="1004.4" x2="1004.4" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="1004.4" cy="223.8" r="3.5"/><rect class="hit" x="998.4" y="217.8" width="12" height="12.0" data-tip="window 1:95  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="1014.2" x2="1014.2" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="1014.2" cy="223.8" r="3.5"/><rect class="hit" x="1008.2" y="217.8" width="12" height="12.0" data-tip="window 1:96  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/><line class="mark m-good" x1="1024.0" x2="1024.0" y1="223.8" y2="221.8"/><circle class="mark m-good" cx="1024.0" cy="223.8" r="3.5"/><rect class="hit" x="1018.0" y="217.8" width="12" height="12.0" data-tip="window 1:97  PASS (OK)
+Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are."/></svg></div>
+<h2>Window cards: FAIL and INDETERMINATE</h2>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:31</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:31 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #30 (generation 1) at 1999224484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #30     gen 1  capture 1999224484878 ns ± 0 ns -&gt; [1999224484878, 1999224484878]
+    member       RADAR #4      gen 1  capture 1999226484000 ns ± 1000 ns -&gt; [1999226483000, 1999226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3046 at 182.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:32</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:32 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #31 (generation 1) at 1999324484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #31     gen 1  capture 1999324484878 ns ± 0 ns -&gt; [1999324484878, 1999324484878]
+    member       RADAR #6      gen 1  capture 1999326484000 ns ± 1000 ns -&gt; [1999326483000, 1999326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3146 at 182.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:33</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:33 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #32 (generation 1) at 1999424484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #32     gen 1  capture 1999424484878 ns ± 0 ns -&gt; [1999424484878, 1999424484878]
+    member       RADAR #8      gen 1  capture 1999426484000 ns ± 1000 ns -&gt; [1999426483000, 1999426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3248 at 184.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:34</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:34 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #33 (generation 1) at 1999524484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #33     gen 1  capture 1999524484878 ns ± 0 ns -&gt; [1999524484878, 1999524484878]
+    member       RADAR #10     gen 1  capture 1999526484000 ns ± 1000 ns -&gt; [1999526483000, 1999526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3348 at 184.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:35</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:35 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #34 (generation 1) at 1999624484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #34     gen 1  capture 1999624484878 ns ± 0 ns -&gt; [1999624484878, 1999624484878]
+    member       RADAR #12     gen 1  capture 1999626484000 ns ± 1000 ns -&gt; [1999626483000, 1999626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3446 at 182.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:36</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:36 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #35 (generation 1) at 1999724484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #35     gen 1  capture 1999724484878 ns ± 0 ns -&gt; [1999724484878, 1999724484878]
+    member       RADAR #14     gen 1  capture 1999726484000 ns ± 1000 ns -&gt; [1999726483000, 1999726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3546 at 182.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:37</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:37 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #36 (generation 1) at 1999824484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #36     gen 1  capture 1999824484878 ns ± 0 ns -&gt; [1999824484878, 1999824484878]
+    member       RADAR #16     gen 1  capture 1999826484000 ns ± 1000 ns -&gt; [1999826483000, 1999826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3647 at 183.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:38</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:38 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #37 (generation 1) at 1999924484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #37     gen 1  capture 1999924484878 ns ± 0 ns -&gt; [1999924484878, 1999924484878]
+    member       RADAR #18     gen 1  capture 1999926484000 ns ± 1000 ns -&gt; [1999926483000, 1999926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3747 at 183.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:39</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:39 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #38 (generation 1) at 2000024484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #38     gen 1  capture 2000024484878 ns ± 0 ns -&gt; [2000024484878, 2000024484878]
+    member       RADAR #20     gen 1  capture 2000026484000 ns ± 1000 ns -&gt; [2000026483000, 2000026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3846 at 182.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:40</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:40 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #39 (generation 1) at 2000124484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #39     gen 1  capture 2000124484878 ns ± 0 ns -&gt; [2000124484878, 2000124484878]
+    member       RADAR #22     gen 1  capture 2000126484000 ns ± 1000 ns -&gt; [2000126483000, 2000126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #3949 at 185.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:41</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:41 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #40 (generation 1) at 2000224484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #40     gen 1  capture 2000224484878 ns ± 0 ns -&gt; [2000224484878, 2000224484878]
+    member       RADAR #24     gen 1  capture 2000226484000 ns ± 1000 ns -&gt; [2000226483000, 2000226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #4047 at 183.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:42</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:42 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #41 (generation 1) at 2000324484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #41     gen 1  capture 2000324484878 ns ± 0 ns -&gt; [2000324484878, 2000324484878]
+    member       RADAR #26     gen 1  capture 2000326484000 ns ± 1000 ns -&gt; [2000326483000, 2000326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #4148 at 184.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:43</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:43 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #42 (generation 1) at 2000424484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #42     gen 1  capture 2000424484878 ns ± 0 ns -&gt; [2000424484878, 2000424484878]
+    member       RADAR #28     gen 1  capture 2000426484000 ns ± 1000 ns -&gt; [2000426483000, 2000426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #4248 at 184.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:44</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:44 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #43 (generation 1) at 2000524484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #43     gen 1  capture 2000524484878 ns ± 0 ns -&gt; [2000524484878, 2000524484878]
+    member       RADAR #30     gen 1  capture 2000526484000 ns ± 1000 ns -&gt; [2000526483000, 2000526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #4347 at 183.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:45</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:45 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #44 (generation 1) at 2000624484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #44     gen 1  capture 2000624484878 ns ± 0 ns -&gt; [2000624484878, 2000624484878]
+    member       RADAR #32     gen 1  capture 2000626484000 ns ± 1000 ns -&gt; [2000626483000, 2000626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #4447 at 183.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:46</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:46 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #45 (generation 1) at 2000724484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #45     gen 1  capture 2000724484878 ns ± 0 ns -&gt; [2000724484878, 2000724484878]
+    member       RADAR #34     gen 1  capture 2000726484000 ns ± 1000 ns -&gt; [2000726483000, 2000726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #4546 at 182.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<div class='panel card warn'><span class="badge warning"><i>?</i>INDETERMINATE</span> <b>window 1:48</b> <span class='sub'>INCOMPLETE, evidence PARTIAL</span><pre class='mono'>Window 1:48 (session 1)  INDETERMINATE  [INCOMPLETE, evidence PARTIAL, closed READY]
+  reference GPS #46 (generation 1) at 2000824484878 ns
+  max_skew 20.000 ms; selected 1 of 2 members
+    reference      GPS #46     gen 1  capture 2000824484878 ns ± 0 ns -&gt; [2000824484878, 2000824484878]
+    member       RADAR #36     gen 1  capture 2000826484000 ns ± 1000 ns -&gt; [2000826483000, 2000826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+    missing        IMU  NO_MATCH_IN_WINDOW: the nearest sample was outside the tolerance; nearest #4650 at 186.000 ms &gt; tolerance 1.000 ms
+  flag LOSS: a sample the rule could have selected was lost (retention, eviction or overflow)
+  flag MERGED: decided on a widened loss-ledger interval (conservative)
+  decision: Incomplete: 1 of 2 members selected; missing IMU (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract).</pre></div>
+<details><summary>80 PASS windows (cards)</summary>
+<div class='panel card'><pre class='mono'>Window 1:1 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #0 (generation 1) at 1996224484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #0      gen 1  capture 1996224484878 ns ± 0 ns -&gt; [1996224484878, 1996224484878]
+    member         IMU #65400  gen 1  capture 1996224484878 ns ± 0 ns -&gt; [1996224484878, 1996224484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #200    gen 1  capture 1996226484000 ns ± 1000 ns -&gt; [1996226483000, 1996226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#200 vs GPS#0); U 2.000 ms (RADAR#200 vs GPS#0)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:2 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #1 (generation 1) at 1996324484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #1      gen 1  capture 1996324484878 ns ± 0 ns -&gt; [1996324484878, 1996324484878]
+    member         IMU #65500  gen 1  capture 1996324484878 ns ± 0 ns -&gt; [1996324484878, 1996324484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #202    gen 1  capture 1996326484000 ns ± 1000 ns -&gt; [1996326483000, 1996326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#202 vs GPS#1); U 2.000 ms (RADAR#202 vs GPS#1)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:3 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #2 (generation 1) at 1996424484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #2      gen 1  capture 1996424484878 ns ± 0 ns -&gt; [1996424484878, 1996424484878]
+    member         IMU #64     gen 1  capture 1996424484878 ns ± 0 ns -&gt; [1996424484878, 1996424484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #204    gen 1  capture 1996426484000 ns ± 1000 ns -&gt; [1996426483000, 1996426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#204 vs GPS#2); U 2.000 ms (RADAR#204 vs GPS#2)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:4 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #3 (generation 1) at 1996524484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #3      gen 1  capture 1996524484878 ns ± 0 ns -&gt; [1996524484878, 1996524484878]
+    member         IMU #164    gen 1  capture 1996524484878 ns ± 0 ns -&gt; [1996524484878, 1996524484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #206    gen 1  capture 1996526484000 ns ± 1000 ns -&gt; [1996526483000, 1996526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#206 vs GPS#3); U 2.000 ms (RADAR#206 vs GPS#3)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:5 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #4 (generation 1) at 1996624484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #4      gen 1  capture 1996624484878 ns ± 0 ns -&gt; [1996624484878, 1996624484878]
+    member         IMU #264    gen 1  capture 1996624484878 ns ± 0 ns -&gt; [1996624484878, 1996624484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #208    gen 1  capture 1996626484000 ns ± 1000 ns -&gt; [1996626483000, 1996626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#208 vs GPS#4); U 2.000 ms (RADAR#208 vs GPS#4)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:6 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #5 (generation 1) at 1996724484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #5      gen 1  capture 1996724484878 ns ± 0 ns -&gt; [1996724484878, 1996724484878]
+    member         IMU #364    gen 1  capture 1996724484878 ns ± 0 ns -&gt; [1996724484878, 1996724484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #210    gen 1  capture 1996726484000 ns ± 1000 ns -&gt; [1996726483000, 1996726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#210 vs GPS#5); U 2.000 ms (RADAR#210 vs GPS#5)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:7 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #6 (generation 1) at 1996824484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #6      gen 1  capture 1996824484878 ns ± 0 ns -&gt; [1996824484878, 1996824484878]
+    member         IMU #464    gen 1  capture 1996824484878 ns ± 0 ns -&gt; [1996824484878, 1996824484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #212    gen 1  capture 1996826484000 ns ± 1000 ns -&gt; [1996826483000, 1996826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#212 vs GPS#6); U 2.000 ms (RADAR#212 vs GPS#6)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:8 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #7 (generation 1) at 1996924484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #7      gen 1  capture 1996924484878 ns ± 0 ns -&gt; [1996924484878, 1996924484878]
+    member         IMU #564    gen 1  capture 1996924484878 ns ± 0 ns -&gt; [1996924484878, 1996924484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #214    gen 1  capture 1996926484000 ns ± 1000 ns -&gt; [1996926483000, 1996926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#214 vs GPS#7); U 2.000 ms (RADAR#214 vs GPS#7)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:9 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #8 (generation 1) at 1997024484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #8      gen 1  capture 1997024484878 ns ± 0 ns -&gt; [1997024484878, 1997024484878]
+    member         IMU #664    gen 1  capture 1997024484878 ns ± 0 ns -&gt; [1997024484878, 1997024484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #216    gen 1  capture 1997026484000 ns ± 1000 ns -&gt; [1997026483000, 1997026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#216 vs GPS#8); U 2.000 ms (RADAR#216 vs GPS#8)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:10 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #9 (generation 1) at 1997124484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #9      gen 1  capture 1997124484878 ns ± 0 ns -&gt; [1997124484878, 1997124484878]
+    member         IMU #764    gen 1  capture 1997124484878 ns ± 0 ns -&gt; [1997124484878, 1997124484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #218    gen 1  capture 1997126484000 ns ± 1000 ns -&gt; [1997126483000, 1997126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#218 vs GPS#9); U 2.000 ms (RADAR#218 vs GPS#9)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:11 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #10 (generation 1) at 1997224484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #10     gen 1  capture 1997224484878 ns ± 0 ns -&gt; [1997224484878, 1997224484878]
+    member         IMU #864    gen 1  capture 1997224484878 ns ± 0 ns -&gt; [1997224484878, 1997224484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #220    gen 1  capture 1997226484000 ns ± 1000 ns -&gt; [1997226483000, 1997226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#220 vs GPS#10); U 2.000 ms (RADAR#220 vs GPS#10)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:12 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #11 (generation 1) at 1997324484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #11     gen 1  capture 1997324484878 ns ± 0 ns -&gt; [1997324484878, 1997324484878]
+    member         IMU #964    gen 1  capture 1997324484878 ns ± 0 ns -&gt; [1997324484878, 1997324484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #222    gen 1  capture 1997326484000 ns ± 1000 ns -&gt; [1997326483000, 1997326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#222 vs GPS#11); U 2.000 ms (RADAR#222 vs GPS#11)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:13 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #12 (generation 1) at 1997424484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #12     gen 1  capture 1997424484878 ns ± 0 ns -&gt; [1997424484878, 1997424484878]
+    member         IMU #1064   gen 1  capture 1997424484878 ns ± 0 ns -&gt; [1997424484878, 1997424484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #224    gen 1  capture 1997426484000 ns ± 1000 ns -&gt; [1997426483000, 1997426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#224 vs GPS#12); U 2.000 ms (RADAR#224 vs GPS#12)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:14 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #13 (generation 1) at 1997524484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #13     gen 1  capture 1997524484878 ns ± 0 ns -&gt; [1997524484878, 1997524484878]
+    member         IMU #1164   gen 1  capture 1997524484878 ns ± 0 ns -&gt; [1997524484878, 1997524484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #226    gen 1  capture 1997526484000 ns ± 1000 ns -&gt; [1997526483000, 1997526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#226 vs GPS#13); U 2.000 ms (RADAR#226 vs GPS#13)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:15 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #14 (generation 1) at 1997624484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #14     gen 1  capture 1997624484878 ns ± 0 ns -&gt; [1997624484878, 1997624484878]
+    member         IMU #1264   gen 1  capture 1997624484878 ns ± 0 ns -&gt; [1997624484878, 1997624484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #228    gen 1  capture 1997626484000 ns ± 1000 ns -&gt; [1997626483000, 1997626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#228 vs GPS#14); U 2.000 ms (RADAR#228 vs GPS#14)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:16 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #15 (generation 1) at 1997724484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #15     gen 1  capture 1997724484878 ns ± 0 ns -&gt; [1997724484878, 1997724484878]
+    member         IMU #1364   gen 1  capture 1997724484878 ns ± 0 ns -&gt; [1997724484878, 1997724484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #230    gen 1  capture 1997726484000 ns ± 1000 ns -&gt; [1997726483000, 1997726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#230 vs GPS#15); U 2.000 ms (RADAR#230 vs GPS#15)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:17 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #16 (generation 1) at 1997824484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #16     gen 1  capture 1997824484878 ns ± 0 ns -&gt; [1997824484878, 1997824484878]
+    member         IMU #1464   gen 1  capture 1997824484878 ns ± 0 ns -&gt; [1997824484878, 1997824484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #232    gen 1  capture 1997826484000 ns ± 1000 ns -&gt; [1997826483000, 1997826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#232 vs GPS#16); U 2.000 ms (RADAR#232 vs GPS#16)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:18 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #17 (generation 1) at 1997924484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #17     gen 1  capture 1997924484878 ns ± 0 ns -&gt; [1997924484878, 1997924484878]
+    member         IMU #1564   gen 1  capture 1997924484878 ns ± 0 ns -&gt; [1997924484878, 1997924484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #234    gen 1  capture 1997926484000 ns ± 1000 ns -&gt; [1997926483000, 1997926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#234 vs GPS#17); U 2.000 ms (RADAR#234 vs GPS#17)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:19 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #18 (generation 1) at 1998024484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #18     gen 1  capture 1998024484878 ns ± 0 ns -&gt; [1998024484878, 1998024484878]
+    member         IMU #1664   gen 1  capture 1998024484878 ns ± 0 ns -&gt; [1998024484878, 1998024484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #236    gen 1  capture 1998026484000 ns ± 1000 ns -&gt; [1998026483000, 1998026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#236 vs GPS#18); U 2.000 ms (RADAR#236 vs GPS#18)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:20 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #19 (generation 1) at 1998124484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #19     gen 1  capture 1998124484878 ns ± 0 ns -&gt; [1998124484878, 1998124484878]
+    member         IMU #1764   gen 1  capture 1998124484878 ns ± 0 ns -&gt; [1998124484878, 1998124484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #238    gen 1  capture 1998126484000 ns ± 1000 ns -&gt; [1998126483000, 1998126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#238 vs GPS#19); U 2.000 ms (RADAR#238 vs GPS#19)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:21 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #20 (generation 1) at 1998224484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #20     gen 1  capture 1998224484878 ns ± 0 ns -&gt; [1998224484878, 1998224484878]
+    member         IMU #1864   gen 1  capture 1998224484878 ns ± 0 ns -&gt; [1998224484878, 1998224484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #240    gen 1  capture 1998226484000 ns ± 1000 ns -&gt; [1998226483000, 1998226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#240 vs GPS#20); U 2.000 ms (RADAR#240 vs GPS#20)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:22 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #21 (generation 1) at 1998324484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #21     gen 1  capture 1998324484878 ns ± 0 ns -&gt; [1998324484878, 1998324484878]
+    member         IMU #1964   gen 1  capture 1998324484878 ns ± 0 ns -&gt; [1998324484878, 1998324484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #242    gen 1  capture 1998326484000 ns ± 1000 ns -&gt; [1998326483000, 1998326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#242 vs GPS#21); U 2.000 ms (RADAR#242 vs GPS#21)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:23 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #22 (generation 1) at 1998424484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #22     gen 1  capture 1998424484878 ns ± 0 ns -&gt; [1998424484878, 1998424484878]
+    member         IMU #2064   gen 1  capture 1998424484878 ns ± 0 ns -&gt; [1998424484878, 1998424484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #244    gen 1  capture 1998426484000 ns ± 1000 ns -&gt; [1998426483000, 1998426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#244 vs GPS#22); U 2.000 ms (RADAR#244 vs GPS#22)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:24 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #23 (generation 1) at 1998524484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #23     gen 1  capture 1998524484878 ns ± 0 ns -&gt; [1998524484878, 1998524484878]
+    member         IMU #2164   gen 1  capture 1998524484878 ns ± 0 ns -&gt; [1998524484878, 1998524484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #246    gen 1  capture 1998526484000 ns ± 1000 ns -&gt; [1998526483000, 1998526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#246 vs GPS#23); U 2.000 ms (RADAR#246 vs GPS#23)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:25 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #24 (generation 1) at 1998624484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #24     gen 1  capture 1998624484878 ns ± 0 ns -&gt; [1998624484878, 1998624484878]
+    member         IMU #2264   gen 1  capture 1998624484878 ns ± 0 ns -&gt; [1998624484878, 1998624484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #248    gen 1  capture 1998626484000 ns ± 1000 ns -&gt; [1998626483000, 1998626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#248 vs GPS#24); U 2.000 ms (RADAR#248 vs GPS#24)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:26 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #25 (generation 1) at 1998724484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #25     gen 1  capture 1998724484878 ns ± 0 ns -&gt; [1998724484878, 1998724484878]
+    member         IMU #2364   gen 1  capture 1998724484878 ns ± 0 ns -&gt; [1998724484878, 1998724484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #250    gen 1  capture 1998726484000 ns ± 1000 ns -&gt; [1998726483000, 1998726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#250 vs GPS#25); U 2.000 ms (RADAR#250 vs GPS#25)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:27 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #26 (generation 1) at 1998824484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #26     gen 1  capture 1998824484878 ns ± 0 ns -&gt; [1998824484878, 1998824484878]
+    member         IMU #2464   gen 1  capture 1998824484878 ns ± 0 ns -&gt; [1998824484878, 1998824484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #252    gen 1  capture 1998826484000 ns ± 1000 ns -&gt; [1998826483000, 1998826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#252 vs GPS#26); U 2.000 ms (RADAR#252 vs GPS#26)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:28 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #27 (generation 1) at 1998924484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #27     gen 1  capture 1998924484878 ns ± 0 ns -&gt; [1998924484878, 1998924484878]
+    member         IMU #2564   gen 1  capture 1998924484878 ns ± 0 ns -&gt; [1998924484878, 1998924484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #254    gen 1  capture 1998926484000 ns ± 1000 ns -&gt; [1998926483000, 1998926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#254 vs GPS#27); U 2.000 ms (RADAR#254 vs GPS#27)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:29 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #28 (generation 1) at 1999024484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #28     gen 1  capture 1999024484878 ns ± 0 ns -&gt; [1999024484878, 1999024484878]
+    member         IMU #2664   gen 1  capture 1999024484878 ns ± 0 ns -&gt; [1999024484878, 1999024484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #0      gen 1  capture 1999026484000 ns ± 1000 ns -&gt; [1999026483000, 1999026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#0 vs GPS#28); U 2.000 ms (RADAR#0 vs GPS#28)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:30 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #29 (generation 1) at 1999124484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #29     gen 1  capture 1999124484878 ns ± 0 ns -&gt; [1999124484878, 1999124484878]
+    member         IMU #2764   gen 1  capture 1999124484878 ns ± 0 ns -&gt; [1999124484878, 1999124484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #2      gen 1  capture 1999126484000 ns ± 1000 ns -&gt; [1999126483000, 1999126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#2 vs GPS#29); U 2.000 ms (RADAR#2 vs GPS#29)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:47 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #50 (generation 1) at 2001224484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #50     gen 1  capture 2001224484878 ns ± 0 ns -&gt; [2001224484878, 2001224484878]
+    member         IMU #4864   gen 1  capture 2001224484878 ns ± 0 ns -&gt; [2001224484878, 2001224484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #44     gen 1  capture 2001226484000 ns ± 1000 ns -&gt; [2001226483000, 2001226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#44 vs GPS#50); U 2.000 ms (RADAR#44 vs GPS#50)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:49 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #51 (generation 1) at 2001324484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #51     gen 1  capture 2001324484878 ns ± 0 ns -&gt; [2001324484878, 2001324484878]
+    member         IMU #4964   gen 1  capture 2001324484878 ns ± 0 ns -&gt; [2001324484878, 2001324484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #46     gen 1  capture 2001326484000 ns ± 1000 ns -&gt; [2001326483000, 2001326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#46 vs GPS#51); U 2.000 ms (RADAR#46 vs GPS#51)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:50 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #52 (generation 1) at 2001424484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #52     gen 1  capture 2001424484878 ns ± 0 ns -&gt; [2001424484878, 2001424484878]
+    member         IMU #5064   gen 1  capture 2001424484878 ns ± 0 ns -&gt; [2001424484878, 2001424484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #48     gen 1  capture 2001426484000 ns ± 1000 ns -&gt; [2001426483000, 2001426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#48 vs GPS#52); U 2.000 ms (RADAR#48 vs GPS#52)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:51 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #53 (generation 1) at 2001524484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #53     gen 1  capture 2001524484878 ns ± 0 ns -&gt; [2001524484878, 2001524484878]
+    member         IMU #5164   gen 1  capture 2001524484878 ns ± 0 ns -&gt; [2001524484878, 2001524484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #50     gen 1  capture 2001526484000 ns ± 1000 ns -&gt; [2001526483000, 2001526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#50 vs GPS#53); U 2.000 ms (RADAR#50 vs GPS#53)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:52 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #54 (generation 1) at 2001624484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #54     gen 1  capture 2001624484878 ns ± 0 ns -&gt; [2001624484878, 2001624484878]
+    member         IMU #5264   gen 1  capture 2001624484878 ns ± 0 ns -&gt; [2001624484878, 2001624484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #52     gen 1  capture 2001626484000 ns ± 1000 ns -&gt; [2001626483000, 2001626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#52 vs GPS#54); U 2.000 ms (RADAR#52 vs GPS#54)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:53 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #55 (generation 1) at 2001724484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #55     gen 1  capture 2001724484878 ns ± 0 ns -&gt; [2001724484878, 2001724484878]
+    member         IMU #5364   gen 1  capture 2001724484878 ns ± 0 ns -&gt; [2001724484878, 2001724484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #54     gen 1  capture 2001726484000 ns ± 1000 ns -&gt; [2001726483000, 2001726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#54 vs GPS#55); U 2.000 ms (RADAR#54 vs GPS#55)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:54 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #56 (generation 1) at 2001824484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #56     gen 1  capture 2001824484878 ns ± 0 ns -&gt; [2001824484878, 2001824484878]
+    member         IMU #5464   gen 1  capture 2001824484878 ns ± 0 ns -&gt; [2001824484878, 2001824484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #56     gen 1  capture 2001826484000 ns ± 1000 ns -&gt; [2001826483000, 2001826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#56 vs GPS#56); U 2.000 ms (RADAR#56 vs GPS#56)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:55 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #57 (generation 1) at 2001924484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #57     gen 1  capture 2001924484878 ns ± 0 ns -&gt; [2001924484878, 2001924484878]
+    member         IMU #5564   gen 1  capture 2001924484878 ns ± 0 ns -&gt; [2001924484878, 2001924484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #58     gen 1  capture 2001926484000 ns ± 1000 ns -&gt; [2001926483000, 2001926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#58 vs GPS#57); U 2.000 ms (RADAR#58 vs GPS#57)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:56 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #58 (generation 1) at 2002024484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #58     gen 1  capture 2002024484878 ns ± 0 ns -&gt; [2002024484878, 2002024484878]
+    member         IMU #5664   gen 1  capture 2002024484878 ns ± 0 ns -&gt; [2002024484878, 2002024484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #60     gen 1  capture 2002026484000 ns ± 1000 ns -&gt; [2002026483000, 2002026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#60 vs GPS#58); U 2.000 ms (RADAR#60 vs GPS#58)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:57 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #59 (generation 1) at 2002124484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #59     gen 1  capture 2002124484878 ns ± 0 ns -&gt; [2002124484878, 2002124484878]
+    member         IMU #5764   gen 1  capture 2002124484878 ns ± 0 ns -&gt; [2002124484878, 2002124484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #62     gen 1  capture 2002126484000 ns ± 1000 ns -&gt; [2002126483000, 2002126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#62 vs GPS#59); U 2.000 ms (RADAR#62 vs GPS#59)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:58 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #60 (generation 1) at 2002224484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #60     gen 1  capture 2002224484878 ns ± 0 ns -&gt; [2002224484878, 2002224484878]
+    member         IMU #5864   gen 1  capture 2002224484878 ns ± 0 ns -&gt; [2002224484878, 2002224484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #64     gen 1  capture 2002226484000 ns ± 1000 ns -&gt; [2002226483000, 2002226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#64 vs GPS#60); U 2.000 ms (RADAR#64 vs GPS#60)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:59 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #61 (generation 1) at 2002324484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #61     gen 1  capture 2002324484878 ns ± 0 ns -&gt; [2002324484878, 2002324484878]
+    member         IMU #5964   gen 1  capture 2002324484878 ns ± 0 ns -&gt; [2002324484878, 2002324484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #66     gen 1  capture 2002326484000 ns ± 1000 ns -&gt; [2002326483000, 2002326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#66 vs GPS#61); U 2.000 ms (RADAR#66 vs GPS#61)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:60 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #62 (generation 1) at 2002424484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #62     gen 1  capture 2002424484878 ns ± 0 ns -&gt; [2002424484878, 2002424484878]
+    member         IMU #6064   gen 1  capture 2002424484878 ns ± 0 ns -&gt; [2002424484878, 2002424484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #68     gen 1  capture 2002426484000 ns ± 1000 ns -&gt; [2002426483000, 2002426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#68 vs GPS#62); U 2.000 ms (RADAR#68 vs GPS#62)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:61 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #63 (generation 1) at 2002524484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #63     gen 1  capture 2002524484878 ns ± 0 ns -&gt; [2002524484878, 2002524484878]
+    member         IMU #6164   gen 1  capture 2002524484878 ns ± 0 ns -&gt; [2002524484878, 2002524484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #70     gen 1  capture 2002526484000 ns ± 1000 ns -&gt; [2002526483000, 2002526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#70 vs GPS#63); U 2.000 ms (RADAR#70 vs GPS#63)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:62 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #64 (generation 1) at 2002624484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #64     gen 1  capture 2002624484878 ns ± 0 ns -&gt; [2002624484878, 2002624484878]
+    member         IMU #6264   gen 1  capture 2002624484878 ns ± 0 ns -&gt; [2002624484878, 2002624484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #72     gen 1  capture 2002626484000 ns ± 1000 ns -&gt; [2002626483000, 2002626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#72 vs GPS#64); U 2.000 ms (RADAR#72 vs GPS#64)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:63 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #65 (generation 1) at 2002724484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #65     gen 1  capture 2002724484878 ns ± 0 ns -&gt; [2002724484878, 2002724484878]
+    member         IMU #6364   gen 1  capture 2002724484878 ns ± 0 ns -&gt; [2002724484878, 2002724484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #74     gen 1  capture 2002726484000 ns ± 1000 ns -&gt; [2002726483000, 2002726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#74 vs GPS#65); U 2.000 ms (RADAR#74 vs GPS#65)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:64 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #66 (generation 1) at 2002824484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #66     gen 1  capture 2002824484878 ns ± 0 ns -&gt; [2002824484878, 2002824484878]
+    member         IMU #6464   gen 1  capture 2002824484878 ns ± 0 ns -&gt; [2002824484878, 2002824484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #76     gen 1  capture 2002826484000 ns ± 1000 ns -&gt; [2002826483000, 2002826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#76 vs GPS#66); U 2.000 ms (RADAR#76 vs GPS#66)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:65 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #67 (generation 1) at 2002924484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #67     gen 1  capture 2002924484878 ns ± 0 ns -&gt; [2002924484878, 2002924484878]
+    member         IMU #6564   gen 1  capture 2002924484878 ns ± 0 ns -&gt; [2002924484878, 2002924484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #78     gen 1  capture 2002926484000 ns ± 1000 ns -&gt; [2002926483000, 2002926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#78 vs GPS#67); U 2.000 ms (RADAR#78 vs GPS#67)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:66 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #68 (generation 1) at 2003024484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #68     gen 1  capture 2003024484878 ns ± 0 ns -&gt; [2003024484878, 2003024484878]
+    member         IMU #6664   gen 1  capture 2003024484878 ns ± 0 ns -&gt; [2003024484878, 2003024484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #80     gen 1  capture 2003026484000 ns ± 1000 ns -&gt; [2003026483000, 2003026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#80 vs GPS#68); U 2.000 ms (RADAR#80 vs GPS#68)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:67 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #69 (generation 1) at 2003124484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #69     gen 1  capture 2003124484878 ns ± 0 ns -&gt; [2003124484878, 2003124484878]
+    member         IMU #6764   gen 1  capture 2003124484878 ns ± 0 ns -&gt; [2003124484878, 2003124484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #82     gen 1  capture 2003126484000 ns ± 1000 ns -&gt; [2003126483000, 2003126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#82 vs GPS#69); U 2.000 ms (RADAR#82 vs GPS#69)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:68 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #70 (generation 1) at 2003224484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #70     gen 1  capture 2003224484878 ns ± 0 ns -&gt; [2003224484878, 2003224484878]
+    member         IMU #6864   gen 1  capture 2003224484878 ns ± 0 ns -&gt; [2003224484878, 2003224484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #84     gen 1  capture 2003226484000 ns ± 1000 ns -&gt; [2003226483000, 2003226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#84 vs GPS#70); U 2.000 ms (RADAR#84 vs GPS#70)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:69 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #71 (generation 1) at 2003324484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #71     gen 1  capture 2003324484878 ns ± 0 ns -&gt; [2003324484878, 2003324484878]
+    member         IMU #6964   gen 1  capture 2003324484878 ns ± 0 ns -&gt; [2003324484878, 2003324484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #86     gen 1  capture 2003326484000 ns ± 1000 ns -&gt; [2003326483000, 2003326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#86 vs GPS#71); U 2.000 ms (RADAR#86 vs GPS#71)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:70 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #72 (generation 1) at 2003424484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #72     gen 1  capture 2003424484878 ns ± 0 ns -&gt; [2003424484878, 2003424484878]
+    member         IMU #7064   gen 1  capture 2003424484878 ns ± 0 ns -&gt; [2003424484878, 2003424484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #88     gen 1  capture 2003426484000 ns ± 1000 ns -&gt; [2003426483000, 2003426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#88 vs GPS#72); U 2.000 ms (RADAR#88 vs GPS#72)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:71 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #73 (generation 1) at 2003524484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #73     gen 1  capture 2003524484878 ns ± 0 ns -&gt; [2003524484878, 2003524484878]
+    member         IMU #7164   gen 1  capture 2003524484878 ns ± 0 ns -&gt; [2003524484878, 2003524484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #90     gen 1  capture 2003526484000 ns ± 1000 ns -&gt; [2003526483000, 2003526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#90 vs GPS#73); U 2.000 ms (RADAR#90 vs GPS#73)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:72 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #74 (generation 1) at 2003624484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #74     gen 1  capture 2003624484878 ns ± 0 ns -&gt; [2003624484878, 2003624484878]
+    member         IMU #7264   gen 1  capture 2003624484878 ns ± 0 ns -&gt; [2003624484878, 2003624484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #92     gen 1  capture 2003626484000 ns ± 1000 ns -&gt; [2003626483000, 2003626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#92 vs GPS#74); U 2.000 ms (RADAR#92 vs GPS#74)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:73 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #75 (generation 1) at 2003724484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #75     gen 1  capture 2003724484878 ns ± 0 ns -&gt; [2003724484878, 2003724484878]
+    member         IMU #7364   gen 1  capture 2003724484878 ns ± 0 ns -&gt; [2003724484878, 2003724484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #94     gen 1  capture 2003726484000 ns ± 1000 ns -&gt; [2003726483000, 2003726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#94 vs GPS#75); U 2.000 ms (RADAR#94 vs GPS#75)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:74 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #76 (generation 1) at 2003824484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #76     gen 1  capture 2003824484878 ns ± 0 ns -&gt; [2003824484878, 2003824484878]
+    member         IMU #7464   gen 1  capture 2003824484878 ns ± 0 ns -&gt; [2003824484878, 2003824484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #96     gen 1  capture 2003826484000 ns ± 1000 ns -&gt; [2003826483000, 2003826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#96 vs GPS#76); U 2.000 ms (RADAR#96 vs GPS#76)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:75 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #77 (generation 1) at 2003924484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #77     gen 1  capture 2003924484878 ns ± 0 ns -&gt; [2003924484878, 2003924484878]
+    member         IMU #7564   gen 1  capture 2003924484878 ns ± 0 ns -&gt; [2003924484878, 2003924484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #98     gen 1  capture 2003926484000 ns ± 1000 ns -&gt; [2003926483000, 2003926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#98 vs GPS#77); U 2.000 ms (RADAR#98 vs GPS#77)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:76 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #78 (generation 1) at 2004024484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #78     gen 1  capture 2004024484878 ns ± 0 ns -&gt; [2004024484878, 2004024484878]
+    member         IMU #7664   gen 1  capture 2004024484878 ns ± 0 ns -&gt; [2004024484878, 2004024484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #100    gen 1  capture 2004026484000 ns ± 1000 ns -&gt; [2004026483000, 2004026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#100 vs GPS#78); U 2.000 ms (RADAR#100 vs GPS#78)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:77 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #79 (generation 1) at 2004124484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #79     gen 1  capture 2004124484878 ns ± 0 ns -&gt; [2004124484878, 2004124484878]
+    member         IMU #7764   gen 1  capture 2004124484878 ns ± 0 ns -&gt; [2004124484878, 2004124484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #102    gen 1  capture 2004126484000 ns ± 1000 ns -&gt; [2004126483000, 2004126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#102 vs GPS#79); U 2.000 ms (RADAR#102 vs GPS#79)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:78 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #80 (generation 1) at 2004224484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #80     gen 1  capture 2004224484878 ns ± 0 ns -&gt; [2004224484878, 2004224484878]
+    member         IMU #7864   gen 1  capture 2004224484878 ns ± 0 ns -&gt; [2004224484878, 2004224484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #104    gen 1  capture 2004226484000 ns ± 1000 ns -&gt; [2004226483000, 2004226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#104 vs GPS#80); U 2.000 ms (RADAR#104 vs GPS#80)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:79 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #81 (generation 1) at 2004324484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #81     gen 1  capture 2004324484878 ns ± 0 ns -&gt; [2004324484878, 2004324484878]
+    member         IMU #7964   gen 1  capture 2004324484878 ns ± 0 ns -&gt; [2004324484878, 2004324484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #106    gen 1  capture 2004326484000 ns ± 1000 ns -&gt; [2004326483000, 2004326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#106 vs GPS#81); U 2.000 ms (RADAR#106 vs GPS#81)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:80 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #82 (generation 1) at 2004424484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #82     gen 1  capture 2004424484878 ns ± 0 ns -&gt; [2004424484878, 2004424484878]
+    member         IMU #8064   gen 1  capture 2004424484878 ns ± 0 ns -&gt; [2004424484878, 2004424484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #108    gen 1  capture 2004426484000 ns ± 1000 ns -&gt; [2004426483000, 2004426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#108 vs GPS#82); U 2.000 ms (RADAR#108 vs GPS#82)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:81 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #83 (generation 1) at 2004524484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #83     gen 1  capture 2004524484878 ns ± 0 ns -&gt; [2004524484878, 2004524484878]
+    member         IMU #8164   gen 1  capture 2004524484878 ns ± 0 ns -&gt; [2004524484878, 2004524484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #110    gen 1  capture 2004526484000 ns ± 1000 ns -&gt; [2004526483000, 2004526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#110 vs GPS#83); U 2.000 ms (RADAR#110 vs GPS#83)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:82 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #84 (generation 1) at 2004624484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #84     gen 1  capture 2004624484878 ns ± 0 ns -&gt; [2004624484878, 2004624484878]
+    member         IMU #8264   gen 1  capture 2004624484878 ns ± 0 ns -&gt; [2004624484878, 2004624484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #112    gen 1  capture 2004626484000 ns ± 1000 ns -&gt; [2004626483000, 2004626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#112 vs GPS#84); U 2.000 ms (RADAR#112 vs GPS#84)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:83 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #85 (generation 1) at 2004724484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #85     gen 1  capture 2004724484878 ns ± 0 ns -&gt; [2004724484878, 2004724484878]
+    member         IMU #8364   gen 1  capture 2004724484878 ns ± 0 ns -&gt; [2004724484878, 2004724484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #114    gen 1  capture 2004726484000 ns ± 1000 ns -&gt; [2004726483000, 2004726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#114 vs GPS#85); U 2.000 ms (RADAR#114 vs GPS#85)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:84 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #86 (generation 1) at 2004824484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #86     gen 1  capture 2004824484878 ns ± 0 ns -&gt; [2004824484878, 2004824484878]
+    member         IMU #8464   gen 1  capture 2004824484878 ns ± 0 ns -&gt; [2004824484878, 2004824484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #116    gen 1  capture 2004826484000 ns ± 1000 ns -&gt; [2004826483000, 2004826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#116 vs GPS#86); U 2.000 ms (RADAR#116 vs GPS#86)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:85 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #87 (generation 1) at 2004924484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #87     gen 1  capture 2004924484878 ns ± 0 ns -&gt; [2004924484878, 2004924484878]
+    member         IMU #8564   gen 1  capture 2004924484878 ns ± 0 ns -&gt; [2004924484878, 2004924484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #118    gen 1  capture 2004926484000 ns ± 1000 ns -&gt; [2004926483000, 2004926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#118 vs GPS#87); U 2.000 ms (RADAR#118 vs GPS#87)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:86 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #88 (generation 1) at 2005024484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #88     gen 1  capture 2005024484878 ns ± 0 ns -&gt; [2005024484878, 2005024484878]
+    member         IMU #8664   gen 1  capture 2005024484878 ns ± 0 ns -&gt; [2005024484878, 2005024484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #120    gen 1  capture 2005026484000 ns ± 1000 ns -&gt; [2005026483000, 2005026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#120 vs GPS#88); U 2.000 ms (RADAR#120 vs GPS#88)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:87 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #89 (generation 1) at 2005124484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #89     gen 1  capture 2005124484878 ns ± 0 ns -&gt; [2005124484878, 2005124484878]
+    member         IMU #8764   gen 1  capture 2005124484878 ns ± 0 ns -&gt; [2005124484878, 2005124484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #122    gen 1  capture 2005126484000 ns ± 1000 ns -&gt; [2005126483000, 2005126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#122 vs GPS#89); U 2.000 ms (RADAR#122 vs GPS#89)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:88 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #90 (generation 1) at 2005224484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #90     gen 1  capture 2005224484878 ns ± 0 ns -&gt; [2005224484878, 2005224484878]
+    member         IMU #8864   gen 1  capture 2005224484878 ns ± 0 ns -&gt; [2005224484878, 2005224484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #124    gen 1  capture 2005226484000 ns ± 1000 ns -&gt; [2005226483000, 2005226485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#124 vs GPS#90); U 2.000 ms (RADAR#124 vs GPS#90)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:89 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #91 (generation 1) at 2005324484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #91     gen 1  capture 2005324484878 ns ± 0 ns -&gt; [2005324484878, 2005324484878]
+    member         IMU #8964   gen 1  capture 2005324484878 ns ± 0 ns -&gt; [2005324484878, 2005324484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #126    gen 1  capture 2005326484000 ns ± 1000 ns -&gt; [2005326483000, 2005326485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#126 vs GPS#91); U 2.000 ms (RADAR#126 vs GPS#91)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:90 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #92 (generation 1) at 2005424484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #92     gen 1  capture 2005424484878 ns ± 0 ns -&gt; [2005424484878, 2005424484878]
+    member         IMU #9064   gen 1  capture 2005424484878 ns ± 0 ns -&gt; [2005424484878, 2005424484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #128    gen 1  capture 2005426484000 ns ± 1000 ns -&gt; [2005426483000, 2005426485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#128 vs GPS#92); U 2.000 ms (RADAR#128 vs GPS#92)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:91 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #93 (generation 1) at 2005524484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #93     gen 1  capture 2005524484878 ns ± 0 ns -&gt; [2005524484878, 2005524484878]
+    member         IMU #9164   gen 1  capture 2005524484878 ns ± 0 ns -&gt; [2005524484878, 2005524484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #130    gen 1  capture 2005526484000 ns ± 1000 ns -&gt; [2005526483000, 2005526485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#130 vs GPS#93); U 2.000 ms (RADAR#130 vs GPS#93)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:92 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #94 (generation 1) at 2005624484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #94     gen 1  capture 2005624484878 ns ± 0 ns -&gt; [2005624484878, 2005624484878]
+    member         IMU #9264   gen 1  capture 2005624484878 ns ± 0 ns -&gt; [2005624484878, 2005624484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #132    gen 1  capture 2005626484000 ns ± 1000 ns -&gt; [2005626483000, 2005626485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#132 vs GPS#94); U 2.000 ms (RADAR#132 vs GPS#94)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:93 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #95 (generation 1) at 2005724484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #95     gen 1  capture 2005724484878 ns ± 0 ns -&gt; [2005724484878, 2005724484878]
+    member         IMU #9364   gen 1  capture 2005724484878 ns ± 0 ns -&gt; [2005724484878, 2005724484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #134    gen 1  capture 2005726484000 ns ± 1000 ns -&gt; [2005726483000, 2005726485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#134 vs GPS#95); U 2.000 ms (RADAR#134 vs GPS#95)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:94 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #96 (generation 1) at 2005824484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #96     gen 1  capture 2005824484878 ns ± 0 ns -&gt; [2005824484878, 2005824484878]
+    member         IMU #9464   gen 1  capture 2005824484878 ns ± 0 ns -&gt; [2005824484878, 2005824484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #136    gen 1  capture 2005826484000 ns ± 1000 ns -&gt; [2005826483000, 2005826485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#136 vs GPS#96); U 2.000 ms (RADAR#136 vs GPS#96)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:95 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #97 (generation 1) at 2005924484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #97     gen 1  capture 2005924484878 ns ± 0 ns -&gt; [2005924484878, 2005924484878]
+    member         IMU #9564   gen 1  capture 2005924484878 ns ± 0 ns -&gt; [2005924484878, 2005924484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #138    gen 1  capture 2005926484000 ns ± 1000 ns -&gt; [2005926483000, 2005926485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#138 vs GPS#97); U 2.000 ms (RADAR#138 vs GPS#97)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:96 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #98 (generation 1) at 2006024484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #98     gen 1  capture 2006024484878 ns ± 0 ns -&gt; [2006024484878, 2006024484878]
+    member         IMU #9664   gen 1  capture 2006024484878 ns ± 0 ns -&gt; [2006024484878, 2006024484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #140    gen 1  capture 2006026484000 ns ± 1000 ns -&gt; [2006026483000, 2006026485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#140 vs GPS#98); U 2.000 ms (RADAR#140 vs GPS#98)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+<div class='panel card'><pre class='mono'>Window 1:97 (session 1)  PASS  [OK, evidence COMPLETE, closed READY]
+  reference GPS #99 (generation 1) at 2006124484878 ns
+  max_skew 20.000 ms; selected 2 of 2 members
+    reference      GPS #99     gen 1  capture 2006124484878 ns ± 0 ns -&gt; [2006124484878, 2006124484878]
+    member         IMU #9764   gen 1  capture 2006124484878 ns ± 0 ns -&gt; [2006124484878, 2006124484878]  |Δref| 0.000 ms (tolerance 1.000 ms)
+    member       RADAR #142    gen 1  capture 2006126484000 ns ± 1000 ns -&gt; [2006126483000, 2006126485000]  |Δref| 1.999 ms (tolerance 30.000 ms)
+  skew 1.999 ms; L 1.998 ms (RADAR#142 vs GPS#99); U 2.000 ms (RADAR#142 vs GPS#99)
+  decision: Skew 1.999 ms nominal; the true skew lies in [L, U] = [1.998 ms, 2.000 ms] against max_skew 20.000 ms. U = 2.000 ms &lt;= 20.000 ms: within the limit whatever the true capture times are.</pre></div>
+</details>
+<h2>Anomaly events</h2><div class='panel'><table><tr><th>event</th><th class='num'>count</th></tr><tr><td>AGE_EXCEEDED</td><td class='num'>2468</td></tr><tr><td>ALIGN_INCOMPLETE</td><td class='num'>17</td></tr><tr><td>BACKPRESSURE</td><td class='num'>470</td></tr><tr><td>CLOCK_DOMAIN_UNKNOWN</td><td class='num'>1</td></tr><tr><td>GAP_PENDING</td><td class='num'>1</td></tr><tr><td>LATE_SAMPLE</td><td class='num'>3</td></tr><tr><td>NO_MATCH_IN_WINDOW</td><td class='num'>17</td></tr><tr><td>REORDERED</td><td class='num'>4</td></tr><tr><td>SAMPLE_EVICTED</td><td class='num'>1902</td></tr><tr><td>SOURCE_SILENT</td><td class='num'>1</td></tr></table></div>
+<h2>Windows (table view)</h2><details><summary>all windows</summary><div class='panel'><table><tr><th class='num'>window</th><th>verdict</th><th>status</th><th>evidence</th><th class='num'>skew ms</th><th class='num'>L ms</th><th class='num'>U ms</th><th>close</th></tr>
+<tr><td class='num'>1:1</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:2</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:3</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:4</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:5</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:6</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:7</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:8</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:9</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:10</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:11</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:12</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:13</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:14</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:15</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:16</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:17</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:18</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:19</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:20</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:21</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:22</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:23</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:24</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:25</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:26</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:27</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:28</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:29</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:30</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:31</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:32</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:33</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:34</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:35</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:36</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:37</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:38</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:39</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:40</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:41</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:42</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:43</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:44</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:45</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:46</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:48</td><td>INDETERMINATE</td><td>INCOMPLETE</td><td>PARTIAL</td><td class='num'>-</td><td class='num'>-</td><td class='num'>-</td><td>READY</td></tr>
+<tr><td class='num'>1:47</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:49</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:50</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:51</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:52</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:53</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:54</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:55</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:56</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:57</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:58</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:59</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:60</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:61</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:62</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:63</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:64</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:65</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:66</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:67</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:68</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:69</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:70</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:71</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:72</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:73</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:74</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:75</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:76</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:77</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:78</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:79</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:80</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:81</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:82</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:83</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:84</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:85</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:86</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:87</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:88</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:89</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:90</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:91</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:92</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:93</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:94</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:95</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:96</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+<tr><td class='num'>1:97</td><td>PASS</td><td>OK</td><td>COMPLETE</td><td class='num'>1.999</td><td class='num'>1.998</td><td class='num'>2.000</td><td>READY</td></tr>
+</table></div></details>
+<p class='sub' style='margin-top:24px'>Generated by tools/run_report.py from a run that verified (manifest sizes and SHA-256, validation contract). Linux host results say nothing about QNX timing.</p></main><div id='tip'></div><script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+ el.addEventListener('mousemove',e=>{tip.textContent=el.dataset.tip;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+14,window.innerWidth-440)+'px';tip.style.top=(e.clientY+14)+'px';});
+ el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
+</script></body></html>

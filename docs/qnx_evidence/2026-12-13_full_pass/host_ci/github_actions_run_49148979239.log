@@ -1,0 +1,1085 @@
+﻿regression	UNKNOWN STEP	﻿2026-12-13T18:46:59.5272613Z Current runner version: '2.338.2'
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5311368Z ##[group]Runner Image Provisioner
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5312932Z Hosted Compute Agent
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5313999Z Version: 20261111.635
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5315284Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5316652Z Build Date: 2026-11-11T01:49:01Z
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5318277Z Worker ID: {560ac6e9-28f7-4c89-a42f-40b3a0cbfb39}
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5319679Z Region: westus
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5320728Z Cloud: Azure
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5321813Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5324186Z ##[group]Operating System
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5325261Z Ubuntu
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5326359Z 24.04.5
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5327296Z LTS
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5328538Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5329514Z ##[group]Runner Image
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5330590Z Image: ubuntu-24.04
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5331783Z Version: 20261129.29.1
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5334018Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5337029Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5339082Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5341328Z ##[group]GITHUB_TOKEN Permissions
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5344295Z Contents: read
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5345419Z Metadata: read
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5346404Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5349863Z Secret source: Actions
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5351441Z Cache mode: write
+regression	UNKNOWN STEP	2026-12-13T18:46:59.5353199Z Prepare workflow directory
+regression	UNKNOWN STEP	2026-12-13T18:46:59.6063881Z Prepare all required actions
+regression	UNKNOWN STEP	2026-12-13T18:46:59.6138786Z Getting action download info
+regression	UNKNOWN STEP	2026-12-13T18:47:00.1306406Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+regression	UNKNOWN STEP	2026-12-13T18:47:00.3082297Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+regression	UNKNOWN STEP	2026-12-13T18:47:00.6158278Z Complete job name: regression
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7052709Z ##[group]Run actions/checkout@v4
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7053663Z with:
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7054140Z   persist-credentials: false
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7054690Z   repository: olmos2007/CHRONOGATE
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7059023Z   token: ***
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7059485Z   ssh-strict: true
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7059945Z   ssh-user: git
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7060385Z   clean: true
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7060847Z   sparse-checkout-cone-mode: true
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7061393Z   fetch-depth: 1
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7061842Z   fetch-tags: false
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7062302Z   show-progress: true
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7062763Z   lfs: false
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7063194Z   submodules: false
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7063651Z   set-safe-directory: true
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7064176Z   allow-unsafe-pr-checkout: false
+regression	UNKNOWN STEP	2026-12-13T18:47:00.7064983Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:00.9944941Z Syncing repository: olmos2007/CHRONOGATE
+regression	UNKNOWN STEP	2026-12-13T18:47:00.9947435Z ##[group]Getting Git version info
+regression	UNKNOWN STEP	2026-12-13T18:47:00.9959853Z Working directory is '/home/runner/work/CHRONOGATE/CHRONOGATE'
+regression	UNKNOWN STEP	2026-12-13T18:47:00.9962334Z [command]/usr/bin/git version
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0104383Z git version 2.56.1
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0149836Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0178114Z Temporarily overriding HOME='/home/runner/work/_temp/c00e496c-adf9-4b90-b946-471db7df80d9' before making global git config changes
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0182393Z Adding repository directory to the temporary git global config as a safe directory
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0184507Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/CHRONOGATE/CHRONOGATE
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0286918Z Deleting the contents of '/home/runner/work/CHRONOGATE/CHRONOGATE'
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0289537Z ##[group]Initializing the repository
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0300545Z [command]/usr/bin/git init /home/runner/work/CHRONOGATE/CHRONOGATE
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0459490Z hint: Using 'master' as the name for the initial branch. This default branch name
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0474854Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0505199Z hint: to use in all of your new repositories, which will suppress this warning,
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0528659Z hint: call:
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0548349Z hint:
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0549346Z hint: 	git config --global init.defaultBranch <name>
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0550584Z hint:
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0555414Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0557309Z hint: 'development'. The just-created branch can be renamed via this command:
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0576913Z hint:
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0583224Z hint: 	git branch -m <name>
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0584367Z hint:
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0585623Z hint: Disable this message with "git config set advice.defaultBranchName false"
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0588307Z Initialized empty Git repository in /home/runner/work/CHRONOGATE/CHRONOGATE/.git/
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0594247Z [command]/usr/bin/git remote add origin https://github.com/olmos2007/CHRONOGATE
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0597359Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0599346Z ##[group]Disabling automatic garbage collection
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0600822Z [command]/usr/bin/git config --local gc.auto 0
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0701824Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0703316Z ##[group]Setting up auth
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0704906Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+regression	UNKNOWN STEP	2026-12-13T18:47:01.0781130Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+regression	UNKNOWN STEP	2026-12-13T18:47:01.1379598Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+regression	UNKNOWN STEP	2026-12-13T18:47:01.1465631Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+regression	UNKNOWN STEP	2026-12-13T18:47:01.1732056Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+regression	UNKNOWN STEP	2026-12-13T18:47:01.1782725Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+regression	UNKNOWN STEP	2026-12-13T18:47:01.2149765Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+regression	UNKNOWN STEP	2026-12-13T18:47:01.2204102Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:01.2205930Z ##[group]Fetching the repository
+regression	UNKNOWN STEP	2026-12-13T18:47:01.2216333Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +8483fd5a6e379de014e4187cbd7b710be0282c0d:refs/remotes/origin/claude/qnx-qemu-first-run
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9578300Z From https://github.com/olmos2007/CHRONOGATE
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9598231Z  * [new ref]         8483fd5a6e379de014e4187cbd7b710be0282c0d -> origin/claude/qnx-qemu-first-run
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9623518Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9625446Z ##[group]Determining the checkout info
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9627858Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9629136Z [command]/usr/bin/git sparse-checkout disable
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9973907Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9978963Z ##[group]Checking out the ref
+regression	UNKNOWN STEP	2026-12-13T18:47:01.9981842Z [command]/usr/bin/git checkout --progress --force -B claude/qnx-qemu-first-run refs/remotes/origin/claude/qnx-qemu-first-run
+regression	UNKNOWN STEP	2026-12-13T18:47:02.1684549Z Switched to a new branch 'claude/qnx-qemu-first-run'
+regression	UNKNOWN STEP	2026-12-13T18:47:02.1698594Z branch 'claude/qnx-qemu-first-run' set up to track 'origin/claude/qnx-qemu-first-run'.
+regression	UNKNOWN STEP	2026-12-13T18:47:02.1715070Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:02.1775766Z [command]/usr/bin/git log -1 --format=%H
+regression	UNKNOWN STEP	2026-12-13T18:47:02.1815117Z 8483fd5a6e379de014e4187cbd7b710be0282c0d
+regression	UNKNOWN STEP	2026-12-13T18:47:02.1826024Z ##[group]Removing auth
+regression	UNKNOWN STEP	2026-12-13T18:47:02.1831505Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+regression	UNKNOWN STEP	2026-12-13T18:47:02.1881139Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+regression	UNKNOWN STEP	2026-12-13T18:47:02.2151949Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+regression	UNKNOWN STEP	2026-12-13T18:47:02.2191900Z http.https://github.com/.extraheader
+regression	UNKNOWN STEP	2026-12-13T18:47:02.2214752Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+regression	UNKNOWN STEP	2026-12-13T18:47:02.2253334Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+regression	UNKNOWN STEP	2026-12-13T18:47:02.2515574Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+regression	UNKNOWN STEP	2026-12-13T18:47:02.2561830Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+regression	UNKNOWN STEP	2026-12-13T18:47:02.2824107Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:02.3097832Z ##[group]Run python3 -m pip install --user --break-system-packages z3-solver highspy numpy cryptography ripser mcap
+regression	UNKNOWN STEP	2026-12-13T18:47:02.3101615Z ^[[36;1mpython3 -m pip install --user --break-system-packages z3-solver highspy numpy cryptography ripser mcap^[[0m
+regression	UNKNOWN STEP	2026-12-13T18:47:02.3150474Z shell: /usr/bin/bash -e {0}
+regression	UNKNOWN STEP	2026-12-13T18:47:02.3151701Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:03.2537891Z Collecting z3-solver
+regression	UNKNOWN STEP	2026-12-13T18:47:03.2853676Z   Downloading z3_solver-5.5.0.0-py3-none-manylinux_2_27_x86_64.whl.metadata (777 bytes)
+regression	UNKNOWN STEP	2026-12-13T18:47:03.3968915Z Collecting highspy
+regression	UNKNOWN STEP	2026-12-13T18:47:03.4019109Z   Downloading highspy-1.16.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:03.7683546Z Collecting numpy
+regression	UNKNOWN STEP	2026-12-13T18:47:03.7723827Z   Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:03.7774014Z Requirement already satisfied: cryptography in /usr/lib/python3/dist-packages (41.0.7)
+regression	UNKNOWN STEP	2026-12-13T18:47:03.8279165Z Collecting ripser
+regression	UNKNOWN STEP	2026-12-13T18:47:03.8329178Z   Downloading ripser-0.6.16-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (9.0 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:03.8659018Z Collecting mcap
+regression	UNKNOWN STEP	2026-12-13T18:47:03.8704744Z   Downloading mcap-1.7.0-py3-none-any.whl.metadata (380 bytes)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.2183860Z Collecting Cython (from ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.2249653Z   Downloading cython-3.3.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (5.0 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.2628506Z Collecting persim (from ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.2691780Z   Downloading persim-0.4.3-py3-none-any.whl.metadata (3.9 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.4354794Z Collecting scipy (from ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.4391272Z   Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.4453006Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.4/62.4 kB 17.6 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:04.5759826Z Collecting scikit-learn (from ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.5804633Z   Downloading scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.3 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.6659385Z Collecting lz4 (from mcap)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.6692714Z   Downloading lz4-4.4.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.6737763Z Requirement already satisfied: zstandard in /usr/lib/python3/dist-packages (from mcap) (0.22.0)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.7132666Z Collecting deprecated (from persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.7163994Z   Downloading deprecated-3.0.1-py3-none-any.whl.metadata (6.5 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.7543154Z Collecting joblib (from persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.7572591Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.9509068Z Collecting matplotlib (from persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.9550798Z   Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:04.9600143Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.3/80.3 kB 26.9 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:05.1295251Z Collecting narwhals>=2.0.1 (from scikit-learn->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.1351825Z   Downloading narwhals-2.31.0-py3-none-any.whl.metadata (15 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.1624902Z Collecting threadpoolctl>=3.5.0 (from scikit-learn->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.1649528Z   Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.2494774Z Collecting cloudpickle>=3.0 (from joblib->persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.2535839Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.7458838Z Collecting wrapt<3,>=1.16 (from deprecated->persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.7531026Z   Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (7.6 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.8467045Z Collecting contourpy>=1.0.1 (from matplotlib->persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.8505921Z   Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.8749007Z Collecting cycler>=0.10 (from matplotlib->persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:05.8819597Z   Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.0948515Z Collecting fonttools>=4.28.2 (from matplotlib->persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.0987794Z   Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.1083108Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 147.7/147.7 kB 41.0 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:06.2040831Z Collecting kiwisolver>=1.3.1 (from matplotlib->persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.2083806Z   Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.2244119Z Requirement already satisfied: packaging>=20.0 in /usr/lib/python3/dist-packages (from matplotlib->persim->ripser) (24.0)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.4444059Z Collecting pillow>=9 (from matplotlib->persim->ripser)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.4478319Z   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.4520576Z Requirement already satisfied: pyparsing>=3 in /usr/lib/python3/dist-packages (from matplotlib->persim->ripser) (3.1.1)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.4532830Z Requirement already satisfied: python-dateutil>=2.7 in /usr/lib/python3/dist-packages (from matplotlib->persim->ripser) (2.8.2)
+regression	UNKNOWN STEP	2026-12-13T18:47:06.5998790Z Downloading z3_solver-5.5.0.0-py3-none-manylinux_2_27_x86_64.whl (40.3 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.1293044Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.3/40.3 MB 74.9 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.1362423Z Downloading highspy-1.16.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.1799735Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 79.0 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.1831488Z Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.2913538Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 145.9 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.2962918Z Downloading ripser-0.6.16-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (855 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3077937Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 855.5/855.5 kB 114.3 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3136950Z Downloading mcap-1.7.0-py3-none-any.whl (26 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3216829Z Downloading cython-3.3.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.4 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3440205Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 166.0 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3481736Z Downloading lz4-4.4.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.4 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3595672Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 149.2 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3650354Z Downloading persim-0.4.3-py3-none-any.whl (49 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3689991Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 49.6/49.6 kB 19.3 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.3729397Z Downloading scikit_learn-1.10.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (9.6 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.4750046Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.6/9.6 MB 99.5 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.4797271Z Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.6932318Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 116.4 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.6974299Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.7068822Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 306.1/306.1 kB 54.7 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.7101061Z Downloading narwhals-2.31.0-py3-none-any.whl (510 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.7183127Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 510.6/510.6 kB 99.4 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.7221387Z Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.7276349Z Downloading deprecated-3.0.1-py3-none-any.whl (22 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.7354740Z Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.8149031Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 130.4 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.8183186Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.8241056Z Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.8307045Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 383.2/383.2 kB 94.6 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.8342068Z Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.8395179Z Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.8984664Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 123.0 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.9098552Z Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.9217924Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 118.9 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.9252169Z Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.9703380Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 166.7 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:07.9740709Z Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (250 kB)
+regression	UNKNOWN STEP	2026-12-13T18:47:07.9792084Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 250.6/250.6 kB 81.6 MB/s eta 0:00:00
+regression	UNKNOWN STEP	2026-12-13T18:47:08.5623104Z Installing collected packages: z3-solver, wrapt, threadpoolctl, pillow, numpy, narwhals, lz4, kiwisolver, fonttools, Cython, cycler, cloudpickle, scipy, mcap, joblib, highspy, deprecated, contourpy, scikit-learn, matplotlib, persim, ripser
+regression	UNKNOWN STEP	2026-12-13T18:47:21.3978526Z Successfully installed Cython-3.3.2 cloudpickle-3.1.3 contourpy-1.4.0 cycler-0.12.1 deprecated-3.0.1 fonttools-4.69.1 highspy-1.16.1 joblib-1.6.0 kiwisolver-1.5.1 lz4-4.4.5 matplotlib-3.11.2 mcap-1.7.0 narwhals-2.31.0 numpy-2.5.5 persim-0.4.3 pillow-13.0.0 ripser-0.6.16 scikit-learn-1.10.0 scipy-1.18.1 threadpoolctl-3.8.0 wrapt-2.5.2 z3-solver-5.5.0.0
+regression	UNKNOWN STEP	2026-12-13T18:47:21.9927365Z ##[group]Run python3 tests/tools/test_host_ipc.py
+regression	UNKNOWN STEP	2026-12-13T18:47:21.9928434Z ^[[36;1mpython3 tests/tools/test_host_ipc.py^[[0m
+regression	UNKNOWN STEP	2026-12-13T18:47:21.9988705Z shell: /usr/bin/bash -e {0}
+regression	UNKNOWN STEP	2026-12-13T18:47:21.9989002Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:22.6876753Z HOST MODEL PASS: 4000 acknowledged batches, 57000 frames, 308 BUSY retries, disconnect detected, timestamp mismatch detected
+regression	UNKNOWN STEP	2026-12-13T18:47:22.6878253Z Host pipe RTT microseconds median 77.179 p99 120.774
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7027296Z ##[group]Run set -eo pipefail
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7027959Z ^[[36;1mset -eo pipefail^[[0m
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7028303Z ^[[36;1mcommand -v clang^[[0m
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7028693Z ^[[36;1msh ci/host_ci.sh 2>&1 | tee host-ci.log^[[0m
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7074552Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7075083Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7140120Z /usr/bin/clang
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7548143Z == host CI (Linux x86_64), cmake version 3.31.6
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7567881Z == sources: 8483fd5
+regression	UNKNOWN STEP	2026-12-13T18:47:22.7568789Z == 1/3 Debug + ASan + UBSan
+regression	UNKNOWN STEP	2026-12-13T18:47:23.8008927Z [  1%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:23.8016655Z [  3%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:23.8057282Z [  4%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/host/cg_host_sim.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:23.8058854Z [  2%] Building C object CMakeFiles/cg_monotime.dir/tools/cg_monotime.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:23.8909193Z [  5%] Linking C executable cg_monotime
+regression	UNKNOWN STEP	2026-12-13T18:47:23.9228585Z [  5%] Built target cg_monotime
+regression	UNKNOWN STEP	2026-12-13T18:47:23.9248200Z [  6%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:23.9819266Z [  7%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.0993378Z [  8%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.1018187Z [  9%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.2589479Z [ 10%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_events.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.3663017Z [ 11%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.4460105Z [ 12%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter_wire.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.5649336Z [ 13%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.6388499Z [ 14%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.8181110Z [ 15%] Linking C static library libcg_arbiter.a
+regression	UNKNOWN STEP	2026-12-13T18:47:24.9178471Z [ 16%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:24.9538661Z [ 17%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:25.1978198Z [ 18%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:25.3373552Z [ 19%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:25.4969231Z [ 20%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:25.5218422Z [ 21%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:25.6099162Z [ 21%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:25.8366228Z [ 22%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.0199437Z [ 22%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.0858743Z [ 23%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.1271748Z [ 24%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.2228949Z [ 25%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.3078688Z [ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.3797791Z [ 27%] Building C object CMakeFiles/cg_core.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.3946917Z [ 28%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.4366793Z [ 29%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sha256.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.5762278Z [ 30%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.5879764Z [ 31%] Building C object CMakeFiles/cg_core.dir/core/cg_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.6519148Z [ 32%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_runio.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.6706438Z [ 33%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.7418577Z [ 34%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.7806976Z [ 35%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.8723189Z [ 36%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.9408671Z [ 37%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.9678445Z [ 38%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:26.9863653Z [ 39%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:27.0449433Z [ 40%] Linking C static library libcg_core.a
+regression	UNKNOWN STEP	2026-12-13T18:47:27.1228668Z [ 41%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:27.1851559Z [ 42%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:27.2421402Z [ 43%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/simulator/cg_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:27.2423041Z [ 44%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_scenario_io.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:27.3474395Z [ 45%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_batcher.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:27.4086470Z [ 46%] Linking C executable cg_host_sim_tie_later
+regression	UNKNOWN STEP	2026-12-13T18:47:27.5878937Z [ 46%] Built target cg_host_sim_tie_later
+regression	UNKNOWN STEP	2026-12-13T18:47:31.9083927Z [ 46%] Built target cg_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:47:31.9226230Z [ 47%] Building C object CMakeFiles/cg_arbiter_host.dir/arbiter/cg_arbiter_host.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:31.9260710Z [ 47%] Built target cg_core
+regression	UNKNOWN STEP	2026-12-13T18:47:31.9261583Z [ 48%] Building C object CMakeFiles/test_arbiter.dir/tests/unit/test_arbiter.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:31.9456686Z [ 49%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:31.9488323Z [ 50%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:32.0235472Z [ 51%] Linking C executable cg_arbiter_host
+regression	UNKNOWN STEP	2026-12-13T18:47:32.2259731Z [ 51%] Built target cg_arbiter_host
+regression	UNKNOWN STEP	2026-12-13T18:47:32.2548295Z [ 52%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:32.3618477Z [ 53%] Linking C executable cg_host_sim
+regression	UNKNOWN STEP	2026-12-13T18:47:32.4619548Z [ 54%] Linking C executable test_protocol
+regression	UNKNOWN STEP	2026-12-13T18:47:32.5788901Z [ 54%] Built target cg_host_sim
+regression	UNKNOWN STEP	2026-12-13T18:47:32.5988454Z [ 55%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:32.6119018Z [ 56%] Linking C executable test_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:47:32.6238232Z [ 56%] Built target test_protocol
+regression	UNKNOWN STEP	2026-12-13T18:47:32.6460390Z [ 57%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:32.6998384Z [ 58%] Linking C executable cg_runcheck
+regression	UNKNOWN STEP	2026-12-13T18:47:32.7748385Z [ 58%] Built target test_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:47:32.7833102Z [ 59%] Linking C executable test_clock
+regression	UNKNOWN STEP	2026-12-13T18:47:32.7908401Z [ 60%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:32.8458480Z [ 61%] Linking C executable test_sequence
+regression	UNKNOWN STEP	2026-12-13T18:47:32.8648447Z [ 61%] Built target cg_runcheck
+regression	UNKNOWN STEP	2026-12-13T18:47:32.8878612Z [ 62%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:32.8998263Z [ 62%] Built target test_clock
+regression	UNKNOWN STEP	2026-12-13T18:47:32.9228496Z [ 63%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:32.9868458Z [ 63%] Built target test_sequence
+regression	UNKNOWN STEP	2026-12-13T18:47:33.0098254Z [ 64%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:33.0725747Z [ 65%] Linking C executable test_alignment
+regression	UNKNOWN STEP	2026-12-13T18:47:33.1424830Z [ 66%] Linking C executable test_core
+regression	UNKNOWN STEP	2026-12-13T18:47:33.1578434Z [ 66%] Built target test_alignment
+regression	UNKNOWN STEP	2026-12-13T18:47:33.1658771Z [ 67%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:33.2334390Z [ 67%] Built target test_core
+regression	UNKNOWN STEP	2026-12-13T18:47:33.2438516Z [ 68%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:33.3569566Z [ 69%] Linking C executable test_time
+regression	UNKNOWN STEP	2026-12-13T18:47:33.4389006Z [ 69%] Built target test_time
+regression	UNKNOWN STEP	2026-12-13T18:47:33.4520879Z [ 70%] Linking C executable test_config
+regression	UNKNOWN STEP	2026-12-13T18:47:33.4608462Z [ 71%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:33.4707245Z [ 72%] Linking C executable test_dispatch
+regression	UNKNOWN STEP	2026-12-13T18:47:33.6093252Z [ 72%] Built target test_config
+regression	UNKNOWN STEP	2026-12-13T18:47:33.6128000Z [ 72%] Built target test_dispatch
+regression	UNKNOWN STEP	2026-12-13T18:47:33.6291778Z [ 73%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:33.6315539Z [ 74%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:33.6385693Z [ 75%] Linking C executable test_scenario
+regression	UNKNOWN STEP	2026-12-13T18:47:33.6590916Z [ 76%] Linking C executable test_client
+regression	UNKNOWN STEP	2026-12-13T18:47:33.7758517Z [ 77%] Linking C executable test_summary
+regression	UNKNOWN STEP	2026-12-13T18:47:33.8338453Z [ 77%] Built target test_scenario
+regression	UNKNOWN STEP	2026-12-13T18:47:33.8442196Z [ 78%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:33.8468543Z [ 78%] Built target test_client
+regression	UNKNOWN STEP	2026-12-13T18:47:33.8698360Z [ 79%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:33.9338428Z [ 79%] Built target test_summary
+regression	UNKNOWN STEP	2026-12-13T18:47:33.9609307Z [ 80%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:34.0438278Z [ 81%] Linking C executable test_p1
+regression	UNKNOWN STEP	2026-12-13T18:47:34.1082583Z [ 82%] Linking C executable test_log
+regression	UNKNOWN STEP	2026-12-13T18:47:34.1278370Z [ 83%] Linking C executable test_budget
+regression	UNKNOWN STEP	2026-12-13T18:47:34.2318499Z [ 83%] Built target test_p1
+regression	UNKNOWN STEP	2026-12-13T18:47:34.2588113Z [ 83%] Built target test_log
+regression	UNKNOWN STEP	2026-12-13T18:47:34.2598378Z [ 84%] Building C object CMakeFiles/test_lifecycle.dir/tests/unit/test_lifecycle.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:34.2682553Z [ 84%] Built target test_budget
+regression	UNKNOWN STEP	2026-12-13T18:47:34.2801914Z [ 85%] Building C object CMakeFiles/test_client_fsm.dir/tests/unit/test_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:34.2906266Z [ 86%] Building C object CMakeFiles/test_generation.dir/tests/unit/test_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:34.4698446Z [ 86%] Linking C executable test_generation
+regression	UNKNOWN STEP	2026-12-13T18:47:34.6388394Z [ 86%] Built target test_generation
+regression	UNKNOWN STEP	2026-12-13T18:47:34.6561637Z [ 87%] Building C object CMakeFiles/test_split_fuzz.dir/tests/unit/test_split_fuzz.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:34.6958440Z [ 88%] Linking C executable test_swiss
+regression	UNKNOWN STEP	2026-12-13T18:47:34.8398745Z [ 88%] Built target test_swiss
+regression	UNKNOWN STEP	2026-12-13T18:47:34.8528544Z [ 89%] Linking C executable test_client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:47:34.8670976Z [ 89%] Building C object CMakeFiles/alignment_oracle_driver.dir/tests/unit/alignment_oracle_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:34.9248751Z [ 90%] Linking C executable test_lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:47:35.0118399Z [ 91%] Linking C executable alignment_oracle_driver
+regression	UNKNOWN STEP	2026-12-13T18:47:35.0458674Z [ 92%] Linking C executable test_split_fuzz
+regression	UNKNOWN STEP	2026-12-13T18:47:35.0518844Z [ 92%] Built target test_lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:47:35.0558506Z [ 92%] Built target test_client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:47:35.0745210Z [ 93%] Building C object CMakeFiles/calib_driver.dir/tests/unit/calib_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:35.0781505Z [ 94%] Building C object CMakeFiles/calib_driver_small.dir/tests/unit/calib_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:35.1588519Z [ 95%] Linking C executable calib_driver
+regression	UNKNOWN STEP	2026-12-13T18:47:35.1618458Z [ 96%] Building C object CMakeFiles/calib_driver_small.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:35.1818316Z [ 96%] Built target test_split_fuzz
+regression	UNKNOWN STEP	2026-12-13T18:47:35.1858026Z [ 96%] Built target alignment_oracle_driver
+regression	UNKNOWN STEP	2026-12-13T18:47:35.2038454Z [ 97%] Building C object CMakeFiles/lifecycle_trace_driver.dir/tests/unit/lifecycle_trace_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:35.2066483Z [ 97%] Building C object CMakeFiles/overhead.dir/ci/overhead.c.o
+regression	UNKNOWN STEP	2026-12-13T18:47:35.3088464Z [ 97%] Built target calib_driver
+regression	UNKNOWN STEP	2026-12-13T18:47:35.3590077Z [ 98%] Linking C executable overhead
+regression	UNKNOWN STEP	2026-12-13T18:47:35.3748369Z [ 99%] Linking C executable calib_driver_small
+regression	UNKNOWN STEP	2026-12-13T18:47:35.4078880Z [100%] Linking C executable lifecycle_trace_driver
+regression	UNKNOWN STEP	2026-12-13T18:47:35.4479852Z [100%] Built target overhead
+regression	UNKNOWN STEP	2026-12-13T18:47:35.4788684Z [100%] Built target calib_driver_small
+regression	UNKNOWN STEP	2026-12-13T18:47:35.4906473Z [100%] Built target lifecycle_trace_driver
+regression	UNKNOWN STEP	2026-12-13T18:47:35.8188729Z Internal ctest changing into directory: /home/runner/work/CHRONOGATE/CHRONOGATE/build/ci-asan
+regression	UNKNOWN STEP	2026-12-13T18:47:35.8825773Z Test project /home/runner/work/CHRONOGATE/CHRONOGATE/build/ci-asan
+regression	UNKNOWN STEP	2026-12-13T18:47:35.9265431Z       Start  1: protocol
+regression	UNKNOWN STEP	2026-12-13T18:47:36.0220883Z  1/66 Test  #1: protocol .........................   Passed    0.09 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.0292940Z       Start  2: sequence
+regression	UNKNOWN STEP	2026-12-13T18:47:36.0430054Z  2/66 Test  #2: sequence .........................   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.0448089Z       Start  3: clock
+regression	UNKNOWN STEP	2026-12-13T18:47:36.0570390Z  3/66 Test  #3: clock ............................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.0571601Z       Start  4: alignment
+regression	UNKNOWN STEP	2026-12-13T18:47:36.0902075Z  4/66 Test  #4: alignment ........................   Passed    0.03 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.0913370Z       Start  5: core
+regression	UNKNOWN STEP	2026-12-13T18:47:36.1158596Z  5/66 Test  #5: core .............................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.1178053Z       Start  6: dispatch
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3164859Z  6/66 Test  #6: dispatch .........................   Passed    0.20 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3177259Z       Start  7: config
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3371884Z  7/66 Test  #7: config ...........................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3395881Z       Start  8: scenario
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3641307Z  8/66 Test  #8: scenario .........................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3642091Z       Start  9: time
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3758243Z  9/66 Test  #9: time .............................   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3760851Z       Start 10: client
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3896232Z 10/66 Test #10: client ...........................   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.3908056Z       Start 11: summary
+regression	UNKNOWN STEP	2026-12-13T18:47:36.4051212Z 11/66 Test #11: summary ..........................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.4088937Z       Start 12: p1
+regression	UNKNOWN STEP	2026-12-13T18:47:36.4418481Z 12/66 Test #12: p1 ...............................   Passed    0.04 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.4437918Z       Start 13: swiss
+regression	UNKNOWN STEP	2026-12-13T18:47:36.6105056Z 13/66 Test #13: swiss ............................   Passed    0.17 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.6118223Z       Start 14: budget
+regression	UNKNOWN STEP	2026-12-13T18:47:36.6293187Z 14/66 Test #14: budget ...........................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.6310924Z       Start 15: log
+regression	UNKNOWN STEP	2026-12-13T18:47:36.7118677Z 15/66 Test #15: log ..............................   Passed    0.08 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.7143148Z       Start 16: lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:47:36.7474503Z 16/66 Test #16: lifecycle ........................   Passed    0.04 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.7488036Z       Start 17: client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:47:36.7648282Z 17/66 Test #17: client_fsm .......................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.7678023Z       Start 18: generation
+regression	UNKNOWN STEP	2026-12-13T18:47:36.7833329Z 18/66 Test #18: generation .......................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:36.7880182Z       Start 19: split_fuzz
+regression	UNKNOWN STEP	2026-12-13T18:47:42.3295109Z 19/66 Test #19: split_fuzz .......................   Passed    5.55 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:42.3296168Z       Start 20: arbiter
+regression	UNKNOWN STEP	2026-12-13T18:47:42.5472379Z 20/66 Test #20: arbiter ..........................   Passed    0.22 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:42.5474128Z       Start 21: e2e_normal
+regression	UNKNOWN STEP	2026-12-13T18:47:42.7294090Z 21/66 Test #21: e2e_normal .......................   Passed    0.18 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:42.7318857Z       Start 22: e2e_demo
+regression	UNKNOWN STEP	2026-12-13T18:47:42.9119443Z 22/66 Test #22: e2e_demo .........................   Passed    0.18 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:42.9148339Z       Start 23: e2e_demo_batched
+regression	UNKNOWN STEP	2026-12-13T18:47:43.0498928Z 23/66 Test #23: e2e_demo_batched .................   Passed    0.14 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:43.0518111Z       Start 24: e2e_p0_01_capture_before_epoch
+regression	UNKNOWN STEP	2026-12-13T18:47:43.0949275Z 24/66 Test #24: e2e_p0_01_capture_before_epoch ...   Passed    0.05 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:43.0950806Z       Start 25: e2e_p0_01_capture_int64_max
+regression	UNKNOWN STEP	2026-12-13T18:47:43.1221751Z 25/66 Test #25: e2e_p0_01_capture_int64_max ......   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:43.1238841Z       Start 26: e2e_p0_01_capture_int64_min
+regression	UNKNOWN STEP	2026-12-13T18:47:43.1472118Z 26/66 Test #26: e2e_p0_01_capture_int64_min ......   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:43.1486558Z       Start 27: e2e_p0_01_send_uint64_max
+regression	UNKNOWN STEP	2026-12-13T18:47:43.1668330Z 27/66 Test #27: e2e_p0_01_send_uint64_max ........   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:43.1691057Z       Start 28: e2e_p0_06_io_failure_devfull
+regression	UNKNOWN STEP	2026-12-13T18:47:43.2041791Z 28/66 Test #28: e2e_p0_06_io_failure_devfull .....   Passed    0.04 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:43.2051008Z       Start 29: runcheck_negative
+regression	UNKNOWN STEP	2026-12-13T18:47:44.1825785Z 29/66 Test #29: runcheck_negative ................   Passed    0.98 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:44.1889604Z       Start 30: determinism
+regression	UNKNOWN STEP	2026-12-13T18:47:44.4394630Z 30/66 Test #30: determinism ......................   Passed    0.25 sec
+regression	UNKNOWN STEP	2026-12-13T18:47:44.4397933Z       Start 31: run_qnx_script
+regression	UNKNOWN STEP	2026-12-13T18:48:13.7247139Z 31/66 Test #31: run_qnx_script ...................   Passed   29.28 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:13.7248905Z       Start 32: run_qnx_bench
+regression	UNKNOWN STEP	2026-12-13T18:48:22.4109368Z 32/66 Test #32: run_qnx_bench ....................   Passed    8.69 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:22.4110907Z       Start 33: analyze_run
+regression	UNKNOWN STEP	2026-12-13T18:48:23.8749023Z 33/66 Test #33: analyze_run ......................   Passed    1.46 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:23.8750599Z       Start 34: analysis_budget
+regression	UNKNOWN STEP	2026-12-13T18:48:24.2498919Z 34/66 Test #34: analysis_budget ..................   Passed    0.37 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:24.2500183Z       Start 35: manifest_verify
+regression	UNKNOWN STEP	2026-12-13T18:48:28.6408786Z 35/66 Test #35: manifest_verify ..................   Passed    4.39 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:28.6418653Z       Start 36: plot_metrics
+regression	UNKNOWN STEP	2026-12-13T18:48:29.3462907Z 36/66 Test #36: plot_metrics .....................   Passed    0.71 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:29.3464487Z       Start 37: intelligence
+regression	UNKNOWN STEP	2026-12-13T18:48:31.3091282Z 37/66 Test #37: intelligence .....................   Passed    1.96 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:31.3092453Z       Start 38: skew_bounds
+regression	UNKNOWN STEP	2026-12-13T18:48:32.0479174Z 38/66 Test #38: skew_bounds ......................   Passed    0.74 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:32.0488473Z       Start 39: calib
+regression	UNKNOWN STEP	2026-12-13T18:48:40.9867055Z 39/66 Test #39: calib ............................   Passed    8.94 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:40.9868857Z       Start 40: alignment_oracle
+regression	UNKNOWN STEP	2026-12-13T18:48:41.6563906Z 40/66 Test #40: alignment_oracle .................   Passed    0.67 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:41.6568598Z       Start 41: lifecycle_reference
+regression	UNKNOWN STEP	2026-12-13T18:48:54.7669107Z 41/66 Test #41: lifecycle_reference ..............   Passed   13.11 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:54.7670305Z       Start 42: lifecycle_smt
+regression	UNKNOWN STEP	2026-12-13T18:48:55.2538029Z 42/66 Test #42: lifecycle_smt ....................   Passed    0.49 sec
+regression	UNKNOWN STEP	2026-12-13T18:48:55.2540098Z       Start 43: arbiter_diff
+regression	UNKNOWN STEP	2026-12-13T18:49:08.0770597Z 43/66 Test #43: arbiter_diff .....................   Passed   12.82 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:08.0799114Z       Start 44: arbiter_smt
+regression	UNKNOWN STEP	2026-12-13T18:49:16.9288064Z 44/66 Test #44: arbiter_smt ......................   Passed    8.85 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:16.9289619Z       Start 45: arbiter_stream
+regression	UNKNOWN STEP	2026-12-13T18:49:19.0525736Z 45/66 Test #45: arbiter_stream ...................   Passed    2.12 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:19.0527727Z       Start 46: avionics
+regression	UNKNOWN STEP	2026-12-13T18:49:25.9670156Z 46/66 Test #46: avionics .........................   Passed    6.91 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:25.9688329Z       Start 47: skew_bounds_smt
+regression	UNKNOWN STEP	2026-12-13T18:49:26.8321166Z 47/66 Test #47: skew_bounds_smt ..................   Passed    0.86 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:26.8322652Z       Start 48: strict_pressure
+regression	UNKNOWN STEP	2026-12-13T18:49:27.0893164Z 48/66 Test #48: strict_pressure ..................   Passed    0.26 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:27.0894563Z       Start 49: resource_envelope
+regression	UNKNOWN STEP	2026-12-13T18:49:28.2438900Z 49/66 Test #49: resource_envelope ................   Passed    1.15 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:28.2448183Z       Start 50: run_receipt
+regression	UNKNOWN STEP	2026-12-13T18:49:29.4134145Z 50/66 Test #50: run_receipt ......................   Passed    1.17 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:29.4135928Z       Start 51: contracts
+regression	UNKNOWN STEP	2026-12-13T18:49:32.6637927Z 51/66 Test #51: contracts ........................   Passed    3.25 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:32.6639791Z       Start 52: stream_verify
+regression	UNKNOWN STEP	2026-12-13T18:49:59.8709500Z 52/66 Test #52: stream_verify ....................   Passed   27.21 sec
+regression	UNKNOWN STEP	2026-12-13T18:49:59.8710882Z       Start 53: tfpg
+regression	UNKNOWN STEP	2026-12-13T18:50:11.9040030Z 53/66 Test #53: tfpg .............................   Passed   12.03 sec
+regression	UNKNOWN STEP	2026-12-13T18:50:11.9042318Z       Start 54: receipt_sign
+regression	UNKNOWN STEP	2026-12-13T18:50:13.6037074Z 54/66 Test #54: receipt_sign .....................   Passed    1.70 sec
+regression	UNKNOWN STEP	2026-12-13T18:50:13.6039059Z       Start 55: episodes
+regression	UNKNOWN STEP	2026-12-13T18:50:18.2136362Z 55/66 Test #55: episodes .........................   Passed    4.61 sec
+regression	UNKNOWN STEP	2026-12-13T18:50:18.2138549Z       Start 56: usecases
+regression	UNKNOWN STEP	2026-12-13T18:50:31.4238897Z 56/66 Test #56: usecases .........................   Passed   13.21 sec
+regression	UNKNOWN STEP	2026-12-13T18:50:31.4239903Z       Start 57: early_warning
+regression	UNKNOWN STEP	2026-12-13T18:50:55.5267461Z 57/66 Test #57: early_warning ....................   Passed   24.10 sec
+regression	UNKNOWN STEP	2026-12-13T18:50:55.5269119Z       Start 58: holdover
+regression	UNKNOWN STEP	2026-12-13T18:50:58.1191732Z 58/66 Test #58: holdover .........................   Passed    2.59 sec
+regression	UNKNOWN STEP	2026-12-13T18:50:58.1193526Z       Start 59: overhead
+regression	UNKNOWN STEP	2026-12-13T18:51:00.1909343Z 59/66 Test #59: overhead .........................   Passed    2.07 sec
+regression	UNKNOWN STEP	2026-12-13T18:51:00.1910670Z       Start 60: run_diff
+regression	UNKNOWN STEP	2026-12-13T18:51:01.6404278Z 60/66 Test #60: run_diff .........................   Passed    1.45 sec
+regression	UNKNOWN STEP	2026-12-13T18:51:01.6410777Z       Start 61: mcap_import
+regression	UNKNOWN STEP	2026-12-13T18:51:02.7214030Z 61/66 Test #61: mcap_import ......................   Passed    1.08 sec
+regression	UNKNOWN STEP	2026-12-13T18:51:02.7215677Z       Start 62: corpus
+regression	UNKNOWN STEP	2026-12-13T18:51:04.9898135Z 62/66 Test #62: corpus ...........................   Passed    2.27 sec
+regression	UNKNOWN STEP	2026-12-13T18:51:04.9899673Z       Start 63: research_programs
+regression	UNKNOWN STEP	2026-12-13T18:51:10.7708508Z 63/66 Test #63: research_programs ................   Passed    5.78 sec
+regression	UNKNOWN STEP	2026-12-13T18:51:10.7710542Z       Start 64: research_g
+regression	UNKNOWN STEP	2026-12-13T18:52:28.0717236Z 64/66 Test #64: research_g .......................   Passed   77.30 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:28.0719182Z       Start 65: validator_parity
+regression	UNKNOWN STEP	2026-12-13T18:52:38.6062161Z 65/66 Test #65: validator_parity .................   Passed   10.53 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:38.6064041Z       Start 66: legacy_schema
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9228928Z 66/66 Test #66: legacy_schema ....................   Passed    0.32 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9234173Z 
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9234860Z 100% tests passed, 0 tests failed out of 66
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9235449Z 
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9235817Z Label Time Summary:
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9236602Z formal    =  10.20 sec*proc (3 tests)
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9237343Z slow      = 161.14 sec*proc (6 tests)
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9237926Z 
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9238134Z Total Test time (real) = 303.04 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:38.9618212Z == 2/3 Release, no sanitizers
+regression	UNKNOWN STEP	2026-12-13T18:52:39.3367134Z [  1%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.3407431Z [  2%] Building C object CMakeFiles/cg_monotime.dir/tools/cg_monotime.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.3458297Z [  3%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.3478580Z [  4%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/host/cg_host_sim.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.4214309Z [  5%] Linking C executable cg_monotime
+regression	UNKNOWN STEP	2026-12-13T18:52:39.4536482Z [  6%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.4958411Z [  6%] Built target cg_monotime
+regression	UNKNOWN STEP	2026-12-13T18:52:39.5038773Z [  7%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_events.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.5846852Z [  8%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.6038583Z [  9%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.6445975Z [ 10%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.8072856Z [ 11%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.8121433Z [ 12%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.9248671Z [ 13%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:39.9508566Z [ 14%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter_wire.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:40.2752649Z [ 15%] Linking C static library libcg_arbiter.a
+regression	UNKNOWN STEP	2026-12-13T18:52:40.5568708Z [ 15%] Built target cg_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:52:40.5788474Z [ 16%] Building C object CMakeFiles/cg_arbiter_host.dir/arbiter/cg_arbiter_host.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:40.7068405Z [ 17%] Linking C executable cg_arbiter_host
+regression	UNKNOWN STEP	2026-12-13T18:52:40.7893108Z [ 17%] Built target cg_arbiter_host
+regression	UNKNOWN STEP	2026-12-13T18:52:40.8022534Z [ 18%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:40.8168533Z [ 19%] Building C object CMakeFiles/test_arbiter.dir/tests/unit/test_arbiter.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:41.0898636Z [ 20%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:41.2048665Z [ 21%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:41.3578872Z [ 22%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:41.5468966Z [ 23%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:41.6839340Z [ 24%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:41.6868624Z [ 24%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:41.7748446Z [ 25%] Linking C executable test_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:52:41.8838637Z [ 25%] Built target test_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:52:41.8908396Z [ 25%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.0289810Z [ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.2052719Z [ 27%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.2108271Z [ 28%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.3885096Z [ 29%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.5478817Z [ 30%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.5738760Z [ 31%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sha256.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.5988679Z [ 32%] Building C object CMakeFiles/cg_core.dir/core/cg_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.6848556Z [ 33%] Building C object CMakeFiles/cg_core.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.8571606Z [ 34%] Building C object CMakeFiles/cg_core.dir/core/cg_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:42.9108823Z [ 35%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.0078713Z [ 36%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.0298315Z [ 37%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.0540797Z [ 38%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.1506984Z [ 39%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.2538584Z [ 40%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_runio.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.3369002Z [ 41%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.4528897Z [ 42%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.5578483Z [ 43%] Linking C static library libcg_core.a
+regression	UNKNOWN STEP	2026-12-13T18:52:43.5739026Z [ 44%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.6831966Z [ 45%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.7390868Z [ 45%] Built target cg_core
+regression	UNKNOWN STEP	2026-12-13T18:52:43.7578487Z [ 46%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.8306299Z [ 47%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.8811378Z [ 48%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/simulator/cg_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:43.9002302Z [ 49%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_scenario_io.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.0423206Z [ 50%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_batcher.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.0517992Z [ 51%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.1638779Z [ 52%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.2748362Z [ 53%] Linking C executable cg_host_sim
+regression	UNKNOWN STEP	2026-12-13T18:52:44.3338543Z [ 54%] Linking C executable test_protocol
+regression	UNKNOWN STEP	2026-12-13T18:52:44.3658632Z [ 54%] Built target cg_host_sim
+regression	UNKNOWN STEP	2026-12-13T18:52:44.3831258Z [ 55%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.3946162Z [ 55%] Built target test_protocol
+regression	UNKNOWN STEP	2026-12-13T18:52:44.3988239Z [ 56%] Linking C executable cg_host_sim_tie_later
+regression	UNKNOWN STEP	2026-12-13T18:52:44.4108391Z [ 57%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.4828399Z [ 57%] Built target cg_host_sim_tie_later
+regression	UNKNOWN STEP	2026-12-13T18:52:44.5118458Z [ 58%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.5953880Z [ 59%] Linking C executable test_clock
+regression	UNKNOWN STEP	2026-12-13T18:52:44.6162326Z [ 60%] Linking C executable test_sequence
+regression	UNKNOWN STEP	2026-12-13T18:52:44.6338305Z [ 60%] Built target test_clock
+regression	UNKNOWN STEP	2026-12-13T18:52:44.6538445Z [ 61%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.6712208Z [ 61%] Built target test_sequence
+regression	UNKNOWN STEP	2026-12-13T18:52:44.6949847Z [ 62%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:44.9588531Z [ 63%] Linking C executable test_alignment
+regression	UNKNOWN STEP	2026-12-13T18:52:45.0291465Z [ 63%] Built target test_alignment
+regression	UNKNOWN STEP	2026-12-13T18:52:45.0530189Z [ 64%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:45.0896348Z [ 65%] Linking C executable test_core
+regression	UNKNOWN STEP	2026-12-13T18:52:45.1858536Z [ 65%] Built target test_core
+regression	UNKNOWN STEP	2026-12-13T18:52:45.2058448Z [ 66%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:45.4144638Z [ 67%] Linking C executable test_dispatch
+regression	UNKNOWN STEP	2026-12-13T18:52:45.4396204Z [ 68%] Linking C executable test_config
+regression	UNKNOWN STEP	2026-12-13T18:52:45.4878552Z [ 68%] Built target test_dispatch
+regression	UNKNOWN STEP	2026-12-13T18:52:45.5038249Z [ 68%] Built target test_config
+regression	UNKNOWN STEP	2026-12-13T18:52:45.5095005Z [ 69%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:45.5288524Z [ 70%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:45.6878482Z [ 71%] Linking C executable test_scenario
+regression	UNKNOWN STEP	2026-12-13T18:52:45.7435410Z [ 72%] Linking C executable test_client
+regression	UNKNOWN STEP	2026-12-13T18:52:45.7605222Z [ 72%] Built target test_scenario
+regression	UNKNOWN STEP	2026-12-13T18:52:45.7862137Z [ 72%] Built target test_client
+regression	UNKNOWN STEP	2026-12-13T18:52:45.7898541Z [ 73%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:45.7958264Z [ 74%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:45.9276952Z [ 75%] Linking C executable test_time
+regression	UNKNOWN STEP	2026-12-13T18:52:46.0322696Z [ 75%] Built target test_time
+regression	UNKNOWN STEP	2026-12-13T18:52:46.0364525Z [ 76%] Linking C executable cg_runcheck
+regression	UNKNOWN STEP	2026-12-13T18:52:46.0583205Z [ 77%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:46.1049648Z [ 77%] Built target cg_runcheck
+regression	UNKNOWN STEP	2026-12-13T18:52:46.1308375Z [ 78%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:46.1658092Z [ 79%] Linking C executable test_summary
+regression	UNKNOWN STEP	2026-12-13T18:52:46.2288319Z [ 80%] Linking C executable test_p1
+regression	UNKNOWN STEP	2026-12-13T18:52:46.2521099Z [ 80%] Built target test_summary
+regression	UNKNOWN STEP	2026-12-13T18:52:46.2626141Z [ 80%] Built target test_p1
+regression	UNKNOWN STEP	2026-12-13T18:52:46.2730373Z [ 81%] Building C object CMakeFiles/test_lifecycle.dir/tests/unit/test_lifecycle.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:46.2808236Z [ 82%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:46.4968382Z [ 83%] Linking C executable test_budget
+regression	UNKNOWN STEP	2026-12-13T18:52:46.5008438Z [ 84%] Linking C executable test_log
+regression	UNKNOWN STEP	2026-12-13T18:52:46.5576632Z [ 84%] Built target test_budget
+regression	UNKNOWN STEP	2026-12-13T18:52:46.5613377Z [ 84%] Built target test_log
+regression	UNKNOWN STEP	2026-12-13T18:52:46.5778392Z [ 85%] Building C object CMakeFiles/test_client_fsm.dir/tests/unit/test_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:46.5848273Z [ 86%] Building C object CMakeFiles/test_generation.dir/tests/unit/test_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:46.8098574Z [ 86%] Linking C executable test_generation
+regression	UNKNOWN STEP	2026-12-13T18:52:46.8788490Z [ 86%] Built target test_generation
+regression	UNKNOWN STEP	2026-12-13T18:52:46.9010001Z [ 87%] Building C object CMakeFiles/test_split_fuzz.dir/tests/unit/test_split_fuzz.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:47.2238362Z [ 88%] Linking C executable test_client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:52:47.2878825Z [ 88%] Built target test_client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:52:47.3169479Z [ 88%] Building C object CMakeFiles/alignment_oracle_driver.dir/tests/unit/alignment_oracle_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:47.4180311Z [ 89%] Linking C executable test_split_fuzz
+regression	UNKNOWN STEP	2026-12-13T18:52:47.4717859Z [ 90%] Linking C executable alignment_oracle_driver
+regression	UNKNOWN STEP	2026-12-13T18:52:47.4777994Z [ 90%] Built target test_split_fuzz
+regression	UNKNOWN STEP	2026-12-13T18:52:47.4838826Z [ 91%] Linking C executable test_lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:52:47.5038375Z [ 92%] Building C object CMakeFiles/calib_driver.dir/tests/unit/calib_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:47.5216746Z [ 93%] Linking C executable test_swiss
+regression	UNKNOWN STEP	2026-12-13T18:52:47.5242146Z [ 93%] Built target test_lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:52:47.5338853Z [ 94%] Building C object CMakeFiles/calib_driver_small.dir/tests/unit/calib_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:47.5463568Z [ 94%] Built target alignment_oracle_driver
+regression	UNKNOWN STEP	2026-12-13T18:52:47.5658616Z [ 95%] Building C object CMakeFiles/lifecycle_trace_driver.dir/tests/unit/lifecycle_trace_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:47.5946022Z [ 95%] Built target test_swiss
+regression	UNKNOWN STEP	2026-12-13T18:52:47.6152220Z [ 96%] Linking C executable calib_driver
+regression	UNKNOWN STEP	2026-12-13T18:52:47.6212149Z [ 96%] Building C object CMakeFiles/overhead.dir/ci/overhead.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:47.6278013Z [ 97%] Building C object CMakeFiles/calib_driver_small.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:52:47.6838368Z [ 97%] Built target calib_driver
+regression	UNKNOWN STEP	2026-12-13T18:52:47.7548657Z [ 98%] Linking C executable lifecycle_trace_driver
+regression	UNKNOWN STEP	2026-12-13T18:52:47.8218419Z [ 98%] Built target lifecycle_trace_driver
+regression	UNKNOWN STEP	2026-12-13T18:52:47.8437871Z [ 99%] Linking C executable overhead
+regression	UNKNOWN STEP	2026-12-13T18:52:47.8633222Z [100%] Linking C executable calib_driver_small
+regression	UNKNOWN STEP	2026-12-13T18:52:47.8768253Z [100%] Built target overhead
+regression	UNKNOWN STEP	2026-12-13T18:52:47.8891940Z [100%] Built target calib_driver_small
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9024018Z Internal ctest changing into directory: /home/runner/work/CHRONOGATE/CHRONOGATE/build/ci-release
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9026116Z Test project /home/runner/work/CHRONOGATE/CHRONOGATE/build/ci-release
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9045965Z       Start  1: protocol
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9059162Z  1/60 Test  #1: protocol .........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9063409Z       Start  2: sequence
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9073036Z  2/60 Test  #2: sequence .........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9078416Z       Start  3: clock
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9088581Z  3/60 Test  #3: clock ............................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9090326Z       Start  4: alignment
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9123827Z  4/60 Test  #4: alignment ........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9124971Z       Start  5: core
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9155633Z  5/60 Test  #5: core .............................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:47.9156680Z       Start  6: dispatch
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1643148Z  6/60 Test  #6: dispatch .........................   Passed    0.25 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1644964Z       Start  7: config
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1661109Z  7/60 Test  #7: config ...........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1662938Z       Start  8: scenario
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1695305Z  8/60 Test  #8: scenario .........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1697081Z       Start  9: time
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1712710Z  9/60 Test  #9: time .............................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1716114Z       Start 10: client
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1727881Z 10/60 Test #10: client ...........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1729968Z       Start 11: summary
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1748189Z 11/60 Test #11: summary ..........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1753337Z       Start 12: p1
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1792308Z 12/60 Test #12: p1 ...............................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1793984Z       Start 13: swiss
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1887789Z 13/60 Test #13: swiss ............................   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1889846Z       Start 14: budget
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1901529Z 14/60 Test #14: budget ...........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.1907333Z       Start 15: log
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2059860Z 15/60 Test #15: log ..............................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2061770Z       Start 16: lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2104947Z 16/60 Test #16: lifecycle ........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2106530Z       Start 17: client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2123685Z 17/60 Test #17: client_fsm .......................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2124518Z       Start 18: generation
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2134178Z 18/60 Test #18: generation .......................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2137782Z       Start 20: arbiter
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2344989Z 19/60 Test #20: arbiter ..........................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2345989Z       Start 21: e2e_normal
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2516092Z 20/60 Test #21: e2e_normal .......................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2518345Z       Start 22: e2e_demo
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2685937Z 21/60 Test #22: e2e_demo .........................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2688026Z       Start 23: e2e_demo_batched
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2836803Z 22/60 Test #23: e2e_demo_batched .................   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2838907Z       Start 24: e2e_p0_01_capture_before_epoch
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2912929Z 23/60 Test #24: e2e_p0_01_capture_before_epoch ...   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2914983Z       Start 25: e2e_p0_01_capture_int64_max
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2955789Z 24/60 Test #25: e2e_p0_01_capture_int64_max ......   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2960032Z       Start 26: e2e_p0_01_capture_int64_min
+regression	UNKNOWN STEP	2026-12-13T18:52:48.2998847Z 25/60 Test #26: e2e_p0_01_capture_int64_min ......   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.3002791Z       Start 27: e2e_p0_01_send_uint64_max
+regression	UNKNOWN STEP	2026-12-13T18:52:48.3040874Z 26/60 Test #27: e2e_p0_01_send_uint64_max ........   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.3043615Z       Start 28: e2e_p0_06_io_failure_devfull
+regression	UNKNOWN STEP	2026-12-13T18:52:48.3098319Z 27/60 Test #28: e2e_p0_06_io_failure_devfull .....   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.3100610Z       Start 29: runcheck_negative
+regression	UNKNOWN STEP	2026-12-13T18:52:48.4030136Z 28/60 Test #29: runcheck_negative ................   Passed    0.09 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.4034462Z       Start 30: determinism
+regression	UNKNOWN STEP	2026-12-13T18:52:48.4852928Z 29/60 Test #30: determinism ......................   Passed    0.08 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:48.4855171Z       Start 33: analyze_run
+regression	UNKNOWN STEP	2026-12-13T18:52:49.4875423Z 30/60 Test #33: analyze_run ......................   Passed    1.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:49.4876988Z       Start 34: analysis_budget
+regression	UNKNOWN STEP	2026-12-13T18:52:49.8630918Z 31/60 Test #34: analysis_budget ..................   Passed    0.38 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:49.8636618Z       Start 35: manifest_verify
+regression	UNKNOWN STEP	2026-12-13T18:52:51.9753157Z 32/60 Test #35: manifest_verify ..................   Passed    2.11 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:51.9754764Z       Start 36: plot_metrics
+regression	UNKNOWN STEP	2026-12-13T18:52:52.5138592Z 33/60 Test #36: plot_metrics .....................   Passed    0.54 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:52.5140154Z       Start 37: intelligence
+regression	UNKNOWN STEP	2026-12-13T18:52:54.3206372Z 34/60 Test #37: intelligence .....................   Passed    1.81 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:54.3208076Z       Start 38: skew_bounds
+regression	UNKNOWN STEP	2026-12-13T18:52:55.0860228Z 35/60 Test #38: skew_bounds ......................   Passed    0.77 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:55.0861262Z       Start 39: calib
+regression	UNKNOWN STEP	2026-12-13T18:52:56.0209675Z 36/60 Test #39: calib ............................   Passed    0.93 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:56.0210872Z       Start 40: alignment_oracle
+regression	UNKNOWN STEP	2026-12-13T18:52:56.6328781Z 37/60 Test #40: alignment_oracle .................   Passed    0.61 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:56.6329984Z       Start 42: lifecycle_smt
+regression	UNKNOWN STEP	2026-12-13T18:52:57.0942261Z 38/60 Test #42: lifecycle_smt ....................   Passed    0.46 sec
+regression	UNKNOWN STEP	2026-12-13T18:52:57.0943969Z       Start 43: arbiter_diff
+regression	UNKNOWN STEP	2026-12-13T18:53:04.0815859Z 39/60 Test #43: arbiter_diff .....................   Passed    6.99 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:04.0817451Z       Start 44: arbiter_smt
+regression	UNKNOWN STEP	2026-12-13T18:53:12.9924529Z 40/60 Test #44: arbiter_smt ......................   Passed    8.91 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:12.9925748Z       Start 45: arbiter_stream
+regression	UNKNOWN STEP	2026-12-13T18:53:14.8197941Z 41/60 Test #45: arbiter_stream ...................   Passed    1.83 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:14.8199334Z       Start 46: avionics
+regression	UNKNOWN STEP	2026-12-13T18:53:20.4746415Z 42/60 Test #46: avionics .........................   Passed    5.65 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:20.4748181Z       Start 47: skew_bounds_smt
+regression	UNKNOWN STEP	2026-12-13T18:53:21.3235897Z 43/60 Test #47: skew_bounds_smt ..................   Passed    0.85 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:21.3237781Z       Start 48: strict_pressure
+regression	UNKNOWN STEP	2026-12-13T18:53:21.4316345Z 44/60 Test #48: strict_pressure ..................   Passed    0.11 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:21.4318057Z       Start 49: resource_envelope
+regression	UNKNOWN STEP	2026-12-13T18:53:21.5489812Z 45/60 Test #49: resource_envelope ................   Passed    0.12 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:21.5491790Z       Start 50: run_receipt
+regression	UNKNOWN STEP	2026-12-13T18:53:22.5453619Z 46/60 Test #50: run_receipt ......................   Passed    1.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:22.5455479Z       Start 51: contracts
+regression	UNKNOWN STEP	2026-12-13T18:53:25.4837466Z 47/60 Test #51: contracts ........................   Passed    2.94 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:25.4839500Z       Start 53: tfpg
+regression	UNKNOWN STEP	2026-12-13T18:53:37.3987358Z 48/60 Test #53: tfpg .............................   Passed   11.91 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:37.3989563Z       Start 54: receipt_sign
+regression	UNKNOWN STEP	2026-12-13T18:53:38.8304519Z 49/60 Test #54: receipt_sign .....................   Passed    1.43 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:38.8306128Z       Start 55: episodes
+regression	UNKNOWN STEP	2026-12-13T18:53:42.2399440Z 50/60 Test #55: episodes .........................   Passed    3.41 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:42.2401315Z       Start 56: usecases
+regression	UNKNOWN STEP	2026-12-13T18:53:53.0680437Z 51/60 Test #56: usecases .........................   Passed   10.83 sec
+regression	UNKNOWN STEP	2026-12-13T18:53:53.0682531Z       Start 57: early_warning
+regression	UNKNOWN STEP	2026-12-13T18:54:13.4800928Z 52/60 Test #57: early_warning ....................   Passed   20.41 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:13.4802883Z       Start 58: holdover
+regression	UNKNOWN STEP	2026-12-13T18:54:14.7596823Z 53/60 Test #58: holdover .........................   Passed    1.28 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:14.7598017Z       Start 59: overhead
+regression	UNKNOWN STEP	2026-12-13T18:54:15.1979367Z 54/60 Test #59: overhead .........................   Passed    0.44 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:15.1984497Z       Start 60: run_diff
+regression	UNKNOWN STEP	2026-12-13T18:54:15.8918425Z 55/60 Test #60: run_diff .........................   Passed    0.69 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:15.8919192Z       Start 61: mcap_import
+regression	UNKNOWN STEP	2026-12-13T18:54:16.5278898Z 56/60 Test #61: mcap_import ......................   Passed    0.64 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:16.5283830Z       Start 62: corpus
+regression	UNKNOWN STEP	2026-12-13T18:54:17.6463920Z 57/60 Test #62: corpus ...........................   Passed    1.12 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:17.6468074Z       Start 63: research_programs
+regression	UNKNOWN STEP	2026-12-13T18:54:21.8103628Z 58/60 Test #63: research_programs ................   Passed    4.16 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:21.8105606Z       Start 65: validator_parity
+regression	UNKNOWN STEP	2026-12-13T18:54:28.1701543Z 59/60 Test #65: validator_parity .................   Passed    6.36 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:28.1703449Z       Start 66: legacy_schema
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3724141Z 60/60 Test #66: legacy_schema ....................   Passed    0.20 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3729744Z 
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3730332Z 100% tests passed, 0 tests failed out of 60
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3731001Z 
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3731392Z Label Time Summary:
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3731938Z formal    =  10.22 sec*proc (3 tests)
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3732474Z 
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3732782Z Total Test time (real) = 100.47 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:28.3741479Z == 3/3 clang
+regression	UNKNOWN STEP	2026-12-13T18:54:30.9598401Z [  1%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:30.9619329Z [  2%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:30.9658547Z [  3%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/host/cg_host_sim.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:30.9668215Z [  4%] Building C object CMakeFiles/cg_monotime.dir/tools/cg_monotime.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.1807104Z [  5%] Linking C executable cg_monotime
+regression	UNKNOWN STEP	2026-12-13T18:54:31.2191681Z [  5%] Built target cg_monotime
+regression	UNKNOWN STEP	2026-12-13T18:54:31.2229862Z [  6%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.2568997Z [  7%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_events.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.2751141Z [  8%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter_wire.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.2878525Z [  9%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.3128764Z [ 10%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.3216266Z [ 11%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.3629870Z [ 12%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.4048608Z [ 13%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.4143578Z [ 14%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.4578428Z [ 15%] Linking C static library libcg_arbiter.a
+regression	UNKNOWN STEP	2026-12-13T18:54:31.6068678Z [ 16%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.6158547Z [ 17%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.6678648Z [ 18%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.7188566Z [ 19%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.7268213Z [ 19%] Built target cg_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:54:31.7478609Z [ 20%] Building C object CMakeFiles/cg_arbiter_host.dir/arbiter/cg_arbiter_host.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.7782484Z [ 21%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.8188395Z [ 22%] Linking C executable cg_arbiter_host
+regression	UNKNOWN STEP	2026-12-13T18:54:31.8648964Z [ 22%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.8913887Z [ 23%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.9018720Z [ 24%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.9067923Z [ 24%] Built target cg_arbiter_host
+regression	UNKNOWN STEP	2026-12-13T18:54:31.9298638Z [ 25%] Building C object CMakeFiles/test_arbiter.dir/tests/unit/test_arbiter.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:31.9478200Z [ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.0368645Z [ 27%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.0901278Z [ 28%] Building C object CMakeFiles/cg_core.dir/core/cg_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.0939433Z [ 28%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.1642743Z [ 29%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.1698174Z [ 30%] Linking C executable test_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:54:32.2369104Z [ 31%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.2464302Z [ 32%] Building C object CMakeFiles/cg_core.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.2878684Z [ 32%] Built target test_arbiter
+regression	UNKNOWN STEP	2026-12-13T18:54:32.2918401Z [ 33%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sha256.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.2988344Z [ 34%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.3279372Z [ 35%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_runio.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.3868418Z [ 36%] Building C object CMakeFiles/cg_core.dir/core/cg_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.3889234Z [ 37%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.4258878Z [ 38%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.4738678Z [ 39%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.4908532Z [ 40%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.5144800Z [ 41%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.5729068Z [ 42%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.5854886Z [ 43%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.6038580Z [ 44%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/simulator/cg_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.6048339Z [ 45%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_scenario_io.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.6694374Z [ 46%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_batcher.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.7223967Z [ 47%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.7269040Z [ 48%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.7630595Z [ 49%] Linking C executable cg_host_sim_tie_later
+regression	UNKNOWN STEP	2026-12-13T18:54:32.8098919Z [ 50%] Linking C static library libcg_core.a
+regression	UNKNOWN STEP	2026-12-13T18:54:32.8308380Z [ 50%] Built target cg_host_sim_tie_later
+regression	UNKNOWN STEP	2026-12-13T18:54:32.9228532Z [ 50%] Built target cg_core
+regression	UNKNOWN STEP	2026-12-13T18:54:32.9340662Z [ 51%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.9458655Z [ 52%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.9499196Z [ 53%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:32.9518715Z [ 54%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.0918468Z [ 55%] Linking C executable test_protocol
+regression	UNKNOWN STEP	2026-12-13T18:54:33.0944136Z [ 56%] Linking C executable test_sequence
+regression	UNKNOWN STEP	2026-12-13T18:54:33.1228819Z [ 57%] Linking C executable cg_host_sim
+regression	UNKNOWN STEP	2026-12-13T18:54:33.1478474Z [ 57%] Built target test_protocol
+regression	UNKNOWN STEP	2026-12-13T18:54:33.1562521Z [ 58%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.2285864Z [ 58%] Built target test_sequence
+regression	UNKNOWN STEP	2026-12-13T18:54:33.2322462Z [ 59%] Linking C executable test_clock
+regression	UNKNOWN STEP	2026-12-13T18:54:33.2528898Z [ 60%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.2616790Z [ 60%] Built target cg_host_sim
+regression	UNKNOWN STEP	2026-12-13T18:54:33.2871264Z [ 61%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.2908451Z [ 62%] Linking C executable cg_runcheck
+regression	UNKNOWN STEP	2026-12-13T18:54:33.3392261Z [ 62%] Built target test_clock
+regression	UNKNOWN STEP	2026-12-13T18:54:33.3568699Z [ 63%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.3688434Z [ 64%] Linking C executable test_alignment
+regression	UNKNOWN STEP	2026-12-13T18:54:33.4098486Z [ 64%] Built target cg_runcheck
+regression	UNKNOWN STEP	2026-12-13T18:54:33.4330114Z [ 65%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.5308842Z [ 66%] Linking C executable test_core
+regression	UNKNOWN STEP	2026-12-13T18:54:33.5348138Z [ 66%] Built target test_alignment
+regression	UNKNOWN STEP	2026-12-13T18:54:33.5890069Z [ 67%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.5890979Z [ 68%] Linking C executable test_dispatch
+regression	UNKNOWN STEP	2026-12-13T18:54:33.6281707Z [ 68%] Built target test_core
+regression	UNKNOWN STEP	2026-12-13T18:54:33.6660702Z [ 69%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.6708179Z [ 70%] Linking C executable test_config
+regression	UNKNOWN STEP	2026-12-13T18:54:33.7060460Z [ 70%] Built target test_dispatch
+regression	UNKNOWN STEP	2026-12-13T18:54:33.7225743Z [ 71%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.7229179Z [ 72%] Linking C executable test_time
+regression	UNKNOWN STEP	2026-12-13T18:54:33.7229684Z [ 73%] Linking C executable test_scenario
+regression	UNKNOWN STEP	2026-12-13T18:54:33.7679079Z [ 73%] Built target test_config
+regression	UNKNOWN STEP	2026-12-13T18:54:33.7718342Z [ 74%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.8159236Z [ 74%] Built target test_time
+regression	UNKNOWN STEP	2026-12-13T18:54:33.8169241Z [ 75%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.8348978Z [ 75%] Built target test_scenario
+regression	UNKNOWN STEP	2026-12-13T18:54:33.8357959Z [ 76%] Linking C executable test_client
+regression	UNKNOWN STEP	2026-12-13T18:54:33.8558982Z [ 77%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:33.9609163Z [ 78%] Linking C executable test_summary
+regression	UNKNOWN STEP	2026-12-13T18:54:33.9610340Z [ 78%] Built target test_client
+regression	UNKNOWN STEP	2026-12-13T18:54:33.9908900Z [ 79%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.0458998Z [ 80%] Linking C executable test_swiss
+regression	UNKNOWN STEP	2026-12-13T18:54:34.0658565Z [ 80%] Built target test_summary
+regression	UNKNOWN STEP	2026-12-13T18:54:34.1059123Z [ 81%] Linking C executable test_p1
+regression	UNKNOWN STEP	2026-12-13T18:54:34.1059882Z [ 82%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.1399571Z [ 82%] Built target test_swiss
+regression	UNKNOWN STEP	2026-12-13T18:54:34.1428094Z [ 83%] Linking C executable test_budget
+regression	UNKNOWN STEP	2026-12-13T18:54:34.1633754Z [ 84%] Building C object CMakeFiles/test_lifecycle.dir/tests/unit/test_lifecycle.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.2039251Z [ 84%] Built target test_p1
+regression	UNKNOWN STEP	2026-12-13T18:54:34.2103388Z [ 84%] Built target test_budget
+regression	UNKNOWN STEP	2026-12-13T18:54:34.2155345Z [ 85%] Building C object CMakeFiles/test_client_fsm.dir/tests/unit/test_client_fsm.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.2246732Z [ 86%] Linking C executable test_log
+regression	UNKNOWN STEP	2026-12-13T18:54:34.2308313Z [ 87%] Building C object CMakeFiles/test_generation.dir/tests/unit/test_generation.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.3008515Z [ 87%] Linking C executable test_generation
+regression	UNKNOWN STEP	2026-12-13T18:54:34.3518417Z [ 87%] Built target test_log
+regression	UNKNOWN STEP	2026-12-13T18:54:34.3749568Z [ 88%] Building C object CMakeFiles/test_split_fuzz.dir/tests/unit/test_split_fuzz.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.3908151Z [ 88%] Built target test_generation
+regression	UNKNOWN STEP	2026-12-13T18:54:34.4129522Z [ 88%] Building C object CMakeFiles/alignment_oracle_driver.dir/tests/unit/alignment_oracle_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.4471260Z [ 89%] Linking C executable test_client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:54:34.4672396Z [ 90%] Linking C executable test_lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:54:34.5248568Z [ 90%] Built target test_client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:54:34.5388678Z [ 91%] Linking C executable alignment_oracle_driver
+regression	UNKNOWN STEP	2026-12-13T18:54:34.5408548Z [ 92%] Building C object CMakeFiles/calib_driver.dir/tests/unit/calib_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.5474813Z [ 93%] Linking C executable test_split_fuzz
+regression	UNKNOWN STEP	2026-12-13T18:54:34.5968453Z [ 93%] Built target test_lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:54:34.6248362Z [ 93%] Built target test_split_fuzz
+regression	UNKNOWN STEP	2026-12-13T18:54:34.6318485Z [ 94%] Building C object CMakeFiles/calib_driver_small.dir/tests/unit/calib_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.6376531Z [ 95%] Building C object CMakeFiles/lifecycle_trace_driver.dir/tests/unit/lifecycle_trace_driver.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.6422990Z [ 96%] Linking C executable calib_driver
+regression	UNKNOWN STEP	2026-12-13T18:54:34.6548918Z [ 96%] Built target alignment_oracle_driver
+regression	UNKNOWN STEP	2026-12-13T18:54:34.6748563Z [ 96%] Building C object CMakeFiles/overhead.dir/ci/overhead.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.7158577Z [ 97%] Building C object CMakeFiles/calib_driver_small.dir/core/cg_calib.c.o
+regression	UNKNOWN STEP	2026-12-13T18:54:34.7525001Z [ 97%] Built target calib_driver
+regression	UNKNOWN STEP	2026-12-13T18:54:34.7668371Z [ 98%] Linking C executable overhead
+regression	UNKNOWN STEP	2026-12-13T18:54:34.7722175Z [ 99%] Linking C executable lifecycle_trace_driver
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8125471Z [100%] Linking C executable calib_driver_small
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8502404Z [100%] Built target overhead
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8641731Z [100%] Built target lifecycle_trace_driver
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8736360Z [100%] Built target calib_driver_small
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8864354Z Internal ctest changing into directory: /home/runner/work/CHRONOGATE/CHRONOGATE/build/ci-clang
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8867123Z Test project /home/runner/work/CHRONOGATE/CHRONOGATE/build/ci-clang
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8888549Z       Start  1: protocol
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8902152Z  1/60 Test  #1: protocol .........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8906607Z       Start  2: sequence
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8918427Z  2/60 Test  #2: sequence .........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8922280Z       Start  3: clock
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8934778Z  3/60 Test  #3: clock ............................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8938934Z       Start  4: alignment
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8982131Z  4/60 Test  #4: alignment ........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:34.8998450Z       Start  5: core
+regression	UNKNOWN STEP	2026-12-13T18:54:34.9023056Z  5/60 Test  #5: core .............................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:34.9023878Z       Start  6: dispatch
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1543070Z  6/60 Test  #6: dispatch .........................   Passed    0.25 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1562577Z       Start  7: config
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1569970Z  7/60 Test  #7: config ...........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1578854Z       Start  8: scenario
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1603196Z  8/60 Test  #8: scenario .........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1618485Z       Start  9: time
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1626150Z  9/60 Test  #9: time .............................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1640116Z       Start 10: client
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1648752Z 10/60 Test #10: client ...........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1649680Z       Start 11: summary
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1663414Z 11/60 Test #11: summary ..........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1678538Z       Start 12: p1
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1735716Z 12/60 Test #12: p1 ...............................   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.1748593Z       Start 13: swiss
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2116828Z 13/60 Test #13: swiss ............................   Passed    0.04 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2125205Z       Start 14: budget
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2132989Z 14/60 Test #14: budget ...........................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2138677Z       Start 15: log
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2310469Z 15/60 Test #15: log ..............................   Passed    0.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2318477Z       Start 16: lifecycle
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2372260Z 16/60 Test #16: lifecycle ........................   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2385653Z       Start 17: client_fsm
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2399393Z 17/60 Test #17: client_fsm .......................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2408531Z       Start 18: generation
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2409445Z 18/60 Test #18: generation .......................   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.2410449Z       Start 20: arbiter
+regression	UNKNOWN STEP	2026-12-13T18:54:35.3154402Z 19/60 Test #20: arbiter ..........................   Passed    0.08 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.3155408Z       Start 21: e2e_normal
+regression	UNKNOWN STEP	2026-12-13T18:54:35.3468172Z 20/60 Test #21: e2e_normal .......................   Passed    0.03 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.3472489Z       Start 22: e2e_demo
+regression	UNKNOWN STEP	2026-12-13T18:54:35.3773596Z 21/60 Test #22: e2e_demo .........................   Passed    0.03 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.3779431Z       Start 23: e2e_demo_batched
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4032075Z 22/60 Test #23: e2e_demo_batched .................   Passed    0.03 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4033345Z       Start 24: e2e_p0_01_capture_before_epoch
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4107446Z 23/60 Test #24: e2e_p0_01_capture_before_epoch ...   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4109761Z       Start 25: e2e_p0_01_capture_int64_max
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4154280Z 24/60 Test #25: e2e_p0_01_capture_int64_max ......   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4168201Z       Start 26: e2e_p0_01_capture_int64_min
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4193585Z 25/60 Test #26: e2e_p0_01_capture_int64_min ......   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4195528Z       Start 27: e2e_p0_01_send_uint64_max
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4235575Z 26/60 Test #27: e2e_p0_01_send_uint64_max ........   Passed    0.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4237867Z       Start 28: e2e_p0_06_io_failure_devfull
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4293959Z 27/60 Test #28: e2e_p0_06_io_failure_devfull .....   Passed    0.01 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.4296013Z       Start 29: runcheck_negative
+regression	UNKNOWN STEP	2026-12-13T18:54:35.6159055Z 28/60 Test #29: runcheck_negative ................   Passed    0.19 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.6160940Z       Start 30: determinism
+regression	UNKNOWN STEP	2026-12-13T18:54:35.7057015Z 29/60 Test #30: determinism ......................   Passed    0.09 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:35.7058708Z       Start 33: analyze_run
+regression	UNKNOWN STEP	2026-12-13T18:54:36.7404750Z 30/60 Test #33: analyze_run ......................   Passed    1.03 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:36.7408246Z       Start 34: analysis_budget
+regression	UNKNOWN STEP	2026-12-13T18:54:37.1159474Z 31/60 Test #34: analysis_budget ..................   Passed    0.37 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:37.1160553Z       Start 35: manifest_verify
+regression	UNKNOWN STEP	2026-12-13T18:54:39.4512727Z 32/60 Test #35: manifest_verify ..................   Passed    2.33 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:39.4518556Z       Start 36: plot_metrics
+regression	UNKNOWN STEP	2026-12-13T18:54:40.0012007Z 33/60 Test #36: plot_metrics .....................   Passed    0.55 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:40.0013646Z       Start 37: intelligence
+regression	UNKNOWN STEP	2026-12-13T18:54:41.7829127Z 34/60 Test #37: intelligence .....................   Passed    1.78 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:41.7830514Z       Start 38: skew_bounds
+regression	UNKNOWN STEP	2026-12-13T18:54:42.5098788Z 35/60 Test #38: skew_bounds ......................   Passed    0.73 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:42.5099770Z       Start 39: calib
+regression	UNKNOWN STEP	2026-12-13T18:54:43.4609675Z 36/60 Test #39: calib ............................   Passed    0.95 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:43.4611408Z       Start 40: alignment_oracle
+regression	UNKNOWN STEP	2026-12-13T18:54:44.0760914Z 37/60 Test #40: alignment_oracle .................   Passed    0.61 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:44.0762356Z       Start 42: lifecycle_smt
+regression	UNKNOWN STEP	2026-12-13T18:54:44.5290060Z 38/60 Test #42: lifecycle_smt ....................   Passed    0.45 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:44.5291870Z       Start 43: arbiter_diff
+regression	UNKNOWN STEP	2026-12-13T18:54:51.5208855Z 39/60 Test #43: arbiter_diff .....................   Passed    6.99 sec
+regression	UNKNOWN STEP	2026-12-13T18:54:51.5209854Z       Start 44: arbiter_smt
+regression	UNKNOWN STEP	2026-12-13T18:55:00.3268652Z 40/60 Test #44: arbiter_smt ......................   Passed    8.81 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:00.3270256Z       Start 45: arbiter_stream
+regression	UNKNOWN STEP	2026-12-13T18:55:02.1554687Z 41/60 Test #45: arbiter_stream ...................   Passed    1.83 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:02.1555903Z       Start 46: avionics
+regression	UNKNOWN STEP	2026-12-13T18:55:07.9595135Z 42/60 Test #46: avionics .........................   Passed    5.80 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:07.9596765Z       Start 47: skew_bounds_smt
+regression	UNKNOWN STEP	2026-12-13T18:55:08.7917710Z 43/60 Test #47: skew_bounds_smt ..................   Passed    0.83 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:08.7919532Z       Start 48: strict_pressure
+regression	UNKNOWN STEP	2026-12-13T18:55:08.9090193Z 44/60 Test #48: strict_pressure ..................   Passed    0.12 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:08.9091732Z       Start 49: resource_envelope
+regression	UNKNOWN STEP	2026-12-13T18:55:09.1467136Z 45/60 Test #49: resource_envelope ................   Passed    0.24 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:09.1478729Z       Start 50: run_receipt
+regression	UNKNOWN STEP	2026-12-13T18:55:10.1501291Z 46/60 Test #50: run_receipt ......................   Passed    1.00 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:10.1502771Z       Start 51: contracts
+regression	UNKNOWN STEP	2026-12-13T18:55:13.1686839Z 47/60 Test #51: contracts ........................   Passed    3.02 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:13.1688779Z       Start 53: tfpg
+regression	UNKNOWN STEP	2026-12-13T18:55:25.0708654Z 48/60 Test #53: tfpg .............................   Passed   11.90 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:25.0710642Z       Start 54: receipt_sign
+regression	UNKNOWN STEP	2026-12-13T18:55:26.5108260Z 49/60 Test #54: receipt_sign .....................   Passed    1.44 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:26.5109862Z       Start 55: episodes
+regression	UNKNOWN STEP	2026-12-13T18:55:30.1682986Z 50/60 Test #55: episodes .........................   Passed    3.66 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:30.1684710Z       Start 56: usecases
+regression	UNKNOWN STEP	2026-12-13T18:55:41.7222432Z 51/60 Test #56: usecases .........................   Passed   11.55 sec
+regression	UNKNOWN STEP	2026-12-13T18:55:41.7224665Z       Start 57: early_warning
+regression	UNKNOWN STEP	2026-12-13T18:56:02.8995228Z 52/60 Test #57: early_warning ....................   Passed   21.18 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:02.8996573Z       Start 58: holdover
+regression	UNKNOWN STEP	2026-12-13T18:56:04.1863350Z 53/60 Test #58: holdover .........................   Passed    1.29 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:04.1864898Z       Start 59: overhead
+regression	UNKNOWN STEP	2026-12-13T18:56:04.8257148Z 54/60 Test #59: overhead .........................   Passed    0.64 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:04.8258709Z       Start 60: run_diff
+regression	UNKNOWN STEP	2026-12-13T18:56:05.5950361Z 55/60 Test #60: run_diff .........................   Passed    0.77 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:05.5952166Z       Start 61: mcap_import
+regression	UNKNOWN STEP	2026-12-13T18:56:06.2955342Z 56/60 Test #61: mcap_import ......................   Passed    0.70 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:06.2956992Z       Start 62: corpus
+regression	UNKNOWN STEP	2026-12-13T18:56:07.5126656Z 57/60 Test #62: corpus ...........................   Passed    1.22 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:07.5128409Z       Start 63: research_programs
+regression	UNKNOWN STEP	2026-12-13T18:56:11.7089924Z 58/60 Test #63: research_programs ................   Passed    4.20 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:11.7092969Z       Start 65: validator_parity
+regression	UNKNOWN STEP	2026-12-13T18:56:18.6324730Z 59/60 Test #65: validator_parity .................   Passed    6.92 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:18.6326692Z       Start 66: legacy_schema
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8432781Z 60/60 Test #66: legacy_schema ....................   Passed    0.21 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8446714Z 
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8447065Z 100% tests passed, 0 tests failed out of 60
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8447474Z 
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8450700Z Label Time Summary:
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8451216Z formal    =  10.09 sec*proc (3 tests)
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8451633Z 
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8451836Z Total Test time (real) = 103.96 sec
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8452406Z == host CI passed
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8589643Z ##[group]Run actions/upload-artifact@v4
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8589972Z with:
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8590193Z   name: chronogate-linux-logs
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8590535Z   path: host-ci.log
+regression	UNKNOWN STEP	build/ci-*/Testing/Temporary/*.log
+regression	UNKNOWN STEP	
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8590896Z   retention-days: 7
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8591122Z   if-no-files-found: warn
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8591374Z   compression-level: 6
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8591604Z   overwrite: false
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8591831Z   include-hidden-files: false
+regression	UNKNOWN STEP	2026-12-13T18:56:18.8592087Z ##[endgroup]
+regression	UNKNOWN STEP	2026-12-13T18:56:19.0378431Z (node:12334) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+regression	UNKNOWN STEP	2026-12-13T18:56:19.0380431Z (Use `node --trace-deprecation ...` to show where the warning was created)
+regression	UNKNOWN STEP	2026-12-13T18:56:19.0800932Z Multiple search paths detected. Calculating the least common ancestor of all paths
+regression	UNKNOWN STEP	2026-12-13T18:56:19.0850996Z The least common ancestor is /home/runner/work/CHRONOGATE/CHRONOGATE. This will be the root directory of the artifact
+regression	UNKNOWN STEP	2026-12-13T18:56:19.0868917Z With the provided path, there will be 4 files uploaded
+regression	UNKNOWN STEP	2026-12-13T18:56:19.0901475Z Artifact name is valid!
+regression	UNKNOWN STEP	2026-12-13T18:56:19.0907982Z Root directory input is valid!
+regression	UNKNOWN STEP	2026-12-13T18:56:19.4989846Z Beginning upload of artifact content to blob storage
+regression	UNKNOWN STEP	2026-12-13T18:56:19.5398614Z (node:12334) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+regression	UNKNOWN STEP	2026-12-13T18:56:19.9459936Z Uploaded bytes 44927
+regression	UNKNOWN STEP	2026-12-13T18:56:20.0267673Z Finished uploading artifact content to blob storage!
+regression	UNKNOWN STEP	2026-12-13T18:56:20.0269971Z SHA256 digest of uploaded artifact zip is 445d233bc1e75fed30808ee6a2253f2c7a0be70b807cdd05b87b703df37fd1e6
+regression	UNKNOWN STEP	2026-12-13T18:56:20.0271248Z Finalizing artifact upload
+regression	UNKNOWN STEP	2026-12-13T18:56:20.4054583Z Artifact chronogate-linux-logs.zip successfully finalized. Artifact ID 16691282455
+regression	UNKNOWN STEP	2026-12-13T18:56:20.4057200Z Artifact chronogate-linux-logs has been successfully uploaded! Final size is 44927 bytes. Artifact ID is 16691282455
+regression	UNKNOWN STEP	2026-12-13T18:56:20.4064034Z Artifact download URL: https://github.com/olmos2007/CHRONOGATE/actions/runs/49148979239/artifacts/16691282455
+regression	UNKNOWN STEP	2026-12-13T18:56:20.4322363Z Post job cleanup.
+regression	UNKNOWN STEP	2026-12-13T18:56:20.5330688Z [command]/usr/bin/git version
+regression	UNKNOWN STEP	2026-12-13T18:56:20.5394976Z git version 2.56.1
+regression	UNKNOWN STEP	2026-12-13T18:56:20.5469978Z Temporarily overriding HOME='/home/runner/work/_temp/b26c17b4-0b71-4350-9a8c-03ea2ffdc133' before making global git config changes
+regression	UNKNOWN STEP	2026-12-13T18:56:20.5471773Z Adding repository directory to the temporary git global config as a safe directory
+regression	UNKNOWN STEP	2026-12-13T18:56:20.5473083Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/CHRONOGATE/CHRONOGATE
+regression	UNKNOWN STEP	2026-12-13T18:56:20.5554724Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+regression	UNKNOWN STEP	2026-12-13T18:56:20.5597270Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+regression	UNKNOWN STEP	2026-12-13T18:56:20.6031738Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+regression	UNKNOWN STEP	2026-12-13T18:56:20.6101751Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+regression	UNKNOWN STEP	2026-12-13T18:56:20.6818543Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+regression	UNKNOWN STEP	2026-12-13T18:56:20.6967869Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+regression	UNKNOWN STEP	2026-12-13T18:56:20.7648178Z Cleaning up orphan processes
+regression	UNKNOWN STEP	2026-12-13T18:56:20.7991952Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
