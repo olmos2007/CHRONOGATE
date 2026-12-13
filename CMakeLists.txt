@@ -199,6 +199,12 @@ if(Python3_Interpreter_FOUND)
                    $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/resource_envelope
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(resource_envelope PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage D1 / S-08: final receipt outside the run directory, published once
+  add_test(NAME run_receipt
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_run_receipt.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/run_receipt
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(run_receipt PROPERTIES TIMEOUT 120 ENVIRONMENT "${CG_SAN_ENV}")
   # B4 / S32-03: one validation contract, C and Python must agree on every mutation
   add_test(NAME validator_parity
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_validator_parity.py

@@ -138,6 +138,7 @@ def canonical_i64(text):
     v = int(text)
     return v if -2**63 <= v < 2**63 else None
 MANIFEST_SCHEMA = "chronogate.run_manifest/2"
+RECEIPT_SCHEMA = "chronogate.receipt/1"
 # Explicit aggregate limits for the current in-memory exact analyzer.
 MAX_TOTAL_BYTES = 128 * 1024 * 1024
 MAX_TOTAL_ROWS = 250_000
@@ -247,6 +248,7 @@ def load_verified(run_dir, mode, allow_incomplete):
     Integrity problems raise StrictError unless allow_incomplete."""
     problems = []
     manifest = None
+    manifest_sha = None
     expected = expected_files(mode)
     mpath = os.path.join(run_dir, "manifest.json")
     if os.path.islink(mpath) or (os.path.exists(mpath) and not os.path.isfile(mpath)):
@@ -260,6 +262,7 @@ def load_verified(run_dir, mode, allow_incomplete):
                 if len(blob) > MAX_MANIFEST_BYTES:
                     raise StrictError("manifest exceeds byte budget")
                 manifest = load_json_blob("manifest.json", blob)
+                manifest_sha = hashlib.sha256(blob).hexdigest()
         except (OSError, UnicodeDecodeError, ValueError) as exc:
             problems.append(f"manifest.json: {exc}")
     if manifest is not None:
@@ -302,7 +305,7 @@ def load_verified(run_dir, mode, allow_incomplete):
                 problems.append(f"{name}: SHA-256 differs from the manifest")
     if problems and not allow_incomplete:
         raise StrictError("; ".join(problems[:4]) + (" ..." if len(problems) > 4 else ""))
-    return manifest, data, problems
+    return manifest, data, problems, manifest_sha
 
 
 def pct(values):
@@ -389,8 +392,9 @@ def parse_group(num, body):
     return body
 
 
-def execution_status(run_dir, run_id):
-    """Supervisor outcome is separate from the sealed evidence (manual runs may omit it)."""
+def execution_status(run_dir, run_id, receipt=None):
+    """Supervisor outcome is separate from the sealed evidence (manual runs may omit it).
+    With receipt, records the digest of the exact bytes parsed here and the parsed fields."""
     path = os.path.join(run_dir, "run_status.txt")
     if not os.path.lexists(path):
         return "NOT_RECORDED"
@@ -400,6 +404,8 @@ def execution_status(run_dir, run_id):
         raw = fh.read(16385)
     if len(raw) > 16384:
         raise StrictError("supervisor status exceeds byte budget")
+    if receipt is not None:
+        receipt["supervisor_sha256"] = hashlib.sha256(raw).hexdigest()
     fields = {}
     for line in raw.decode("utf-8").splitlines():
         key, sep, value = line.partition("=")
@@ -414,11 +420,13 @@ def execution_status(run_dir, run_id):
     if status == "COMPLETE" and (fields.get("end_phase") != "FINALIZE" or
             any(fields.get(k) != "0" for k in ("replay_exit", "monitor_exit", "runcheck_exit", "signals"))):
         raise StrictError("supervisor COMPLETE contradicts phase or exit codes")
+    if receipt is not None:
+        receipt["supervisor_fields"] = fields
     return status
 
 
 def validate(run_dir, mode, allow_incomplete):
-    manifest, data, problems = load_verified(run_dir, mode, allow_incomplete)
+    manifest, data, problems, manifest_sha = load_verified(run_dir, mode, allow_incomplete)
     server = load_json_blob("server_summary.json", data.get("server_summary.json"))
     client = load_json_blob("client_summary.json", data.get("client_summary.json"))
     legacy = server.get("schema") == SERVER_SCHEMA_LEGACY
@@ -468,7 +476,16 @@ def validate(run_dir, mode, allow_incomplete):
             raise StrictError("config.conf hash differs from summaries")
         if client.get("scenario_sha256") != hashlib.sha256(data["scenario.csv"]).hexdigest():
             raise StrictError("scenario.csv hash differs from client summary")
-    execution = execution_status(run_dir, run_id)
+    # S-08: a consistency receipt over the exact manifest bytes and supervisor record read in
+    # this validation. It lives outside the run directory, so the manifest never covers it.
+    receipt = {"schema": RECEIPT_SCHEMA, "run_id": run_id, "mode": mode, "manifest_sha256": manifest_sha,
+               "canonical_manifest_sha256": hashlib.sha256(canonical_json(manifest)).hexdigest() if manifest is not None else None,
+               "manifest_status": manifest.get("status") if manifest is not None else "MISSING",
+               "server_schema": server.get("schema"), "client_schema": client.get("schema"),
+               "server_status": server.get("status"), "client_status": client.get("status"),
+               "client_outcome": client.get("outcome"), "supervisor_sha256": None, "supervisor_fields": None}
+    execution = execution_status(run_dir, run_id, receipt)
+    receipt["execution"] = execution
     if execution not in ("COMPLETE", "NOT_RECORDED"):
         problems.append(f"supervisor status is {execution}")
     if problems and not allow_incomplete:
@@ -524,8 +541,29 @@ def validate(run_dir, mode, allow_incomplete):
         ikeys = Counter((r["request_id"], r["attempt"]) for r in ipc)
         if any(n > 1 for n in ikeys.values()) or any(r["request_id"] < 1 or r["attempt"] < 1 for r in ipc):
             raise StrictError("ipc.csv (request_id, attempt) is not unique and positive: correlation impossible")
-    return {"manifest": manifest, "problems": problems, "execution_status": execution, "legacy_schema": legacy, "server": server, "client": client, "events": events,
+    if allow_incomplete:
+        problems.append("diagnostic mode skips strict cross-checks")
+    seal_receipt(receipt, problems)
+    return {"receipt": receipt, "manifest": manifest, "problems": problems, "execution_status": execution, "legacy_schema": legacy, "server": server, "client": client, "events": events,
             "windows": windows, "batches": batches, "ipc": ipc, "scenario": scenario, "config": config}
+
+
+def canonical_json(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+
+
+def terminal_status(validation, execution):
+    """One word for the whole run: the evidence verdict and the supervisor verdict combined."""
+    if validation != "VERIFIED":
+        return "UNVERIFIED"
+    return {"COMPLETE": "COMPLETE", "NOT_RECORDED": "COMPLETE_UNSUPERVISED"}.get(execution, "INCOMPLETE")
+
+
+def seal_receipt(receipt, problems):
+    receipt["validation"] = "UNVERIFIED" if problems else "VERIFIED"
+    receipt["terminal_status"] = terminal_status(receipt["validation"], receipt["execution"])
+    receipt.pop("sha256", None)
+    receipt["sha256"] = hashlib.sha256(canonical_json(receipt)).hexdigest()
 
 
 def load_run(run_dir, mode, allow_incomplete=False):
@@ -810,9 +848,9 @@ def main():
         "run_id": server.get("run_id"),
         "mode": args.mode,
         "manifest_status": manifest.get("status") if manifest else "MISSING",
-        "execution_status": run["execution_status"],
+        "execution_status": run["execution_status"], "receipt": run["receipt"],
         "temporal_quality": "ANOMALIES_PRESENT" if any(e["event_type"] not in NOT_ANOMALY for e in events) else "NO_REPORTED_ANOMALIES",
-        "integrity": "VERIFIED" if not problems else "UNVERIFIED",
+        "integrity": run["receipt"]["validation"],
         "window_schema": "legacy /2: evidence UNKNOWN, regenerate with tools/rerun_legacy.py" if run["legacy_schema"] else "/3",
         "integrity_problems": problems,
         "metrics": m,

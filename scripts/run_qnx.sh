@@ -268,4 +268,5 @@ else
 fi
 
 finish
+# The final receipt (tools/run_receipt.py, off target) binds this run_status.txt to the manifest.
 exit_with_status

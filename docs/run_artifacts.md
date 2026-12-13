@@ -142,6 +142,19 @@ Fields:
 
 `run_status.txt` is generated after validation, not sealed in the existing manifest schema. Python analysis checks it when present, including run_id, FINALIZE and zero exits/signals for COMPLETE. Manual runs without it are labelled NOT_RECORDED. `execution_status`, `integrity` and `temporal_quality` are distinct: a COMPLETE run may have anomalies. This cross-check is not a signature or an authenticated final envelope.
 
+### Final receipt (V3.3 stage D1, S-08)
+
+`tools/run_receipt.py RUN --mode host|qnx --write PATH` publishes `chronogate.receipt/1` after one strict validation; `--verify PATH` re-validates the run and compares field by field. The receipt holds the run ID, mode, the SHA-256 of the exact manifest bytes and of its canonical form, the manifest, server and client statuses and schemas, the client automaton outcome, the SHA-256 and parsed fields of `run_status.txt` (status, end phase, every exit code and signal count), `execution`, `validation` (VERIFIED/UNVERIFIED), `terminal_status` and its own canonical SHA-256.
+
+| `terminal_status` | meaning |
+|---|---|
+| `COMPLETE` | evidence VERIFIED and supervisor COMPLETE (FINALIZE, all exits 0) |
+| `COMPLETE_UNSUPERVISED` | evidence VERIFIED, no `run_status.txt` (manual host run); refused in qnx mode |
+| `INCOMPLETE` | evidence VERIFIED, supervisor INCOMPLETE/TIMEOUT/INTERRUPTED/ERROR |
+| `UNVERIFIED` | diagnostic read (`--allow-incomplete`) or failed checks |
+
+Rules: the receipt must be outside the run directory, so the manifest never covers it and there is no cycle; every digest is of the bytes the validator parsed, not of a second read; it is written and fsynced to a temporary file in the target directory and hard-linked into place, so it appears complete or not at all and an existing receipt is never replaced. It is a consistency receipt, not a signature: it detects later changes only if it is kept where the writer of the run directory cannot replace it.
+
 ## manifest.json (`chronogate.run_manifest/2`)
 
 **Sealing.** `cg_runcheck RUN_DIR [--host] [--expect-anomalies N]` seals the run. It refuses to run if `manifest.json` already exists. It writes the manifest with status COMPLETE or INCOMPLETE plus reasons.

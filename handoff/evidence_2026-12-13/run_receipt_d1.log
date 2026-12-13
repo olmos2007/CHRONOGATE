@@ -1,0 +1,21 @@
+ok   host run completes
+ok   run sealed
+ok   receipt written for an unsupervised host run
+ok   receipt binds the exact manifest bytes
+ok   receipt digest covers every other field
+ok   no supervisor record, none claimed
+ok   schemas and client outcome bound
+ok   receipt verifies against the unchanged run
+ok   an existing receipt is never replaced
+ok   a receipt inside the run directory is refused (no manifest/receipt cycle)
+ok   a receipt through a symbolic link is refused
+ok   a supervisor record added later is detected
+ok   supervised COMPLETE receipt
+ok   exit codes and terminal status bound
+ok   an edited supervisor record is detected
+ok   a supervisor record changed to TIMEOUT is detected
+ok   COMPLETE with a non-zero exit code is refused
+ok   a diagnostic receipt is UNVERIFIED
+ok   an edited receipt is detected
+ok   a changed artefact is refused before any comparison
+0 failure(s)
