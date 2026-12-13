@@ -206,6 +206,12 @@ if(Python3_Interpreter_FOUND)
                    $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/run_receipt
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(run_receipt PROPERTIES TIMEOUT 120 ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage D2: temporal contracts, offline == online == brute force
+  add_test(NAME contracts
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_contracts.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/contracts 3000
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(contracts PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
   # B4 / S32-03: one validation contract, C and Python must agree on every mutation
   add_test(NAME validator_parity
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_validator_parity.py
