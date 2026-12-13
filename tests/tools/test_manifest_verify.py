@@ -179,10 +179,14 @@ for name, column, value in (("bad_matched", "matched", "999"), ("bad_pressure", 
     else: raise AssertionError("no OK window in fixture")
     with open(path, "w") as fh: fh.writelines(lines)
     ra = run(ANALYZE + [d, "--mode", "host", "--allow-incomplete"])
-    expect(ra.returncode == 2 and "inconsistent window" in ra.stderr, name + ": Python rejects invalid window semantics", ra.stderr)
+    expect(ra.returncode == 2 and ("inconsistent window" in ra.stderr or "invalid value" in ra.stderr),
+           name + ": Python rejects invalid window semantics", ra.stderr)
     os.remove(os.path.join(d, "manifest.json"))
     rc = run([CHECK, d, "--host"])
-    expect(rc.returncode == 1 and "inconsistent window fields" in (rc.stdout + rc.stderr), name + ": C refuses to seal invalid window semantics", rc.stdout + rc.stderr)
+    out = rc.stdout + rc.stderr
+    # pressure=2 is already outside the column type (0|1), so the C type layer refuses it first
+    expect(rc.returncode == 1 and ("inconsistent window fields" in out or "windows.csv: invalid value" in out),
+           name + ": C refuses to seal invalid window semantics", out)
 
 # V3.3 evidence columns: the verdict follows from status and evidence, pressure from the flags,
 # COMPLETE iff no flag. Both validators reject each contradiction independently.

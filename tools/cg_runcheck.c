@@ -41,7 +41,10 @@
 typedef struct {
     char key[64];
     char val[MAX_VAL];
+    int  kind;            /* JV_STRING, JV_ARRAY or JV_LITERAL (number, true, false, null) */
 } kv_t;
+
+enum { JV_STRING = 0, JV_ARRAY, JV_LITERAL };
 
 typedef struct {
     kv_t kv[MAX_KEYS];
@@ -99,10 +102,36 @@ static const char *parse_string(const char *p, char *out, size_t n)
     return p + 1;
 }
 
-static const char *skip_value(const char *p, char *out, size_t n)
+/* Validation contract J1 (docs/validation_contract.md): an unsigned decimal integer is "0" or a
+ * digit 1-9 followed by digits, no sign, space, point or exponent, and fits in 64 bits. */
+static int canonical_u64(const char *s, uint64_t *v)
 {
-    if (*p == '"') return parse_string(p, out, n);
+    char *end = NULL;
+    if (s == NULL || s[0] < '0' || s[0] > '9' || (s[0] == '0' && s[1] != '\0')) return -1;
+    for (const char *q = s; *q != '\0'; ++q) if (*q < '0' || *q > '9') return -1;
+    errno = 0;
+    *v = (uint64_t)strtoull(s, &end, 10);
+    return (errno == 0 && end != NULL && *end == '\0') ? 0 : -1;
+}
+
+/* Signed: "0" or an optional '-' and a digit 1-9 followed by digits, within int64. */
+static int canonical_i64(const char *s)
+{
+    char *end = NULL;
+    const char *d = s != NULL && s[0] == '-' ? s + 1 : s;
+    if (d == NULL || d[0] < '1' || d[0] > '9') return s != NULL && strcmp(s, "0") == 0 ? 0 : -1;
+    for (const char *q = d; *q != '\0'; ++q) if (*q < '0' || *q > '9') return -1;
+    errno = 0;
+    (void)strtoll(s, &end, 10);
+    return (errno == 0 && end != NULL && *end == '\0') ? 0 : -1;
+}
+
+static const char *skip_value(const char *p, char *out, size_t n, int *kind)
+{
+    *kind = JV_LITERAL;
+    if (*p == '"') { *kind = JV_STRING; return parse_string(p, out, n); }
     if (*p == '[') {
+        *kind = JV_ARRAY;
         int depth = 0;
         const char *start = p;
         do {
@@ -150,8 +179,14 @@ static void load_json(const char *path, jobj_t *o)
         for (int i = 0; i < o->n; ++i) if (strcmp(o->kv[i].key, o->kv[o->n].key) == 0) return;
         p = ws(p);
         if (*p++ != ':') return;
-        p = skip_value(ws(p), o->kv[o->n].val, sizeof(o->kv[0].val));
+        p = skip_value(ws(p), o->kv[o->n].val, sizeof(o->kv[0].val), &o->kv[o->n].kind);
         if (p == NULL) return;
+        if (o->kv[o->n].kind == JV_LITERAL) { /* J1: true, false, null or a canonical unsigned integer */
+            uint64_t v = 0;
+            const char *lit = o->kv[o->n].val;
+            if (strcmp(lit, "true") != 0 && strcmp(lit, "false") != 0 && strcmp(lit, "null") != 0 &&
+                canonical_u64(lit, &v) != 0) return;
+        }
         o->n++;
         p = ws(p);
         if (*p == ',') { ++p; if (*ws(p) == '}') return; continue; }
@@ -160,20 +195,24 @@ static void load_json(const char *path, jobj_t *o)
     }
 }
 
-static const char *get(const jobj_t *o, const char *k)
-{
-    for (int i = 0; i < o->n; ++i) if (strcmp(o->kv[i].key, k) == 0) return o->kv[i].val;
-    return NULL;
-}
 
+/* J2: a counter is a JSON number (not a string, not null) in canonical unsigned form. */
 static int get_u64(const jobj_t *o, const char *k, uint64_t *v)
 {
-    const char *s = get(o, k);
-    char *end = NULL;
-    if (s == NULL || *s < '0' || *s > '9') return -1;
-    errno = 0;
-    *v = (uint64_t)strtoull(s, &end, 10);
-    return (errno == 0 && end != NULL && *end == '\0') ? 0 : -1;
+    for (int i = 0; i < o->n; ++i) {
+        if (strcmp(o->kv[i].key, k) == 0)
+            return o->kv[i].kind == JV_LITERAL ? canonical_u64(o->kv[i].val, v) : -1;
+    }
+    return -1;
+}
+
+/* J2: identity fields are JSON strings. */
+static const char *get_str(const jobj_t *o, const char *k)
+{
+    for (int i = 0; i < o->n; ++i) {
+        if (strcmp(o->kv[i].key, k) == 0) return o->kv[i].kind == JV_STRING ? o->kv[i].val : NULL;
+    }
+    return NULL;
 }
 
 static uint64_t need_u64(const jobj_t *o, const char *who, const char *k)
@@ -181,6 +220,32 @@ static uint64_t need_u64(const jobj_t *o, const char *who, const char *k)
     uint64_t v = 0;
     if (get_u64(o, k, &v) != 0) fail("%s: missing or invalid '%s'", who, k);
     return v;
+}
+
+/* J2 (docs/validation_contract.md): these counters must be present as canonical JSON integers. */
+static const char *const k_server_counters[] = {
+    "sessions", "batches", "busy_batches", "frames_received", "frames_accepted", "frames_rejected", "events_total",
+    "anomalies_total", "log_events_written", "log_batches_written", "log_events_dropped", "log_batches_dropped",
+    "log_windows_written", "log_windows_dropped", "windows_closed", "samples_evicted", "ledger_merges",
+    "ref_contract_violations"
+};
+static const char *const k_client_counters[] = {
+    "frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts", "busy_retries",
+    "dropped_batches"
+};
+
+static void check_required_counters(const jobj_t *srv, const jobj_t *cli)
+{
+    char key[64];
+    uint64_t v = 0;
+    for (size_t i = 0; i < sizeof(k_server_counters) / sizeof(k_server_counters[0]); ++i)
+        (void)need_u64(srv, "server", k_server_counters[i]);
+    for (size_t i = 0; i < sizeof(k_client_counters) / sizeof(k_client_counters[0]); ++i)
+        (void)need_u64(cli, "client", k_client_counters[i]);
+    for (uint32_t k = 0; k < CG_LOSS_REASONS; ++k) {
+        (void)snprintf(key, sizeof(key), "samples_lost_%s", cg_loss_reason_name(k));
+        if (get_u64(srv, key, &v) != 0) fail("server: missing or invalid '%s'", key, NULL);
+    }
 }
 
 /* ---------------- CSV ---------------- */
@@ -201,11 +266,7 @@ static int split(char *line, char **f, int max)
 
 static int parse_u64_str(const char *s, uint64_t *v)
 {
-    char *end = NULL;
-    if (s == NULL || *s < '0' || *s > '9') return -1;
-    errno = 0;
-    *v = (uint64_t)strtoull(s, &end, 10);
-    return (errno == 0 && end != NULL && *end == '\0') ? 0 : -1;
+    return canonical_u64(s, v);
 }
 
 static int name_index(const char *name, const char *(*fn)(uint32_t), uint32_t count)
@@ -218,6 +279,7 @@ typedef struct {
     uint64_t session, group, window_id;
     int status, reason;
     int outcomes;
+    uint64_t outcome_value;   /* expected value of the outcome event: skew_ns, or missing members */
 } win_row_t;
 
 static int win_cmp(const void *a, const void *b)
@@ -276,7 +338,24 @@ static int window_fields_valid(char **f, int status, int reason)
 }
 
 /* Window ledger: windows.csv against the server summary and events.csv. */
-static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t rows)
+/* S32-02: the measurement must follow from the row's own bounds and the group's sealed
+ * configuration: reference and member count, OK iff upper <= max_skew, SKEW_EXCEEDED iff
+ * lower > max_skew, SKEW_UNCERTAIN otherwise. */
+static int window_matches_config(char **f, int status, const cg_config_t *cfg)
+{
+    uint64_t group = 0, ref = 0, members = 0, lower = 0, upper = 0;
+    const cg_group_config_t *gc = NULL;
+    if (parse_u64_str(f[2], &group) != 0 || parse_u64_str(f[4], &ref) != 0 || parse_u64_str(f[12], &members) != 0) return 0;
+    for (uint32_t i = 0; i < cfg->group_count; ++i) if (cfg->groups[i].id == group) gc = &cfg->groups[i];
+    if (gc == NULL || gc->reference_source != ref || gc->member_count != members) return 0;
+    if (status == CG_WSTATUS_ABORTED || status == CG_WSTATUS_INCOMPLETE) return 1;
+    if (parse_u64_str(f[15], &lower) != 0 || parse_u64_str(f[16], &upper) != 0) return 0;
+    if (status == CG_WSTATUS_OK) return upper <= gc->max_skew_ns;
+    if (status == CG_WSTATUS_SKEW_EXCEEDED) return lower > gc->max_skew_ns;
+    return lower <= gc->max_skew_ns && upper > gc->max_skew_ns;
+}
+
+static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t rows, const cg_config_t *cfg)
 {
     char path[600];
     char line[2048];
@@ -314,6 +393,18 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
         if (r->status < 0 || r->reason < 0) { fail("windows.csv: unknown status or close reason", NULL, NULL); bad = 1; break; }
         if (r->session == 0u || r->group == 0u || !window_fields_valid(f, r->status, r->reason)) {
             fail("windows.csv: inconsistent window fields", NULL, NULL); bad = 1; break;
+        }
+        if (cfg == NULL || !window_matches_config(f, r->status, cfg)) {
+            fail("windows.csv: status contradicts the bounds and the group's max_skew, reference or members", NULL, NULL);
+            bad = 1; break;
+        }
+        {
+            uint64_t members = 0, matched = 0, skew = 0;
+            (void)parse_u64_str(f[12], &members);
+            (void)parse_u64_str(f[13], &matched);
+            if (r->status == CG_WSTATUS_INCOMPLETE) r->outcome_value = members - matched;
+            else if (r->status != CG_WSTATUS_ABORTED && parse_u64_str(f[14], &skew) == 0) r->outcome_value = skew;
+            else r->outcome_value = 0;
         }
         by_status[r->status]++;
         by_reason[r->reason]++;
@@ -379,6 +470,14 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
             hit = n > 0u ? (win_row_t *)bsearch(&key, w, (size_t)n, sizeof(*w), win_cmp) : NULL;
             if (hit == NULL) { fail("events.csv: outcome event for a window not in windows.csv", NULL, NULL); bad = 1; break; }
             if (st >= 0) hit->outcomes++;
+            if (st >= 0 && st != CG_WSTATUS_ABORTED) {
+                uint64_t value = 0;
+                if (parse_u64_str(f[16], &value) != 0 || value != hit->outcome_value) {
+                    fail("events.csv: outcome event value differs from the window's skew / missing members", NULL, NULL);
+                    bad = 1;
+                    break;
+                }
+            }
             if ((st >= 0 && hit->status != st) || strcmp(f[18], cg_close_reason_name((uint32_t)hit->reason)) != 0) {
                 fail("events.csv: outcome event disagrees with windows.csv", NULL, NULL);
                 bad = 1;
@@ -393,9 +492,74 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
     free(w);
 }
 
-/* Counts data rows; checks header, column count, run_id in column 1 and the final newline. */
+typedef struct { uint64_t request_id, attempt; } req_key_t;
+
+static int req_cmp(const void *a, const void *b)
+{
+    const req_key_t *x = (const req_key_t *)a;
+    const req_key_t *y = (const req_key_t *)b;
+    if (x->request_id != y->request_id) return x->request_id < y->request_id ? -1 : 1;
+    if (x->attempt != y->attempt) return x->attempt < y->attempt ? -1 : 1;
+    return 0;
+}
+
+/* C2: (request_id, attempt) is the correlation key of batches.csv and ipc.csv: unique, both >= 1. */
+static void check_request_keys(const char *dir, const char *name, int col_req, int col_att, int columns)
+{
+    char path[600];
+    char line[2048];
+    char *f[32];
+    req_key_t *keys = NULL;
+    size_t n = 0, cap = 0;
+    FILE *fp;
+    if (cg_path_join(path, sizeof(path), dir, name) != 0 || (fp = fopen(path, "rb")) == NULL) return;
+    if (fgets(line, sizeof(line), fp) == NULL) { (void)fclose(fp); return; }
+    while (fgets(line, sizeof(line), fp) != NULL) {
+        req_key_t k;
+        line[strcspn(line, "\n")] = '\0';
+        if (split(line, f, 32) != columns || parse_u64_str(f[col_req], &k.request_id) != 0 ||
+            parse_u64_str(f[col_att], &k.attempt) != 0) break; /* reported by check_csv */
+        if (k.request_id == 0u || k.attempt == 0u) { fail("%s: request_id and attempt must be >= 1", name, NULL); break; }
+        if (n == cap) {
+            req_key_t *grown;
+            cap = cap ? cap * 2u : 1024u;
+            grown = (req_key_t *)realloc(keys, cap * sizeof(*keys));
+            if (grown == NULL) { fail("%s: out of memory", name, NULL); break; }
+            keys = grown;
+        }
+        keys[n++] = k;
+    }
+    (void)fclose(fp);
+    if (n > 0u) qsort(keys, n, sizeof(*keys), req_cmp);
+    for (size_t i = 1; i < n; ++i) {
+        if (req_cmp(&keys[i - 1u], &keys[i]) == 0) { fail("%s: (request_id, attempt) is not unique", name, NULL); break; }
+    }
+    free(keys);
+}
+
+/* Validation contract C1 (docs/validation_contract.md): one type code per column.
+ *   r run_id   u unsigned   U optional unsigned   i signed   I optional signed   b 0 or 1
+ *   E event type name   C close reason or empty   t text checked elsewhere (window ledger) */
+static int field_ok(char code, const char *v)
+{
+    uint64_t x = 0;
+    switch (code) {
+    case 'r': case 't': return 1;
+    case 'u': return canonical_u64(v, &x) == 0;
+    case 'U': return *v == '\0' || canonical_u64(v, &x) == 0;
+    case 'i': return canonical_i64(v) == 0;
+    case 'I': return *v == '\0' || canonical_i64(v) == 0;
+    case 'b': return strcmp(v, "0") == 0 || strcmp(v, "1") == 0;
+    case 'E': return cg_event_from_name(v) >= 0;
+    case 'C': return *v == '\0' || name_index(v, cg_close_reason_name, CG_CLOSE_COUNT) >= 0;
+    default: return 0;
+    }
+}
+
+/* Counts data rows; checks header, column count, run_id in column 1 (unless run_id is NULL), every
+ * field's type and the final newline. */
 static int check_csv(const char *dir, file_info_t *fi, const char *header, int columns, const char *run_id,
-                     uint64_t *accept_rows, int host)
+                     uint64_t *accept_rows, int host, const char *types)
 {
     char path[600];
     char line[2048];
@@ -420,10 +584,25 @@ static int check_csv(const char *dir, file_info_t *fi, const char *header, int c
         }
         for (size_t i = 0; i < len; ++i) commas += line[i] == ',';
         if (commas + 1 != columns) { fail("%s: row with a wrong column count", fi->name, NULL); bad = 1; break; }
-        if (strncmp(line, run_id, strlen(run_id)) != 0 || line[strlen(run_id)] != ',') {
+        if (run_id != NULL && (strncmp(line, run_id, strlen(run_id)) != 0 || line[strlen(run_id)] != ',')) {
             fail("%s: row with another run_id", fi->name, NULL);
             bad = 1;
             break;
+        }
+        {
+            char copy[2048];
+            char *fields[32];
+            int nf;
+            (void)snprintf(copy, sizeof(copy), "%s", line);
+            nf = split(copy, fields, 32);
+            for (int k = 0; k < nf && k < columns; ++k) {
+                if (!field_ok(types[k], fields[k])) {
+                    fail("%s: invalid value '%s'", fi->name, fields[k]);
+                    bad = 1;
+                    break;
+                }
+            }
+            if (bad) break;
         }
         if (host && strcmp(fi->name, "batches.csv") == 0) {
             char *fields[16];
@@ -453,10 +632,10 @@ static void verify_manifest(const jobj_t *man, const file_info_t *files, size_t 
 {
     const char *mode = host ? "host" : "qnx";
     if (!man->ok) { fail("manifest.json is missing or not valid JSON", NULL, NULL); return; }
-    if (get(man, "schema") == NULL || strcmp(get(man, "schema"), MANIFEST_SCHEMA) != 0) fail("manifest schema is not %s", MANIFEST_SCHEMA, NULL);
-    if (get(man, "status") == NULL || strcmp(get(man, "status"), "COMPLETE") != 0) fail("manifest status is not COMPLETE", NULL, NULL);
-    if (get(man, "mode") == NULL || strcmp(get(man, "mode"), mode) != 0) fail("manifest mode is not %s", mode, NULL);
-    if (run_id == NULL || get(man, "run_id") == NULL || strcmp(get(man, "run_id"), run_id) != 0) fail("manifest run_id differs from the summaries", NULL, NULL);
+    if (get_str(man, "schema") == NULL || strcmp(get_str(man, "schema"), MANIFEST_SCHEMA) != 0) fail("manifest schema is not %s", MANIFEST_SCHEMA, NULL);
+    if (get_str(man, "status") == NULL || strcmp(get_str(man, "status"), "COMPLETE") != 0) fail("manifest status is not COMPLETE", NULL, NULL);
+    if (get_str(man, "mode") == NULL || strcmp(get_str(man, "mode"), mode) != 0) fail("manifest mode is not %s", mode, NULL);
+    if (run_id == NULL || get_str(man, "run_id") == NULL || strcmp(get_str(man, "run_id"), run_id) != 0) fail("manifest run_id differs from the summaries", NULL, NULL);
     /* only expected files may be listed */
     for (int k = 0; k < man->n; ++k) {
         const char *key = man->kv[k].key;
@@ -474,7 +653,7 @@ static void verify_manifest(const jobj_t *man, const file_info_t *files, size_t 
         uint64_t bytes = 0;
         if (!files[i].required) continue;
         (void)snprintf(k, sizeof(k), "file.%s.sha256", files[i].name);
-        sha = get(man, k);
+        sha = get_str(man, k);
         (void)snprintf(k, sizeof(k), "file.%s.bytes", files[i].name);
         if (sha == NULL || get_u64(man, k, &bytes) != 0) { fail("manifest has no entry for %s", files[i].name, NULL); continue; }
         if (!files[i].present) continue; /* reported already */
@@ -519,6 +698,8 @@ int main(int argc, char **argv)
     const size_t nfiles = sizeof(files) / sizeof(files[0]);
     const char *status;
     cg_json_t j;
+    static cg_config_t cfg;
+    int cfg_ok = 0;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--host") == 0) host = 1;
@@ -572,6 +753,13 @@ int main(int argc, char **argv)
         if (files[i].required && !files[i].present) fail("missing or unreadable file %s", files[i].name, NULL);
     }
 
+    /* S32-02: the sealed configuration defines what a window's status must be */
+    if (files[0].present) {
+        char err[160];
+        (void)cg_path_join(path, sizeof(path), dir, "config.conf");
+        cfg_ok = cg_config_load(path, &cfg, err, sizeof(err)) == 0;
+        if (!cfg_ok) fail("config.conf does not parse: %s", err, NULL);
+    }
     (void)cg_path_join(path, sizeof(path), dir, "server_summary.json");
     srv.ok = 0; srv.n = 0;
     if (files[5].present) load_json(path, &srv);
@@ -581,24 +769,25 @@ int main(int argc, char **argv)
     if (!srv.ok) fail("server_summary.json is not valid JSON", NULL, NULL);
     if (!cli.ok) fail("client_summary.json is not valid JSON", NULL, NULL);
 
-    run_id = get(&srv, "run_id");
+    run_id = get_str(&srv, "run_id");
     if (srv.ok && cli.ok) {
         const char *mode = host ? "host" : "qnx";
-        const char *cs = get(&cli, "status");
-        const char *ss = get(&srv, "status");
+        const char *cs = get_str(&cli, "status");
+        const char *ss = get_str(&srv, "status");
         uint64_t v_srv;
         uint64_t v_cli;
-        if (get(&srv, "schema") != NULL && strcmp(get(&srv, "schema"), "chronogate.server_summary/2") == 0)
+        if (get_str(&srv, "schema") != NULL && strcmp(get_str(&srv, "schema"), "chronogate.server_summary/2") == 0)
             fail("legacy server summary schema /2 (V3.2): window evidence was not recorded; "
                  "regenerate the run with tools/rerun_legacy.py", NULL, NULL);
-        else if (get(&srv, "schema") == NULL || strcmp(get(&srv, "schema"), "chronogate.server_summary/3") != 0) fail("server summary schema", NULL, NULL);
-        if (get(&cli, "schema") == NULL || strcmp(get(&cli, "schema"), "chronogate.client_summary/2") != 0) fail("client summary schema", NULL, NULL);
+        else if (get_str(&srv, "schema") == NULL || strcmp(get_str(&srv, "schema"), "chronogate.server_summary/3") != 0) fail("server summary schema", NULL, NULL);
+        if (get_str(&cli, "schema") == NULL || strcmp(get_str(&cli, "schema"), "chronogate.client_summary/2") != 0) fail("client summary schema", NULL, NULL);
         if (run_id == NULL || !cg_run_id_valid(run_id)) { fail("server summary run_id invalid", NULL, NULL); run_id = NULL; }
-        if (run_id != NULL && (get(&cli, "run_id") == NULL || strcmp(get(&cli, "run_id"), run_id) != 0)) fail("run_id differs between summaries", NULL, NULL);
-        if (get(&srv, "mode") == NULL || strcmp(get(&srv, "mode"), mode) != 0) fail("server summary mode is not %s", mode, NULL);
-        if (get(&cli, "mode") == NULL || strcmp(get(&cli, "mode"), mode) != 0) fail("client summary mode is not %s", mode, NULL);
+        if (run_id != NULL && (get_str(&cli, "run_id") == NULL || strcmp(get_str(&cli, "run_id"), run_id) != 0)) fail("run_id differs between summaries", NULL, NULL);
+        if (get_str(&srv, "mode") == NULL || strcmp(get_str(&srv, "mode"), mode) != 0) fail("server summary mode is not %s", mode, NULL);
+        if (get_str(&cli, "mode") == NULL || strcmp(get_str(&cli, "mode"), mode) != 0) fail("client summary mode is not %s", mode, NULL);
         if (ss == NULL || strcmp(ss, "COMPLETE") != 0) fail("server status is %s", ss != NULL ? ss : "missing", NULL);
         if (cs == NULL || strcmp(cs, "COMPLETE") != 0) fail("client status is %s", cs != NULL ? cs : "missing", NULL);
+        check_required_counters(&srv, &cli);
         if (need_u64(&srv, "server", "sessions") != 1u) fail("expected exactly one session", NULL, NULL);
         v_srv = need_u64(&srv, "server", "frames_received");
         v_cli = need_u64(&cli, "client", "frames_sent");
@@ -607,24 +796,21 @@ int main(int argc, char **argv)
         if (need_u64(&srv, "server", "frames_rejected") != need_u64(&cli, "client", "frames_rejected")) fail("frames rejected differ", NULL, NULL);
         if (expect_anomalies && need_u64(&srv, "server", "anomalies_total") != anomalies_expected) fail("anomaly count differs from the expected value", NULL, NULL);
         if (files[0].present) {
-            const char *h1 = get(&srv, "config_sha256");
-            const char *h2 = get(&cli, "config_sha256");
+            const char *h1 = get_str(&srv, "config_sha256");
+            const char *h2 = get_str(&cli, "config_sha256");
             if (h1 == NULL || h2 == NULL || strcmp(h1, files[0].sha) != 0 || strcmp(h2, files[0].sha) != 0) fail("config.conf hash differs from the summaries", NULL, NULL);
         }
         if (files[1].present) {
-            const char *h = get(&cli, "scenario_sha256");
+            const char *h = get_str(&cli, "scenario_sha256");
             if (h == NULL || strcmp(h, files[1].sha) != 0) fail("scenario.csv hash differs from the client summary", NULL, NULL);
+            (void)check_csv(dir, &files[1], "send_offset_ns,source_id,boot_id,sequence,capture_offset_ns,uncertainty_ns,fault,fault_id",
+                            8, NULL, NULL, host, "uuuuiutu");
         }
         /* P0-10: both processes ran the configuration of the snapshot (canonical digest) */
         if (files[0].present) {
-            cg_config_t cfg;
-            char err[160];
-            const char *d1 = get(&srv, "config_digest");
-            const char *d2 = get(&cli, "config_digest");
-            (void)cg_path_join(path, sizeof(path), dir, "config.conf");
-            if (cg_config_load(path, &cfg, err, sizeof(err)) != 0) {
-                fail("config.conf does not load: %s", err, NULL);
-            } else {
+            const char *d1 = get_str(&srv, "config_digest");
+            const char *d2 = get_str(&cli, "config_digest");
+            if (cfg_ok) {
                 uint8_t dg[CG_CONFIG_DIGEST_BYTES];
                 char hex[CG_SHA256_HEX];
                 cg_config_digest(&cfg, dg);
@@ -640,7 +826,7 @@ int main(int argc, char **argv)
         if (files[2].present) {
             if (check_csv(dir, &files[2], "run_id,session_id,batch_id,event_type,source_id,group_id,clock_domain,boot_id,sequence,"
                           "capture_raw,capture_ns,arrival_ns,map_valid,uncertainty_ns,age_ns,ref_ns,value,window_id,close_reason",
-                          19, run_id, &accept_rows, host) == 0) {
+                          19, run_id, &accept_rows, host, "ruuEuuuuuuUubuIUuUC") == 0) {
                 uint64_t v = 0;
                 if (get_u64(&srv, "log_events_written", &v) != 0 || v != files[2].rows) fail("events.csv rows != log_events_written", NULL, NULL);
                 if (get_u64(&srv, "frames_accepted", &v) != 0 || v != accept_rows) fail("ACCEPT rows != frames_accepted", NULL, NULL);
@@ -649,7 +835,8 @@ int main(int argc, char **argv)
         if (files[3].present) {
             if (check_csv(dir, &files[3], "run_id,session_id,batch_id,request_id,attempt,frames,accepted,rejected,status,"
                           "arrival_ns,core_ns,handler_ns,queue_depth,queue_capacity,pending_windows,pending_capacity",
-                          16, run_id, NULL, host) == 0) {
+                          16, run_id, NULL, host, "ruuuuuuuuuuuuuuu") == 0) {
+                check_request_keys(dir, "batches.csv", 3, 4, 16);
                 uint64_t v = 0;
                 if (get_u64(&srv, "log_batches_written", &v) != 0 || v != files[3].rows) fail("batches.csv rows != log_batches_written", NULL, NULL);
             }
@@ -657,15 +844,18 @@ int main(int argc, char **argv)
         if (files[7].present) {
             if (check_csv(dir, &files[7], "run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,"
                           "created_arrival_ns,closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,"
-                          "skew_upper_ns,pressure,evidence,verdict,evidence_flags", 21, run_id, NULL, host) == 0) {
+                          "skew_upper_ns,pressure,evidence,verdict,evidence_flags", 21, run_id, NULL, host,
+                          "ruuuuuuuuuttuuUUUbttu") == 0) {
                 uint64_t v = 0;
                 if (get_u64(&srv, "log_windows_written", &v) != 0 || v != files[7].rows) fail("windows.csv rows != log_windows_written", NULL, NULL);
-                if (files[2].present) check_window_ledger(dir, &srv, files[7].rows);
+                if (files[2].present) check_window_ledger(dir, &srv, files[7].rows, cfg_ok ? &cfg : NULL);
             }
         }
         if (files[4].present && !host) {
             if (check_csv(dir, &files[4], "run_id,request_id,frames,attempt,status,send_offset_ns,round_trip_ns,"
-                          "server_core_ns,server_receive_ns,accepted,rejected,queue_depth", 12, run_id, NULL, host) == 0) {
+                          "server_core_ns,server_receive_ns,accepted,rejected,queue_depth", 12, run_id, NULL, host,
+                          "ruuuiuuuuuuu") == 0) {
+                check_request_keys(dir, "ipc.csv", 1, 3, 12);
                 uint64_t v = 0;
                 if (get_u64(&cli, "batch_attempts", &v) != 0 || v != files[4].rows) fail("ipc.csv rows != batch_attempts", NULL, NULL);
             }

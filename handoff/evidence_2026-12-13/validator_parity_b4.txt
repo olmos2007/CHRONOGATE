@@ -1,0 +1,93 @@
+ok   host run completes unsealed
+ok   untouched run: both validators decide (C 0, Python 0)
+ok   untouched run: C and Python both accept
+ok   events.sequence ' 1': both validators decide (C 1, Python 2)
+ok   events.sequence ' 1': C and Python both reject
+ok   events.sequence '+1': both validators decide (C 1, Python 2)
+ok   events.sequence '+1': C and Python both reject
+ok   events.sequence '01': both validators decide (C 1, Python 2)
+ok   events.sequence '01': C and Python both reject
+ok   events.sequence '1.0': both validators decide (C 1, Python 2)
+ok   events.sequence '1.0': C and Python both reject
+ok   events.sequence '-1': both validators decide (C 1, Python 2)
+ok   events.sequence '-1': C and Python both reject
+ok   events.sequence '': both validators decide (C 1, Python 2)
+ok   events.sequence '': C and Python both reject
+ok   events.sequence 2^64: both validators decide (C 1, Python 2)
+ok   events.sequence 2^64: C and Python both reject
+ok   events.capture_ns '00': both validators decide (C 1, Python 2)
+ok   events.capture_ns '00': C and Python both reject
+ok   events.map_valid '2': both validators decide (C 1, Python 2)
+ok   events.map_valid '2': C and Python both reject
+ok   events.event_type 'accept': both validators decide (C 1, Python 2)
+ok   events.event_type 'accept': C and Python both reject
+ok   events.close_reason 'READY ' on a window event: both validators decide (C 1, Python 2)
+ok   events.close_reason 'READY ' on a window event: C and Python both reject
+ok   events.age_ns '+5': both validators decide (C 1, Python 2)
+ok   events.age_ns '+5': C and Python both reject
+ok   events.age_ns '-0': both validators decide (C 1, Python 2)
+ok   events.age_ns '-0': C and Python both reject
+ok   events.age_ns 2^63: both validators decide (C 1, Python 2)
+ok   events.age_ns 2^63: C and Python both reject
+ok   scenario.capture_offset_ns '-01': both validators decide (C 1, Python 2)
+ok   scenario.capture_offset_ns '-01': C and Python both reject
+ok   scenario.sequence '1.0': both validators decide (C 1, Python 2)
+ok   scenario.sequence '1.0': C and Python both reject
+ok   scenario.fault_id '': both validators decide (C 1, Python 2)
+ok   scenario.fault_id '': C and Python both reject
+ok   windows.matched '02': both validators decide (C 1, Python 2)
+ok   windows.matched '02': C and Python both reject
+ok   windows.status 'READY': both validators decide (C 1, Python 2)
+ok   windows.status 'READY': C and Python both reject
+ok   windows.evidence_flags '-0': both validators decide (C 1, Python 2)
+ok   windows.evidence_flags '-0': C and Python both reject
+ok   windows.skew_upper_ns 2^64: both validators decide (C 1, Python 2)
+ok   windows.skew_upper_ns 2^64: C and Python both reject
+ok   batches.core_ns ' 7': both validators decide (C 1, Python 2)
+ok   batches.core_ns ' 7': C and Python both reject
+ok   batches.attempt 0: both validators decide (C 1, Python 2)
+ok   batches.attempt 0: C and Python both reject
+ok   batches duplicate (request_id, attempt): both validators decide (C 1, Python 2)
+ok   batches duplicate (request_id, attempt): C and Python both reject
+ok   server frames_accepted 1588.0: both validators decide (C 1, Python 2)
+ok   server frames_accepted 1588.0: C and Python both reject
+ok   server frames_accepted 1.588e3: both validators decide (C 1, Python 2)
+ok   server frames_accepted 1.588e3: C and Python both reject
+ok   server ledger_merges -0: both validators decide (C 1, Python 2)
+ok   server ledger_merges -0: C and Python both reject
+ok   server log_events_dropped -1: both validators decide (C 1, Python 2)
+ok   server log_events_dropped -1: C and Python both reject
+ok   server busy_batches 2^64: both validators decide (C 1, Python 2)
+ok   server busy_batches 2^64: C and Python both reject
+ok   client busy_retries 00: both validators decide (C 1, Python 2)
+ok   client busy_retries 00: C and Python both reject
+ok   server frames_accepted "1588": both validators decide (C 1, Python 2)
+ok   server frames_accepted "1588": C and Python both reject
+ok   server samples_evicted null: both validators decide (C 1, Python 2)
+ok   server samples_evicted null: C and Python both reject
+ok   server samples_evicted true: both validators decide (C 1, Python 2)
+ok   server samples_evicted true: C and Python both reject
+ok   server samples_lost_CONTRACT missing: both validators decide (C 1, Python 2)
+ok   server samples_lost_CONTRACT missing: C and Python both reject
+ok   client dropped_batches missing: both validators decide (C 1, Python 2)
+ok   client dropped_batches missing: C and Python both reject
+ok   server mode ["host"]: both validators decide (C 1, Python 2)
+ok   server mode ["host"]: C and Python both reject
+ok   client config_digest 1: both validators decide (C 1, Python 2)
+ok   client config_digest 1: C and Python both reject
+ok   OK window with bounds of 400 ms: both validators decide (C 1, Python 2)
+ok   OK window with bounds of 400 ms: C and Python both reject
+ok   OK window with bounds of 400 ms: both name the rule (status contradicts)
+ok   SKEW_EXCEEDED window whose lower bound is inside max_skew: both validators decide (C 1, Python 2)
+ok   SKEW_EXCEEDED window whose lower bound is inside max_skew: C and Python both reject
+ok   SKEW_EXCEEDED window whose lower bound is inside max_skew: both name the rule (status contradicts)
+ok   OK window with another reference source: both validators decide (C 1, Python 2)
+ok   OK window with another reference source: C and Python both reject
+ok   OK window with another reference source: both name the rule (status contradicts)
+ok   OK window with another member count: both validators decide (C 1, Python 2)
+ok   OK window with another member count: C and Python both reject
+ok   OK window with another member count: both name the rule (status contradicts)
+ok   outcome event value differs from skew_ns: both validators decide (C 1, Python 2)
+ok   outcome event value differs from skew_ns: C and Python both reject
+ok   outcome event value differs from skew_ns: both name the rule (outcome event value)
+validator parity: 43 cases, 0 failed

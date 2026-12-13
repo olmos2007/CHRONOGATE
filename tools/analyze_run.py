@@ -52,14 +52,15 @@ IPC_HEADER = ("run_id,request_id,frames,attempt,status,send_offset_ns,round_trip
               "server_receive_ns,accepted,rejected,queue_depth").split(",")
 SCENARIO_HEADER = ("send_offset_ns,source_id,boot_id,sequence,capture_offset_ns,uncertainty_ns,"
                    "fault,fault_id").split(",")
-# columns that may be empty
-EVENTS_OPTIONAL = {"capture_ns", "age_ns", "ref_ns", "window_id"}
-WINDOWS_OPTIONAL = {"skew_ns", "skew_lower_ns", "skew_upper_ns"}
-# text columns per file (everything else must be an integer)
-EVENTS_TEXT = {"run_id", "event_type", "close_reason"}
-WINDOWS_TEXT = {"run_id", "status", "close_reason", "evidence", "verdict"}
-SCENARIO_TEXT = {"fault"}
-PLAIN_TEXT = {"run_id"}
+# Column types, one code per column, identical to tools/cg_runcheck.c (docs/validation_contract.md):
+#   r run_id, t text, u canonical unsigned 64-bit, U u or empty, i canonical signed 64-bit, I i or empty,
+#   b 0|1, E known event type, C empty or known close reason.
+EVENTS_TYPES = "ruuEuuuuuuUubuIUuUC"
+WINDOWS_TYPES = "ruuuuuuuuuttuuUUUbttu"
+WINDOWS_TYPES_V2 = WINDOWS_TYPES[:18]
+BATCHES_TYPES = "r" + "u" * 15
+IPC_TYPES = "ruuuiuuuuuuu"
+SCENARIO_TYPES = "uuuuiutu"
 WINDOW_STATUSES = ("OK", "SKEW_EXCEEDED", "SKEW_UNCERTAIN", "INCOMPLETE", "ABORTED")
 CLOSE_REASONS = ("READY", "TIMEOUT", "FLUSH", "OVERFLOW", "RESTART", "DISCONNECT")
 EVIDENCE = ("COMPLETE", "PARTIAL", "UNKNOWN")
@@ -102,7 +103,34 @@ SECONDARY = {"GAP_CONFIRMED", "SOURCE_SILENT", "NO_MATCH_IN_WINDOW", "MISSING_SA
              "MEMBER_NOT_READY", "WINDOW_ABORTED", "ALIGN_INCOMPLETE", "AGE_EXCEEDED", "AGE_UNCERTAIN",
              "LATE_SAMPLE", "REORDERED", "STALE_SEQUENCE", "GAP_PENDING", "SKEW_EXCEEDED", "SKEW_UNCERTAIN"}
 
-INT_RE = re.compile(r"^-?[0-9]+$")
+U64_RE = re.compile(r"(?:0|[1-9][0-9]*)\Z")
+I64_RE = re.compile(r"(?:0|-?[1-9][0-9]*)\Z")
+U64_MAX = 2**64 - 1
+# J2: identity fields that must be JSON strings, counters that must be canonical JSON integers
+SERVER_IDENTITY = ("schema", "run_id", "mode", "status", "config_sha256", "config_digest")
+CLIENT_IDENTITY = ("schema", "run_id", "mode", "status", "config_sha256", "config_digest", "scenario_sha256")
+SERVER_COUNTERS = ("sessions", "batches", "busy_batches", "frames_received", "frames_accepted", "frames_rejected",
+                   "events_total", "anomalies_total", "log_events_written", "log_batches_written", "log_events_dropped",
+                   "log_batches_dropped", "log_windows_written", "log_windows_dropped", "windows_closed",
+                   "samples_evicted")
+SERVER_COUNTERS_V3 = ("ledger_merges", "ref_contract_violations")   # + samples_lost_<reason>
+CLIENT_COUNTERS = ("frames_planned", "frames_sent", "frames_accepted", "frames_rejected", "batches", "batch_attempts",
+                   "busy_retries", "dropped_batches")
+
+
+def canonical_u64(text):
+    """C1: 0 or a digit string without a leading zero, at most 2^64-1; no sign, space or decimal point."""
+    if U64_RE.match(text) is None:
+        return None
+    v = int(text)
+    return v if v <= U64_MAX else None
+
+
+def canonical_i64(text):
+    if I64_RE.match(text) is None:
+        return None
+    v = int(text)
+    return v if -2**63 <= v < 2**63 else None
 MANIFEST_SCHEMA = "chronogate.run_manifest/2"
 # Explicit aggregate limits for the current in-memory exact analyzer.
 MAX_TOTAL_BYTES = 128 * 1024 * 1024
@@ -120,8 +148,33 @@ class StrictError(Exception):
     pass
 
 
-def read_csv(name, blob, header, optional=(), text=PLAIN_TEXT, row_budget=None):
-    """Parses verified bytes (never re-opens the file)."""
+def parse_field(code, val):
+    """Returns the typed value of one CSV cell, or raises ValueError (C1)."""
+    if code in "rt":
+        return val
+    if code in "UI" and val == "":
+        return None
+    if code in "uU":
+        v = canonical_u64(val)
+    elif code in "iI":
+        v = canonical_i64(val)
+    elif code == "b":
+        v = {"0": 0, "1": 1}.get(val)
+    elif code == "E":
+        v = val if val in EVENT_TYPES else None
+    elif code == "C":
+        v = val if val == "" or val in CLOSE_REASONS else None
+    else:
+        raise AssertionError(code)
+    if v is None:
+        raise ValueError(val)
+    return v
+
+
+def read_csv(name, blob, header, types=None, row_budget=None):
+    """Parses verified bytes (never re-opens the file); every cell is checked against its column type."""
+    types = types or "r" + "u" * (len(header) - 1)
+    assert len(types) == len(header)
     if blob is None:
         raise StrictError(f"missing {name}")
     rows = []
@@ -140,15 +193,11 @@ def read_csv(name, blob, header, optional=(), text=PLAIN_TEXT, row_budget=None):
         if len(raw) != len(header):
             raise StrictError(f"{name}:{lineno}: {len(raw)} columns, expected {len(header)}")
         row = {}
-        for key, val in zip(header, raw):
-            if key in text:
-                row[key] = val
-            elif val == "" and key in optional:
-                row[key] = None
-            elif INT_RE.match(val):
-                row[key] = int(val)
-            else:
-                raise StrictError(f"{name}:{lineno}: column {key} is not an integer: {val!r}")
+        for key, code, val in zip(header, types, raw):
+            try:
+                row[key] = parse_field(code, val)
+            except ValueError:
+                raise StrictError(f"{name}:{lineno}: invalid value {val!r} in column {key}") from None
         rows.append(row)
     return rows
 
@@ -162,11 +211,24 @@ def _unique_object(pairs):
     return result
 
 
+def _json_int(text):
+    """J1: a JSON number must be a canonical unsigned 64-bit integer (no sign, fraction or exponent)."""
+    v = canonical_u64(text)
+    if v is None:
+        raise StrictError(f"non-canonical JSON integer {text!r}")
+    return v
+
+
+def _json_reject(text):
+    raise StrictError(f"non-integer JSON number {text!r}")
+
+
 def load_json_blob(name, blob):
     if blob is None:
         raise StrictError(f"missing {name}")
     try:
-        result = json.loads(blob.decode("utf-8"), object_pairs_hook=_unique_object)
+        result = json.loads(blob.decode("utf-8"), object_pairs_hook=_unique_object, parse_int=_json_int,
+                            parse_float=_json_reject, parse_constant=_json_reject)
         if not isinstance(result, dict):
             raise StrictError(f"{name}: expected a JSON object")
         return result
@@ -271,8 +333,34 @@ def load_config(blob):
         elif kind == "fault":
             faults[num] = body
         elif kind == "group":
-            groups[num] = body
+            groups[num] = parse_group(num, body)
     return sources, domains, faults, groups
+
+
+def parse_duration(text):
+    """Same grammar as cg_parse_duration_ns: digits, then nothing, ns, us, ms or s."""
+    m = re.fullmatch(r"([0-9]{1,31})(ns|us|ms|s)?", text)
+    if m is None:
+        raise StrictError(f"config.conf: invalid duration {text!r}")
+    v = int(m[1]) * {None: 1, "ns": 1, "us": 1000, "ms": 1000000, "s": 1000000000}[m[2]]
+    if v > U64_MAX:
+        raise StrictError(f"config.conf: duration out of range {text!r}")
+    return v
+
+
+def parse_group(num, body):
+    """S32-06: a group without reference or members is a configuration error, never a KeyError later.
+    The parsed contract is kept under '_reference', '_members' and '_max_skew_ns' next to the raw keys."""
+    try:
+        ref = int(body["reference"].strip())
+        members = [int(x.split("@")[0]) for x in body["members"].split(",") if x.strip()]
+    except (KeyError, ValueError):
+        raise StrictError(f"config.conf: [group {num}] needs a numeric reference and members") from None
+    if not members:
+        raise StrictError(f"config.conf: [group {num}] needs members")
+    body["_reference"], body["_members"] = ref, members
+    body["_max_skew_ns"] = parse_duration(body["max_skew"].strip()) if "max_skew" in body else 0
+    return body
 
 
 def execution_status(run_dir, run_id):
@@ -308,6 +396,10 @@ def validate(run_dir, mode, allow_incomplete):
     server = load_json_blob("server_summary.json", data.get("server_summary.json"))
     client = load_json_blob("client_summary.json", data.get("client_summary.json"))
     legacy = server.get("schema") == SERVER_SCHEMA_LEGACY
+    for name, summ, keys in (("server", server, SERVER_IDENTITY), ("client", client, CLIENT_IDENTITY)):
+        for key in keys:
+            if key in summ and type(summ[key]) is not str:
+                raise StrictError(f"{name}: identity field {key} is not a JSON string")
     if server.get("schema") not in (SERVER_SCHEMA, SERVER_SCHEMA_LEGACY):
         raise StrictError("server summary schema mismatch")
     if client.get("schema") != "chronogate.client_summary/2":
@@ -324,11 +416,11 @@ def validate(run_dir, mode, allow_incomplete):
     for name, summ in (("server", server), ("client", client)):
         if summ.get("status") != "COMPLETE":
             problems.append(f"{name} summary status is not COMPLETE")
-    for name, summ, keys in (("server", server, ("sessions", "frames_received", "frames_accepted", "frames_rejected", "log_events_written", "log_batches_written", "log_windows_written", "windows_closed")),
-                             ("client", client, ("frames_sent", "frames_accepted", "frames_rejected", "batch_attempts"))):
+    server_keys = SERVER_COUNTERS + (() if legacy else SERVER_COUNTERS_V3 + tuple(f"samples_lost_{r}" for r in LOSS_REASONS))
+    for name, summ, keys in (("server", server, server_keys), ("client", client, CLIENT_COUNTERS)):
         for key in keys:
-            if type(summ.get(key)) is not int or not 0 <= summ[key] <= 2**64-1:
-                raise StrictError(f"{name}: invalid counter {key}")
+            if type(summ.get(key)) is not int or not 0 <= summ[key] <= U64_MAX:
+                raise StrictError(f"{name}: missing or invalid counter {key}")
     if server["sessions"] != 1:
         raise StrictError("expected exactly one session")
     for key in ("frames_accepted", "frames_rejected"):
@@ -346,17 +438,18 @@ def validate(run_dir, mode, allow_incomplete):
     if problems and not allow_incomplete:
         raise StrictError("; ".join(problems[:4]))
     row_budget = [MAX_TOTAL_ROWS]
-    events = read_csv("events.csv", data.get("events.csv"), EVENTS_HEADER, EVENTS_OPTIONAL, EVENTS_TEXT, row_budget=row_budget)
+    config = load_config(data.get("config.conf") or b"")
+    events = read_csv("events.csv", data.get("events.csv"), EVENTS_HEADER, EVENTS_TYPES, row_budget=row_budget)
     windows = read_csv("windows.csv", data.get("windows.csv"), WINDOWS_HEADER_V2 if legacy else WINDOWS_HEADER,
-                       WINDOWS_OPTIONAL, WINDOWS_TEXT, row_budget=row_budget)
+                       WINDOWS_TYPES_V2 if legacy else WINDOWS_TYPES, row_budget=row_budget)
     if legacy:
         # V3.2 recorded no loss ledger: completeness of the selection cannot be decided afterwards.
         # Read only; tools/rerun_legacy.py regenerates a host run under the current schema.
         for w in windows:
             w["evidence"], w["verdict"], w["evidence_flags"] = "UNKNOWN", "INDETERMINATE", None
-    batches = read_csv("batches.csv", data.get("batches.csv"), BATCHES_HEADER, row_budget=row_budget)
-    ipc = read_csv("ipc.csv", data.get("ipc.csv"), IPC_HEADER, row_budget=row_budget) if mode == "qnx" else None
-    scenario = read_csv("scenario.csv", data.get("scenario.csv"), SCENARIO_HEADER, text=SCENARIO_TEXT, row_budget=row_budget)
+    batches = read_csv("batches.csv", data.get("batches.csv"), BATCHES_HEADER, BATCHES_TYPES, row_budget=row_budget)
+    ipc = read_csv("ipc.csv", data.get("ipc.csv"), IPC_HEADER, IPC_TYPES, row_budget=row_budget) if mode == "qnx" else None
+    scenario = read_csv("scenario.csv", data.get("scenario.csv"), SCENARIO_HEADER, SCENARIO_TYPES, row_budget=row_budget)
     if manifest is not None and not problems:
         for name, rows in (("events.csv", events), ("windows.csv", windows), ("batches.csv", batches),
                            ("ipc.csv", ipc)):
@@ -374,7 +467,7 @@ def validate(run_dir, mode, allow_incomplete):
         raise StrictError("ACCEPT rows != frames_accepted")
     if len(events) != server.get("log_events_written"):
         raise StrictError("events.csv rows != log_events_written")
-    check_window_ledger(server, events, windows, legacy)
+    check_window_ledger(server, events, windows, legacy, config[3])
     if len(batches) != server.get("log_batches_written"):
         raise StrictError("batches.csv rows != log_batches_written")
     if ipc is not None and len(ipc) != client.get("batch_attempts"):
@@ -389,9 +482,8 @@ def validate(run_dir, mode, allow_incomplete):
         raise StrictError("batches.csv (request_id, attempt) is not unique and positive: correlation impossible")
     if ipc is not None:
         ikeys = Counter((r["request_id"], r["attempt"]) for r in ipc)
-        if any(n > 1 for n in ikeys.values()):
-            raise StrictError("ipc.csv (request_id, attempt) is not unique: correlation impossible")
-    config = load_config(data.get("config.conf") or b"")
+        if any(n > 1 for n in ikeys.values()) or any(r["request_id"] < 1 or r["attempt"] < 1 for r in ipc):
+            raise StrictError("ipc.csv (request_id, attempt) is not unique and positive: correlation impossible")
     return {"manifest": manifest, "problems": problems, "execution_status": execution, "legacy_schema": legacy, "server": server, "client": client, "events": events,
             "windows": windows, "batches": batches, "ipc": ipc, "scenario": scenario, "config": config}
 
@@ -406,7 +498,28 @@ def load_run(run_dir, mode, allow_incomplete=False):
         raise StrictError(f"invalid or oversized run: {type(exc).__name__}") from exc
 
 
-def check_window_ledger(server, events, windows, legacy=False):
+def window_matches_config(w, groups):
+    """S32-02: the status follows from the bounds and the sealed group contract, not from the row alone."""
+    g = groups.get(w["group_id"])
+    if g is None or g["_reference"] != w["ref_source"] or len(g["_members"]) != w["members"]:
+        return False
+    limit = g["_max_skew_ns"]
+    if w["status"] in ("ABORTED", "INCOMPLETE"):
+        return True
+    lower, upper = w["skew_lower_ns"], w["skew_upper_ns"]
+    if w["status"] == "OK":
+        return upper <= limit
+    if w["status"] == "SKEW_EXCEEDED":
+        return lower > limit
+    return lower <= limit < upper
+
+
+def outcome_value(w):
+    """Value of the window's outcome event: the skew, or the number of missing members."""
+    return w["members"] - w["matched"] if w["status"] == "INCOMPLETE" else w["skew_ns"]
+
+
+def check_window_ledger(server, events, windows, legacy=False, groups=None):
     """Swiss-clock P0-04: one row and one outcome event per window; counters agree with the summary."""
     if len(windows) != server.get("log_windows_written") or len(windows) != server.get("windows_closed"):
         raise StrictError("windows.csv rows != windows_closed / log_windows_written")
@@ -429,6 +542,8 @@ def check_window_ledger(server, events, windows, legacy=False):
             valid = w["close_reason"] != "RESTART" and w["matched"] == w["members"] and all(u64(v) for v in bounds) and bounds[0] <= bounds[1] <= bounds[2]
         if not valid:
             raise StrictError("windows.csv: inconsistent window outcome fields")
+        if groups is not None and not window_matches_config(w, groups):
+            raise StrictError("windows.csv: status contradicts the bounds and the group's max_skew, reference or members")
         if not legacy:
             flags = w["evidence_flags"]
             if w["evidence"] not in EVIDENCE or w["verdict"] not in VERDICTS or not u64(flags) or flags > 15:
@@ -472,6 +587,8 @@ def check_window_ledger(server, events, windows, legacy=False):
         if e["event_type"] in OUTCOME_STATUS:
             if OUTCOME_STATUS[e["event_type"]] != w["status"]:
                 raise StrictError(f"events.csv: outcome of window {key} disagrees with windows.csv")
+            if w["status"] != "ABORTED" and e["value"] != outcome_value(w):
+                raise StrictError(f"events.csv: outcome event value of window {key} differs from the window's skew / missing members")
             seen[key] += 1
     if any(seen[k] != 1 for k in by_key):
         raise StrictError("events.csv: a window has no or several outcome events")
@@ -545,8 +662,7 @@ def score_faults(events, scenario, sources, domains, faults, groups, tolerance_n
     group_of = {}
     members_of = {}
     for gid, g in groups.items():
-        ref = int(g["reference"])
-        mem = [int(x.split("@")[0]) for x in g["members"].split(",")]
+        ref, mem = g["_reference"], g["_members"]
         members_of[gid] = {ref, *mem}
         for sid in members_of[gid]:
             group_of[sid] = gid
