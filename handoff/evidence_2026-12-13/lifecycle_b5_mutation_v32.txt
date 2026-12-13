@@ -1,0 +1,20 @@
+# mutation: V3.2 drop rule restored in cg_align_add_member_reserved (not committed)
+FAIL case 19 (n32): window 27 (ref 1029): no LOSS/CONTRACT flag but C {'status': 2, 'matched': 2, 'skew_valid': 1, 'skew': 16, 'lower': 11, 'upper': 21, 'flags': 0} != ideal {'status': 1, 'matched': 2, 'skew_valid': 1, 'skew': 18, 'lower': 16, 'upper': 20}
+FAIL case 79 (n32): window 20 (ref 792): no LOSS/CONTRACT flag but C {'status': 1, 'matched': 2, 'skew_valid': 1, 'skew': 15, 'lower': 12, 'upper': 18, 'flags': 0} != ideal {'status': 1, 'matched': 2, 'skew_valid': 1, 'skew': 9, 'lower': 7, 'upper': 11}
+FAIL case 164 (n32): window 8 (ref 351): no LOSS/CONTRACT flag but C {'status': 3, 'matched': 1, 'skew_valid': 0, 'skew': 0, 'lower': 0, 'upper': 0, 'flags': 0} != ideal {'status': 0, 'matched': 2, 'skew_valid': 1, 'skew': 26, 'lower': 24, 'upper': 28}; window 16 (ref 714): no LOSS/CONTRACT flag but C {'status': 3, 'matched': 1, 'skew_valid': 0, 'skew': 0, 'lower': 0, 'upper': 0, 'flags': 0} != ideal {'status': 0, 'matched': 2, 'skew_valid': 1, 'skew': 9, 'lower': 8, 'upper': 10}
+FAIL case 224 (n32): window 2 (ref 91): no LOSS/CONTRACT flag but C {'status': 3, 'matched': 1, 'skew_valid': 0, 'skew': 0, 'lower': 0, 'upper': 0, 'flags': 0} != ideal {'status': 1, 'matched': 2, 'skew_valid': 1, 'skew': 24, 'lower': 22, 'upper': 29}
+FAIL case 473 (contract): window 10 (ref 154): no LOSS/CONTRACT flag but C {'status': 0, 'matched': 2, 'skew_valid': 1, 'skew': 22, 'lower': 22, 'upper': 24, 'flags': 0} != ideal {'status': 0, 'matched': 2, 'skew_valid': 1, 'skew': 7, 'lower': 2, 'upper': 14}
+late      cases  200 (skipped 0), windows   4523: 4523 unflagged = ideal, 0 flagged (0 differ from ideal); lost RET/EVI/OVF/CON [0, 0, 0, 0]
+retention cases  200 (skipped 0), windows   4774: 4565 unflagged = ideal, 209 flagged (203 differ from ideal); lost RET/EVI/OVF/CON [7481, 0, 0, 13600]
+capacity  cases  200 (skipped 0), windows   3708: 2304 unflagged = ideal, 1404 flagged (1388 differ from ideal); lost RET/EVI/OVF/CON [0, 0, 48863, 75680]
+contract  cases  200 (skipped 0), windows   3725: 3273 unflagged = ideal, 451 flagged (428 differ from ideal); lost RET/EVI/OVF/CON [0, 0, 17493, 61216]
+n32       cases  200 (skipped 0), windows   6065: 6054 unflagged = ideal, 0 flagged (0 differ from ideal); lost RET/EVI/OVF/CON [0, 0, 0, 0]
+lifecycle reference: 1000 cases, 11 failing; flagged windows 2064, of which 2019 differ from the ideal
+exit 1
+ok   V3.2 rule, 2 windows, 1 sample, TIMEOUT schedule: counterexample exists (SAT)
+     counterexample: tau=1 T=1 windows [(0, 0, 1), (1, 3, 4)] sample t=1 arrives at 2
+     trace:
+FAIL the V3.2 counterexample replayed on the C core equals the ideal model: window 2 (ref 1): no LOSS/CONTRACT flag but C {'status': 3, 'matched': 0, 'skew_valid': 0, 'skew': 0, 'lower': 0, 'upper': 0, 'flags': 0} != ideal {'status': 3, 'matched': 1, 'skew_valid': 0, 'skew': 0, 'lower': 0, 'upper': 0}
+ok   V3.3 rule: no counterexample for W, S <= 4 under any closing schedule (UNSAT)
+ok   V3.2 rule W=3 S=3, any schedule: SAT (the property is not vacuous)
+lifecycle SMT: 1 failed

@@ -535,11 +535,71 @@ static void test_verdict_table(void)
 }
 #endif /* HAVE_EVIDENCE */
 
+/* B5: the counterexample the SMT bounded model (tests/tools/test_lifecycle_smt.py) finds for the
+ * V3.2 drop rule, replayed on the Alignment API. One member (RADAR), tolerance 1, timeout 1, no
+ * watermark ever passes. Window r=0 opens at 1000 and times out at 1001 (closed horizon 0 + 1 = 1).
+ * The sample t=1 arrives at 1002: no window is open, so V3.2 dropped it silently (t <= horizon).
+ * The reference r=1 opens at 1003 and times out at 1004: the sample is at distance 0. V3.2: matched 0,
+ * no flag (a COMPLETE window that is wrong); here: matched 1 - the sample is not EXCLUDED
+ * (t + tol = 2 > c = 0). Uses only the V3.2 API, so it also fails on master. */
+static cg_window_record_t g_smt_rec[4];
+static uint32_t g_smt_n;
+static void smt_sink(void *ctx, const cg_window_record_t *w)
+{
+    (void)ctx;
+    if (g_smt_n < 4u) g_smt_rec[g_smt_n] = *w;
+    g_smt_n++;
+}
+
+static void test_smt_counterexample_v32(void)
+{
+    static cg_align_group_t grp;
+    cg_emitter_t em;
+    cg_sample_t s;
+    memset(&grp, 0, sizeof(grp));
+    memset(&em, 0, sizeof(em));
+    em.wfn = smt_sink;
+    em.session_id = 1;
+    g_smt_n = 0;
+    grp.group_id = 1; grp.reference_source = 3; grp.member_count = 2;
+    grp.timeout_ns = 1; grp.max_skew_ns = 1000000; grp.next_window_id = 1;
+    for (unsigned m = 0; m < 2u; ++m) {
+        grp.members[m].source_id = m + 1u;
+        grp.members[m].tolerance_ns = 1;
+        grp.members[m].max_lateness_ns = 1000000000u;
+        grp.members[m].retention_ns = UINT64_MAX;
+    }
+    memset(&s, 0, sizeof(s));
+    cg_align_expire(&grp, 1000, &em);
+    s.t_ns = 0; s.arrival_ns = 1000;
+    cg_align_add_reference(&grp, &s, &em);
+    (void)cg_align_poll(&grp, 1000, CG_ALIGN_POLL, &em);
+    cg_align_expire(&grp, 1001, &em);                       /* window r=0 closes (TIMEOUT) */
+    (void)cg_align_poll(&grp, 1001, CG_ALIGN_POLL, &em);
+    CHECK_EQ_U64(g_smt_n, 1);
+    cg_align_expire(&grp, 1002, &em);
+    s.t_ns = 1; s.arrival_ns = 1002; s.sequence = 1;
+    cg_align_add_member(&grp, 1, &s, 1002, &em);            /* RADAR t=1: late for r=0, needed by r=1 */
+    (void)cg_align_poll(&grp, 1002, CG_ALIGN_POLL, &em);
+    cg_align_expire(&grp, 1003, &em);
+    s.t_ns = 1; s.arrival_ns = 1003; s.sequence = 2;
+    cg_align_add_reference(&grp, &s, &em);
+    (void)cg_align_poll(&grp, 1003, CG_ALIGN_POLL, &em);
+    cg_align_expire(&grp, 1004, &em);                       /* window r=1 closes (TIMEOUT) */
+    (void)cg_align_poll(&grp, 1004, CG_ALIGN_POLL, &em);
+    CHECK_EQ_U64(g_smt_n, 2);
+    CHECK_EQ_U64(g_smt_rec[1].ref_ns, 1);
+    CHECK_EQ_U64(g_smt_rec[1].close_reason, CG_CLOSE_TIMEOUT);
+    CHECK_EQ_U64(g_smt_rec[1].matched, 1);                  /* V3.2: 0 */
+    CHECK_EQ_U64(g_smt_rec[1].status, CG_WSTATUS_INCOMPLETE); /* IMU has no sample in either run */
+}
+
 int main(void)
 {
     RUN(test_n32_01);
     RUN(test_overlapping_windows);
     RUN(test_finality_after_ready);
+    RUN(test_smt_counterexample_v32);
 #if HAVE_EVIDENCE
     RUN(test_usefulness_boundaries);
     RUN(test_overflow_loss_is_significant_only_nearby);

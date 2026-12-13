@@ -273,3 +273,22 @@ and stays available to later windows, but the closed window's evidence is not re
 
 Since B3 evidence, verdict and the new counters are written to `windows.csv` and `server_summary.json`
 (schema /3, `docs/run_artifacts.md`); schema /2 runs are read only.
+
+### What COMPLETE guarantees, and how it is checked (V3.3, B5)
+
+Claim: the C core produces the same windows (ids, references, close reasons, close times) as an
+ideal monitor with unbounded memory and no retention, and every window without the LOSS or CONTRACT
+flag has exactly the ideal result (status, matched, skew and its bounds). A window may differ from
+the ideal only when its evidence says so.
+
+- `tests/tools/lifecycle_reference.py` is that ideal monitor, written from this document only (no
+  shared code). `tests/tools/test_lifecycle_reference.py` (CTest `lifecycle_reference`) replays 1000
+  random multi-window cases through `lifecycle_trace_driver` (the Alignment API, driven per batch as
+  `cg_core` does) in five profiles: out-of-order delivery, short retention, a member buffer over
+  capacity, late references under buffer pressure, and the N32-01 shape (late member samples between
+  two windows). Restoring the V3.2 drop rule makes it fail.
+- `tests/tools/test_lifecycle_smt.py` (CTest `lifecycle_smt`) is a bounded SMT model of the drop
+  rule. Under the V3.2 rule a silently dropped sample can be the nearest one for a later window
+  (SAT, a concrete counterexample that is replayed on the C core); under the EXCLUDED rule there is
+  no such sample for up to 4 windows and 4 samples under any closing schedule (UNSAT). The
+  counterexample is pinned as the C test `test_smt_counterexample_v32` (fails on master).

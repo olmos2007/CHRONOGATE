@@ -174,6 +174,15 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME alignment_oracle COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_alignment_oracle.py $<TARGET_FILE:alignment_oracle_driver>)
   set_tests_properties(alignment_oracle PROPERTIES TIMEOUT 45 ENVIRONMENT "${CG_SAN_ENV}")
   # Optional formal oracle (z3-solver). Exit 77 = SKIPPED, reported as such, never as PASS.
+  # V3.3 B5: multi-window lifecycle against the ideal reference model; SMT bounded model of the drop rule
+  add_executable(lifecycle_trace_driver tests/unit/lifecycle_trace_driver.c)
+  target_link_libraries(lifecycle_trace_driver PRIVATE cg_core)
+  add_test(NAME lifecycle_reference COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_lifecycle_reference.py
+           $<TARGET_FILE:lifecycle_trace_driver>)
+  set_tests_properties(lifecycle_reference PROPERTIES TIMEOUT 600 LABELS slow ENVIRONMENT "${CG_SAN_ENV}")
+  add_test(NAME lifecycle_smt COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_lifecycle_smt.py
+           $<TARGET_FILE:lifecycle_trace_driver>)
+  set_tests_properties(lifecycle_smt PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77 LABELS formal ENVIRONMENT "${CG_SAN_ENV}")
   add_test(NAME skew_bounds_smt COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_skew_bounds_smt.py $<TARGET_FILE:alignment_oracle_driver>)
   set_tests_properties(skew_bounds_smt PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 LABELS formal ENVIRONMENT "${CG_SAN_ENV}")
 endif()

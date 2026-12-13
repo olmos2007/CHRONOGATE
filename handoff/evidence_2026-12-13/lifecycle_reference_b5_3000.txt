@@ -1,0 +1,6 @@
+late      cases  600 (skipped 0), windows  13953: 13953 unflagged = ideal, 0 flagged (0 differ from ideal); lost RET/EVI/OVF/CON [0, 0, 0, 0]
+retention cases  600 (skipped 0), windows  13786: 13128 unflagged = ideal, 658 flagged (639 differ from ideal); lost RET/EVI/OVF/CON [24032, 0, 0, 45277]
+capacity  cases  600 (skipped 0), windows  10675: 7391 unflagged = ideal, 3284 flagged (3215 differ from ideal); lost RET/EVI/OVF/CON [0, 0, 117877, 249460]
+contract  cases  600 (skipped 0), windows  10652: 9368 unflagged = ideal, 1284 flagged (1213 differ from ideal); lost RET/EVI/OVF/CON [0, 0, 45736, 188437]
+n32       cases  600 (skipped 0), windows  17578: 17578 unflagged = ideal, 0 flagged (0 differ from ideal); lost RET/EVI/OVF/CON [0, 0, 0, 0]
+lifecycle reference: 3000 cases, 0 failing; flagged windows 5226, of which 5067 differ from the ideal
