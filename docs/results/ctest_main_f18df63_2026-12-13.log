@@ -1,0 +1,142 @@
+# ctest (gcc 13.3.0, Debug, ASan+UBSan, -j4) on main f18df63 alone, 2026-12-13, same environment
+Internal ctest changing into directory: /home/claude/build-asan
+Test project /home/claude/build-asan
+      Start  1: protocol
+      Start  2: sequence
+      Start  3: clock
+      Start  4: alignment
+ 1/65 Test  #3: clock ............................   Passed    0.03 sec
+      Start  5: core
+ 2/65 Test  #1: protocol .........................   Passed    0.03 sec
+      Start  6: dispatch
+ 3/65 Test  #2: sequence .........................   Passed    0.03 sec
+      Start  7: config
+ 4/65 Test  #7: config ...........................   Passed    0.01 sec
+      Start  8: scenario
+ 5/65 Test  #4: alignment ........................   Passed    0.05 sec
+      Start  9: time
+ 6/65 Test  #5: core .............................   Passed    0.03 sec
+      Start 10: client
+ 7/65 Test  #8: scenario .........................   Passed    0.02 sec
+      Start 11: summary
+ 8/65 Test  #9: time .............................   Passed    0.01 sec
+      Start 12: p1
+ 9/65 Test #11: summary ..........................   Passed    0.01 sec
+      Start 13: swiss
+10/65 Test #10: client ...........................   Passed    0.02 sec
+      Start 14: budget
+11/65 Test #14: budget ...........................   Passed    0.01 sec
+      Start 15: log
+12/65 Test #12: p1 ...............................   Passed    0.03 sec
+      Start 16: lifecycle
+13/65 Test  #6: dispatch .........................   Passed    0.07 sec
+      Start 17: client_fsm
+14/65 Test #16: lifecycle ........................   Passed    0.02 sec
+      Start 18: generation
+15/65 Test #17: client_fsm .......................   Passed    0.01 sec
+      Start 19: split_fuzz
+16/65 Test #18: generation .......................   Passed    0.01 sec
+      Start 20: arbiter
+17/65 Test #15: log ..............................   Passed    0.05 sec
+      Start 21: e2e_normal
+18/65 Test #13: swiss ............................   Passed    0.10 sec
+      Start 22: e2e_demo
+19/65 Test #21: e2e_normal .......................   Passed    0.10 sec
+      Start 23: e2e_demo_batched
+20/65 Test #20: arbiter ..........................   Passed    0.16 sec
+      Start 24: e2e_p0_01_capture_before_epoch
+21/65 Test #22: e2e_demo .........................   Passed    0.11 sec
+      Start 25: e2e_p0_01_capture_int64_max
+22/65 Test #25: e2e_p0_01_capture_int64_max ......   Passed    0.02 sec
+      Start 26: e2e_p0_01_capture_int64_min
+23/65 Test #24: e2e_p0_01_capture_before_epoch ...   Passed    0.03 sec
+      Start 27: e2e_p0_01_send_uint64_max
+24/65 Test #26: e2e_p0_01_capture_int64_min ......   Passed    0.02 sec
+      Start 28: e2e_p0_06_io_failure_devfull
+25/65 Test #23: e2e_demo_batched .................   Passed    0.09 sec
+      Start 29: runcheck_negative
+26/65 Test #27: e2e_p0_01_send_uint64_max ........   Passed    0.02 sec
+      Start 30: determinism
+27/65 Test #28: e2e_p0_06_io_failure_devfull .....   Passed    0.03 sec
+      Start 31: run_qnx_script
+28/65 Test #30: determinism ......................   Passed    0.17 sec
+      Start 32: run_qnx_bench
+29/65 Test #29: runcheck_negative ................   Passed    0.76 sec
+      Start 33: analyze_run
+30/65 Test #33: analyze_run ......................   Passed    1.43 sec
+      Start 34: analysis_budget
+31/65 Test #34: analysis_budget ..................   Passed    0.41 sec
+      Start 35: manifest_verify
+32/65 Test #19: split_fuzz .......................   Passed    6.49 sec
+      Start 36: plot_metrics
+33/65 Test #36: plot_metrics .....................   Passed    0.67 sec
+      Start 37: intelligence
+34/65 Test #35: manifest_verify ..................   Passed    4.66 sec
+      Start 38: skew_bounds
+35/65 Test #38: skew_bounds ......................   Passed    0.62 sec
+      Start 39: calib
+36/65 Test #37: intelligence .....................   Passed    2.25 sec
+      Start 40: alignment_oracle
+37/65 Test #32: run_qnx_bench ....................   Passed    9.04 sec
+      Start 41: lifecycle_reference
+38/65 Test #40: alignment_oracle .................   Passed    0.57 sec
+      Start 42: lifecycle_smt
+39/65 Test #42: lifecycle_smt ....................   Passed    0.53 sec
+      Start 43: arbiter_diff
+40/65 Test #39: calib ............................   Passed    5.91 sec
+      Start 44: arbiter_smt
+41/65 Test #43: arbiter_diff .....................   Passed   10.55 sec
+      Start 45: arbiter_stream
+42/65 Test #45: arbiter_stream ...................   Passed    2.52 sec
+      Start 46: avionics
+43/65 Test #41: lifecycle_reference ..............   Passed   15.77 sec
+      Start 47: skew_bounds_smt
+44/65 Test #47: skew_bounds_smt ..................   Passed    0.96 sec
+      Start 48: strict_pressure
+45/65 Test #48: strict_pressure ..................   Passed    0.26 sec
+      Start 49: resource_envelope
+46/65 Test #49: resource_envelope ................   Passed    0.93 sec
+      Start 50: run_receipt
+47/65 Test #44: arbiter_smt ......................   Passed   13.67 sec
+      Start 51: contracts
+48/65 Test #31: run_qnx_script ...................   Passed   27.46 sec
+      Start 52: stream_verify
+49/65 Test #50: run_receipt ......................   Passed    1.51 sec
+      Start 53: tfpg
+50/65 Test #51: contracts ........................   Passed    3.54 sec
+      Start 54: receipt_sign
+51/65 Test #46: avionics .........................   Passed    8.89 sec
+      Start 55: episodes
+52/65 Test #54: receipt_sign .....................   Passed    1.68 sec
+      Start 56: early_warning
+53/65 Test #55: episodes .........................   Passed    6.74 sec
+      Start 57: holdover
+54/65 Test #57: holdover .........................   Passed    2.62 sec
+      Start 58: overhead
+55/65 Test #53: tfpg .............................   Passed   14.71 sec
+      Start 59: run_diff
+56/65 Test #59: run_diff .........................   Passed    1.25 sec
+      Start 60: mcap_import
+57/65 Test #58: overhead .........................   Passed    3.11 sec
+      Start 61: corpus
+58/65 Test #60: mcap_import ......................   Passed    1.23 sec
+      Start 62: research_programs
+59/65 Test #61: corpus ...........................   Passed    2.11 sec
+      Start 63: research_g
+60/65 Test #62: research_programs ................   Passed    7.39 sec
+      Start 64: validator_parity
+61/65 Test #56: early_warning ....................   Passed   20.70 sec
+      Start 65: legacy_schema
+62/65 Test #65: legacy_schema ....................   Passed    0.41 sec
+63/65 Test #52: stream_verify ....................   Passed   33.60 sec
+64/65 Test #64: validator_parity .................   Passed   11.54 sec
+65/65 Test #63: research_g .......................   Passed   60.76 sec
+
+100% tests passed, 0 tests failed out of 65
+
+Label Time Summary:
+formal    =  15.16 sec*proc (3 tests)
+slow      = 153.12 sec*proc (6 tests)
+
+Total Test time (real) = 107.95 sec
+rc=0

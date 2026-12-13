@@ -56,7 +56,7 @@
 
 ## 3.0.0-swiss — "Swiss clock" review rework (branch `swiss-clock`, base `8752375`)
 
-Item-by-item resolution, with the `ID | evidence before | fix | test | actual result | remaining risk` table and the T01–T48 matrix: `AUDIT_RESOLUTION.md`, Part 2. Nothing in this release has been run on QNX; every target gate is BLOCKED.
+Item-by-item resolution, with the `ID | evidence before | fix | test | actual result | remaining risk` table and the T01–T48 matrix: `docs/history/AUDIT_RESOLUTION.md`, Part 2. Nothing in this release has been run on QNX; every target gate is BLOCKED.
 
 ### Incompatible changes
 
@@ -111,7 +111,7 @@ Item-by-item resolution, with the `ID | evidence before | fix | test | actual re
 ## 2.0.0-audit — audit rework (branch `audit-rework`)
 
 Base: v1 (tag `v1-baseline`, 44 files). Item-by-item status, file:line references and tests are in
-`AUDIT_RESOLUTION.md`. Nothing in this release has been run on QNX.
+`docs/history/AUDIT_RESOLUTION.md`. Nothing in this release has been run on QNX.
 
 ### Protocol (version 2, `docs/protocol.md`) — incompatible with v1
 
