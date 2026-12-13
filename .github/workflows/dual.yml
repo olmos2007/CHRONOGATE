@@ -1,0 +1,114 @@
+name: Monitor and Intelligence stress agreement
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/dual.yml', 'ci/profile.c', 'core/**', 'include/**', 'tools/**', 'config/**', 'host/**', 'tests/**', 'docs/CHRONOGATE.html']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCG_SANITIZE=OFF
+          cmake --build build --target cg_host_sim cg_runcheck -j2
+      - name: Linux release measurements
+        shell: bash
+        run: |
+          set -eo pipefail
+          cc -O2 -std=c11 -Iinclude -Itests/unit ci/profile.c build/libcg_core.a -lm -o build/profile
+          cc -O2 -std=c11 -Iinclude -Itests/unit ci/soak.c build/libcg_core.a -lm -o build/soak
+          for trial in 1 2 3; do
+            build/profile
+            /usr/bin/time -f 'UNINSTRUMENTED peak_kib=%M' build/soak 5
+          done 2>&1 | tee profile.log
+      - name: Compare verified artifacts and independently recompute verdicts
+        shell: python
+        run: |
+          import csv,json,subprocess,sys,tempfile
+          from pathlib import Path
+          from collections import Counter
+          def call(*args):
+              subprocess.run(args,check=True,timeout=120)
+          normal=Path('config/normal.conf').read_text()
+          cases={'baseline':normal,'faults':Path('config/demo.conf').read_text(),
+                 'overflow':normal.replace('= backpressure','= drop_oldest').replace('rate_hz = 100','rate_hz = 2000').replace('latency = 40ms','latency = 250ms').replace('1@5ms','1@1ms'),
+                 'dense':normal.replace('rate_hz = 10\n','rate_hz = 200\n').replace('duration = 10s','duration = 40s')}
+          import os
+          summary=open(os.environ['GITHUB_STEP_SUMMARY'],'a')
+          print('## CHRONOGATE · Linux simulation\\n'.replace('\\n','\n'),file=summary)
+          print('|Scenario|Batch cap|Windows|OK|Exceeded|Incomplete|Pressure|Decision|\n|---|---:|---:|---:|---:|---:|---:|---|',file=summary)
+          covered=set()
+          for name,config in cases.items():
+              for batch in (1,8,16,32):
+                  with tempfile.TemporaryDirectory() as tmp:
+                      root=Path(tmp)
+                      d=root/'run'
+                      cfg=root/'case.conf'
+                      cfg.write_text(config)
+                      call('build/cg_host_sim','-c',cfg,'-o',d,'-r',name,'-b',str(batch),'-p','4')
+                      call('build/cg_runcheck',d,'--host')
+                      call(sys.executable,'tools/intelligence_run.py',d,'--mode','host','--out',root/'report')
+                      obs=json.loads((root/'report/report.json').read_text())['observations']['group:1']
+                      rows=list(csv.DictReader((d/'windows.csv').open()))
+                      assert rows and len({(w['session_id'],w['window_id']) for w in rows})==len(rows)
+                      counts=Counter()
+                      pressure=0
+                      for w in rows:
+                          pressure+=int(w['pressure'])
+                          status=w['status']
+                          if status not in ('ABORTED','INCOMPLETE'):
+                              lo,mid,hi=map(int,(w['skew_lower_ns'],w['skew_ns'],w['skew_upper_ns']))
+                              assert 0<=lo<=mid<=hi
+                              expected='SKEW_EXCEEDED' if lo>20000000 else 'SKEW_UNCERTAIN' if hi>20000000 else 'OK'
+                              assert status==expected,w
+                          counts[status]+=1
+                      # schema /3: each window carries its verdict (status x evidence); recompute it here too
+                      for w in rows:
+                          assert w['verdict']==('INDETERMINATE' if w['evidence']!='COMPLETE' else
+                              {'OK':'PASS','SKEW_EXCEEDED':'FAIL'}.get(w['status'],'INDETERMINATE')),w
+                      proven=sum(w['verdict']=='FAIL' for w in rows)
+                      verdict='FAIL' if proven else 'PASS_OBSERVED' if all(w['verdict']=='PASS' for w in rows) else 'UNKNOWN'
+                      print('CROSSCHECK',name,batch,len(rows),dict(counts),pressure,verdict,flush=True)
+                      assert obs['windows']==len(rows) and obs['window_statuses']==counts
+                      assert obs['pressure_windows']==pressure
+                      assert obs['skew_contract']['status']==verdict,obs
+                      assert obs['skew_contract']['proven_violations']==proven
+                      if name=='overflow': assert pressure>0 and verdict!='PASS_OBSERVED'
+                      if name=='dense': assert len(rows)>=7900
+                      print(f"|{name}|{batch}|{len(rows)}|{counts['OK']}|{counts['SKEW_EXCEEDED']}|{counts['INCOMPLETE']}|{pressure}|{verdict}|",file=summary)
+                      covered.add(verdict)
+          assert covered=={'FAIL','UNKNOWN','PASS_OBSERVED'},covered
+          call(sys.executable,'tests/tools/test_strict_pressure.py','build/cg_host_sim','build/cg_runcheck')
+          print('PASS 16 Monitor/Intelligence comparisons plus strict pressure abort')
+          print('\nFAIL means a detected signal violation. UNKNOWN means insufficient evidence. Pressure overlaps the outcome columns.\n\n    '+Path('profile.log').read_text().replace('\n','\n    '),file=summary)
+          summary.close()
+      - name: Exercise all jury scenarios in headless Chrome
+        shell: bash
+        run: |
+          set -eu
+          cp docs/CHRONOGATE.html jury.html
+          cat >> jury.html <<'EOF'
+          <script>
+          let answers=new Set();
+          for(const button of document.querySelectorAll('button')){
+            button.click();
+            if(button.getAttribute('aria-pressed')!=='true'||document.querySelectorAll('#bar i').length!==3||
+               document.documentElement.scrollWidth>innerWidth)throw Error('interaction or overflow');
+            answers.add(document.getElementById('answer').textContent);
+          }
+          if(answers.size===4)document.title='JURY_CHECK_PASSED';
+          </script>
+          EOF
+          for width in 390 1280; do
+            google-chrome --headless --disable-gpu --window-size=$width,1000 --dump-dom "file://$PWD/jury.html" > dom.html
+            grep -q '<title>JURY_CHECK_PASSED</title>' dom.html
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-profile
+          path: |
+            profile.log
+            docs/CHRONOGATE.html

@@ -265,8 +265,78 @@ static void test_config_digest_is_canonical(void)
     CHECK(memcmp(da, db, sizeof(da)) != 0);
 }
 
+#ifdef __linux__
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+/* Blocking request/reply with message boundaries. Linux only, no QNX scheduling claims. */
+static int exchange(int fd, const void *msg, size_t len, uint16_t type, size_t size)
+{
+    if (send(fd, msg, len, MSG_NOSIGNAL) != (ssize_t)len) return 0;
+    ssize_t got = recv(fd, &g_reply, sizeof(g_reply), MSG_TRUNC);
+    return got == (ssize_t)size && cg_validate_reply(&g_reply, size, type, size) == 0
+        && g_reply.header.status == CG_STATUS_OK;
+}
+
+static void test_linux_ipc(void)
+{
+    int fd[2], status = 0;
+    setup(0);
+    if (socketpair(AF_UNIX, SOCK_SEQPACKET, 0, fd) != 0) { CHECK(0); return; }
+    pid_t child = fork();
+    if (child < 0) { close(fd[0]); close(fd[1]); CHECK(0); return; }
+    if (child == 0) {
+        close(fd[0]);
+        alarm(30);
+        unsigned count = 0;
+        for (;;) {
+            cg_frame_batch_wire_t buf;
+            ssize_t n = recv(fd[1], &buf, sizeof(buf), MSG_TRUNC);
+            if (n == 0) break;
+            if (n < 0 || (size_t)n > sizeof(buf)) _exit(2);
+            uint64_t now = T0 + (count == 0u ? 0u : 40u * MS);
+            cg_server_dispatch(&g_srv, &buf, (size_t)n, 7, now, &g_reply, &g_res);
+            if (g_res.kind != CG_DISPATCH_REPLY ||
+                send(fd[1], &g_reply, g_res.reply_len, MSG_NOSIGNAL) != (ssize_t)g_res.reply_len) _exit(3);
+            ++count;
+        }
+        cg_server_client_disconnected(&g_srv, 7, T0 + 50u * MS);
+        close(fd[1]);
+        _exit(count == 10002u ? 0 : 4);
+    }
+    close(fd[1]);
+    cg_hello_msg_wire_t h = {0};
+    cg_build_request_header(&h.header, CG_MSG_HELLO, sizeof(h), 0, 0);
+    h.hello.min_protocol_version = CG_PROTOCOL_VERSION;
+    h.hello.max_protocol_version = CG_PROTOCOL_VERSION;
+    memcpy(h.hello.config_digest, g_digest, sizeof(g_digest));
+    int ok = exchange(fd[0], &h, sizeof(h), CG_REPLY_HELLO_ACK, sizeof(cg_hello_ack_wire_t));
+    cg_frame_batch_wire_t b = {0};
+    const size_t bytes = CG_BATCH_PREFIX_BYTES + 4u * sizeof(cg_frame_wire_t);
+    cg_build_request_header(&b.header, CG_MSG_FRAME_BATCH, (uint32_t)bytes, 4, sizeof(cg_frame_wire_t));
+    b.info.request_id = 1;
+    b.info.attempt = 1;
+    for (uint32_t i = 0; i < 4u; ++i) b.frames[i] = mkframe(1,1,1,i,T0+i*10u*MS);
+    ok = ok && exchange(fd[0], &b, bytes, CG_REPLY_BATCH_ACK, sizeof(cg_batch_ack_wire_t))
+        && g_reply.batch.accepted_frames == 4u;
+    cg_control_msg_wire_t q = {0};
+    cg_build_request_header(&q.header, CG_MSG_GET_STATS, sizeof(q), 0, 0);
+    for (unsigned i = 0; ok && i < 10000u; ++i)
+        ok = exchange(fd[0], &q, sizeof(q), CG_REPLY_STATS, sizeof(cg_stats_reply_wire_t))
+            && g_reply.stats.frames_received == 4u;
+    close(fd[0]);
+    CHECK(waitpid(child, &status, 0) == child);
+    CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+    CHECK(ok);
+}
+#endif
+
 int main(void)
 {
+#ifdef __linux__
+    RUN(test_linux_ipc);
+#endif
     RUN(test_session_flow);
     RUN(test_unclean_disconnect_and_version);
     RUN(test_shutdown_policy);

@@ -138,6 +138,7 @@ static step_t send_batch(cg_client_t *c, const cg_client_params_t *p, const cg_c
         uint64_t ts = 0, te = 0, tmo = 0, pause = 0;
         size_t len = 0;
         cg_ack_kind_t k;
+        cg_send_step_t step;
         enter(c, CG_CS_SEND);
         if (stop_requested(io)) { *out = CG_OUT_INTERRUPTED; return STEP_STOP; }   /* never retry after a stop */
         if (now_of(c, io, &ts) != 0) { *out = CG_OUT_CLOCK_ERROR; return STEP_STOP; }
@@ -161,33 +162,43 @@ static step_t send_batch(cg_client_t *c, const cg_client_params_t *p, const cg_c
         a.end_ns = te;
         a.ack = a.io == CG_IO_OK ? &ack : NULL;
         if (io->on_attempt != NULL) io->on_attempt(io->ctx, &a);
-        if (a.io != CG_IO_OK) {
-            /* unknown outcome: the batch may have been committed; never resend (audit P0-03) */
+        /* One portable transition decides after every attempt (cg_after_attempt, shared with
+         * cg_replay): only an explicit BUSY permits resending; an unknown outcome never does. */
+        k = a.io == CG_IO_OK ? cg_check_batch_ack(&ack, len, n, msg->info.request_id, msg->info.attempt,
+                                                   c->why, sizeof(c->why))
+                             : CG_ACK_INVALID;
+        if (a.io == CG_IO_OK && k == CG_ACK_BUSY) c->sum->busy_replies++;
+        step = cg_after_attempt(b, a.io == CG_IO_OK, k, c->sum->clock_errors == 0u, te, msg->info.attempt,
+                                p->retries, p->busy_limit, p->retry_pause_ns, &pause);
+        switch (step) {
+        case CG_SEND_UNKNOWN_OUTCOME:
+            /* the batch may have been committed; never resend (audit P0-03) */
             count_io_failure(c->sum, a.io);
             *out = CG_OUT_UNKNOWN_OUTCOME;
             return STEP_STOP;
-        }
-        if (c->sum->clock_errors != 0u) { *out = CG_OUT_CLOCK_ERROR; return STEP_STOP; }
-        k = cg_check_batch_ack(&ack, len, n, msg->info.request_id, msg->info.attempt, c->why, sizeof(c->why));
-        if (k == CG_ACK_OK) {
+        case CG_SEND_DONE:
+            /* a confirmed OK is accounted even if the clock failed; the run still stops on it */
             c->sum->frames_sent += n;
             c->sum->frames_accepted += ack.accepted_frames;
             c->sum->frames_rejected += ack.rejected_frames;
+            if (c->sum->clock_errors != 0u) { *out = CG_OUT_CLOCK_ERROR; return STEP_STOP; }
             return STEP_NEXT;
-        }
-        if (k != CG_ACK_BUSY) {
+        case CG_SEND_CLOCK_ERROR:
+            *out = CG_OUT_CLOCK_ERROR;
+            return STEP_STOP;
+        case CG_SEND_PROTOCOL_ERROR:
             c->sum->protocol_errors++;
             *out = CG_OUT_PROTOCOL_ERROR;
             return STEP_STOP;
-        }
-        c->sum->busy_replies++;
-        enter(c, CG_CS_BUSY_RETRY);
-        cg_budget_on_busy(b, msg->info.attempt, te, p->busy_limit);
-        if (cg_budget_retry(b, te, msg->info.attempt, p->retries, p->retry_pause_ns, &pause) != CG_BUDGET_OK) {
+        case CG_SEND_EXHAUSTED:
+            enter(c, CG_CS_BUSY_RETRY);
             if (te >= p->run_deadline_ns) { *out = CG_OUT_DEADLINE; return STEP_STOP; }
             c->sum->dropped_batches++;
             if (p->stop_on_busy) { *out = CG_OUT_STRICT_STOP; return STEP_STOP; }
             return STEP_NEXT;
+        case CG_SEND_RETRY:
+            enter(c, CG_CS_BUSY_RETRY);
+            break;
         }
         if (pause != 0u && io->sleep_until(io->ctx, te + pause) != 0) {
             c->sum->clock_errors++;

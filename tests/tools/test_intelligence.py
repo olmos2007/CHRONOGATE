@@ -53,12 +53,28 @@ def call(*args,ok=True):
 with tempfile.TemporaryDirectory() as t:
     p=Path(t); d=p/'run'; call(sim,'-c','config/demo.conf','-o',d,'-r','intel_demo'); call(check,d,'--host')
     def hashes(): return {x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in d.iterdir() if x.is_file()}
+    receipt_tool=ROOT/'tools/run_receipt.py'
+    dest=p/'receipt.json'
+    cmd=[sys.executable,receipt_tool,d,'--mode','host']
+    call(*cmd,'--write',dest)
+    call(*cmd,'--verify',dest)
+    call(*cmd,'--write',dest,ok=False)
+    call(*cmd,'--write',d/'receipt.json',ok=False)
+    changed=p/'changed.json'
+    obj=json.loads(dest.read_text())
+    obj['execution']='CHANGED'
+    changed.write_text(json.dumps(obj))
+    call(*cmd,'--verify',changed,ok=False)
     before=hashes()
     for name in ('report','repeat'):
         call(sys.executable,tool,d,'--mode','host','--policy',policy,'--out',p/name)
     assert before==hashes()
     report=json.loads((p/'report/report.json').read_text()); assert report['schema']=='chronogate.intelligence/1'
     assert report==json.loads((p/'repeat/report.json').read_text())
+    receipt=dict(report['receipt'])
+    assert receipt['manifest_sha256']==before['manifest.json']
+    seal=receipt.pop('sha256')
+    assert seal==hashlib.sha256(json.dumps(receipt,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     assert report['observations']['source:4']['status']=='UNKNOWN'
     assert report['observations']['consumer:tracking_example']['status']=='POTENTIALLY_AFFECTED'
     assert len(report['incidents'])>0
@@ -71,3 +87,35 @@ with tempfile.TemporaryDirectory() as t:
     call(sys.executable,tool,bad,'--mode','host','--out',p/'tampered',ok=False)
     assert not (p/'tampered').exists()
 print('intelligence: policy, bounds, trends, graph, repeatability, verified input, rejection and isolation passed')
+
+from analyze_run import pct
+assert pct(range(1,1001))['p99_9']==999
+assert pct([5])['p99_9']==5 and pct([]) is None
+sample=run([])
+sample['config']=({1:{},2:{}},{},{},{1:{'reference':'1','members':'2@5ms','max_skew':'10ns'}})
+w=dict(group_id=1,status='SKEW_EXCEEDED',pressure=1,matched=1,members=1,skew_lower_ns=11,skew_upper_ns=12,
+       evidence='PARTIAL',verdict='INDETERMINATE')   # schema /3: pressure = PARTIAL evidence
+sample['windows']=[w]
+def group():
+    return diagnostics(sample,{},'host')['observations']['group:1']
+assert group()['skew_contract']['status']=='UNKNOWN' and group()['apparent_violations']==1
+sample['windows'].append(dict(w,pressure=0,evidence='COMPLETE',verdict='FAIL'))
+assert group()['skew_contract']['status']=='FAIL' and group()['skew_contract']['proven_violations']==1
+assert group()['evidence']=='PARTIAL'
+sample['windows']=[]
+assert group()['evidence']=='NO_WINDOWS'
+print('pressure, mixed evidence, empty group and exact tail ranks passed')
+
+sample['windows']=[dict(w,status='OK')]
+reject(group)
+sample['windows']=[dict(w,group_id=99)]
+reject(group)
+sample=run([ev(1,1,0)])
+sample['config']=({1:{},2:{}},{},{},{})
+policy={'consumers':{'vote':{'requires':['source:1','source:2'],'min_available':1},'sink':['consumer:vote']}}
+obs=diagnostics(sample,policy,'host')['observations']
+assert obs['consumer:vote']['support_level']=='REDUCED'
+assert obs['consumer:sink']['observed_support']
+assert obs['consumer:sink']['status']=='UNKNOWN'
+policy['consumers']['vote']['min_available']=2
+assert not diagnostics(sample,policy,'host')['observations']['consumer:sink']['observed_support']

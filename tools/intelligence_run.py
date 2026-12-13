@@ -47,6 +47,7 @@ def graph_for(sources, groups, policy):
     nodes = {f'source:{s}': {'kind':'source', 'label':v.get('name', str(s)), 'requires':[]} for s,v in sorted(sources.items())}
     for g,v in sorted(groups.items()):
         deps = [f'source:{int(v["reference"])}'] + [f'source:{int(x.split("@")[0])}' for x in v['members'].split(',') if x.strip()]
+        if len(set(deps))!=len(deps): raise StrictError('duplicate group dependency')
         if not all(x in nodes for x in deps):
             raise StrictError('unknown group dependency')
         nodes[f'group:{g}'] = {'kind':'group','label':f'Group {g}', 'requires':sorted(set(deps))}
@@ -86,6 +87,11 @@ def downstream(nodes, order, initial):
     return sorted(affected - set(initial))
 
 
+def quorum(count, minimum, total):
+    """Support among declared inputs. The caller defines what counts as support."""
+    return 'BELOW' if count < minimum else 'REDUCED' if count < total else 'FULL'
+
+
 def availability_what_if(nodes, order, initial):
     """Binary structural what-if only. Never infer measured consumer health."""
     unavailable = set(initial)
@@ -95,9 +101,10 @@ def availability_what_if(nodes, order, initial):
         deps = nodes[n]['requires']
         minimum = nodes[n].get('min_available', len(deps))
         remaining = sum(d not in unavailable for d in deps)
-        if remaining < minimum:
+        level = quorum(remaining, minimum, len(deps))
+        if level == 'BELOW':
             unavailable.add(n)
-        elif remaining < len(deps):
+        elif level == 'REDUCED':
             reduced.add(n)
     return {'unavailable':sorted(unavailable), 'redundancy_reduced':sorted(reduced),
             'model':'DECLARED_K_OF_N; structural only; all other inputs assumed available'}
@@ -113,7 +120,10 @@ def diagnostics(run, policy, mode):
     by_source, by_group = defaultdict(list), defaultdict(list)
     for i,e in enumerate(run['events']):
         if e['source_id'] in sources: by_source[e['source_id']].append((i,e))
-    for w in run['windows']: by_group[w['group_id']].append(w)
+    for w in run['windows']:
+        if w['group_id'] not in groups:
+            raise StrictError('window refers to undeclared group')
+        by_group[w['group_id']].append(w)
     results, trends, incidents = {}, [], []
     # Full-run historical observation, not a live state or safety rating.
     for s, conf in sorted(sources.items()):
@@ -147,6 +157,13 @@ def diagnostics(run, policy, mode):
     for g,conf in sorted(groups.items()):
         ws=by_group[g]; counts=Counter(w['status'] for w in ws); pressure=sum(bool(w['pressure']) for w in ws)
         limit=duration(conf['max_skew']) if 'max_skew' in conf else None
+        for w in ws:
+            if w['status'] in ('ABORTED','INCOMPLETE') or limit is None:
+                continue
+            lo,hi=w['skew_lower_ns'],w['skew_upper_ns']
+            expected='SKEW_EXCEEDED' if lo>limit else 'SKEW_UNCERTAIN' if hi>limit else 'OK'
+            if expected!=w['status']:
+                raise StrictError('window status contradicts configured skew limit')
         # V3.3: the per-window verdict (status x evidence) is the single rule; a group FAILs if one window
         # FAILs, PASSes (observed) only if every window PASSes. A violation observed on a window with
         # PARTIAL evidence stays visible (observed_violations) but is not proven.
@@ -156,13 +173,18 @@ def diagnostics(run, policy, mode):
         passed=bool(ws) and limit is not None and verdicts['PASS']==len(ws)
         results[f'group:{g}']={'status':'DEGRADED' if fail or observed or pressure or counts['INCOMPLETE'] or counts['ABORTED'] else 'NO_REPORTED_VIOLATION' if passed else 'UNKNOWN',
             'windows':len(ws),'window_statuses':dict(sorted(counts.items())), 'pressure_windows':pressure,
-            'window_evidence':dict(sorted(evidence.items())), 'window_verdicts':dict(sorted(verdicts.items())),
+            'window_evidence':dict(sorted(evidence.items())), 'apparent_violations':observed,
+            'evidence':'NO_WINDOWS' if not ws else 'PARTIAL' if evidence['COMPLETE']!=len(ws) or counts['ABORTED'] or counts['INCOMPLETE'] else 'ALL_WINDOWS_MATCHED', 'window_verdicts':dict(sorted(verdicts.items())),
             'skew_contract':{'status':'FAIL' if fail else 'PASS_OBSERVED' if passed else 'UNKNOWN','max_skew_ns':limit,
                              'proven_violations':fail,'observed_violations':observed}}
     for n in order:
         if nodes[n]['kind']=='consumer':
             ds=[results[d]['status'] for d in nodes[n]['requires']]
-            results[n]={'status':'POTENTIALLY_AFFECTED' if any(x in ('DEGRADED','POTENTIALLY_AFFECTED') for x in ds) else 'UNKNOWN',
+            supported=sum(results[d].get('observed_support',results[d]['status']=='NO_REPORTED_VIOLATION')
+                          for d in nodes[n]['requires'])
+            level=quorum(supported,nodes[n]['min_available'],len(ds))
+            results[n]={'status':'POTENTIALLY_AFFECTED' if level=='BELOW' and any(x in ('DEGRADED','POTENTIALLY_AFFECTED') for x in ds) else 'UNKNOWN',
+                        'observed_support':level!='BELOW','supported_inputs':supported,'support_level':level,
                         'min_available':nodes[n]['min_available'], 'dependency_observations':dict(Counter(ds)),
                         'note':'Derived from declared dependencies; consumer not measured. Redundancy is a structural assumption.'}
     # Incident clusters by entity and fixed gap. No inference of causal order across entities.
@@ -180,7 +202,7 @@ def diagnostics(run, policy, mode):
         for typ in sorted(types.keys() & DIRECT.keys()):
             name,action=DIRECT[typ]
             hypotheses.append({'observed_signal':typ,'investigation':name,'action':action,'evidence':event_ref(*next((i,e) for i,e in cluster if e['event_type']==typ)), 'causality':'UNCONFIRMED'})
-        incidents.append({'entity':entity,'first_ns':cluster[0][1]['arrival_ns'],'last_ns':cluster[-1][1]['arrival_ns'], 'events':len(cluster),'types':dict(sorted(types.items())), 'evidence':[event_ref(i,e) for i,e in cluster[:MAX_EVIDENCE]],'evidence_truncated':len(cluster)>MAX_EVIDENCE,'investigation_candidates':hypotheses, 'potential_downstream':downstream(nodes,order,[entity])})
+        incidents.append({'entity':entity,'first_ns':cluster[0][1]['arrival_ns'],'last_ns':cluster[-1][1]['arrival_ns'], 'events':len(cluster),'types':dict(sorted(types.items())), 'evidence':[event_ref(i,e) for i,e in cluster[:MAX_EVIDENCE]],'evidence_truncated':len(cluster)>MAX_EVIDENCE,'investigation_candidates':hypotheses, 'potential_downstream':downstream(nodes,order,[entity]),'structural_scenario_source':entity if entity in nodes and nodes[entity]['kind']=='source' else None})
     for entity,rows in sorted(buckets.items()):
         cluster=[]
         for item in sorted(rows,key=lambda x:(x[1]['arrival_ns'],x[0])):
@@ -218,6 +240,7 @@ def main():
             if not isinstance(policy,dict) or set(policy)-{'consumers','incident_gap_ns'}: raise StrictError('invalid policy fields')
         run=load_run(a.run_dir,a.mode)
         report=diagnostics(run,policy,a.mode)
+        report['receipt']=run['receipt']
         out=Path(a.out).resolve(); src=Path(a.run_dir).resolve()
         if out==src or src in out.parents or out.exists(): raise StrictError('output must be a new directory outside the sealed run')
         # Prepare both files before publishing the new directory; never change sealed input.

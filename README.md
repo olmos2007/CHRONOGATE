@@ -1,3 +1,68 @@
+# CHRONOGATE V3.3 preview
+
+Monitor records temporal evidence in C. Intelligence reads verified run artifacts offline.
+The Linux results below do not qualify QNX timing, scheduling, IPC or deployment.
+
+**[Демонстрация для жюри](docs/CHRONOGATE.html)**. Скачайте HTML и откройте его локально.
+Сначала покажите норму, затем сбой датчика и переполнение. При сбое одно доказанное
+нарушение меняет вывод. При потере кандидатов система оставляет вывод неопределённым.
+В четвёртом сценарии сравните 2 399 превышений и три неполных окна из 8 000.
+Это воспроизведение сохранённых результатов. Для свежих данных откройте сводку Actions.
+
+## Evidence and scope · 10 December 2026
+
+| Evidence | How to interpret it |
+|---|---|
+| [Original endurance log](https://github.com/olmos2007/CHRONOGATE/actions/runs/48522042283) | 19,800.001 s, 187,955,699,712 frames, 62,651,899,904 windows after flush. The largest gap between checkpoints of 4,096 batches was 6.6 ms. Synthetic aligned inputs, one process. |
+| [Post-change endurance run](https://github.com/olmos2007/CHRONOGATE/actions/runs/48587587589) | Check the final PASS line and process exit before citing the revised core. The long stream exercises ordinary alignment. The short preflight separately tests the drop-oldest regression. |
+| [Cross-engine matrix and Linux profile](https://github.com/olmos2007/CHRONOGATE/actions/runs/48588063168) | Four scenarios times four batch caps. Counts include repeated inputs. FAIL is expected for proven skew. UNKNOWN is expected when loss compromises selection. The comparison independently checks status from exported bounds, not raw sensor physics. |
+| [Regression matrix](https://github.com/olmos2007/CHRONOGATE/actions/runs/48588063312) | Debug sanitizers, Release and Clang. Repeated configurations share tests. |
+
+The profile times ingest plus tick for three synthetic frames per batch, including the
+window callback when triggered. It excludes transport, acquisition and persistent logging.
+Each trial warms up for 20,000 batches and records 1,000,000 samples. Percentiles use
+nearest ranks. The separate five-second soak measures whole-process peak RSS without
+the latency sample array. Compare machines cautiously. An earlier runner recorded a
+[5.66 ms outlier](https://github.com/olmos2007/CHRONOGATE/actions/runs/48587411816).
+
+### Changes and compatibility
+
+* Admission collects same-batch reference reservations even under drop_oldest.
+  Actual capacity overflow still follows the documented eviction policy. The regression
+  reverses the order of an old member and its reference across the retention boundary.
+* The portable client transition permits retry only for a validated BUSY within budget.
+  Ambiguous transport outcomes terminate the request. Platform clocks, waits and transport
+  stay separate. The host automaton (core/cg_client_fsm.c) and cg_replay share this transition.
+  Schema /3 counts busy_replies and retry_attempts separately (legacy /2 busy_retries counted
+  BUSY replies). Analytics also reports retry attempts actually observed by Monitor.
+* A pressure-flagged apparent violation alone cannot prove the skew contract failed.
+  A separate clean violation still proves FAIL even if other windows are incomplete.
+  Evidence coverage, raw status counts and contract verdict are separate fields.
+  Consumer support uses the declared k-of-n threshold. Reduced support never proves
+  actual consumer downtime. Incident links describe possible dependencies.
+* The strict Python reader hashes chunks, spools large CSV snapshots to temporary disk,
+  checks reply correlation and validates complete retry histories. Diagnostic reads
+  remain unverified. Existing byte and row budgets still apply. Parsed records, joins
+  and exact percentile sorting still consume memory proportional to the bounded input.
+* Reports include a consistency receipt binding the exact manifest, run ID and observed
+  supervisor evidence. Keep a separate copy outside the run. The CLI uses an atomic
+  no-overwrite hard link and needs a filesystem supporting links. A host run may have
+  no supervisor record. Final QNX receipts require a COMPLETE supervisor record.
+  Receipts are unsigned. An independently trusted copy is necessary to detect replacement.
+
+```sh
+python3 tools/run_receipt.py RUN --mode host --write receipt.json
+python3 tools/run_receipt.py RUN --mode host --verify receipt.json
+sh ci/host_ci.sh
+```
+
+Remaining gates include native QNX compilation and target tests, full C/Python validator
+parity, bounded external joins for very large runs, signed evidence and a complete
+shared client lifecycle beyond reply decisions. Preserve the original logs when comparing
+versions. Do not infer a worst-case deadline from hosted Linux percentiles.
+
+---
+
 # V3.2 — Dual Engine Verified Core (host-tested)
 
 See `docs/V3_2_REWORK_RU.md` for the new regression evidence, independent small-case oracle,

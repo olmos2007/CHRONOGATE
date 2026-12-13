@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHRONOGATE · Можно ли доверять синхронизации?</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:4vw;background:#0b1625;color:#f3f6fc;font:17px/1.45 system-ui}
+header,nav,.row,#bar{display:flex;gap:12px;flex-wrap:wrap}header{justify-content:space-between;letter-spacing:.12em;color:#79e5d1}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.12}h2{font-size:28px;margin:8px 0}
+button,section,article{border:1px solid #385069;border-radius:14px;padding:18px;background:#132539;color:inherit}
+button{font:inherit;cursor:pointer;padding:10px 17px}button[aria-pressed=true]{background:#91efdb;color:#082138}
+section{margin:18px 0;padding:clamp(16px,3vw,34px)}article{flex:1;min-width:170px}strong{display:block;font-size:26px}
+#bar{gap:0;height:24px;overflow:hidden;border-radius:6px;flex-wrap:nowrap;margin:24px 0 12px}
+#bar i{height:100%}small,footer{color:#b9c9d9}a{color:#8de1ff}footer{margin-top:18px}summary{cursor:pointer}details{margin:20px 0}
+</style>
+<header><b>CHRONOGATE</b><span>LINUX · 10.12.2026</span></header>
+<h1>Можно ли объединять показания трёх датчиков?</h1>
+<p>GPS задаёт момент сравнения. Monitor подбирает данные радара и инерциального датчика. Intelligence проверяет, укладывается ли разброс времени в 20 мс и хватает ли наблюдений для вывода.</p>
+<nav aria-label="Выберите сценарий"></nav>
+<section aria-live="polite"><small id="count"></small><h2 id="answer"></h2><p id="why"></p><div id="bar"></div><div class="row" id="labels"></div><p id="pressure"></p></section>
+<div class="row"><article>Исходная версия · непрерывно<strong>5 ч 30 мин</strong>187 955 699 712 кадров</article><article>После исправления · P99.9<strong>411–531 нс</strong>Три серии по 1 млн пакетов</article><article>Пик памяти процесса<strong>2 072 КиБ</strong>Максимум трёх коротких серий без массива замеров</article></div>
+<details><summary>Как проверить результаты</summary>
+<p>Это интерактивный разбор сохранённых испытаний. В каждом сценарии проверены ограничения размера пакета 1, 8, 16 и 32. Распределения совпали. Здесь показан один прогон на сценарий. Строка перегрузки пересекается с категориями на диаграмме.</p>
+<p>Замер включает обработку трёх кадров и таймера в памяти. После 20 000 прогревочных пакетов В выбранном прогоне P99 составил 280–381 нс, P99.9 — 411–531 нс. Максимум составил 61 562 нс. В другом прогоне на общей машине наблюдался выброс 5,66 мс. По этим данным нельзя гарантировать предельную задержку. Время сети, журналирования и QNX IPC сюда не входит. </p>
+<p>Длительный тест использовал синхронные синтетические потоки. Максимальный промежуток между проверками каждых 4 096 пакетов составил 6,6 мс. Этот длительный тест предшествовал исправлению drop_oldest. Короткие измерения выше получены после исправления. На QNX измерений пока нет.</p></details>
+<footer><a href="https://github.com/olmos2007/CHRONOGATE/actions/runs/48522042283">Журнал длительного теста</a> · <a href="https://github.com/olmos2007/CHRONOGATE/actions/runs/48587725231">Сценарии и измерения</a> · <a href="https://github.com/olmos2007/CHRONOGATE/actions/runs/48587411816">Прогон с выбросом</a> · Доступ к журналам ограничен</footer>
+<script>
+const cases=[
+['Норма',100,0,0,0,'Допуск соблюдён','Во всех окнах есть достаточно данных. Верхняя граница разброса не превышает 20 мс.'],
+['Сбой датчика',91,1,8,0,'Обнаружено нарушение','Даже одного доказанного превышения достаточно для отрицательного вывода. Ещё в восьми окнах не хватает измерений.'],
+['Переполнение',1,0,99,99,'Недостаточно данных','При 2 000 Гц буфер вытеснял измерения. Одно успешное окно не даёт оснований подтвердить синхронизацию всего прогона.'],
+['Плотный поток',5598,2399,3,0,'Обнаружены повторные нарушения','При 200 опорных измерениях в секунду система обнаружила 2 399 превышений. Три неполных окна учтены отдельно.']];
+const el=id=>document.getElementById(id),colors=['#79e5d1','#ff917d','#ffd374'];
+function show(i){
+ const [name,ok,bad,missing,lost,title,why]=cases[i],total=ok+bad+missing;
+ document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ el('count').textContent=name+' · окон '+total;el('answer').textContent=title;el('why').textContent=why;
+ el('answer').style.color=colors[bad?1:missing?2:0];
+ el('bar').replaceChildren();el('labels').replaceChildren();
+ [ok,bad,missing].forEach((v,j)=>{const band=document.createElement('i'),label=document.createElement('span');
+ band.style.width=100*v/total+'%';band.style.background=label.style.color=colors[j];
+ label.textContent=['В допуске','Превышение','Неполные'][j]+' · '+v;el('bar').append(band);el('labels').append(label)});
+ el('pressure').textContent='Окон с признаком возможной потери данных · '+lost;
+}
+cases.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>show(i);document.querySelector('nav').append(b)});show(0)
+</script></html>

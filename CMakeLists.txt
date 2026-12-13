@@ -170,6 +170,7 @@ endif()
 
 # Independent host-only reference model (no production parser or scenario generator).
 if(Python3_Interpreter_FOUND)
+  add_test(NAME skew_bounds COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_skew_bounds.py)
   add_executable(alignment_oracle_driver tests/unit/alignment_oracle_driver.c)
   target_link_libraries(alignment_oracle_driver PRIVATE cg_core)
   add_test(NAME alignment_oracle COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_alignment_oracle.py $<TARGET_FILE:alignment_oracle_driver>)

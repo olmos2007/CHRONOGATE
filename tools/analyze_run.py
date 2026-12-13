@@ -36,7 +36,9 @@ import math
 import os
 import re
 import sys
+import tempfile
 from collections import Counter, defaultdict
+from contextlib import ExitStack
 
 EVENTS_HEADER = ("run_id,session_id,batch_id,event_type,source_id,group_id,clock_domain,boot_id,sequence,"
                  "capture_raw,capture_ns,arrival_ns,map_valid,uncertainty_ns,age_ns,ref_ns,value,window_id,"
@@ -184,8 +186,19 @@ def read_csv(name, blob, header, types=None, row_budget=None):
     assert len(types) == len(header)
     if blob is None:
         raise StrictError(f"missing {name}")
+    # Verified bytes or a private spooled snapshot of them (bounded memory for long runs)
+    if hasattr(blob, "seek"):
+        blob.seek(0)
+        stream = blob
+    else:
+        stream = io.BytesIO(blob)
+    with io.TextIOWrapper(stream, encoding="utf-8", newline="") as lines:
+        return parse_csv_rows(name, lines, header, types, row_budget)
+
+
+def parse_csv_rows(name, lines, header, types, row_budget):
     rows = []
-    reader = csv.reader(io.StringIO(blob.decode("utf-8"), newline=""), strict=True)
+    reader = csv.reader(lines, strict=True)
     try:
         first = next(reader)
     except StopIteration:
@@ -243,8 +256,11 @@ def load_json_blob(name, blob):
         raise StrictError(f"{name}: {exc}")
 
 
-def load_verified(run_dir, mode, allow_incomplete):
-    """Reads the manifest and every expected file once; returns (manifest, {name: bytes}, problems).
+def load_verified(run_dir, mode, allow_incomplete, spools=None, hashes=None):
+    """Reads the manifest and every expected file once, hashing while reading; returns
+    (manifest, {name: bytes or spooled snapshot}, problems, manifest_sha256). With an ExitStack,
+    CSV files are copied into private spooled temporary files (in memory up to 1 MiB, then on disk),
+    so the parsed data is exactly the hashed data and memory stays bounded.
     Integrity problems raise StrictError unless allow_incomplete."""
     problems = []
     manifest = None
@@ -288,20 +304,32 @@ def load_verified(run_dir, mode, allow_incomplete):
             continue
         if os.path.getsize(path) > remaining:
             raise StrictError("aggregate input byte budget exceeded; use a smaller run")
+        digest = hashlib.sha256()
+        size = 0
+        spool = spools is not None and name.endswith(".csv")
+        target = spools.enter_context(tempfile.SpooledTemporaryFile(max_size=1048576)) if spool else io.BytesIO()
         with open(path, "rb") as fh:
-            blob = fh.read(remaining + 1)
-        if len(blob) > remaining:
-            raise StrictError("aggregate input byte budget exceeded; use a smaller run")
-        remaining -= len(blob)
-        data[name] = blob
+            while True:
+                part = fh.read(min(65536, remaining + 1))
+                if not part:
+                    break
+                remaining -= len(part)
+                if remaining < 0:
+                    raise StrictError("aggregate input byte budget exceeded; use a smaller run")
+                size += len(part)
+                digest.update(part)
+                target.write(part)
+        data[name] = target if spool else target.getvalue()
+        if hashes is not None:
+            hashes[name] = digest.hexdigest()
         if manifest is not None:
             want_sha = manifest.get(f"file.{name}.sha256")
             want_bytes = manifest.get(f"file.{name}.bytes")
             if want_sha is None or want_bytes is None:
                 problems.append(f"manifest has no entry for {name}")
-            elif type(want_bytes) is not int or len(blob) != want_bytes:
+            elif type(want_bytes) is not int or size != want_bytes:
                 problems.append(f"{name}: size differs from the manifest")
-            elif hashlib.sha256(blob).hexdigest() != want_sha:
+            elif digest.hexdigest() != want_sha:
                 problems.append(f"{name}: SHA-256 differs from the manifest")
     if problems and not allow_incomplete:
         raise StrictError("; ".join(problems[:4]) + (" ..." if len(problems) > 4 else ""))
@@ -317,7 +345,8 @@ def pct(values):
     def rank(p):
         k = max(1, -(-len(s) * p // 100))  # ceil(n*p/100)
         return s[int(k) - 1]
-    return {"n": len(s), "p50": rank(50), "p95": rank(95), "p99": rank(99), "max": s[-1]}
+    return {"n": len(s), "p50": rank(50), "p95": rank(95), "p99": rank(99),
+            "p99_9": s[(999 * len(s) - 1) // 1000], "max": s[-1]}
 
 
 def load_config(blob):
@@ -425,8 +454,56 @@ def execution_status(run_dir, run_id, receipt=None):
     return status
 
 
+def check_attempts(batches, client):
+    """Server-side history of every logical request: contiguous BUSY replies (nothing accepted), then
+    exactly one OK whose accepted + rejected is the batch size, or BUSY to the end when the client
+    dropped the batch (one per dropped_batches). Totals must equal the client summary."""
+    pending, done = {}, set()
+    accepted = rejected = 0
+    for row in batches:
+        req, size = row["request_id"], row["frames"]
+        a, b = row["accepted"], row["rejected"]
+        expected, original = pending.get(req, (1, size))
+        if req in done or row["attempt"] != expected or size != original or size <= 0:
+            raise StrictError("batches.csv: invalid retry sequence or changed batch size")
+        if row["status"] == STATUS_BUSY and a == b == 0:
+            pending[req] = (expected + 1, size)
+        elif row["status"] == 0 and a + b == size:
+            pending.pop(req, None)
+            done.add(req)
+            accepted += a
+            rejected += b
+        else:
+            raise StrictError("batches.csv: inconsistent batch acknowledgement")
+    if len(pending) != client["dropped_batches"]:
+        raise StrictError("batches.csv: unresolved BUSY requests != dropped_batches")
+    if (len(batches), accepted, rejected) != (client["batch_attempts"], client["frames_accepted"], client["frames_rejected"]):
+        raise StrictError("batches.csv: attempt ledger differs from the client summary")
+
+
+def check_ipc_pairs(batches, ipc):
+    """QNX: every client attempt pairs with the server row of the same (request_id, attempt)."""
+    pending = {(b["request_id"], b["attempt"]): b for b in batches}
+    for r in ipc:
+        b = pending.pop((r["request_id"], r["attempt"]), None)
+        if b is None or r["status"] < 0:
+            raise StrictError("ipc.csv: unconfirmed IPC attempt in a complete run")
+        for cli, srv in (("frames", "frames"), ("status", "status"), ("accepted", "accepted"),
+                         ("rejected", "rejected"), ("server_receive_ns", "arrival_ns"), ("server_core_ns", "core_ns")):
+            if r[cli] != b[srv]:
+                raise StrictError(f"ipc.csv: client and server disagree on {cli}")
+    if pending:
+        raise StrictError("ipc.csv: missing IPC acknowledgement")
+
+
 def validate(run_dir, mode, allow_incomplete):
-    manifest, data, problems, manifest_sha = load_verified(run_dir, mode, allow_incomplete)
+    with ExitStack() as spools:
+        return validate_snapshot(run_dir, mode, allow_incomplete, spools)
+
+
+def validate_snapshot(run_dir, mode, allow_incomplete, spools):
+    hashes = {}
+    manifest, data, problems, manifest_sha = load_verified(run_dir, mode, allow_incomplete, spools, hashes)
     server = load_json_blob("server_summary.json", data.get("server_summary.json"))
     client = load_json_blob("client_summary.json", data.get("client_summary.json"))
     legacy = server.get("schema") == SERVER_SCHEMA_LEGACY
@@ -444,8 +521,8 @@ def validate(run_dir, mode, allow_incomplete):
     run_id = server.get("run_id")
     if not run_id or client.get("run_id") != run_id:
         raise StrictError("summaries disagree on run_id")
-    if manifest is not None and manifest.get("run_id") != run_id and not allow_incomplete:
-        raise StrictError("manifest run_id differs from the summaries")
+    if manifest is not None and manifest.get("run_id") != run_id:
+        problems.append("manifest run_id differs from the summaries")
 
     for name, summ in (("server", server), ("client", client)):
         if summ.get("status") != "COMPLETE":
@@ -474,7 +551,7 @@ def validate(run_dir, mode, allow_incomplete):
         config_hash = hashlib.sha256(data["config.conf"]).hexdigest()
         if any(s.get("config_sha256") != config_hash for s in (server, client)):
             raise StrictError("config.conf hash differs from summaries")
-        if client.get("scenario_sha256") != hashlib.sha256(data["scenario.csv"]).hexdigest():
+        if client.get("scenario_sha256") != hashes["scenario.csv"]:
             raise StrictError("scenario.csv hash differs from client summary")
     # S-08: a consistency receipt over the exact manifest bytes and supervisor record read in
     # this validation. It lives outside the run directory, so the manifest never covers it.
@@ -494,17 +571,17 @@ def validate(run_dir, mode, allow_incomplete):
     config = load_config(data.get("config.conf") or b"")
     if not legacy and server.get("capacity_envelope") != capacity_envelope(config[0], config[3]):
         raise StrictError("server: capacity_envelope differs from the config.conf snapshot")
-    events = read_csv("events.csv", data.get("events.csv"), EVENTS_HEADER, EVENTS_TYPES, row_budget=row_budget)
-    windows = read_csv("windows.csv", data.get("windows.csv"), WINDOWS_HEADER_V2 if legacy else WINDOWS_HEADER,
+    events = read_csv("events.csv", data.pop("events.csv", None), EVENTS_HEADER, EVENTS_TYPES, row_budget=row_budget)
+    windows = read_csv("windows.csv", data.pop("windows.csv", None), WINDOWS_HEADER_V2 if legacy else WINDOWS_HEADER,
                        WINDOWS_TYPES_V2 if legacy else WINDOWS_TYPES, row_budget=row_budget)
     if legacy:
         # V3.2 recorded no loss ledger: completeness of the selection cannot be decided afterwards.
         # Read only; tools/rerun_legacy.py regenerates a host run under the current schema.
         for w in windows:
             w["evidence"], w["verdict"], w["evidence_flags"] = "UNKNOWN", "INDETERMINATE", None
-    batches = read_csv("batches.csv", data.get("batches.csv"), BATCHES_HEADER, BATCHES_TYPES, row_budget=row_budget)
-    ipc = read_csv("ipc.csv", data.get("ipc.csv"), IPC_HEADER, IPC_TYPES, row_budget=row_budget) if mode == "qnx" else None
-    scenario = read_csv("scenario.csv", data.get("scenario.csv"), SCENARIO_HEADER, SCENARIO_TYPES, row_budget=row_budget)
+    batches = read_csv("batches.csv", data.pop("batches.csv", None), BATCHES_HEADER, BATCHES_TYPES, row_budget=row_budget)
+    ipc = read_csv("ipc.csv", data.pop("ipc.csv", None), IPC_HEADER, IPC_TYPES, row_budget=row_budget) if mode == "qnx" else None
+    scenario = read_csv("scenario.csv", data.pop("scenario.csv", None), SCENARIO_HEADER, SCENARIO_TYPES, row_budget=row_budget)
     if manifest is not None and not problems:
         for name, rows in (("events.csv", events), ("windows.csv", windows), ("batches.csv", batches),
                            ("ipc.csv", ipc)):
@@ -541,6 +618,10 @@ def validate(run_dir, mode, allow_incomplete):
         ikeys = Counter((r["request_id"], r["attempt"]) for r in ipc)
         if any(n > 1 for n in ikeys.values()) or any(r["request_id"] < 1 or r["attempt"] < 1 for r in ipc):
             raise StrictError("ipc.csv (request_id, attempt) is not unique and positive: correlation impossible")
+    if not allow_incomplete and not legacy:
+        check_attempts(batches, client)
+        if ipc is not None:
+            check_ipc_pairs(batches, ipc)
     if allow_incomplete:
         problems.append("diagnostic mode skips strict cross-checks")
     seal_receipt(receipt, problems)
@@ -676,6 +757,8 @@ def metrics(mode, server, events, windows, batches, ipc, sources):
     out = {}
     ok = [b for b in batches if b["status"] == 0]
     busy = [b for b in batches if b["status"] == 2]
+    out["busy_replies"] = len(busy)
+    out["retry_attempts_seen_by_monitor"] = sum(b["attempt"] > 1 for b in batches)
     out["core_ns_ok_batches"] = pct([b["core_ns"] for b in ok])
     out["core_ns_busy_batches"] = pct([b["core_ns"] for b in busy])
     out["handler_ns"] = pct([b["handler_ns"] for b in ok]) if mode == "qnx" else "N/A (host: no transport)"

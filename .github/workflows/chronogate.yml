@@ -1,0 +1,32 @@
+name: CHRONOGATE Linux regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master, chronogate-ci]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Host IPC model
+        run: python3 tests/tools/test_host_ipc.py
+      - name: GCC, sanitizers, Release and Clang
+        shell: bash
+        run: |
+          set -eo pipefail
+          command -v clang
+          sh ci/host_ci.sh 2>&1 | tee host-ci.log
+      - name: Preserve test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chronogate-linux-logs
+          path: |
+            host-ci.log
+            build/ci-*/Testing/Temporary/*.log
+          retention-days: 7
