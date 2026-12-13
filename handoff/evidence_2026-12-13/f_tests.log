@@ -1,0 +1,60 @@
+test 18
+    Start 18: generation
+18: Test command: /home/claude/chronogate/build/test_generation
+18: Working Directory: /home/claude/chronogate
+18: Test timeout computed to be: 10000000
+18: test_generation: 45 checks, 0 failures
+1/3 Test #18: generation .......................   Passed    0.01 sec
+test 38
+    Start 38: calib
+38: Test command: /usr/local/bin/python3 "/home/claude/chronogate/tests/tools/test_calib.py" "/home/claude/chronogate/build/calib_driver" "/home/claude/chronogate/build/calib_driver_small"
+38: Working Directory: /home/claude/chronogate/build
+38: Environment variables: 
+38:  UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+38:  ASAN_OPTIONS=halt_on_error=1:detect_leaks=1
+38: Test timeout computed to be: 300
+38: ok   300 traces: the true capture time is inside the C interval for every sample and 3 future stamps
+38: ok   half-width shrinks with samples (median, ns): {2: 661451, 10: 177383, 100: 42091} against a latency spread of 1,000,000 ns
+38: ok   40 short traces: C interval == exact rational LP within 4 ns (slack 1 ns per constraint) (0 simplified, containing only)
+38: ok   UNCALIBRATED first, then TRACKING (['UNCALIBRATED', 'UNCALIBRATED', 'UNCALIBRATED'] ... TRACKING)
+38: ok   idle: TRACKING -> HOLDOVER -> INVALID (['TRACKING', 'HOLDOVER', 'INVALID'])
+38: ok   a 50 ms clock step is INVALID (sample 30: INVALID)
+38: ok   a counter that goes backwards is INVALID
+38: ok   3000 samples: 6 vertices (bound 24), 0 outward simplifications, truth inside, half-width 1724 ns
+38: ok   4-vertex build: 99/100 traces simplified, truth always inside, interval contains the full one (median widening 2 ns)
+38: ok   inconsistent parameters refused (lat_min > lat_max)
+38: 0 failure(s)
+2/3 Test #38: calib ............................   Passed    5.35 sec
+test 49
+    Start 49: receipt_sign
+49: Test command: /usr/local/bin/python3 "/home/claude/chronogate/tests/tools/test_receipt_sign.py" "/home/claude/chronogate/build/cg_host_sim" "/home/claude/chronogate/build/cg_runcheck" "/home/claude/chronogate/build/receipt_sign"
+49: Working Directory: /home/claude/chronogate
+49: Environment variables: 
+49:  UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+49:  ASAN_OPTIONS=halt_on_error=1:detect_leaks=1
+49: Test timeout computed to be: 120
+49: ok   receipt written
+49: ok   key pair k1
+49: ok   key pair k2
+49: ok   private key mode 0600
+49: ok   an existing key is never replaced
+49: ok   no signature: UNSIGNED
+49: ok   signed with k1
+49: ok   trusted key: SIGNED_VALID
+49: ok   and the run still validates to this receipt
+49: ok   an existing signature is never replaced
+49: ok   re-formatted receipt: still SIGNED_VALID
+49: ok   edited receipt: SIGNED_INVALID
+49: ok   digest rewritten to match an edited receipt: SIGNED_INVALID
+49: ok   one flipped signature bit: SIGNED_INVALID
+49: ok   valid signature by an untrusted key: KEY_UNTRUSTED
+49: ok   ML-DSA without a backend: ALG_UNSUPPORTED
+49: ok   run changed after signing: RECEIPT_MISMATCH
+49: 0 failure(s)
+3/3 Test #49: receipt_sign .....................   Passed    1.46 sec
+The following tests passed:
+	generation
+	calib
+	receipt_sign
+100% tests passed, 0 tests failed out of 3
+Total Test time (real) =   6.82 sec

@@ -33,6 +33,8 @@ add_library(cg_core STATIC
   core/cg_runio.c
   core/cg_client.c
   core/cg_client_fsm.c
+  core/cg_calib.c
+  core/cg_generation.c
   core/cg_budget.c
   simulator/cg_scenario.c
   replay/cg_scenario_io.c
@@ -53,7 +55,7 @@ target_link_libraries(cg_runcheck PRIVATE cg_core)
 add_executable(cg_monotime tools/cg_monotime.c)
 
 enable_testing()
-foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log lifecycle client_fsm)
+foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log lifecycle client_fsm generation)
   add_executable(test_${t} tests/unit/test_${t}.c)
   target_link_libraries(test_${t} PRIVATE cg_core)
   target_include_directories(test_${t} PRIVATE tests/unit)
@@ -173,6 +175,16 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME skew_bounds COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_skew_bounds.py)
   add_executable(alignment_oracle_driver tests/unit/alignment_oracle_driver.c)
   target_link_libraries(alignment_oracle_driver PRIVATE cg_core)
+  add_executable(calib_driver tests/unit/calib_driver.c)
+  target_link_libraries(calib_driver PRIVATE cg_core)
+  # V3.3 stage F1: interval clock calibration against ground truth and an exact rational oracle
+  add_executable(calib_driver_small tests/unit/calib_driver.c core/cg_calib.c)
+  target_include_directories(calib_driver_small PRIVATE include)
+  target_compile_definitions(calib_driver_small PRIVATE CG_CALIB_MAX_VERTICES=4)
+  target_link_libraries(calib_driver_small PRIVATE cg_core)
+  add_test(NAME calib COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_calib.py
+           $<TARGET_FILE:calib_driver> $<TARGET_FILE:calib_driver_small>)
+  set_tests_properties(calib PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
   add_test(NAME alignment_oracle COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_alignment_oracle.py $<TARGET_FILE:alignment_oracle_driver>)
   set_tests_properties(alignment_oracle PROPERTIES TIMEOUT 45 ENVIRONMENT "${CG_SAN_ENV}")
   # Optional formal oracle (z3-solver). Exit 77 = SKIPPED, reported as such, never as PASS.
@@ -224,6 +236,12 @@ if(Python3_Interpreter_FOUND)
                    $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/tfpg 400
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(tfpg PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage F3: signed receipts and trust statuses (skips without the cryptography package)
+  add_test(NAME receipt_sign
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_receipt_sign.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/receipt_sign
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(receipt_sign PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 ENVIRONMENT "${CG_SAN_ENV}")
   # B4 / S32-03: one validation contract, C and Python must agree on every mutation
   add_test(NAME validator_parity
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_validator_parity.py

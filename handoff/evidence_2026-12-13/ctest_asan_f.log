@@ -1,0 +1,15 @@
+45/51 Test  #2: sequence .........................   Passed    0.02 sec
+46/51 Test #14: budget ...........................   Passed    0.01 sec
+47/51 Test  #3: clock ............................   Passed    0.01 sec
+48/51 Test #33: analysis_budget ..................   Passed    0.41 sec
+49/51 Test #36: intelligence .....................   Passed    2.25 sec
+50/51 Test #47: stream_verify ....................   Passed   25.10 sec
+51/51 Test #30: run_qnx_script ...................   Passed   29.94 sec
+
+100% tests passed, 0 tests failed out of 51
+
+Label Time Summary:
+formal    =   2.83 sec*proc (2 tests)
+slow      =  85.19 sec*proc (5 tests)
+
+Total Test time (real) =  29.95 sec
