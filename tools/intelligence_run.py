@@ -10,6 +10,9 @@ import re
 import sys
 from collections import Counter, defaultdict
 from analyze_run import load_run, load_json_blob, StrictError, NOT_ANOMALY, pct
+import cg_logic
+import cg_tfpg
+from cg_logic import quorum  # S32-05: the one k-of-n rule (cg_logic.kofn)
 
 SCHEMA = 'chronogate.intelligence/1'
 MAX_NODES = 128
@@ -85,11 +88,6 @@ def downstream(nodes, order, initial):
     for n in order:
         if any(d in affected for d in nodes[n]['requires']): affected.add(n)
     return sorted(affected - set(initial))
-
-
-def quorum(count, minimum, total):
-    """Support among declared inputs. The caller defines what counts as support."""
-    return 'BELOW' if count < minimum else 'REDUCED' if count < total else 'FULL'
 
 
 def availability_what_if(nodes, order, initial):
@@ -183,8 +181,13 @@ def diagnostics(run, policy, mode):
             supported=sum(results[d].get('observed_support',results[d]['status']=='NO_REPORTED_VIOLATION')
                           for d in nodes[n]['requires'])
             level=quorum(supported,nodes[n]['min_available'],len(ds))
+            # S32-05: the same Kleene k-of-n over what the inputs show (T clean, F degraded, U unknown)
+            tri=[cg_logic.T if (results[d].get('observed_support') is True or results[d]['status']=='NO_REPORTED_VIOLATION')
+                 else cg_logic.F if results[d]['status'] in ('DEGRADED','POTENTIALLY_AFFECTED') else cg_logic.U
+                 for d in nodes[n]['requires']]
+            held={cg_logic.T:'HELD',cg_logic.F:'LOST',cg_logic.U:'UNKNOWN'}[cg_logic.kofn(nodes[n]['min_available'],tri)]
             results[n]={'status':'POTENTIALLY_AFFECTED' if level=='BELOW' and any(x in ('DEGRADED','POTENTIALLY_AFFECTED') for x in ds) else 'UNKNOWN',
-                        'observed_support':level!='BELOW','supported_inputs':supported,'support_level':level,
+                        'observed_support':level!='BELOW','supported_inputs':supported,'support_level':level,'quorum':held,
                         'min_available':nodes[n]['min_available'], 'dependency_observations':dict(Counter(ds)),
                         'note':'Derived from declared dependencies; consumer not measured. Redundancy is a structural assumption.'}
     # Incident clusters by entity and fixed gap. No inference of causal order across entities.
@@ -213,12 +216,62 @@ def diagnostics(run, policy, mode):
         if cluster:
             if len(incidents)>=MAX_INCIDENTS: raise StrictError('incident budget exceeded; use a shorter run')
             emit(entity,cluster)
+    tfpg_section=tfpg(run,policy,results,by_source,by_group)
     incidents.sort(key=lambda x:(x['first_ns'],x['entity']))
     for i,x in enumerate(incidents,1): x['id']=i
     return {'schema':SCHEMA,'run_id':run['server']['run_id'],'mode':mode,'integrity':'VERIFIED_MANIFEST_CONSISTENCY','manifest_digest':digest(run['manifest']), 'policy_digest':digest(policy),'execution_status':run['execution_status'],
             'nodes':nodes,'observations':results,'incidents':incidents,'observed_trends':trends,
+            'tfpg':tfpg_section,
             'what_if_source_unavailable':[{'source':n,**availability_what_if(nodes,order,[n])} for n in order if nodes[n]['kind']=='source'],
             'limitations':['Offline post-run, not live control.','Hashes are consistency, not authenticity.','No causal proof, physical validity, calibrated failure probabilities or safety certification.','Consumers and what-if results are declared graph assumptions, not measurements.','No independent clock calibration; unknown remains unknown.','No scenario fault labels used.']}
+
+
+def tfpg(run, policy, results, by_source, by_group):
+    """V3.3 stage E: timed failure propagation graph over the same declared dependencies."""
+    sources, domains, _, groups = run['config']
+    try:
+        g = cg_tfpg.build(sources, domains, groups, policy)
+        L = cg_tfpg.dur(policy.get('detection', cg_tfpg.DEFAULT_DETECTION))
+        rest = policy.get('restoration', {})
+        if not isinstance(rest, dict) or set(rest) - {'repair', 'default_repair', 'budget', 'weights'}:
+            raise cg_tfpg.ModelError('invalid restoration fields')
+        repair_default = cg_tfpg.dur(rest.get('default_repair', '1s'))
+        repair_of = {k: cg_tfpg.dur(v) for k, v in rest.get('repair', {}).items()}
+        budget = cg_tfpg.dur(rest.get('budget', '10s'))
+        weights = rest.get('weights') or None
+    except (cg_tfpg.ModelError, KeyError, TypeError, ValueError) as exc:
+        raise StrictError(f'invalid failure propagation model: {exc}')
+    times = [e['arrival_ns'] for e in run['events']] + [w['closed_arrival_ns'] for w in run['windows'] if 'closed_arrival_ns' in w]
+    t0, t1 = (min(times), max(times) + 1) if times else (0, 1)
+    obs = {}
+    for s in sources:
+        n = f'source:{s}'
+        st = results[n]['status']
+        bad = [e['arrival_ns'] for _, e in by_source[s] if e['event_type'] not in NOT_ANOMALY
+               and e['event_type'] not in UNCERTAIN and e['window_id'] is None]
+        obs[n] = ('ALARM', min(bad)) if st == 'DEGRADED' and bad else ('CLEAN',) if st == 'NO_REPORTED_VIOLATION' else ('UNKNOWN',)
+    for gid in groups:
+        n = f'group:{gid}'
+        st = results[n]['status']
+        bad = [w['closed_arrival_ns'] for w in by_group[gid] if 'closed_arrival_ns' in w and (
+               w.get('verdict') == 'FAIL' or w['pressure'] or w['status'] in ('INCOMPLETE', 'ABORTED', 'SKEW_EXCEEDED'))]
+        obs[n] = ('ALARM', min(bad)) if st == 'DEGRADED' and bad else ('CLEAN',) if st == 'NO_REPORTED_VIOLATION' else ('UNKNOWN',)
+    diagnosis = cg_tfpg.diagnose(g, obs, t0, t1, L)
+    consumers = [n for n in g.order if g.nodes[n]['kind'] == 'consumer']
+    structure = {c: {'cut_sets': cg_tfpg.cut_sets(g, c), 'dominators': cg_tfpg.dominators(g, c)} for c in consumers}
+    failed = [n for n in g.roots if obs.get(n, ('UNKNOWN',))[0] == 'ALARM']
+    if not failed or not consumers:
+        restoration = {'status': 'NO_FAILED_ROOTS' if not failed else 'NO_CONSUMERS', 'failed': failed}
+    else:
+        restoration = cg_tfpg.restoration(g, failed, {r: repair_of.get(r, repair_default) for r in failed}, budget, weights)
+    return {'nodes': {n: {'kind': v['kind'], 'inputs': v['inputs'], 'min_available': v['min'],
+                          'delay_ns': {i: list(d) for i, d in v['delay'].items()}} for n, v in g.nodes.items()},
+            'observation': {n: list(o) for n, o in sorted(obs.items())}, 'interval_ns': [t0, t1], 'detection_ns': L,
+            'diagnosis': diagnosis, 'structure': structure, 'lambda2': cg_tfpg.algebraic_connectivity(g),
+            'restoration': restoration,
+            'limitations': ['Single-fault hypotheses over declared delays; not a causal proof.',
+                            'Restoration values are declared weights over a structural model, not measured availability.',
+                            'lambda_2 is a structural metric only.']}
 
 
 def render(report):
@@ -237,7 +290,7 @@ def main():
             with open(a.policy,'rb') as f: raw=f.read(65537)
             if len(raw)>65536: raise StrictError('policy exceeds byte budget')
             policy=load_json_blob("policy", raw)
-            if not isinstance(policy,dict) or set(policy)-{'consumers','incident_gap_ns'}: raise StrictError('invalid policy fields')
+            if not isinstance(policy,dict) or set(policy)-{'consumers','incident_gap_ns','propagation','common_causes','detection','restoration'}: raise StrictError('invalid policy fields')
         run=load_run(a.run_dir,a.mode)
         report=diagnostics(run,policy,a.mode)
         report['receipt']=run['receipt']

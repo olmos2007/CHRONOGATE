@@ -1,0 +1,21 @@
+ok   400 random graphs: failure cone (thresholds) == unavailable nodes (kofn) for every root set up to 3
+ok   diagnosis: SMT == brute force on every root of 400 graphs (1024 sat, 298 unsat)
+ok   diagnosis: interval relaxation never contradicts a satisfiable hypothesis
+ok   diagnosis: interval relaxation is exact when observed nodes share no delay (depth one)
+ok   diagnosis: both outcomes well represented
+     interval relaxation weaker than SMT on 4 hypotheses (shared delays); SMT decides those
+ok   cut sets: failing, minimal and complete up to order 3
+ok   pure redundancy: single-root cut sets == root dominators
+ok   lambda_2 = 0 for a disconnected graph
+ok   lambda_2 = 1 for a path of three nodes
+ok   restoration: MILP == exhaustive, checked, simulated, greedy <= MILP on 200 instances
+ok   restoration: greedy is beaten on 15 instances
+ok   2-of-3 vote: MILP repairs two voters (value 5), greedy fixes the single input first (value 1)
+ok   demo: Intelligence report with the TFPG section
+ok   demo: one hypothesis per root {'cause:clock1': 'CONTRADICTED', 'source:1': 'CONSISTENT', 'source:2': 'CONSISTENT', 'source:3': 'CONTRADICTED', 'source:4': 'UNKNOWN'}
+ok   demo: a shared clock domain becomes a common-cause node
+ok   demo: cut sets and dominators reported {'consumer:fusion': {'cut_sets': [['cause:clock1'], ['source:1'], ['source:2'], ['source:3']], 'dominators': ['group:1']}, 'consumer:nav': {'cut_sets': [['cause:clock1'], ['source:1', 'source:2'], ['source:1', 'source:3'], ['source:2', 'source:3']], 'dominators': []}}
+ok   demo: restoration plan OK
+     demo hypotheses: {'cause:clock1': 'CONTRADICTED', 'source:1': 'CONSISTENT', 'source:2': 'CONSISTENT', 'source:3': 'CONTRADICTED', 'source:4': 'UNKNOWN'}
+     demo restoration: {'failed': ['source:1', 'source:2'], 'status': 'OK', 'sequence': ['source:2', 'source:1'], 'greedy_gap': 0}
+0 failure(s)

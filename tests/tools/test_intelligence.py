@@ -115,6 +115,7 @@ sample['config']=({1:{},2:{}},{},{},{})
 policy={'consumers':{'vote':{'requires':['source:1','source:2'],'min_available':1},'sink':['consumer:vote']}}
 obs=diagnostics(sample,policy,'host')['observations']
 assert obs['consumer:vote']['support_level']=='REDUCED'
+assert obs['consumer:vote']['quorum'] in ('HELD','UNKNOWN')   # S32-05: Kleene k-of-n over the inputs
 assert obs['consumer:sink']['observed_support']
 assert obs['consumer:sink']['status']=='UNKNOWN'
 policy['consumers']['vote']['min_available']=2

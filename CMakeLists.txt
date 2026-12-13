@@ -218,6 +218,12 @@ if(Python3_Interpreter_FOUND)
                    $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/stream_verify
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(stream_verify PROPERTIES TIMEOUT 600 LABELS slow ENVIRONMENT "${CG_SAN_ENV}")
+  # V3.3 stage E: failure propagation graph, diagnosis (SMT vs brute force), restoration (MILP vs exhaustive)
+  add_test(NAME tfpg
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_tfpg.py
+                   $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/tfpg 400
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(tfpg PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
   # B4 / S32-03: one validation contract, C and Python must agree on every mutation
   add_test(NAME validator_parity
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_validator_parity.py

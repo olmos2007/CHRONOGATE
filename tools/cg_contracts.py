@@ -52,6 +52,7 @@ import sys
 from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cg_logic  # noqa: E402
 
 F, U, T = 0, 1, 2
 NAMES = {T: "PASS", F: "FAIL", U: "UNKNOWN"}
@@ -294,9 +295,7 @@ def pointwise(fn, sigs, t0, t1):
 
 
 def kofn_value(k, vals):
-    true = sum(v == T for v in vals)
-    maybe = sum(v == U for v in vals)
-    return T if true >= k else (F if true + maybe < k else U)
+    return cg_logic.kofn(k, vals)   # the one k-of-n rule (S32-05)
 
 
 def union(intervals):

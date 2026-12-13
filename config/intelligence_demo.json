@@ -2,6 +2,11 @@
   "incident_gap_ns": 300000000,
   "consumers": {
     "fusion_example": ["group:1"],
-    "tracking_example": ["consumer:fusion_example"]
-  }
+    "tracking_example": ["consumer:fusion_example"],
+    "navigation_example": {"requires": ["source:1", "source:2", "source:3"], "min_available": 2}
+  },
+  "propagation": {"default": ["0ms", "500ms"]},
+  "detection": "1s",
+  "restoration": {"repair": {"source:1": "2s"}, "default_repair": "1s", "budget": "3s",
+                  "weights": {"consumer:tracking_example": 3, "consumer:navigation_example": 2}}
 }
