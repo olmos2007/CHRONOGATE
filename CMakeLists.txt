@@ -52,12 +52,18 @@ target_link_libraries(cg_runcheck PRIVATE cg_core)
 add_executable(cg_monotime tools/cg_monotime.c)
 
 enable_testing()
-foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log)
+foreach(t protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log lifecycle)
   add_executable(test_${t} tests/unit/test_${t}.c)
   target_link_libraries(test_${t} PRIVATE cg_core)
   target_include_directories(test_${t} PRIVATE tests/unit)
   add_test(NAME ${t} COMMAND test_${t} WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endforeach()
+# V3.3 B2: split/batch differential fuzz with automatic assertions (3000 seeded scenarios)
+add_executable(test_split_fuzz tests/unit/test_split_fuzz.c)
+target_link_libraries(test_split_fuzz PRIVATE cg_core)
+target_include_directories(test_split_fuzz PRIVATE tests/unit)
+add_test(NAME split_fuzz COMMAND test_split_fuzz 3000 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(split_fuzz PROPERTIES LABELS "slow")
 
 # ---------------------------------------------------------------------------
 # End-to-end host cases (tests/e2e/run_case.cmake): pass/fail is decided by the exit code,

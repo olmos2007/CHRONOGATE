@@ -197,3 +197,79 @@ A stronger design is not implemented: a dispatcher/worker split with an explicit
   * the log is drained and flushed.
 * **One run, one session (P1-06).** `cg_runcheck` requires `sessions == 1` for COMPLETE. A new session needs a new run directory.
 * **SHUTDOWN.** SHUTDOWN exists only in builds with `DEMO_SHUTDOWN=1`, and only the session owner may use it.
+
+## Sample lifecycle (V3.3, N32-01)
+
+Monitor-internal semantics; the wire protocol is unchanged. Notation for a group: c is the last
+closed reference time, W_ref = (latest accepted reference of the current generation) minus the
+reference source's `max_lateness` (the reference's delivery contract). A member sample with mapped
+capture time t and match tolerance tol is classified by one function (`classify()` in
+`core/cg_alignment.c`, exported as `cg_align_usefulness()`):
+
+| Class | Condition (checked in this order) | Meaning |
+|---|---|---|
+| USEFUL | an open window, or a reference of the batch under admission that will open one, lies within tol of t | needed now |
+| EXCLUDED | t + tol <= c | references <= c are refused, so no window can ever select it |
+| CONTRACT_EXCLUDED | t + tol < W_ref | only a reference that breaks its lateness contract could select it |
+| USEFUL | otherwise | an on-time future reference r in (max(c, W_ref), t + tol] could select it |
+
+c and W_ref only grow within a generation, so EXCLUDED is final. The same decision is used for
+admission (dry run), commit, late arrival, retention and overflow victims:
+
+- arriving sample: EXCLUDED -> dropped silently; useful but older than `latest - retention` and not
+  needed -> dropped with a RETENTION ledger entry; otherwise stored, **whether or not it is late and
+  independently of batch boundaries** (V3.2 dropped late samples unless the reference was already
+  known in the same batch: N32-01). A late arrival is still reported as `LATE_SAMPLE`;
+- CONTRACT_EXCLUDED samples are kept while there is room; they are the first to give up a slot;
+- victim order of a full buffer: EXCLUDED (silent), CONTRACT_EXCLUDED (CONTRACT), retention-late
+  (RETENTION), reclaimable (adaptive `backpressure` only, EVICTED, `SAMPLE_EVICTED` event), oldest
+  (`drop_oldest`, OVERFLOW, `QUEUE_OVERFLOW` event);
+- admission plan, built under every policy: only references that will open a window (not <= c, not
+  already open, not repeated in the batch) are planned and protect samples; a member frame needs a
+  slot iff commit would store it; room = free slots + samples the rule would give up + (adaptive)
+  reclaimable samples. Under `strict_backpressure` and `backpressure` a batch that does not fit is
+  refused whole (BUSY); `drop_oldest` never refuses.
+
+Restarts: a member's new generation purges its samples and ledger (its windows are ABORTED); a new
+reference generation resets c and W_ref. A new session resets everything except statistics.
+
+### Loss ledger
+
+Each member keeps 32 entries {t_lo, t_hi, count, reason, merged}, reason in RETENTION, EVICTED,
+OVERFLOW, CONTRACT. A loss inside an entry of the same reason is absorbed; a full ledger merges the
+same-reason pair (the new point included) with the smallest combined span. Merging only widens
+intervals: it can make a window PARTIAL needlessly, never COMPLETE falsely. Per-reason counters
+(`samples_lost[]`) and `ledger_merges` stay exact. An entry is pruned when t_hi + tol <= c and no open
+window lies within [t_lo - tol, t_hi + tol].
+
+## Window evidence and verdict (V3.3)
+
+The window status (OK, SKEW_EXCEEDED, SKEW_UNCERTAIN, INCOMPLETE, ABORTED) measures the selected
+samples. Evidence says whether something that could have changed the selection is missing:
+
+- a ledger entry of member m is significant for the window at r if dist(r, [t_lo, t_hi]) <=
+  min(tol, d_sel), d_sel being the distance of m's selected sample (tol if none); equality counts.
+  RETENTION/EVICTED/OVERFLOW entries set flag LOSS (1); CONTRACT entries count only when the window's
+  own reference broke the contract (r < W_ref when it arrived) and set CONTRACT (2); a significant
+  merged entry adds MERGED (4);
+- a window closed by OVERFLOW or DISCONNECT before some member's watermark passed r + tol gets
+  EARLY_CLOSE (8). TIMEOUT and FLUSH do not: the deadline and the end of data are the contract;
+- evidence = COMPLETE if no flag, PARTIAL otherwise, UNKNOWN for ABORTED windows;
+- `pressure` (legacy) = LOSS or CONTRACT.
+
+Window verdict against the group's `max_skew` (`cg_window_verdict()`, one rule for C, validators and
+oracles):
+
+| Status | COMPLETE | PARTIAL | UNKNOWN |
+|---|---|---|---|
+| OK | PASS | INDETERMINATE | INDETERMINATE |
+| SKEW_UNCERTAIN | INDETERMINATE | INDETERMINATE | INDETERMINATE |
+| SKEW_EXCEEDED | FAIL | INDETERMINATE (the observed violation stays in the status) | INDETERMINATE |
+| INCOMPLETE / ABORTED | INDETERMINATE (completeness is its own contract) | INDETERMINATE | INDETERMINATE |
+
+Finality: a closed window never changes. A member sample that arrives after its window closed READY
+broke its own source's lateness contract (the watermark had passed); it is reported as `LATE_SAMPLE`
+and stays available to later windows, but the closed window's evidence is not revised.
+
+Output of evidence, verdict and the new counters to `windows.csv` and `server_summary.json` is stage
+B3 (schema change pending owner confirmation); until then they exist in the core and its tests only.

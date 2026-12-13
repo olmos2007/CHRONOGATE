@@ -22,12 +22,15 @@
  * Progress under backpressure (Swiss-clock P0-03): a member sample is "reclaimable" when no open
  * window needs it (no pending reference within its tolerance) and it has waited at least the group
  * timeout since arrival - the same receive-time budget a window gets to wait for its members. With
- * overflow_policy = backpressure a full buffer gives up reclaimable samples (oldest first, one
- * SAMPLE_EVICTED event each) instead of refusing data for ever; the admission dry run credits
- * exactly those. A window whose span may have lost samples this way (or by drop_oldest overflow) is
- * marked `pressure` in its record (exact for the last CG_LOST_RING losses, conservative before).
- * Retention never removes samples needed by open windows; a retention loss that might affect a future
- * reference is recorded in the same lost ring. Deadline is exclusive: arrival >= deadline is late. */
+ * overflow_policy = backpressure a full buffer may give up reclaimable samples (SAMPLE_EVICTED).
+ *
+ * Lifecycle (V3.3, N32-01; docs/protocol.md "Sample lifecycle"): one usefulness rule decides, for
+ * admission, commit, late arrival, retention and overflow, whether a member sample is kept, dropped
+ * silently (no window can ever use it) or dropped with a loss-ledger entry. A late but useful sample
+ * is kept independently of batch boundaries. Windows get evidence (COMPLETE / PARTIAL / UNKNOWN) from
+ * the significant ledger entries, the reference lateness contract and early closes, and a verdict
+ * (PASS / FAIL / INDETERMINATE) from status and evidence. Deadline is exclusive: arrival >= deadline
+ * is late. */
 #ifndef CG_ALIGNMENT_H
 #define CG_ALIGNMENT_H
 
@@ -152,9 +155,10 @@ uint32_t cg_align_free_slots(const cg_align_group_t *g, int member_index);
 uint32_t cg_align_reclaimable(const cg_align_group_t *g, int member_index, uint64_t now,
                               const uint64_t *extra_refs, uint32_t n_extra);
 /* Admission plan (V3.3: the same predicate as commit, retention, late arrival and overflow).
- * would_store: 0 only if commit will certainly not store a member sample with time t (excluded,
- * contract-excluded or retention-late and not needed). room: free slots plus samples the active
- * policy may give up for it (useless ones always, reclaimable ones under adaptive backpressure).
+ * would_store: 0 only if commit will certainly not store a member sample with time t (EXCLUDED, or
+ * past retention and not needed). room: free slots plus samples the active policy may give up for it
+ * (excluded, contract-excluded and retention-late ones always, reclaimable ones under adaptive
+ * backpressure). usefulness: the class of t now (open windows only, no batch references).
  * opens_window: would a reference at t open a window (not late, not already open)? */
 int      cg_align_would_store(const cg_align_group_t *g, int member_index, uint64_t t,
                               const uint64_t *refs, uint32_t n_refs);

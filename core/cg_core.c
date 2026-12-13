@@ -144,10 +144,11 @@ static int source_index(const cg_core_t *c, uint32_t id)
     return -1;
 }
 
-/* Would this frame be stored by the alignment engine? Pure: no state is changed. *t_out receives the
- * mapped capture time (used for reference frames: the windows they will open). */
-static int frame_needs_slot(const cg_core_t *c, const cg_source_state_t *src, cg_seq_tracker_t *trk,
-                            const cg_frame_wire_t *f, uint64_t arrival, uint64_t *t_out)
+/* Would this frame reach the alignment engine? Pure: no state is changed (sequence tracking runs on
+ * a copy). *t_out receives the mapped capture time. Restarts are conservative: the purge they cause
+ * is not credited. */
+static int frame_aligned_time(const cg_core_t *c, const cg_source_state_t *src, cg_seq_tracker_t *trk,
+                              const cg_frame_wire_t *f, uint64_t arrival, uint64_t *t_out)
 {
     const cg_clock_domain_t *dom;
     cg_seq_update_t up;
@@ -160,7 +161,7 @@ static int frame_needs_slot(const cg_core_t *c, const cg_source_state_t *src, cg
     case CG_SEQT_IN_ORDER:
     case CG_SEQT_GAP:
     case CG_SEQT_REORDERED:
-    case CG_SEQT_RESTART: /* conservative: the purge it causes is not credited */
+    case CG_SEQT_RESTART:
         break;
     default:
         return 0;           /* duplicate, stale, ambiguous, old epoch, out of range */
@@ -172,20 +173,25 @@ static int frame_needs_slot(const cg_core_t *c, const cg_source_state_t *src, cg
     }
     if (t > arrival && t - arrival > unc) return 0; /* future timestamp: not aligned */
     *t_out = t;
-    return 1;              /* late samples are still counted: conservative */
+    return 1;
 }
 
-/* Backpressure is all-or-nothing (audit P1-05): a dry run over copies of the sequence trackers
- * counts only frames that would really be stored, per member buffer AND per pending-window table.
- * A member's room = free slots + samples reclaimable at this arrival (Swiss-clock P0-03), where the
- * windows the batch's own reference frames will open already count as needing their samples - the
- * same rule insert_sample() applies at commit. If anything does not fit, the batch is refused before
- * any state changes. */
+/* Admission plan (audit P1-05, V3.3 N32-01). Built for EVERY overflow policy, because commit uses
+ * it as the set of references the batch will open:
+ *   1. references: only those that will open a window (not late, not already open, not repeated in
+ *      the batch) are planned; a late reference reserves nothing;
+ *   2. members: a frame needs a slot iff cg_align_would_store() - the same lifecycle rule commit
+ *      applies - says it will be stored, given the planned references;
+ *   3. room = free slots + samples the rule would give up + (adaptive) reclaimable samples.
+ * Returns 1 if everything fits. drop_oldest never refuses; the caller ignores the result then. */
 static int batch_fits(const cg_core_t *c, const cg_frame_wire_t *frames, uint32_t count, uint64_t arrival,
                       uint64_t refs[CG_MAX_GROUPS][CG_MAX_BATCH], uint32_t need_ref[CG_MAX_GROUPS])
 {
     cg_seq_tracker_t trk[CG_MAX_SOURCES];
     uint32_t need[CG_MAX_GROUPS][CG_MAX_GROUP_MEMBERS];
+    uint64_t ft[CG_MAX_BATCH];
+    int fsrc[CG_MAX_BATCH];
+    int fits = 1;
     memset(need, 0, sizeof(need));
     memset(need_ref, 0, sizeof(uint32_t) * CG_MAX_GROUPS);
     if (count > CG_MAX_BATCH) return 0; /* the dispatcher never passes more */
@@ -194,27 +200,38 @@ static int batch_fits(const cg_core_t *c, const cg_frame_wire_t *frames, uint32_
         const int idx = source_index(c, frames[i].source_id);
         const cg_source_state_t *src;
         uint64_t t = 0;
+        fsrc[i] = -1;
+        ft[i] = 0;
         if (idx < 0) continue;
         src = &c->sources[idx];
-        if (!frame_needs_slot(c, src, &trk[idx], &frames[i], arrival, &t)) continue;
-        if (src->member_index >= 0) {
+        if (!frame_aligned_time(c, src, &trk[idx], &frames[i], arrival, &t)) continue;
+        fsrc[i] = idx;
+        ft[i] = t;
+        if (src->member_index < 0) {
+            const uint32_t g = (uint32_t)src->group_index;
+            int dup = 0;
+            if (!cg_align_opens_window(&c->groups[g], t)) continue;
+            for (uint32_t k = 0; k < need_ref[g]; ++k) dup |= refs[g][k] == t;
+            if (!dup) refs[g][need_ref[g]++] = t;
+        }
+    }
+    for (uint32_t i = 0; i < count; ++i) {
+        const cg_source_state_t *src;
+        if (fsrc[i] < 0) continue;
+        src = &c->sources[fsrc[i]];
+        if (src->member_index < 0) continue;
+        if (cg_align_would_store(&c->groups[src->group_index], src->member_index, ft[i],
+                                 refs[src->group_index], need_ref[src->group_index]))
             need[src->group_index][src->member_index]++;
-        } else {
-            refs[src->group_index][need_ref[src->group_index]] = t;
-            need_ref[src->group_index]++;
-        }
     }
-    for (uint32_t g = 0; g < c->group_count; ++g) {
-        if (need_ref[g] > cg_align_pending_free(&c->groups[g])) return 0;
-        for (uint32_t m = 0; m < c->groups[g].member_count; ++m) {
-            uint32_t room;
+    for (uint32_t g = 0; g < c->group_count && fits; ++g) {
+        if (need_ref[g] > cg_align_pending_free(&c->groups[g])) fits = 0;
+        for (uint32_t m = 0; m < c->groups[g].member_count && fits; ++m) {
             if (need[g][m] == 0u) continue;
-            room = cg_align_free_slots(&c->groups[g], (int)m);
-            if (need[g][m] > room && c->cfg.overflow_policy == CG_OVERFLOW_BACKPRESSURE) room += cg_align_reclaimable(&c->groups[g], (int)m, arrival, refs[g], need_ref[g]);
-            if (need[g][m] > room) return 0;
+            if (need[g][m] > cg_align_room(&c->groups[g], (int)m, arrival, refs[g], need_ref[g])) fits = 0;
         }
     }
-    return 1;
+    return fits;
 }
 
 static void reject(cg_core_t *c, cg_event_type_t type, const cg_frame_wire_t *f, uint64_t arrival,
@@ -407,7 +424,8 @@ void cg_core_ingest(cg_core_t *c, const cg_frame_wire_t *frames, uint32_t count,
     c->emitter.batch_id = batch_id;
     c->stats.batches++;
 
-    if (c->cfg.overflow_policy != CG_OVERFLOW_DROP_OLDEST && !batch_fits(c, frames, count, arrival_ns, refs, need_ref)) {
+    if (!batch_fits(c, frames, count, arrival_ns, refs, need_ref) &&
+        c->cfg.overflow_policy != CG_OVERFLOW_DROP_OLDEST) {
         cg_event_t ev;
         cg_event_init(&ev, CG_EV_BACKPRESSURE);
         ev.arrival_ns = arrival_ns;

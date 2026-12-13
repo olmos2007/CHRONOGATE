@@ -1,3 +1,10 @@
+# V3.3 (in progress) — Verified Core
+
+- B1 (S32-04): exact upper skew bound U = max over i != j of (h_i - l_j); independent enumeration and Z3 oracles. Windows with non-zero uncertainty may move from SKEW_UNCERTAIN to OK; proven SKEW_EXCEEDED unchanged.
+- B2 (N32-01): one sample lifecycle rule (USEFUL / CONTRACT_EXCLUDED / EXCLUDED) for admission, commit, late arrival, retention and overflow. Late but useful member samples are kept independently of batch boundaries; unavoidable removals go to a bounded per-member loss ledger (RETENTION / EVICTED / OVERFLOW / CONTRACT, exact counters, conservative merges). Admission plans only references that will open a window, under all three policies (drop_oldest included); `strict_backpressure` may give up samples the rule no longer needs.
+- Windows carry evidence (COMPLETE / PARTIAL / UNKNOWN, flags LOSS / CONTRACT / MERGED / EARLY_CLOSE) and a verdict (PASS / FAIL / INDETERMINATE); `pressure` now means a significant loss or a reference contract breach. CSV/JSON output of these fields is B3 (not yet written).
+- New tests: `lifecycle` (N32-01 in 3 policies x 3 layouts fails on V3.2/master, passes here; ledger merge, retention, late reference contract, BUSY without partial acceptance, restart, exact deadline, early close) and `split_fuzz` (3000 split/batch scenarios with automatic classification; 0 unexplained differences). demo/normal windows and events unchanged. Evidence: `handoff/evidence_2026-12-13/`.
+
 # V3.2 Dual Engine — verified-core increment
 
 - Fixed same-batch late member reservation; regression fails on V3.1, passes here.
