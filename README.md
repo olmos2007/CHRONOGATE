@@ -225,7 +225,8 @@ arbiter/             command arbiter library and host process (separate from the
 config/              scenarios, episodes and use cases with expected results, avionics envelopes
 scripts/             run_qnx.sh supervisor, target runners, reproduce.sh, avionics.sh
 tests/               unit (host and target), end-to-end, fixtures, tool and formal tests
-docs/                design, protocol, results, claims, target evidence (docs/qnx_evidence/)
+docs/                design, protocol, results, claims; evidence: qnx_evidence/ (QNX target), evidence/ and
+                     results/ (host logs); history/ (earlier versions, reviews, handoff notes)
 research/            isolated experiments with their verdicts, not part of the monitor
 ```
 

@@ -42,7 +42,7 @@ No compiler warnings in any of the three builds. Full log: [results/host_ci_2026
 environment ([results/ctest_main_f18df63_2026-12-13.log](results/ctest_main_f18df63_2026-12-13.log)). GitHub Actions on `main` at `f18df63`:
 [Linux regression](https://github.com/olmos2007/chronogate/actions/runs/49148289422) and
 [monitor / Intelligence agreement](https://github.com/olmos2007/chronogate/actions/runs/49148289461), both passed.
-Earlier logs from 13 December are in `handoff/evidence_2026-12-13/`.
+Earlier logs from 13 December are in [evidence/host_2026-12-13/](evidence/host_2026-12-13/).
 
 What the 66 tests cover:
 

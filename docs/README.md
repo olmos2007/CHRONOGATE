@@ -43,6 +43,7 @@ current state.
 | [adr/](adr/) | architecture decision records |
 | [examples/](examples/) | sample summaries, manifest and windows from a host run |
 | `qnx_evidence/` | raw logs, run directories, receipts and reports from the QNX target |
+| [evidence/](evidence/) | host test logs of 12–13 December, per stage, and [results/](results/) with the host CI run behind RESULTS.md |
 
 ## Historical
 
@@ -54,4 +55,4 @@ current state.
 | `V3_1_HARDENING_RU.md`, `V3_2_REWORK_RU.md`, `SWISS_CLOCK_R2_REWORK_RU.md`, `DUAL_ENGINE_RU.md`, `CHRONOGATE_PROJECT_STATE_RU.md` | rework notes of earlier versions (Russian) |
 | `commit_log_swiss.txt`, `host_test_log.txt`, `baseline/`, `r2_evidence/`, `v31_evidence/`, `v32_evidence/`, `dual_evidence/` | test logs of earlier versions, including logs taken before each fix |
 | `history/CODEX_HANDOFF_RU.md`, `history/GIT_LOG.txt`, `history/WIP_b2_lifecycle.patch` | internal handoff notes and a work-in-progress patch from 12 December |
-| [`../handoff/`](../handoff/) | review documents, reviewer test benches and evidence logs of 12–13 December |
+| [history/handoff/](history/handoff/) | review documents and reviewer test benches of 10–12 December (Russian) |

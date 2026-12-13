@@ -37,7 +37,7 @@ Recorded in `docs/commit_log_swiss.txt` (base `8752375`):
 | F | Interval clock calibration, UUID generations, signed receipts; QNX Makefile builds every core source | `calib`, `generation`, `receipt_sign` |
 | G | Research experiments against baselines: CUSUM early warning and RC holdover estimator kept; TDA, expert router, MoE, diffusion not kept | `research/RESULTS.md`, `research_g` |
 
-State after F: 51 of 51 CTest tests pass with gcc ASan/UBSan and in Release; 46 of 46 non-slow tests pass with clang. Logs are in `handoff/evidence_2026-12-13/`.
+State after F: 51 of 51 CTest tests pass with gcc ASan/UBSan and in Release; 46 of 46 non-slow tests pass with clang. Logs are in `docs/evidence/host_2026-12-13/`.
 
 ## 13 December: review integration and use cases
 
@@ -53,8 +53,32 @@ State after F: 51 of 51 CTest tests pass with gcc ASan/UBSan and in Release; 46 
 | U2 | Use case: 25.6 kHz vibration stream, burst loss and late samples located exactly | `usecases` |
 | U3 | Use case: microgrid on grid loss, PV inverter loses time sync | `usecases` |
 
+## 13 December: avionics demonstrations (#3)
+
+| Item | What | Evidence |
+|---|---|---|
+| A1, A2 | Command arbiter for an untrusted controller: integer decision path, 92 of 92 SMT properties on its reference model, C equal to the model on 90,001 frames | `arbiter`, `arbiter_smt`, `arbiter_diff`, `arbiter_stream` |
+| A3, A4 | Synthetic autopilot scenario: AoA at most 11.14° with CHRONOGATE verdicts (17.8° with latest values called PASS, 25° without the arbiter); lane reconfiguration A → B → FALLBACK → A | `avionics` |
+| A5 | Engine digital twin: degradation found 4.55 s after onset with no false alarm on PASS windows only | `avionics` |
+| A6 | The arbiter as a QNX resource manager (`/dev/cg_arbiter`, devctl) | `qnx/cg_arbiter/` |
+
+## 13 December: first QNX 8.0 target run in QEMU (#4)
+
+Built with QNX SDP 8.0.6 (`qcc` 12.2.0, no warnings) and run on QNX 8.0 x86_64 in QEMU with software emulation (`docs/qnx_qemu_run.md`, evidence in `docs/qnx_evidence/2026-12-13_qemu_x86_64/`):
+
+- 19 of 19 unit tests on the target; day-1 probe: `name_attach` and `name_open` work, `ACCEPT_IO_CONNECT` stays 0.
+- `normal.conf` with exactly the 1 expected anomaly, `demo.conf` with 7 of 7 faults, a repeat run with 100 of 100 identical windows.
+- All six episodes and use cases sealed with the host's window counts; five AS EXPECTED, `vibration` with the expected verdicts but more `AGE_EXCEEDED` events, because the emulator cannot deliver 37,810 frames/s in time.
+- The arbiter resource manager: 317 of 317 checks on the target, 30,001 frames byte-identical to the host process.
+- Two defects found and fixed: `run_qnx.sh` under QNX `ksh` with `set -u`, and `cg_replay` not yet using the shared client automaton.
+
+## 13 December: judge-facing documentation (#5)
+
+English README, `docs/ARCHITECTURE.md`, `docs/RESULTS.md` (host CI: gcc ASan+UBSan 66/66, Release 60/60, clang 60/60), `docs/BUILD_AND_RUN.md`; internal files moved from the repository root to `docs/history/` and `docs/evidence/`.
+
 ## Still open
 
-- QNX SDP 8.0 build, target unit tests and the day-1 probe (`docs/target_validation.md`); the episodes and use cases on the target (`scripts/run_episodes_qnx.sh`).
+- QNX hardware, or QEMU with hardware acceleration, and real-time figures (`docs/target_validation.md`).
+- Config-digest refusal on the target (step 3.4) and the fault-injection target gates.
 - Qnet: the monitor attaches a local name; cross-node producers are not implemented.
 - Demo video.

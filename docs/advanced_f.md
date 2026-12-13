@@ -15,7 +15,7 @@ The polygon is capped at `CG_CALIB_MAX_VERTICES` (24) and only ever simplified o
 | HOLDOVER | no sample for `holdover_ns`; the interval widens with the drift bound |
 | INVALID | samples contradict the declared bounds (empty polygon: a clock step, a wrong latency bound, a counter going backwards) or the holdover is too long; sticky until reset |
 
-Measured (test `calib`, `handoff/evidence_2026-12-13/f_tests.log`):
+Measured (test `calib`, `docs/evidence/host_2026-12-13/f_tests.log`):
 - Soundness: the truth is inside the interval in 300 random traces.
 - Tightness: equal to an exact rational LP within 4 ns.
 - Benefit: with a latency spread of 1,000,000 ns, the median half-width is 661,451 ns after 2 samples, 177,383 after 10 and 42,091 after 100.

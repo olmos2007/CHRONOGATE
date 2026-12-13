@@ -1,5 +1,5 @@
 /* V3.3 B2 split/batch differential fuzz with automatic assertions (derived from the review tool
- * handoff/v32_fuzz_split.c). The same frames at the same arrival times are ingested as multi-frame
+ * docs/history/handoff/v32_fuzz_split.c). The same frames at the same arrival times are ingested as multi-frame
  * batches and one frame per batch, under all three overflow policies, two reference lateness
  * contracts and three skew limits. Split delivery closes windows at other observation steps, so
  * outcomes may legitimately differ. Every differing window must be explained:
