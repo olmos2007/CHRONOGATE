@@ -184,5 +184,31 @@ for name, column, value in (("bad_matched", "matched", "999"), ("bad_pressure", 
     rc = run([CHECK, d, "--host"])
     expect(rc.returncode == 1 and "inconsistent window fields" in (rc.stdout + rc.stderr), name + ": C refuses to seal invalid window semantics", rc.stdout + rc.stderr)
 
+# V3.3 evidence columns: the verdict follows from status and evidence, pressure from the flags,
+# COMPLETE iff no flag. Both validators reject each contradiction independently.
+for name, column, value in (("bad_verdict", "verdict", "FAIL"), ("bad_evidence", "evidence", "PARTIAL"),
+                            ("bad_flags", "evidence_flags", "16"), ("pressure_without_flag", "pressure", "1"),
+                            ("unknown_on_closed", "evidence", "UNKNOWN"), ("early_close_on_ready", "evidence_flags", "8")):
+    d = os.path.join(WORK, name)
+    shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(base, d)
+    path = os.path.join(d, "windows.csv")
+    with open(path) as fh: lines = fh.readlines()
+    header = lines[0].strip().split(",")
+    col = header.index(column)
+    for i in range(1, len(lines)):
+        cells = lines[i].strip().split(",")
+        if cells[10] == "OK" and cells[11] == "READY" and cells[header.index("evidence")] == "COMPLETE":
+            cells[col] = value
+            lines[i] = ",".join(cells) + "\n"
+            break
+    else: raise AssertionError("no OK/READY/COMPLETE window in fixture")
+    with open(path, "w") as fh: fh.writelines(lines)
+    ra = run(ANALYZE + [d, "--mode", "host", "--allow-incomplete"])
+    expect(ra.returncode == 2 and "windows.csv:" in ra.stderr, name + ": Python rejects an inconsistent verdict/evidence", ra.stderr)
+    os.remove(os.path.join(d, "manifest.json"))
+    rc = run([CHECK, d, "--host"])
+    expect(rc.returncode == 1 and "inconsistent window fields" in (rc.stdout + rc.stderr), name + ": C refuses to seal an inconsistent verdict/evidence", rc.stdout + rc.stderr)
+
 print(f"manifest verification tests: {failures} failed")
 sys.exit(1 if failures else 0)

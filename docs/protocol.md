@@ -271,5 +271,5 @@ Finality: a closed window never changes. A member sample that arrives after its 
 broke its own source's lateness contract (the watermark had passed); it is reported as `LATE_SAMPLE`
 and stays available to later windows, but the closed window's evidence is not revised.
 
-Output of evidence, verdict and the new counters to `windows.csv` and `server_summary.json` is stage
-B3 (schema change pending owner confirmation); until then they exist in the core and its tests only.
+Since B3 evidence, verdict and the new counters are written to `windows.csv` and `server_summary.json`
+(schema /3, `docs/run_artifacts.md`); schema /2 runs are read only.

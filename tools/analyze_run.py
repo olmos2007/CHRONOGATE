@@ -40,9 +40,12 @@ from collections import Counter, defaultdict
 EVENTS_HEADER = ("run_id,session_id,batch_id,event_type,source_id,group_id,clock_domain,boot_id,sequence,"
                  "capture_raw,capture_ns,arrival_ns,map_valid,uncertainty_ns,age_ns,ref_ns,value,window_id,"
                  "close_reason").split(",")
-WINDOWS_HEADER = ("run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,created_arrival_ns,"
-                  "closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,skew_upper_ns,"
-                  "pressure").split(",")
+WINDOWS_HEADER_V2 = ("run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,created_arrival_ns,"
+                     "closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,skew_upper_ns,"
+                     "pressure").split(",")
+WINDOWS_HEADER = WINDOWS_HEADER_V2 + ["evidence", "verdict", "evidence_flags"]   # schema /3 (V3.3)
+SERVER_SCHEMA = "chronogate.server_summary/3"
+SERVER_SCHEMA_LEGACY = "chronogate.server_summary/2"   # V3.2: read only, evidence UNKNOWN
 BATCHES_HEADER = ("run_id,session_id,batch_id,request_id,attempt,frames,accepted,rejected,status,arrival_ns,core_ns,"
                   "handler_ns,queue_depth,queue_capacity,pending_windows,pending_capacity").split(",")
 IPC_HEADER = ("run_id,request_id,frames,attempt,status,send_offset_ns,round_trip_ns,server_core_ns,"
@@ -54,11 +57,22 @@ EVENTS_OPTIONAL = {"capture_ns", "age_ns", "ref_ns", "window_id"}
 WINDOWS_OPTIONAL = {"skew_ns", "skew_lower_ns", "skew_upper_ns"}
 # text columns per file (everything else must be an integer)
 EVENTS_TEXT = {"run_id", "event_type", "close_reason"}
-WINDOWS_TEXT = {"run_id", "status", "close_reason"}
+WINDOWS_TEXT = {"run_id", "status", "close_reason", "evidence", "verdict"}
 SCENARIO_TEXT = {"fault"}
 PLAIN_TEXT = {"run_id"}
 WINDOW_STATUSES = ("OK", "SKEW_EXCEEDED", "SKEW_UNCERTAIN", "INCOMPLETE", "ABORTED")
 CLOSE_REASONS = ("READY", "TIMEOUT", "FLUSH", "OVERFLOW", "RESTART", "DISCONNECT")
+EVIDENCE = ("COMPLETE", "PARTIAL", "UNKNOWN")
+VERDICTS = ("PASS", "FAIL", "INDETERMINATE")
+EVF_LOSS, EVF_CONTRACT, EVF_MERGED, EVF_EARLY_CLOSE = 1, 2, 4, 8
+LOSS_REASONS = ("RETENTION", "EVICTED", "OVERFLOW", "CONTRACT")
+
+
+def window_verdict(status, evidence):
+    """Contract max_skew of one window (docs/protocol.md "Window verdict"); independent of the C code."""
+    if evidence != "COMPLETE":
+        return "INDETERMINATE"
+    return {"OK": "PASS", "SKEW_EXCEEDED": "FAIL"}.get(status, "INDETERMINATE")
 OUTCOME_STATUS = {"ALIGN_OK": "OK", "SKEW_EXCEEDED": "SKEW_EXCEEDED", "SKEW_UNCERTAIN": "SKEW_UNCERTAIN",
                   "ALIGN_INCOMPLETE": "INCOMPLETE", "WINDOW_ABORTED": "ABORTED"}
 
@@ -293,9 +307,12 @@ def validate(run_dir, mode, allow_incomplete):
     manifest, data, problems = load_verified(run_dir, mode, allow_incomplete)
     server = load_json_blob("server_summary.json", data.get("server_summary.json"))
     client = load_json_blob("client_summary.json", data.get("client_summary.json"))
+    legacy = server.get("schema") == SERVER_SCHEMA_LEGACY
+    if server.get("schema") not in (SERVER_SCHEMA, SERVER_SCHEMA_LEGACY):
+        raise StrictError("server summary schema mismatch")
+    if client.get("schema") != "chronogate.client_summary/2":
+        raise StrictError("client summary schema mismatch")
     for name, summ in (("server", server), ("client", client)):
-        if summ.get("schema") != f"chronogate.{name}_summary/2":
-            raise StrictError(f"{name} summary schema mismatch")
         if summ.get("mode") != mode:
             raise StrictError(f"{name} summary mode is {summ.get('mode')!r}, not {mode!r}")
     run_id = server.get("run_id")
@@ -330,7 +347,13 @@ def validate(run_dir, mode, allow_incomplete):
         raise StrictError("; ".join(problems[:4]))
     row_budget = [MAX_TOTAL_ROWS]
     events = read_csv("events.csv", data.get("events.csv"), EVENTS_HEADER, EVENTS_OPTIONAL, EVENTS_TEXT, row_budget=row_budget)
-    windows = read_csv("windows.csv", data.get("windows.csv"), WINDOWS_HEADER, WINDOWS_OPTIONAL, WINDOWS_TEXT, row_budget=row_budget)
+    windows = read_csv("windows.csv", data.get("windows.csv"), WINDOWS_HEADER_V2 if legacy else WINDOWS_HEADER,
+                       WINDOWS_OPTIONAL, WINDOWS_TEXT, row_budget=row_budget)
+    if legacy:
+        # V3.2 recorded no loss ledger: completeness of the selection cannot be decided afterwards.
+        # Read only; tools/rerun_legacy.py regenerates a host run under the current schema.
+        for w in windows:
+            w["evidence"], w["verdict"], w["evidence_flags"] = "UNKNOWN", "INDETERMINATE", None
     batches = read_csv("batches.csv", data.get("batches.csv"), BATCHES_HEADER, row_budget=row_budget)
     ipc = read_csv("ipc.csv", data.get("ipc.csv"), IPC_HEADER, row_budget=row_budget) if mode == "qnx" else None
     scenario = read_csv("scenario.csv", data.get("scenario.csv"), SCENARIO_HEADER, text=SCENARIO_TEXT, row_budget=row_budget)
@@ -351,7 +374,7 @@ def validate(run_dir, mode, allow_incomplete):
         raise StrictError("ACCEPT rows != frames_accepted")
     if len(events) != server.get("log_events_written"):
         raise StrictError("events.csv rows != log_events_written")
-    check_window_ledger(server, events, windows)
+    check_window_ledger(server, events, windows, legacy)
     if len(batches) != server.get("log_batches_written"):
         raise StrictError("batches.csv rows != log_batches_written")
     if ipc is not None and len(ipc) != client.get("batch_attempts"):
@@ -369,7 +392,7 @@ def validate(run_dir, mode, allow_incomplete):
         if any(n > 1 for n in ikeys.values()):
             raise StrictError("ipc.csv (request_id, attempt) is not unique: correlation impossible")
     config = load_config(data.get("config.conf") or b"")
-    return {"manifest": manifest, "problems": problems, "execution_status": execution, "server": server, "client": client, "events": events,
+    return {"manifest": manifest, "problems": problems, "execution_status": execution, "legacy_schema": legacy, "server": server, "client": client, "events": events,
             "windows": windows, "batches": batches, "ipc": ipc, "scenario": scenario, "config": config}
 
 
@@ -383,7 +406,7 @@ def load_run(run_dir, mode, allow_incomplete=False):
         raise StrictError(f"invalid or oversized run: {type(exc).__name__}") from exc
 
 
-def check_window_ledger(server, events, windows):
+def check_window_ledger(server, events, windows, legacy=False):
     """Swiss-clock P0-04: one row and one outcome event per window; counters agree with the summary."""
     if len(windows) != server.get("log_windows_written") or len(windows) != server.get("windows_closed"):
         raise StrictError("windows.csv rows != windows_closed / log_windows_written")
@@ -406,12 +429,33 @@ def check_window_ledger(server, events, windows):
             valid = w["close_reason"] != "RESTART" and w["matched"] == w["members"] and all(u64(v) for v in bounds) and bounds[0] <= bounds[1] <= bounds[2]
         if not valid:
             raise StrictError("windows.csv: inconsistent window outcome fields")
+        if not legacy:
+            flags = w["evidence_flags"]
+            if w["evidence"] not in EVIDENCE or w["verdict"] not in VERDICTS or not u64(flags) or flags > 15:
+                raise StrictError("windows.csv: unknown evidence / verdict / flags")
+            if w["verdict"] != window_verdict(w["status"], w["evidence"]):
+                raise StrictError("windows.csv: verdict contradicts status and evidence")
+            if w["pressure"] != int(bool(flags & (EVF_LOSS | EVF_CONTRACT))):
+                raise StrictError("windows.csv: pressure contradicts evidence_flags")
+            if w["status"] == "ABORTED":
+                ok = w["evidence"] == "UNKNOWN" and flags == 0
+            else:
+                ok = w["evidence"] != "UNKNOWN" and (w["evidence"] == "COMPLETE") == (flags == 0)
+            if flags & EVF_EARLY_CLOSE and w["close_reason"] not in ("OVERFLOW", "DISCONNECT"):
+                ok = False
+            if not ok:
+                raise StrictError("windows.csv: evidence contradicts flags or status")
     for name in WINDOW_STATUSES:
         if sum(1 for w in windows if w["status"] == name) != server.get(f"windows_status_{name}"):
             raise StrictError(f"windows.csv: windows_status_{name} differs from the server summary")
     for name in CLOSE_REASONS:
         if sum(1 for w in windows if w["close_reason"] == name) != server.get(f"windows_reason_{name}"):
             raise StrictError(f"windows.csv: windows_reason_{name} differs from the server summary")
+    if not legacy:
+        for field, names in (("evidence", EVIDENCE), ("verdict", VERDICTS)):
+            for name in names:
+                if sum(1 for w in windows if w[field] == name) != server.get(f"windows_{field}_{name}"):
+                    raise StrictError(f"windows.csv: windows_{field}_{name} differs from the server summary")
     by_key = {(w["session_id"], w["group_id"], w["window_id"]): w for w in windows}
     seen = Counter()
     for e in events:
@@ -477,10 +521,15 @@ def metrics(mode, server, events, windows, batches, ipc, sources):
         "by_reason": dict(sorted(Counter(w["close_reason"] for w in windows).items())),
         "status_by_reason": dict(sorted(Counter(f"{w['status']}/{w['close_reason']}" for w in windows).items())),
         "pressure_flagged": sum(1 for w in windows if w["pressure"]),
+        "by_evidence": dict(sorted(Counter(w["evidence"] for w in windows).items())),
+        "by_verdict": dict(sorted(Counter(w["verdict"] for w in windows).items())),
         "close_latency_ns": pct([w["closed_arrival_ns"] - w["created_arrival_ns"] for w in windows
                                  if w["closed_arrival_ns"] >= w["created_arrival_ns"]]),
     }
     out["samples_evicted"] = server.get("samples_evicted")
+    out["samples_lost"] = {r: server.get(f"samples_lost_{r}") for r in LOSS_REASONS}   # None on /2
+    out["ledger_merges"] = server.get("ledger_merges")
+    out["ref_contract_violations"] = server.get("ref_contract_violations")
     return out
 
 
@@ -608,6 +657,7 @@ def main():
         "execution_status": run["execution_status"],
         "temporal_quality": "ANOMALIES_PRESENT" if any(e["event_type"] not in NOT_ANOMALY for e in events) else "NO_REPORTED_ANOMALIES",
         "integrity": "VERIFIED" if not problems else "UNVERIFIED",
+        "window_schema": "legacy /2: evidence UNKNOWN, regenerate with tools/rerun_legacy.py" if run["legacy_schema"] else "/3",
         "integrity_problems": problems,
         "metrics": m,
         "faults": faults_report,
@@ -631,6 +681,8 @@ def main():
     print(f"  rtt_ns (OK attempts): {m['rtt_ns_ok']}")
     print(f"  windows: {m['windows']['closed']} closed, {m['windows']['status_by_reason']}, "
           f"pressure-flagged {m['windows']['pressure_flagged']}")
+    print(f"  evidence: {m['windows']['by_evidence']}, verdict (max_skew): {m['windows']['by_verdict']}"
+          f"{'  [legacy /2: evidence not recorded; regenerate with tools/rerun_legacy.py]' if run['legacy_schema'] else ''}")
     ld = m["log_drain"]
     print(f"  log drain: max {m['server']['drain_ns_max']} ns, over the {ld['budget_ns']} ns budget "
           f"{ld['over_budget']} times, histogram {ld['histogram']}")

@@ -57,6 +57,12 @@ typedef struct cg_core_stats_s {
     uint64_t windows_by_reason[CG_CLOSE_COUNT];
     uint64_t window_records;      /* records handed to the window sink (== windows_closed) */
     uint64_t samples_evicted;     /* P0-03 reclaim under backpressure */
+    /* V3.3: evidence and verdict counters each sum to windows_closed; losses are exact per reason */
+    uint64_t windows_by_evidence[CG_EVIDENCE_COUNT];
+    uint64_t windows_by_verdict[CG_VERDICT_COUNT];
+    uint64_t samples_lost[CG_LOSS_REASONS];
+    uint64_t ledger_merges;
+    uint64_t ref_contract_violations;
 } cg_core_stats_t;
 
 typedef struct {

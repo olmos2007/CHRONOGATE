@@ -244,8 +244,22 @@ static int outcome_status(const char *type)
  * even if a manifest has not been created yet. Mirrored in check_window_ledger(). */
 static int window_fields_valid(char **f, int status, int reason)
 {
-    uint64_t created, closed, members, matched, pressure, nom, lower, upper;
+    uint64_t created, closed, members, matched, pressure, nom, lower, upper, flags;
     uint64_t value;
+    int evidence, verdict;
+    /* V3.3 evidence (docs/protocol.md "Window evidence and verdict"): the verdict follows from
+     * status and evidence only, pressure from the flags, COMPLETE iff no flag, ABORTED -> UNKNOWN. */
+    evidence = name_index(f[18], cg_evidence_name, CG_EVIDENCE_COUNT);
+    verdict = name_index(f[19], cg_verdict_name, CG_VERDICT_COUNT);
+    if (evidence < 0 || verdict < 0 || parse_u64_str(f[20], &flags) != 0 || flags > CG_EVF_ALL) return 0;
+    if ((uint32_t)verdict != cg_window_verdict((uint32_t)status, (uint32_t)evidence)) return 0;
+    if (parse_u64_str(f[17], &pressure) != 0 || pressure != ((flags & (CG_EVF_LOSS | CG_EVF_CONTRACT)) != 0u)) return 0;
+    if (status == CG_WSTATUS_ABORTED) {
+        if (evidence != CG_EVIDENCE_UNKNOWN || flags != 0u) return 0;
+    } else if ((evidence == CG_EVIDENCE_COMPLETE) != (flags == 0u) || evidence == CG_EVIDENCE_UNKNOWN) {
+        return 0;
+    }
+    if ((flags & CG_EVF_EARLY_CLOSE) && reason != CG_CLOSE_OVERFLOW && reason != CG_CLOSE_DISCONNECT) return 0;
     for (unsigned i = 4; i <= 7; ++i)
         if (parse_u64_str(f[i], &value) != 0) return 0;
     if (parse_u64_str(f[8], &created) != 0 || parse_u64_str(f[9], &closed) != 0 || closed < created ||
@@ -272,6 +286,8 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
     uint64_t n = 0;
     uint64_t by_status[CG_WSTATUS_COUNT] = { 0 };
     uint64_t by_reason[CG_CLOSE_COUNT] = { 0 };
+    uint64_t by_evidence[CG_EVIDENCE_COUNT] = { 0 };
+    uint64_t by_verdict[CG_VERDICT_COUNT] = { 0 };
     int bad = 0;
 
     if (rows > UINT64_C(10000000)) { fail("windows.csv: too many rows", NULL, NULL); return; }
@@ -287,7 +303,7 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
     while (!bad && fgets(line, sizeof(line), fp) != NULL && n < rows) {
         win_row_t *r = &w[n];
         line[strcspn(line, "\n")] = '\0';
-        if (split(line, f, 24) != 18 || parse_u64_str(f[1], &r->session) != 0 || parse_u64_str(f[2], &r->group) != 0 ||
+        if (split(line, f, 24) != 21 || parse_u64_str(f[1], &r->session) != 0 || parse_u64_str(f[2], &r->group) != 0 ||
             parse_u64_str(f[3], &r->window_id) != 0 || r->window_id == 0u) {
             fail("windows.csv: malformed row", NULL, NULL);
             bad = 1;
@@ -301,6 +317,8 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
         }
         by_status[r->status]++;
         by_reason[r->reason]++;
+        by_evidence[name_index(f[18], cg_evidence_name, CG_EVIDENCE_COUNT)]++; /* validated above */
+        by_verdict[name_index(f[19], cg_verdict_name, CG_VERDICT_COUNT)]++;
         n++;
     }
     (void)fclose(fp);
@@ -319,6 +337,18 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
             uint64_t v = 0;
             (void)snprintf(key, sizeof(key), "windows_reason_%s", cg_close_reason_name(k));
             if (get_u64(srv, key, &v) != 0 || v != by_reason[k]) fail("windows.csv: %s differs from the server summary", key, NULL);
+        }
+        for (uint32_t k = 0; k < (uint32_t)CG_EVIDENCE_COUNT; ++k) {
+            char key[64];
+            uint64_t v = 0;
+            (void)snprintf(key, sizeof(key), "windows_evidence_%s", cg_evidence_name(k));
+            if (get_u64(srv, key, &v) != 0 || v != by_evidence[k]) fail("windows.csv: %s differs from the server summary", key, NULL);
+        }
+        for (uint32_t k = 0; k < (uint32_t)CG_VERDICT_COUNT; ++k) {
+            char key[64];
+            uint64_t v = 0;
+            (void)snprintf(key, sizeof(key), "windows_verdict_%s", cg_verdict_name(k));
+            if (get_u64(srv, key, &v) != 0 || v != by_verdict[k]) fail("windows.csv: %s differs from the server summary", key, NULL);
         }
         if (n > 0u) qsort(w, (size_t)n, sizeof(*w), win_cmp);
         for (uint64_t i = 1; i < n; ++i) {
@@ -558,7 +588,10 @@ int main(int argc, char **argv)
         const char *ss = get(&srv, "status");
         uint64_t v_srv;
         uint64_t v_cli;
-        if (get(&srv, "schema") == NULL || strcmp(get(&srv, "schema"), "chronogate.server_summary/2") != 0) fail("server summary schema", NULL, NULL);
+        if (get(&srv, "schema") != NULL && strcmp(get(&srv, "schema"), "chronogate.server_summary/2") == 0)
+            fail("legacy server summary schema /2 (V3.2): window evidence was not recorded; "
+                 "regenerate the run with tools/rerun_legacy.py", NULL, NULL);
+        else if (get(&srv, "schema") == NULL || strcmp(get(&srv, "schema"), "chronogate.server_summary/3") != 0) fail("server summary schema", NULL, NULL);
         if (get(&cli, "schema") == NULL || strcmp(get(&cli, "schema"), "chronogate.client_summary/2") != 0) fail("client summary schema", NULL, NULL);
         if (run_id == NULL || !cg_run_id_valid(run_id)) { fail("server summary run_id invalid", NULL, NULL); run_id = NULL; }
         if (run_id != NULL && (get(&cli, "run_id") == NULL || strcmp(get(&cli, "run_id"), run_id) != 0)) fail("run_id differs between summaries", NULL, NULL);
@@ -624,7 +657,7 @@ int main(int argc, char **argv)
         if (files[7].present) {
             if (check_csv(dir, &files[7], "run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,"
                           "created_arrival_ns,closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,"
-                          "skew_upper_ns,pressure", 18, run_id, NULL, host) == 0) {
+                          "skew_upper_ns,pressure,evidence,verdict,evidence_flags", 21, run_id, NULL, host) == 0) {
                 uint64_t v = 0;
                 if (get_u64(&srv, "log_windows_written", &v) != 0 || v != files[7].rows) fail("windows.csv rows != log_windows_written", NULL, NULL);
                 if (files[2].present) check_window_ledger(dir, &srv, files[7].rows);

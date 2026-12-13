@@ -59,6 +59,12 @@ typedef struct {
     uint64_t windows_by_status[CG_WSTATUS_COUNT];
     uint64_t windows_by_reason[CG_CLOSE_COUNT];
     uint64_t samples_evicted;
+    /* V3.3 (schema /3): window evidence and verdict, exact losses per ledger reason */
+    uint64_t windows_by_evidence[CG_EVIDENCE_COUNT];
+    uint64_t windows_by_verdict[CG_VERDICT_COUNT];
+    uint64_t samples_lost[CG_LOSS_REASONS];
+    uint64_t ledger_merges;
+    uint64_t ref_contract_violations;
     int      io_errno;
     int      log_close_ok;
     uint64_t reply_errors;

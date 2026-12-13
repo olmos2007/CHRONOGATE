@@ -17,8 +17,8 @@ import sys
 COLUMNS = ["run_id", "platform", "load", "scenario", "batch", "rep", "status", "analysis", "included",
            "frames_per_batch", "rtt_ok_n", "rtt_ok_p50_ns", "rtt_ok_p99_ns", "rtt_ok_max_ns", "rtt_busy_n",
            "core_ok_p99_ns", "handler_p99_ns", "busy_batches", "tick_interval_max_ns", "late_ticks",
-           "drain_ns_max", "drain_over_budget", "windows_closed", "windows_pressure", "samples_evicted",
-           "anomalies"]
+           "drain_ns_max", "drain_over_budget", "windows_closed", "windows_pressure", "windows_partial", "windows_fail",
+           "samples_evicted", "anomalies"]
 
 
 def get(d, *path):
@@ -60,6 +60,8 @@ def main(argv):
                     "late_ticks": get(m, "server", "late_ticks"), "drain_ns_max": get(m, "server", "drain_ns_max"),
                     "drain_over_budget": get(m, "log_drain", "over_budget"),
                     "windows_closed": get(m, "windows", "closed"), "windows_pressure": get(m, "windows", "pressure_flagged"),
+                    "windows_partial": get(m, "windows", "by_evidence", "PARTIAL") or 0,
+                    "windows_fail": get(m, "windows", "by_verdict", "FAIL") or 0,
                     "samples_evicted": get(m, "samples_evicted"),
                     "anomalies": sum((m.get("anomalies_by_type") or {}).values()),
                 })

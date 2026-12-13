@@ -147,12 +147,18 @@ def diagnostics(run, policy, mode):
     for g,conf in sorted(groups.items()):
         ws=by_group[g]; counts=Counter(w['status'] for w in ws); pressure=sum(bool(w['pressure']) for w in ws)
         limit=duration(conf['max_skew']) if 'max_skew' in conf else None
-        violations=sum(w['skew_lower_ns'] is not None and limit is not None and w['skew_lower_ns']>limit for w in ws)
-        fail=violations or counts['SKEW_EXCEEDED']
-        unknown=not ws or limit is None or any(w['status']!='OK' or w['pressure'] or w['matched']!=w['members'] or w['skew_upper_ns'] is None or w['skew_upper_ns']>limit for w in ws)
-        results[f'group:{g}']={'status':'DEGRADED' if fail or pressure or counts['INCOMPLETE'] or counts['ABORTED'] else 'UNKNOWN' if unknown else 'NO_REPORTED_VIOLATION',
+        # V3.3: the per-window verdict (status x evidence) is the single rule; a group FAILs if one window
+        # FAILs, PASSes (observed) only if every window PASSes. A violation observed on a window with
+        # PARTIAL evidence stays visible (observed_violations) but is not proven.
+        verdicts=Counter(w['verdict'] for w in ws); evidence=Counter(w['evidence'] for w in ws)
+        observed=sum(w['skew_lower_ns'] is not None and limit is not None and w['skew_lower_ns']>limit for w in ws)
+        fail=verdicts['FAIL']
+        passed=bool(ws) and limit is not None and verdicts['PASS']==len(ws)
+        results[f'group:{g}']={'status':'DEGRADED' if fail or observed or pressure or counts['INCOMPLETE'] or counts['ABORTED'] else 'NO_REPORTED_VIOLATION' if passed else 'UNKNOWN',
             'windows':len(ws),'window_statuses':dict(sorted(counts.items())), 'pressure_windows':pressure,
-            'skew_contract':{'status':'FAIL' if fail else 'UNKNOWN' if unknown else 'PASS_OBSERVED','max_skew_ns':limit,'proven_violations':violations}}
+            'window_evidence':dict(sorted(evidence.items())), 'window_verdicts':dict(sorted(verdicts.items())),
+            'skew_contract':{'status':'FAIL' if fail else 'PASS_OBSERVED' if passed else 'UNKNOWN','max_skew_ns':limit,
+                             'proven_violations':fail,'observed_violations':observed}}
     for n in order:
         if nodes[n]['kind']=='consumer':
             ds=[results[d]['status'] for d in nodes[n]['requires']]

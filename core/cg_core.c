@@ -11,12 +11,22 @@ static void sync_stats(cg_core_t *c)
     c->stats.samples_evicted = 0;
     memset(c->stats.windows_by_status, 0, sizeof(c->stats.windows_by_status));
     memset(c->stats.windows_by_reason, 0, sizeof(c->stats.windows_by_reason));
+    memset(c->stats.windows_by_evidence, 0, sizeof(c->stats.windows_by_evidence));
+    memset(c->stats.windows_by_verdict, 0, sizeof(c->stats.windows_by_verdict));
+    memset(c->stats.samples_lost, 0, sizeof(c->stats.samples_lost));
+    c->stats.ledger_merges = 0;
+    c->stats.ref_contract_violations = 0;
     for (uint32_t g = 0; g < c->group_count; ++g) {
         const cg_align_group_t *grp = &c->groups[g];
         c->stats.windows_closed += grp->windows_closed;
         c->stats.samples_evicted += grp->samples_evicted;
         for (uint32_t k = 0; k < (uint32_t)CG_WSTATUS_COUNT; ++k) c->stats.windows_by_status[k] += grp->by_status[k];
         for (uint32_t k = 0; k < (uint32_t)CG_CLOSE_COUNT; ++k) c->stats.windows_by_reason[k] += grp->by_reason[k];
+        for (uint32_t k = 0; k < (uint32_t)CG_EVIDENCE_COUNT; ++k) c->stats.windows_by_evidence[k] += grp->by_evidence[k];
+        for (uint32_t k = 0; k < (uint32_t)CG_VERDICT_COUNT; ++k) c->stats.windows_by_verdict[k] += grp->by_verdict[k];
+        for (uint32_t k = 0; k < CG_LOSS_REASONS; ++k) c->stats.samples_lost[k] += grp->samples_lost[k];
+        c->stats.ledger_merges += grp->ledger_merges;
+        c->stats.ref_contract_violations += grp->ref_contract_violations;
     }
 }
 

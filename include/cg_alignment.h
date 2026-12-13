@@ -70,6 +70,7 @@ typedef enum {
     CG_LOSS_CONTRACT,        /* only a reference breaking its lateness contract could have used it */
     CG_LOSS_REASON_COUNT
 } cg_loss_reason_t;
+_Static_assert(CG_LOSS_REASON_COUNT == CG_LOSS_REASONS, "loss reason names");
 
 typedef struct {
     uint64_t t_lo;

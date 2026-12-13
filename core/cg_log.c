@@ -46,7 +46,8 @@ int cg_log_write_event_row(FILE *fp, const char *run_id, const cg_event_t *e)
 void cg_log_write_window_header(FILE *fp)
 {
     fputs("run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,created_arrival_ns,"
-          "closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,skew_upper_ns,pressure\n", fp);
+          "closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,skew_upper_ns,pressure,"
+          "evidence,verdict,evidence_flags\n", fp);
 }
 
 int cg_log_write_window_row(FILE *fp, const char *run_id, const cg_window_record_t *w)
@@ -58,11 +59,12 @@ int cg_log_write_window_row(FILE *fp, const char *run_id, const cg_window_record
         (void)snprintf(skew[2], sizeof(skew[2]), "%" PRIu64, w->skew_upper_ns);
     }
     return fprintf(fp, "%s,%" PRIu64 ",%" PRIu32 ",%" PRIu64 ",%" PRIu32 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64
-                       ",%" PRIu64 ",%s,%s,%" PRIu32 ",%" PRIu32 ",%s,%s,%s,%" PRIu32 "\n",
+                       ",%" PRIu64 ",%s,%s,%" PRIu32 ",%" PRIu32 ",%s,%s,%s,%" PRIu32 ",%s,%s,%" PRIu32 "\n",
                    run_id, w->session_id, w->group_id, w->window_id, w->ref_source, w->ref_ns, w->ref_sequence,
                    w->ref_boot_id, w->created_arrival_ns, w->closed_arrival_ns, cg_window_status_name(w->status),
                    cg_close_reason_name(w->close_reason), w->members, w->matched, skew[0], skew[1], skew[2],
-                   w->pressure) < 0 ? -1 : 0;
+                   w->pressure, cg_evidence_name(w->evidence), cg_verdict_name(w->verdict),
+                   w->evidence_flags) < 0 ? -1 : 0;
 }
 
 static FILE *open_csv(const char *dir, const char *name)

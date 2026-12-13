@@ -79,6 +79,13 @@ const char *cg_close_reason_name(uint32_t reason)
 static const char *const k_evidence_names[CG_EVIDENCE_COUNT] = { "COMPLETE", "PARTIAL", "UNKNOWN" };
 static const char *const k_verdict_names[CG_VERDICT_COUNT] = { "PASS", "FAIL", "INDETERMINATE" };
 
+static const char *const k_loss_names[CG_LOSS_REASONS] = { "RETENTION", "EVICTED", "OVERFLOW", "CONTRACT" };
+
+const char *cg_loss_reason_name(uint32_t reason)
+{
+    return reason < CG_LOSS_REASONS ? k_loss_names[reason] : "INVALID";
+}
+
 const char *cg_evidence_name(uint32_t evidence)
 {
     return evidence < (uint32_t)CG_EVIDENCE_COUNT ? k_evidence_names[evidence] : "INVALID";

@@ -153,7 +153,7 @@ int cg_server_summary_write(const cg_server_summary_t *s, const char *path, int 
     cg_reasons_t r;
     const char *status = cg_server_status(s, &r);
     cg_json_begin(&j);
-    cg_json_str(&j, "schema", "chronogate.server_summary/2");
+    cg_json_str(&j, "schema", "chronogate.server_summary/3");
     cg_json_str(&j, "run_id", s->run_id);
     cg_json_str(&j, "mode", s->mode);
     cg_json_str(&j, "status", status);
@@ -188,7 +188,24 @@ int cg_server_summary_write(const cg_server_summary_t *s, const char *path, int 
         (void)snprintf(key, sizeof(key), "windows_reason_%s", cg_close_reason_name(k));
         cg_json_u64(&j, key, s->windows_by_reason[k]);
     }
+    for (uint32_t k = 0; k < (uint32_t)CG_EVIDENCE_COUNT; ++k) {
+        char key[48];
+        (void)snprintf(key, sizeof(key), "windows_evidence_%s", cg_evidence_name(k));
+        cg_json_u64(&j, key, s->windows_by_evidence[k]);
+    }
+    for (uint32_t k = 0; k < (uint32_t)CG_VERDICT_COUNT; ++k) {
+        char key[48];
+        (void)snprintf(key, sizeof(key), "windows_verdict_%s", cg_verdict_name(k));
+        cg_json_u64(&j, key, s->windows_by_verdict[k]);
+    }
     cg_json_u64(&j, "samples_evicted", s->samples_evicted);
+    for (uint32_t k = 0; k < CG_LOSS_REASONS; ++k) {
+        char key[48];
+        (void)snprintf(key, sizeof(key), "samples_lost_%s", cg_loss_reason_name(k));
+        cg_json_u64(&j, key, s->samples_lost[k]);
+    }
+    cg_json_u64(&j, "ledger_merges", s->ledger_merges);
+    cg_json_u64(&j, "ref_contract_violations", s->ref_contract_violations);
     cg_json_u64(&j, "io_errno", (uint64_t)(s->io_errno < 0 ? 0 : s->io_errno));
     cg_json_bool(&j, "log_close_ok", s->log_close_ok);
     cg_json_bool(&j, "fsync", s->fsync_enabled);
@@ -233,6 +250,11 @@ void cg_server_summary_from_counters(cg_server_summary_t *s, const struct cg_cor
         memcpy(s->windows_by_status, core->windows_by_status, sizeof(s->windows_by_status));
         memcpy(s->windows_by_reason, core->windows_by_reason, sizeof(s->windows_by_reason));
         s->samples_evicted = core->samples_evicted;
+        memcpy(s->windows_by_evidence, core->windows_by_evidence, sizeof(s->windows_by_evidence));
+        memcpy(s->windows_by_verdict, core->windows_by_verdict, sizeof(s->windows_by_verdict));
+        memcpy(s->samples_lost, core->samples_lost, sizeof(s->samples_lost));
+        s->ledger_merges = core->ledger_merges;
+        s->ref_contract_violations = core->ref_contract_violations;
     }
     if (log != NULL) {
         s->log_events_written = log->ev_written;

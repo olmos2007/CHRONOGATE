@@ -12,7 +12,7 @@ No third-party packages: plain SVG, byte-for-byte reproducible for the same run.
 Charts
   anomalies.svg  anomaly events over receive time, one row per event type
   windows.svg    every window: close latency (closed - created) over time, colour = status,
-                 marker = close reason; pressure-flagged windows outlined
+                 marker = close reason; windows with PARTIAL evidence outlined
   latency.svg    nearest-rank percentiles of core_ns (OK / BUSY batches), handler_ns and RTT (QNX)
   queues.svg     member queue depth and pending windows per batch over receive time
   drain.svg      log drain histogram against its budget (P0-08)
@@ -146,7 +146,7 @@ def chart_windows(run, banner):
          y_fmt=lambda v: f"{v:.0f}")
     for t, lat, x in pts:
         marker(svg, REASON_MARK.get(x["close_reason"], "circle"), scale(t, 0, t_hi, ML, W - MR),
-               scale(lat, 0, y_hi, H - MB, MT), STATUS_COLOUR.get(x["status"], "#000"), outline=bool(x["pressure"]))
+               scale(lat, 0, y_hi, H - MB, MT), STATUS_COLOUR.get(x["status"], "#000"), outline=x.get("evidence") == "PARTIAL")
     lx = ML + 10
     for name, colour in STATUS_COLOUR.items():
         n = sum(1 for x in w if x["status"] == name)

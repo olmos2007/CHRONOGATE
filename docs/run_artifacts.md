@@ -40,14 +40,19 @@ Optional columns:
 
 The meaning of `value` per event type is given in `include/cg_types.h`. `boot_id` is the source's generation (monotonic, P0-01).
 
-## windows.csv (P0-04)
+## windows.csv (P0-04; V3.3 schema /3)
 
-`run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,created_arrival_ns,closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,skew_upper_ns,pressure`
+`run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,created_arrival_ns,closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,skew_upper_ns,pressure,evidence,verdict,evidence_flags`
+
+Runs with schema /2 (V3.2) have the first 18 columns only; see "Legacy runs" below.
 
 * **`status`.** One of `OK`, `SKEW_EXCEEDED`, `SKEW_UNCERTAIN`, `INCOMPLETE` or `ABORTED`. This is the quality of the result.
 * **`close_reason`.** One of `READY`, `TIMEOUT`, `FLUSH`, `OVERFLOW`, `RESTART` or `DISCONNECT`. This is why the window ended, and it is independent of `status`: `OK/TIMEOUT` is legal.
 * **Skew fields.** `skew_*` are empty unless every member matched. `skew_lower_ns` and `skew_upper_ns` are the conservative bounds given by the timestamp and mapping uncertainty.
-* **`pressure`.** `pressure=1` means that samples which may lie in the window's span were dropped under resource pressure (`SAMPLE_EVICTED` or drop_oldest overflow) or expired by retention before an admissible reference arrived. `pressure` is a possible-evidence-loss flag, independent of alignment status. This is exact for the last 32 losses per member and conservative before that.
+* **`evidence`** (V3.3). `COMPLETE`, `PARTIAL` or `UNKNOWN` (ABORTED windows only): whether a recorded loss, a breach of the reference's lateness contract or an early close could have changed the selection. Rules: `docs/protocol.md` "Window evidence and verdict".
+* **`evidence_flags`** (V3.3). Bit set: 1 LOSS (a significant retention/eviction/overflow loss), 2 CONTRACT (the window's reference broke its lateness contract and a contract-excluded sample near it was given up), 4 MERGED (decided on a widened ledger interval: conservative), 8 EARLY_CLOSE (OVERFLOW/DISCONNECT before a member's watermark passed). `COMPLETE` iff 0.
+* **`verdict`** (V3.3). Contract `max_skew` of the window: `PASS` only for `OK`+`COMPLETE`, `FAIL` only for `SKEW_EXCEEDED`+`COMPLETE`, `INDETERMINATE` otherwise. A function of `status` and `evidence` only; both validators recompute it.
+* **`pressure`.** Kept for compatibility: `1` iff `evidence_flags` has LOSS or CONTRACT. In V3.2 it was a heuristic over the last 32 losses that missed late samples dropped without record (N32-01).
 * **Immutability.** A window's row is final: late data never changes it.
 
 ## batches.csv
@@ -68,7 +73,7 @@ The meaning of `value` per event type is given in `include/cg_types.h`. `boot_id
 * **Joining.** Join with `batches.csv` on `(request_id, attempt)`. A duplicate key is refused explicitly.
 * **Reporting.** Report BUSY attempts and successful attempts separately.
 
-## server_summary.json (`chronogate.server_summary/2`)
+## server_summary.json (`chronogate.server_summary/3`)
 
 `status` is COMPLETE only if all of these hold:
 
@@ -92,7 +97,9 @@ Other fields:
   * `windows_closed`;
   * `windows_status_<OK|SKEW_EXCEEDED|SKEW_UNCERTAIN|INCOMPLETE|ABORTED>`;
   * `windows_reason_<READY|TIMEOUT|FLUSH|OVERFLOW|RESTART|DISCONNECT>`;
-  * `samples_evicted` (P0-03).
+  * `windows_evidence_<COMPLETE|PARTIAL|UNKNOWN>`, `windows_verdict_<PASS|FAIL|INDETERMINATE>` (V3.3; each sums to `windows_closed`);
+  * `samples_evicted` (P0-03);
+  * `samples_lost_<RETENTION|EVICTED|OVERFLOW|CONTRACT>` (V3.3, exact per reason), `ledger_merges`, `ref_contract_violations`.
 * **Transport:** `reply_errors`, `system_messages`.
 * **Timer:** `timer_ok`, `ticks`, `late_ticks` (an interval longer than 2 periods), `tick_interval_max_ns`, `ticks_compressed` (host only).
 * **Log drain (P0-08):**
@@ -168,6 +175,21 @@ C validator: only regular files are read (≤ 4 GiB each). Python analysis/plott
 | `ACCEPT` events | accepted frames | server `frames_accepted` |
 | `windows_closed` | terminal windows (ABORTED included) | Σ by status = Σ by reason = `windows.csv` rows = outcome events |
 | `samples_evicted` | samples given up under backpressure | `SAMPLE_EVICTED` events |
+| `windows_evidence_*`, `windows_verdict_*` | windows by evidence / by verdict (V3.3) | Σ = `windows_closed`; per value = `windows.csv` rows |
 | `anomalies_total` | events whose type is an anomaly | non-`ACCEPT`/`ALIGN_OK`/`SOURCE_RECOVERED` rows |
 
 A COMPLETE run means **complete and consistent evidence**. It says nothing about sensor quality: a run full of anomalies can be COMPLETE.
+
+## Legacy runs (schema /2, V3.2)
+
+V3.2 recorded no loss ledger, so whether a window's selection was complete cannot be decided from
+its artefacts, and its `pressure` flag missed the N32-01 losses. Such runs are **read only**:
+
+* `analyze_run.py` (and the tools built on `load_run`) still verifies the manifest and reads them,
+  with every window `evidence=UNKNOWN`, `verdict=INDETERMINATE`, and says so in the report;
+* `cg_runcheck --verify` refuses them under the current schema and names the remedy;
+* host runs are deterministic, so `tools/rerun_legacy.py OLD_RUN NEW_DIR` regenerates one under /3:
+  same stored config and scenario, a new run_id (`<old>_v33`) and its own manifest, plus a fidelity
+  check (frames, acceptance, batch boundaries; pass `-p`/`-b` if the original used other batching).
+  The old directory is never modified. QNX runs cannot be regenerated (their arrivals came from
+  real IPC) and stay UNKNOWN.

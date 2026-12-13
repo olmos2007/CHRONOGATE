@@ -93,6 +93,10 @@ typedef enum {
 #define CG_EVF_EARLY_CLOSE 8u    /* closed by OVERFLOW/DISCONNECT before a member's watermark passed */
 #define CG_EVF_ALL         15u
 
+/* Loss ledger reasons (cg_alignment.h cg_loss_reason_t), named for artefacts. */
+#define CG_LOSS_REASONS    4u
+const char *cg_loss_reason_name(uint32_t reason);
+
 typedef enum {
     CG_CLOSE_READY = 0,          /* every member watermark passed the window */
     CG_CLOSE_TIMEOUT,            /* receive-time timeout of the group */
