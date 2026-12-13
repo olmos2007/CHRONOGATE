@@ -1,0 +1,820 @@
+# sh ci/host_ci.sh, 2026-12-13, Linux x86_64 cloud container (4 CPUs), gcc 13.3.0, clang 18.1.3, CMake 3.28.3, Python 3.13 (z3-solver 5.5, highspy, numpy, cryptography, mcap)
+# sources: main f18df63 merged locally with PR #4 head 0ebec64 (local merge 98650b3); host-built sources identical to PR #4 head 8483fd5
+== host CI (Linux x86_64), cmake version 3.28.3
+== sources: 98650b3
+== 1/3 Debug + ASan + UBSan
+[  1%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+[  2%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter.c.o
+[  3%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/host/cg_host_sim.c.o
+[  4%] Building C object CMakeFiles/cg_monotime.dir/tools/cg_monotime.c.o
+[  5%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+[  6%] Linking C executable cg_monotime
+[  7%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+[  7%] Built target cg_monotime
+[  8%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_events.c.o
+[  9%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+[ 10%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter_wire.c.o
+[ 11%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sequence.c.o
+[ 12%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_clock.c.o
+[ 13%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_config.c.o
+[ 14%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_alignment.c.o
+[ 15%] Linking C static library libcg_arbiter.a
+[ 15%] Built target cg_arbiter
+[ 16%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_core.c.o
+[ 17%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+[ 17%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_dispatch.c.o
+[ 18%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+[ 19%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_log.c.o
+[ 20%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+[ 21%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_time.c.o
+[ 22%] Building C object CMakeFiles/cg_arbiter_host.dir/arbiter/cg_arbiter_host.c.o
+[ 23%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sha256.c.o
+[ 24%] Building C object CMakeFiles/test_arbiter.dir/tests/unit/test_arbiter.c.o
+[ 25%] Linking C executable cg_arbiter_host
+[ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+[ 26%] Built target cg_arbiter_host
+[ 27%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_summary.c.o
+[ 28%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+[ 29%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+[ 29%] Linking C executable test_arbiter
+[ 30%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_runio.c.o
+[ 31%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+[ 32%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client_fsm.c.o
+[ 33%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client.c.o
+[ 33%] Built target test_arbiter
+[ 34%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+[ 35%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_calib.c.o
+[ 36%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+[ 37%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_generation.c.o
+[ 38%] Building C object CMakeFiles/cg_core.dir/core/cg_client_fsm.c.o
+[ 39%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_budget.c.o
+[ 40%] Building C object CMakeFiles/cg_core.dir/core/cg_calib.c.o
+[ 41%] Building C object CMakeFiles/cg_core.dir/core/cg_generation.c.o
+[ 42%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/simulator/cg_scenario.c.o
+[ 43%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_scenario_io.c.o
+[ 44%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+[ 45%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_batcher.c.o
+[ 46%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+[ 47%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+[ 48%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+[ 49%] Linking C executable cg_host_sim_tie_later
+[ 49%] Built target cg_host_sim_tie_later
+[ 50%] Linking C static library libcg_core.a
+[ 50%] Built target cg_core
+[ 51%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+[ 52%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+[ 53%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+[ 54%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+[ 55%] Linking C executable test_sequence
+[ 56%] Linking C executable cg_host_sim
+[ 57%] Linking C executable test_protocol
+[ 57%] Built target cg_host_sim
+[ 58%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+[ 58%] Built target test_sequence
+[ 58%] Built target test_protocol
+[ 59%] Linking C executable test_clock
+[ 60%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+[ 61%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+[ 61%] Built target test_clock
+[ 62%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+[ 63%] Linking C executable cg_runcheck
+[ 64%] Linking C executable test_core
+[ 65%] Linking C executable test_alignment
+[ 65%] Built target cg_runcheck
+[ 65%] Built target test_alignment
+[ 66%] Linking C executable test_dispatch
+[ 66%] Built target test_core
+[ 67%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+[ 68%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+[ 69%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+[ 69%] Built target test_dispatch
+[ 70%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+[ 71%] Linking C executable test_time
+[ 72%] Linking C executable test_config
+[ 73%] Linking C executable test_client
+[ 74%] Linking C executable test_scenario
+[ 74%] Built target test_time
+[ 74%] Built target test_config
+[ 75%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+[ 75%] Built target test_client
+[ 76%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+[ 77%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+[ 77%] Built target test_scenario
+[ 78%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+[ 79%] Linking C executable test_summary
+[ 80%] Linking C executable test_budget
+[ 80%] Built target test_summary
+[ 81%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+[ 82%] Linking C executable test_p1
+[ 82%] Built target test_budget
+[ 83%] Building C object CMakeFiles/test_lifecycle.dir/tests/unit/test_lifecycle.c.o
+[ 84%] Linking C executable test_log
+[ 84%] Built target test_p1
+[ 85%] Building C object CMakeFiles/test_client_fsm.dir/tests/unit/test_client_fsm.c.o
+[ 85%] Built target test_log
+[ 86%] Building C object CMakeFiles/test_generation.dir/tests/unit/test_generation.c.o
+[ 87%] Linking C executable test_swiss
+[ 87%] Linking C executable test_generation
+[ 87%] Built target test_swiss
+[ 88%] Building C object CMakeFiles/test_split_fuzz.dir/tests/unit/test_split_fuzz.c.o
+[ 89%] Linking C executable test_client_fsm
+[ 90%] Linking C executable test_lifecycle
+[ 90%] Built target test_generation
+[ 90%] Building C object CMakeFiles/alignment_oracle_driver.dir/tests/unit/alignment_oracle_driver.c.o
+[ 90%] Built target test_client_fsm
+[ 90%] Built target test_lifecycle
+[ 91%] Linking C executable alignment_oracle_driver
+[ 92%] Building C object CMakeFiles/calib_driver.dir/tests/unit/calib_driver.c.o
+[ 93%] Building C object CMakeFiles/calib_driver_small.dir/tests/unit/calib_driver.c.o
+[ 94%] Linking C executable test_split_fuzz
+[ 95%] Building C object CMakeFiles/calib_driver_small.dir/core/cg_calib.c.o
+[ 96%] Linking C executable calib_driver
+[ 96%] Built target alignment_oracle_driver
+[ 97%] Building C object CMakeFiles/lifecycle_trace_driver.dir/tests/unit/lifecycle_trace_driver.c.o
+[ 97%] Built target test_split_fuzz
+[ 97%] Built target calib_driver
+[ 97%] Building C object CMakeFiles/overhead.dir/ci/overhead.c.o
+[ 98%] Linking C executable calib_driver_small
+[ 99%] Linking C executable lifecycle_trace_driver
+[100%] Linking C executable overhead
+[100%] Built target calib_driver_small
+[100%] Built target lifecycle_trace_driver
+[100%] Built target overhead
+Internal ctest changing into directory: /home/claude/wt-merged/build/ci-asan
+Test project /home/claude/wt-merged/build/ci-asan
+      Start  1: protocol
+ 1/66 Test  #1: protocol .........................   Passed    0.01 sec
+      Start  2: sequence
+ 2/66 Test  #2: sequence .........................   Passed    0.01 sec
+      Start  3: clock
+ 3/66 Test  #3: clock ............................   Passed    0.01 sec
+      Start  4: alignment
+ 4/66 Test  #4: alignment ........................   Passed    0.03 sec
+      Start  5: core
+ 5/66 Test  #5: core .............................   Passed    0.03 sec
+      Start  6: dispatch
+ 6/66 Test  #6: dispatch .........................   Passed    0.37 sec
+      Start  7: config
+ 7/66 Test  #7: config ...........................   Passed    0.01 sec
+      Start  8: scenario
+ 8/66 Test  #8: scenario .........................   Passed    0.02 sec
+      Start  9: time
+ 9/66 Test  #9: time .............................   Passed    0.01 sec
+      Start 10: client
+10/66 Test #10: client ...........................   Passed    0.01 sec
+      Start 11: summary
+11/66 Test #11: summary ..........................   Passed    0.01 sec
+      Start 12: p1
+12/66 Test #12: p1 ...............................   Passed    0.03 sec
+      Start 13: swiss
+13/66 Test #13: swiss ............................   Passed    0.16 sec
+      Start 14: budget
+14/66 Test #14: budget ...........................   Passed    0.01 sec
+      Start 15: log
+15/66 Test #15: log ..............................   Passed    0.07 sec
+      Start 16: lifecycle
+16/66 Test #16: lifecycle ........................   Passed    0.03 sec
+      Start 17: client_fsm
+17/66 Test #17: client_fsm .......................   Passed    0.02 sec
+      Start 18: generation
+18/66 Test #18: generation .......................   Passed    0.01 sec
+      Start 19: split_fuzz
+19/66 Test #19: split_fuzz .......................   Passed    6.70 sec
+      Start 20: arbiter
+20/66 Test #20: arbiter ..........................   Passed    0.26 sec
+      Start 21: e2e_normal
+21/66 Test #21: e2e_normal .......................   Passed    0.12 sec
+      Start 22: e2e_demo
+22/66 Test #22: e2e_demo .........................   Passed    0.12 sec
+      Start 23: e2e_demo_batched
+23/66 Test #23: e2e_demo_batched .................   Passed    0.14 sec
+      Start 24: e2e_p0_01_capture_before_epoch
+24/66 Test #24: e2e_p0_01_capture_before_epoch ...   Passed    0.04 sec
+      Start 25: e2e_p0_01_capture_int64_max
+25/66 Test #25: e2e_p0_01_capture_int64_max ......   Passed    0.03 sec
+      Start 26: e2e_p0_01_capture_int64_min
+26/66 Test #26: e2e_p0_01_capture_int64_min ......   Passed    0.02 sec
+      Start 27: e2e_p0_01_send_uint64_max
+27/66 Test #27: e2e_p0_01_send_uint64_max ........   Passed    0.02 sec
+      Start 28: e2e_p0_06_io_failure_devfull
+28/66 Test #28: e2e_p0_06_io_failure_devfull .....   Passed    0.03 sec
+      Start 29: runcheck_negative
+29/66 Test #29: runcheck_negative ................   Passed    0.81 sec
+      Start 30: determinism
+30/66 Test #30: determinism ......................   Passed    0.15 sec
+      Start 31: run_qnx_script
+31/66 Test #31: run_qnx_script ...................   Passed   28.43 sec
+      Start 32: run_qnx_bench
+32/66 Test #32: run_qnx_bench ....................   Passed    9.01 sec
+      Start 33: analyze_run
+33/66 Test #33: analyze_run ......................   Passed    1.65 sec
+      Start 34: analysis_budget
+34/66 Test #34: analysis_budget ..................   Passed    0.45 sec
+      Start 35: manifest_verify
+35/66 Test #35: manifest_verify ..................   Passed    4.25 sec
+      Start 36: plot_metrics
+36/66 Test #36: plot_metrics .....................   Passed    0.76 sec
+      Start 37: intelligence
+37/66 Test #37: intelligence .....................   Passed    2.75 sec
+      Start 38: skew_bounds
+38/66 Test #38: skew_bounds ......................   Passed    0.86 sec
+      Start 39: calib
+39/66 Test #39: calib ............................   Passed    5.78 sec
+      Start 40: alignment_oracle
+40/66 Test #40: alignment_oracle .................   Passed    0.61 sec
+      Start 41: lifecycle_reference
+41/66 Test #41: lifecycle_reference ..............   Passed   16.53 sec
+      Start 42: lifecycle_smt
+42/66 Test #42: lifecycle_smt ....................   Passed    0.69 sec
+      Start 43: arbiter_diff
+43/66 Test #43: arbiter_diff .....................   Passed   10.35 sec
+      Start 44: arbiter_smt
+44/66 Test #44: arbiter_smt ......................   Passed   10.59 sec
+      Start 45: arbiter_stream
+45/66 Test #45: arbiter_stream ...................   Passed    2.55 sec
+      Start 46: avionics
+46/66 Test #46: avionics .........................   Passed    9.19 sec
+      Start 47: skew_bounds_smt
+47/66 Test #47: skew_bounds_smt ..................   Passed    1.22 sec
+      Start 48: strict_pressure
+48/66 Test #48: strict_pressure ..................   Passed    0.21 sec
+      Start 49: resource_envelope
+49/66 Test #49: resource_envelope ................   Passed    0.86 sec
+      Start 50: run_receipt
+50/66 Test #50: run_receipt ......................   Passed    1.47 sec
+      Start 51: contracts
+51/66 Test #51: contracts ........................   Passed    3.15 sec
+      Start 52: stream_verify
+52/66 Test #52: stream_verify ....................   Passed   32.12 sec
+      Start 53: tfpg
+53/66 Test #53: tfpg .............................   Passed   14.94 sec
+      Start 54: receipt_sign
+54/66 Test #54: receipt_sign .....................   Passed    1.58 sec
+      Start 55: episodes
+55/66 Test #55: episodes .........................   Passed    5.00 sec
+      Start 56: usecases
+56/66 Test #56: usecases .........................   Passed   15.18 sec
+      Start 57: early_warning
+57/66 Test #57: early_warning ....................   Passed   16.17 sec
+      Start 58: holdover
+58/66 Test #58: holdover .........................   Passed    1.98 sec
+      Start 59: overhead
+59/66 Test #59: overhead .........................   Passed    2.16 sec
+      Start 60: run_diff
+60/66 Test #60: run_diff .........................   Passed    1.26 sec
+      Start 61: mcap_import
+61/66 Test #61: mcap_import ......................   Passed    1.19 sec
+      Start 62: corpus
+62/66 Test #62: corpus ...........................   Passed    2.39 sec
+      Start 63: research_programs
+63/66 Test #63: research_programs ................   Passed    7.27 sec
+      Start 64: research_g
+64/66 Test #64: research_g .......................   Passed   53.96 sec
+      Start 65: validator_parity
+65/66 Test #65: validator_parity .................   Passed   10.62 sec
+      Start 66: legacy_schema
+66/66 Test #66: legacy_schema ....................   Passed    0.31 sec
+
+100% tests passed, 0 tests failed out of 66
+
+Label Time Summary:
+formal    =  12.50 sec*proc (3 tests)
+slow      = 146.75 sec*proc (6 tests)
+
+Total Test time (real) = 286.81 sec
+== 2/3 Release, no sanitizers
+[  1%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+[  2%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter.c.o
+[  3%] Building C object CMakeFiles/cg_monotime.dir/tools/cg_monotime.c.o
+[  4%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/host/cg_host_sim.c.o
+[  5%] Linking C executable cg_monotime
+[  6%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+[  6%] Built target cg_monotime
+[  7%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+[  8%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+[  9%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter_wire.c.o
+[ 10%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_events.c.o
+[ 11%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+[ 12%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sequence.c.o
+[ 13%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_clock.c.o
+[ 14%] Linking C static library libcg_arbiter.a
+[ 15%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_config.c.o
+[ 15%] Built target cg_arbiter
+[ 16%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_alignment.c.o
+[ 17%] Building C object CMakeFiles/cg_arbiter_host.dir/arbiter/cg_arbiter_host.c.o
+[ 18%] Linking C executable cg_arbiter_host
+[ 18%] Built target cg_arbiter_host
+[ 19%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+[ 20%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+[ 21%] Building C object CMakeFiles/test_arbiter.dir/tests/unit/test_arbiter.c.o
+[ 22%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+[ 23%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_core.c.o
+[ 23%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_dispatch.c.o
+[ 24%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+[ 24%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+[ 25%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_log.c.o
+[ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+[ 27%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_time.c.o
+[ 28%] Linking C executable test_arbiter
+[ 29%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+[ 30%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sha256.c.o
+[ 30%] Built target test_arbiter
+[ 31%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+[ 32%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_summary.c.o
+[ 33%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_runio.c.o
+[ 34%] Building C object CMakeFiles/cg_core.dir/core/cg_client_fsm.c.o
+[ 35%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client.c.o
+[ 36%] Building C object CMakeFiles/cg_core.dir/core/cg_calib.c.o
+[ 37%] Building C object CMakeFiles/cg_core.dir/core/cg_generation.c.o
+[ 38%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client_fsm.c.o
+[ 39%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_calib.c.o
+[ 40%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+[ 41%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_generation.c.o
+[ 42%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+[ 43%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+[ 44%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+[ 45%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_budget.c.o
+[ 46%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/simulator/cg_scenario.c.o
+[ 47%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_scenario_io.c.o
+[ 48%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_batcher.c.o
+[ 49%] Linking C static library libcg_core.a
+[ 49%] Built target cg_core
+[ 50%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+[ 51%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+[ 52%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+[ 53%] Linking C executable cg_host_sim_tie_later
+[ 53%] Built target cg_host_sim_tie_later
+[ 54%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+[ 55%] Linking C executable test_protocol
+[ 56%] Linking C executable cg_host_sim
+[ 56%] Built target test_protocol
+[ 57%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+[ 58%] Linking C executable test_sequence
+[ 58%] Built target cg_host_sim
+[ 59%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+[ 59%] Built target test_sequence
+[ 60%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+[ 61%] Linking C executable test_clock
+[ 61%] Built target test_clock
+[ 62%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+[ 63%] Linking C executable test_alignment
+[ 63%] Built target test_alignment
+[ 64%] Linking C executable test_core
+[ 65%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+[ 65%] Built target test_core
+[ 66%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+[ 67%] Linking C executable test_config
+[ 68%] Linking C executable test_dispatch
+[ 68%] Built target test_config
+[ 69%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+[ 69%] Built target test_dispatch
+[ 70%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+[ 71%] Linking C executable test_scenario
+[ 71%] Built target test_scenario
+[ 72%] Linking C executable test_client
+[ 73%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+[ 73%] Built target test_client
+[ 74%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+[ 75%] Linking C executable test_time
+[ 76%] Linking C executable cg_runcheck
+[ 76%] Built target test_time
+[ 76%] Built target cg_runcheck
+[ 77%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+[ 78%] Linking C executable test_summary
+[ 79%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+[ 79%] Built target test_summary
+[ 80%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+[ 81%] Linking C executable test_log
+[ 81%] Built target test_log
+[ 82%] Linking C executable test_budget
+[ 83%] Linking C executable test_p1
+[ 84%] Building C object CMakeFiles/test_lifecycle.dir/tests/unit/test_lifecycle.c.o
+[ 84%] Built target test_budget
+[ 84%] Built target test_p1
+[ 85%] Building C object CMakeFiles/test_client_fsm.dir/tests/unit/test_client_fsm.c.o
+[ 86%] Building C object CMakeFiles/test_generation.dir/tests/unit/test_generation.c.o
+[ 86%] Linking C executable test_generation
+[ 86%] Built target test_generation
+[ 87%] Building C object CMakeFiles/test_split_fuzz.dir/tests/unit/test_split_fuzz.c.o
+[ 88%] Linking C executable test_swiss
+[ 89%] Linking C executable test_client_fsm
+[ 89%] Built target test_swiss
+[ 89%] Built target test_client_fsm
+[ 89%] Building C object CMakeFiles/alignment_oracle_driver.dir/tests/unit/alignment_oracle_driver.c.o
+[ 90%] Building C object CMakeFiles/calib_driver.dir/tests/unit/calib_driver.c.o
+[ 91%] Linking C executable alignment_oracle_driver
+[ 92%] Linking C executable calib_driver
+[ 92%] Built target alignment_oracle_driver
+[ 92%] Built target calib_driver
+[ 93%] Linking C executable test_split_fuzz
+[ 94%] Building C object CMakeFiles/calib_driver_small.dir/tests/unit/calib_driver.c.o
+[ 95%] Building C object CMakeFiles/lifecycle_trace_driver.dir/tests/unit/lifecycle_trace_driver.c.o
+[ 95%] Built target test_split_fuzz
+[ 96%] Building C object CMakeFiles/calib_driver_small.dir/core/cg_calib.c.o
+[ 96%] Building C object CMakeFiles/overhead.dir/ci/overhead.c.o
+[ 97%] Linking C executable lifecycle_trace_driver
+[ 97%] Built target lifecycle_trace_driver
+[ 98%] Linking C executable test_lifecycle
+[ 99%] Linking C executable calib_driver_small
+[ 99%] Built target test_lifecycle
+[100%] Linking C executable overhead
+[100%] Built target calib_driver_small
+[100%] Built target overhead
+Internal ctest changing into directory: /home/claude/wt-merged/build/ci-release
+Test project /home/claude/wt-merged/build/ci-release
+      Start  1: protocol
+ 1/60 Test  #1: protocol .........................   Passed    0.00 sec
+      Start  2: sequence
+ 2/60 Test  #2: sequence .........................   Passed    0.00 sec
+      Start  3: clock
+ 3/60 Test  #3: clock ............................   Passed    0.00 sec
+      Start  4: alignment
+ 4/60 Test  #4: alignment ........................   Passed    0.00 sec
+      Start  5: core
+ 5/60 Test  #5: core .............................   Passed    0.00 sec
+      Start  6: dispatch
+ 6/60 Test  #6: dispatch .........................   Passed    0.30 sec
+      Start  7: config
+ 7/60 Test  #7: config ...........................   Passed    0.00 sec
+      Start  8: scenario
+ 8/60 Test  #8: scenario .........................   Passed    0.00 sec
+      Start  9: time
+ 9/60 Test  #9: time .............................   Passed    0.00 sec
+      Start 10: client
+10/60 Test #10: client ...........................   Passed    0.00 sec
+      Start 11: summary
+11/60 Test #11: summary ..........................   Passed    0.00 sec
+      Start 12: p1
+12/60 Test #12: p1 ...............................   Passed    0.00 sec
+      Start 13: swiss
+13/60 Test #13: swiss ............................   Passed    0.01 sec
+      Start 14: budget
+14/60 Test #14: budget ...........................   Passed    0.00 sec
+      Start 15: log
+15/60 Test #15: log ..............................   Passed    0.02 sec
+      Start 16: lifecycle
+16/60 Test #16: lifecycle ........................   Passed    0.01 sec
+      Start 17: client_fsm
+17/60 Test #17: client_fsm .......................   Passed    0.00 sec
+      Start 18: generation
+18/60 Test #18: generation .......................   Passed    0.00 sec
+      Start 20: arbiter
+19/60 Test #20: arbiter ..........................   Passed    0.03 sec
+      Start 21: e2e_normal
+20/60 Test #21: e2e_normal .......................   Passed    0.02 sec
+      Start 22: e2e_demo
+21/60 Test #22: e2e_demo .........................   Passed    0.02 sec
+      Start 23: e2e_demo_batched
+22/60 Test #23: e2e_demo_batched .................   Passed    0.02 sec
+      Start 24: e2e_p0_01_capture_before_epoch
+23/60 Test #24: e2e_p0_01_capture_before_epoch ...   Passed    0.01 sec
+      Start 25: e2e_p0_01_capture_int64_max
+24/60 Test #25: e2e_p0_01_capture_int64_max ......   Passed    0.01 sec
+      Start 26: e2e_p0_01_capture_int64_min
+25/60 Test #26: e2e_p0_01_capture_int64_min ......   Passed    0.01 sec
+      Start 27: e2e_p0_01_send_uint64_max
+26/60 Test #27: e2e_p0_01_send_uint64_max ........   Passed    0.01 sec
+      Start 28: e2e_p0_06_io_failure_devfull
+27/60 Test #28: e2e_p0_06_io_failure_devfull .....   Passed    0.01 sec
+      Start 29: runcheck_negative
+28/60 Test #29: runcheck_negative ................   Passed    0.10 sec
+      Start 30: determinism
+29/60 Test #30: determinism ......................   Passed    0.06 sec
+      Start 33: analyze_run
+30/60 Test #33: analyze_run ......................   Passed    1.23 sec
+      Start 34: analysis_budget
+31/60 Test #34: analysis_budget ..................   Passed    0.39 sec
+      Start 35: manifest_verify
+32/60 Test #35: manifest_verify ..................   Passed    2.45 sec
+      Start 36: plot_metrics
+33/60 Test #36: plot_metrics .....................   Passed    0.57 sec
+      Start 37: intelligence
+34/60 Test #37: intelligence .....................   Passed    2.19 sec
+      Start 38: skew_bounds
+35/60 Test #38: skew_bounds ......................   Passed    0.74 sec
+      Start 39: calib
+36/60 Test #39: calib ............................   Passed    1.39 sec
+      Start 40: alignment_oracle
+37/60 Test #40: alignment_oracle .................   Passed    0.48 sec
+      Start 42: lifecycle_smt
+38/60 Test #42: lifecycle_smt ....................   Passed    0.51 sec
+      Start 43: arbiter_diff
+39/60 Test #43: arbiter_diff .....................   Passed    7.51 sec
+      Start 44: arbiter_smt
+40/60 Test #44: arbiter_smt ......................   Passed   11.00 sec
+      Start 45: arbiter_stream
+41/60 Test #45: arbiter_stream ...................   Passed    2.40 sec
+      Start 46: avionics
+42/60 Test #46: avionics .........................   Passed    6.37 sec
+      Start 47: skew_bounds_smt
+43/60 Test #47: skew_bounds_smt ..................   Passed    1.01 sec
+      Start 48: strict_pressure
+44/60 Test #48: strict_pressure ..................   Passed    0.17 sec
+      Start 49: resource_envelope
+45/60 Test #49: resource_envelope ................   Passed    0.16 sec
+      Start 50: run_receipt
+46/60 Test #50: run_receipt ......................   Passed    1.09 sec
+      Start 51: contracts
+47/60 Test #51: contracts ........................   Passed    3.09 sec
+      Start 53: tfpg
+48/60 Test #53: tfpg .............................   Passed   16.79 sec
+      Start 54: receipt_sign
+49/60 Test #54: receipt_sign .....................   Passed    1.49 sec
+      Start 55: episodes
+50/60 Test #55: episodes .........................   Passed    4.38 sec
+      Start 56: usecases
+51/60 Test #56: usecases .........................   Passed   13.23 sec
+      Start 57: early_warning
+52/60 Test #57: early_warning ....................   Passed   15.86 sec
+      Start 58: holdover
+53/60 Test #58: holdover .........................   Passed    1.56 sec
+      Start 59: overhead
+54/60 Test #59: overhead .........................   Passed    0.47 sec
+      Start 60: run_diff
+55/60 Test #60: run_diff .........................   Passed    0.71 sec
+      Start 61: mcap_import
+56/60 Test #61: mcap_import ......................   Passed    0.82 sec
+      Start 62: corpus
+57/60 Test #62: corpus ...........................   Passed    1.42 sec
+      Start 63: research_programs
+58/60 Test #63: research_programs ................   Passed    6.34 sec
+      Start 65: validator_parity
+59/60 Test #65: validator_parity .................   Passed    8.83 sec
+      Start 66: legacy_schema
+60/60 Test #66: legacy_schema ....................   Passed    0.27 sec
+
+100% tests passed, 0 tests failed out of 60
+
+Label Time Summary:
+formal    =  12.53 sec*proc (3 tests)
+
+Total Test time (real) = 115.61 sec
+== 3/3 clang
+[  1%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter.c.o
+[  2%] Building C object CMakeFiles/cg_core.dir/core/cg_events.c.o
+[  3%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/host/cg_host_sim.c.o
+[  4%] Building C object CMakeFiles/cg_monotime.dir/tools/cg_monotime.c.o
+[  5%] Linking C executable cg_monotime
+[  6%] Building C object CMakeFiles/cg_core.dir/core/cg_sequence.c.o
+[  7%] Building C object CMakeFiles/cg_arbiter.dir/arbiter/cg_arbiter_wire.c.o
+[  8%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_events.c.o
+[  8%] Built target cg_monotime
+[  9%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sequence.c.o
+[ 10%] Building C object CMakeFiles/cg_core.dir/core/cg_clock.c.o
+[ 11%] Linking C static library libcg_arbiter.a
+[ 12%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_clock.c.o
+[ 13%] Building C object CMakeFiles/cg_core.dir/core/cg_config.c.o
+[ 14%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_config.c.o
+[ 15%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_alignment.c.o
+[ 15%] Built target cg_arbiter
+[ 16%] Building C object CMakeFiles/cg_arbiter_host.dir/arbiter/cg_arbiter_host.c.o
+[ 17%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_core.c.o
+[ 18%] Building C object CMakeFiles/cg_core.dir/core/cg_alignment.c.o
+[ 19%] Building C object CMakeFiles/cg_core.dir/core/cg_core.c.o
+[ 20%] Linking C executable cg_arbiter_host
+[ 21%] Building C object CMakeFiles/cg_core.dir/core/cg_dispatch.c.o
+[ 21%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_dispatch.c.o
+[ 22%] Building C object CMakeFiles/cg_core.dir/core/cg_log.c.o
+[ 22%] Built target cg_arbiter_host
+[ 22%] Building C object CMakeFiles/cg_core.dir/core/cg_sha256.c.o
+[ 23%] Building C object CMakeFiles/cg_core.dir/core/cg_time.c.o
+[ 24%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_log.c.o
+[ 25%] Building C object CMakeFiles/cg_core.dir/core/cg_summary.c.o
+[ 26%] Building C object CMakeFiles/cg_core.dir/core/cg_runio.c.o
+[ 27%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_time.c.o
+[ 28%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_sha256.c.o
+[ 29%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_summary.c.o
+[ 30%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_runio.c.o
+[ 31%] Building C object CMakeFiles/test_arbiter.dir/tests/unit/test_arbiter.c.o
+[ 32%] Building C object CMakeFiles/cg_core.dir/core/cg_client.c.o
+[ 33%] Building C object CMakeFiles/cg_core.dir/core/cg_client_fsm.c.o
+[ 34%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client.c.o
+[ 35%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_client_fsm.c.o
+[ 36%] Building C object CMakeFiles/cg_core.dir/core/cg_calib.c.o
+[ 37%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_calib.c.o
+[ 38%] Linking C executable test_arbiter
+[ 39%] Building C object CMakeFiles/cg_core.dir/core/cg_generation.c.o
+[ 40%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_generation.c.o
+[ 40%] Built target test_arbiter
+[ 41%] Building C object CMakeFiles/cg_core.dir/core/cg_budget.c.o
+[ 42%] Building C object CMakeFiles/cg_core.dir/simulator/cg_scenario.c.o
+[ 43%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/core/cg_budget.c.o
+[ 44%] Building C object CMakeFiles/cg_core.dir/replay/cg_scenario_io.c.o
+[ 45%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/simulator/cg_scenario.c.o
+[ 46%] Building C object CMakeFiles/cg_core.dir/replay/cg_batcher.c.o
+[ 47%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_scenario_io.c.o
+[ 48%] Building C object CMakeFiles/cg_host_sim_tie_later.dir/replay/cg_batcher.c.o
+[ 49%] Linking C static library libcg_core.a
+[ 50%] Linking C executable cg_host_sim_tie_later
+[ 50%] Built target cg_core
+[ 51%] Building C object CMakeFiles/test_protocol.dir/tests/unit/test_protocol.c.o
+[ 52%] Building C object CMakeFiles/cg_host_sim.dir/host/cg_host_sim.c.o
+[ 53%] Building C object CMakeFiles/cg_runcheck.dir/tools/cg_runcheck.c.o
+[ 53%] Built target cg_host_sim_tie_later
+[ 54%] Building C object CMakeFiles/test_sequence.dir/tests/unit/test_sequence.c.o
+[ 55%] Linking C executable test_protocol
+[ 56%] Linking C executable cg_host_sim
+[ 57%] Linking C executable test_sequence
+[ 57%] Built target test_protocol
+[ 58%] Linking C executable cg_runcheck
+[ 58%] Built target cg_host_sim
+[ 58%] Built target test_sequence
+[ 59%] Building C object CMakeFiles/test_clock.dir/tests/unit/test_clock.c.o
+[ 60%] Building C object CMakeFiles/test_alignment.dir/tests/unit/test_alignment.c.o
+[ 61%] Building C object CMakeFiles/test_core.dir/tests/unit/test_core.c.o
+[ 62%] Linking C executable test_clock
+[ 62%] Built target cg_runcheck
+[ 63%] Building C object CMakeFiles/test_dispatch.dir/tests/unit/test_dispatch.c.o
+[ 64%] Linking C executable test_alignment
+[ 65%] Linking C executable test_core
+[ 65%] Built target test_clock
+[ 65%] Built target test_alignment
+[ 66%] Building C object CMakeFiles/test_config.dir/tests/unit/test_config.c.o
+[ 66%] Built target test_core
+[ 67%] Building C object CMakeFiles/test_scenario.dir/tests/unit/test_scenario.c.o
+[ 68%] Building C object CMakeFiles/test_time.dir/tests/unit/test_time.c.o
+[ 69%] Linking C executable test_dispatch
+[ 70%] Linking C executable test_config
+[ 71%] Linking C executable test_time
+[ 72%] Linking C executable test_scenario
+[ 72%] Built target test_dispatch
+[ 73%] Building C object CMakeFiles/test_client.dir/tests/unit/test_client.c.o
+[ 73%] Built target test_config
+[ 73%] Built target test_time
+[ 74%] Building C object CMakeFiles/test_summary.dir/tests/unit/test_summary.c.o
+[ 74%] Built target test_scenario
+[ 75%] Building C object CMakeFiles/test_p1.dir/tests/unit/test_p1.c.o
+[ 76%] Linking C executable test_client
+[ 77%] Building C object CMakeFiles/test_swiss.dir/tests/unit/test_swiss.c.o
+[ 78%] Linking C executable test_summary
+[ 78%] Built target test_client
+[ 78%] Built target test_summary
+[ 79%] Building C object CMakeFiles/test_budget.dir/tests/unit/test_budget.c.o
+[ 80%] Linking C executable test_p1
+[ 81%] Building C object CMakeFiles/test_log.dir/tests/unit/test_log.c.o
+[ 82%] Linking C executable test_swiss
+[ 83%] Linking C executable test_budget
+[ 84%] Linking C executable test_log
+[ 84%] Built target test_p1
+[ 85%] Building C object CMakeFiles/test_lifecycle.dir/tests/unit/test_lifecycle.c.o
+[ 85%] Built target test_swiss
+[ 85%] Built target test_budget
+[ 85%] Built target test_log
+[ 86%] Building C object CMakeFiles/test_client_fsm.dir/tests/unit/test_client_fsm.c.o
+[ 87%] Building C object CMakeFiles/test_generation.dir/tests/unit/test_generation.c.o
+[ 88%] Building C object CMakeFiles/test_split_fuzz.dir/tests/unit/test_split_fuzz.c.o
+[ 88%] Linking C executable test_generation
+[ 89%] Linking C executable test_lifecycle
+[ 90%] Linking C executable test_client_fsm
+[ 90%] Built target test_client_fsm
+[ 90%] Built target test_lifecycle
+[ 90%] Built target test_generation
+[ 91%] Linking C executable test_split_fuzz
+[ 91%] Building C object CMakeFiles/alignment_oracle_driver.dir/tests/unit/alignment_oracle_driver.c.o
+[ 92%] Building C object CMakeFiles/calib_driver.dir/tests/unit/calib_driver.c.o
+[ 93%] Building C object CMakeFiles/calib_driver_small.dir/tests/unit/calib_driver.c.o
+[ 94%] Linking C executable alignment_oracle_driver
+[ 94%] Built target test_split_fuzz
+[ 95%] Linking C executable calib_driver
+[ 96%] Building C object CMakeFiles/calib_driver_small.dir/core/cg_calib.c.o
+[ 97%] Building C object CMakeFiles/lifecycle_trace_driver.dir/tests/unit/lifecycle_trace_driver.c.o
+[ 97%] Built target alignment_oracle_driver
+[ 97%] Building C object CMakeFiles/overhead.dir/ci/overhead.c.o
+[ 97%] Built target calib_driver
+[ 98%] Linking C executable calib_driver_small
+[ 99%] Linking C executable lifecycle_trace_driver
+[100%] Linking C executable overhead
+[100%] Built target lifecycle_trace_driver
+[100%] Built target calib_driver_small
+[100%] Built target overhead
+Internal ctest changing into directory: /home/claude/wt-merged/build/ci-clang
+Test project /home/claude/wt-merged/build/ci-clang
+      Start  1: protocol
+ 1/60 Test  #1: protocol .........................   Passed    0.00 sec
+      Start  2: sequence
+ 2/60 Test  #2: sequence .........................   Passed    0.00 sec
+      Start  3: clock
+ 3/60 Test  #3: clock ............................   Passed    0.00 sec
+      Start  4: alignment
+ 4/60 Test  #4: alignment ........................   Passed    0.01 sec
+      Start  5: core
+ 5/60 Test  #5: core .............................   Passed    0.01 sec
+      Start  6: dispatch
+ 6/60 Test  #6: dispatch .........................   Passed    0.34 sec
+      Start  7: config
+ 7/60 Test  #7: config ...........................   Passed    0.00 sec
+      Start  8: scenario
+ 8/60 Test  #8: scenario .........................   Passed    0.01 sec
+      Start  9: time
+ 9/60 Test  #9: time .............................   Passed    0.00 sec
+      Start 10: client
+10/60 Test #10: client ...........................   Passed    0.00 sec
+      Start 11: summary
+11/60 Test #11: summary ..........................   Passed    0.00 sec
+      Start 12: p1
+12/60 Test #12: p1 ...............................   Passed    0.01 sec
+      Start 13: swiss
+13/60 Test #13: swiss ............................   Passed    0.03 sec
+      Start 14: budget
+14/60 Test #14: budget ...........................   Passed    0.00 sec
+      Start 15: log
+15/60 Test #15: log ..............................   Passed    0.02 sec
+      Start 16: lifecycle
+16/60 Test #16: lifecycle ........................   Passed    0.01 sec
+      Start 17: client_fsm
+17/60 Test #17: client_fsm .......................   Passed    0.00 sec
+      Start 18: generation
+18/60 Test #18: generation .......................   Passed    0.00 sec
+      Start 20: arbiter
+19/60 Test #20: arbiter ..........................   Passed    0.06 sec
+      Start 21: e2e_normal
+20/60 Test #21: e2e_normal .......................   Passed    0.05 sec
+      Start 22: e2e_demo
+21/60 Test #22: e2e_demo .........................   Passed    0.04 sec
+      Start 23: e2e_demo_batched
+22/60 Test #23: e2e_demo_batched .................   Passed    0.03 sec
+      Start 24: e2e_p0_01_capture_before_epoch
+23/60 Test #24: e2e_p0_01_capture_before_epoch ...   Passed    0.02 sec
+      Start 25: e2e_p0_01_capture_int64_max
+24/60 Test #25: e2e_p0_01_capture_int64_max ......   Passed    0.01 sec
+      Start 26: e2e_p0_01_capture_int64_min
+25/60 Test #26: e2e_p0_01_capture_int64_min ......   Passed    0.01 sec
+      Start 27: e2e_p0_01_send_uint64_max
+26/60 Test #27: e2e_p0_01_send_uint64_max ........   Passed    0.01 sec
+      Start 28: e2e_p0_06_io_failure_devfull
+27/60 Test #28: e2e_p0_06_io_failure_devfull .....   Passed    0.02 sec
+      Start 29: runcheck_negative
+28/60 Test #29: runcheck_negative ................   Passed    0.21 sec
+      Start 30: determinism
+29/60 Test #30: determinism ......................   Passed    0.09 sec
+      Start 33: analyze_run
+30/60 Test #33: analyze_run ......................   Passed    1.62 sec
+      Start 34: analysis_budget
+31/60 Test #34: analysis_budget ..................   Passed    0.44 sec
+      Start 35: manifest_verify
+32/60 Test #35: manifest_verify ..................   Passed    3.31 sec
+      Start 36: plot_metrics
+33/60 Test #36: plot_metrics .....................   Passed    0.78 sec
+      Start 37: intelligence
+34/60 Test #37: intelligence .....................   Passed    2.38 sec
+      Start 38: skew_bounds
+35/60 Test #38: skew_bounds ......................   Passed    0.74 sec
+      Start 39: calib
+36/60 Test #39: calib ............................   Passed    1.44 sec
+      Start 40: alignment_oracle
+37/60 Test #40: alignment_oracle .................   Passed    0.67 sec
+      Start 42: lifecycle_smt
+38/60 Test #42: lifecycle_smt ....................   Passed    0.76 sec
+      Start 43: arbiter_diff
+39/60 Test #43: arbiter_diff .....................   Passed    9.24 sec
+      Start 44: arbiter_smt
+40/60 Test #44: arbiter_smt ......................   Passed   11.12 sec
+      Start 45: arbiter_stream
+41/60 Test #45: arbiter_stream ...................   Passed    2.21 sec
+      Start 46: avionics
+42/60 Test #46: avionics .........................   Passed    7.12 sec
+      Start 47: skew_bounds_smt
+43/60 Test #47: skew_bounds_smt ..................   Passed    0.96 sec
+      Start 48: strict_pressure
+44/60 Test #48: strict_pressure ..................   Passed    0.16 sec
+      Start 49: resource_envelope
+45/60 Test #49: resource_envelope ................   Passed    0.30 sec
+      Start 50: run_receipt
+46/60 Test #50: run_receipt ......................   Passed    1.22 sec
+      Start 51: contracts
+47/60 Test #51: contracts ........................   Passed    3.39 sec
+      Start 53: tfpg
+48/60 Test #53: tfpg .............................   Passed   15.44 sec
+      Start 54: receipt_sign
+49/60 Test #54: receipt_sign .....................   Passed    1.49 sec
+      Start 55: episodes
+50/60 Test #55: episodes .........................   Passed    4.30 sec
+      Start 56: usecases
+51/60 Test #56: usecases .........................   Passed   14.43 sec
+      Start 57: early_warning
+52/60 Test #57: early_warning ....................   Passed   16.92 sec
+      Start 58: holdover
+53/60 Test #58: holdover .........................   Passed    1.81 sec
+      Start 59: overhead
+54/60 Test #59: overhead .........................   Passed    0.69 sec
+      Start 60: run_diff
+55/60 Test #60: run_diff .........................   Passed    0.99 sec
+      Start 61: mcap_import
+56/60 Test #61: mcap_import ......................   Passed    0.93 sec
+      Start 62: corpus
+57/60 Test #62: corpus ...........................   Passed    1.68 sec
+      Start 63: research_programs
+58/60 Test #63: research_programs ................   Passed    6.64 sec
+      Start 65: validator_parity
+59/60 Test #65: validator_parity .................   Passed    9.12 sec
+      Start 66: legacy_schema
+60/60 Test #66: legacy_schema ....................   Passed    0.28 sec
+
+100% tests passed, 0 tests failed out of 60
+
+Label Time Summary:
+formal    =  12.85 sec*proc (3 tests)
+
+Total Test time (real) = 123.62 sec
+== host CI passed
+rc=0
