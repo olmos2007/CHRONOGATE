@@ -153,6 +153,37 @@ def window_and_event(status, edits, event_value=None):
     return act
 
 
+def member_rows(lines, header):
+    """Indexes of the WINDOW_MEMBER rows of the first ALIGN_OK window, and of its outcome row."""
+    t, wid = header.index("event_type"), header.index("window_id")
+    cells = [ln.split(",") if ln.count(",") == len(header) - 1 else [""] * len(header) for ln in lines]
+    outcome = next(i for i in range(1, len(lines)) if cells[i][t] == "ALIGN_OK")
+    w = cells[outcome][wid]
+    rows = [i for i in range(1, len(lines)) if cells[i][t] == "WINDOW_MEMBER" and cells[i][wid] == w]
+    return rows, outcome
+
+
+def member_edit(column, change, nth=1):
+    """Edits a WINDOW_MEMBER row of the first ALIGN_OK window (nth 0 = the reference, 1 = first member)."""
+    def act(d):
+        lines = read_lines(d, "events.csv")
+        header = lines[0].split(",")
+        rows, _ = member_rows(lines, header)
+        cells = lines[rows[nth]].split(",")
+        cells[header.index(column)] = change(cells[header.index(column)])
+        lines[rows[nth]] = ",".join(cells)
+        write_lines(d, "events.csv", lines)
+    return act
+
+
+def member_after_outcome(d):
+    lines = read_lines(d, "events.csv")
+    rows, outcome = member_rows(lines, lines[0].split(","))
+    moved = lines.pop(rows[-1])
+    lines.insert(outcome, moved)      # the outcome row moved up by one: the member now follows it
+    write_lines(d, "events.csv", lines)
+
+
 def harness_manifest(d, run_id):
     m = {"schema": "chronogate.run_manifest/2", "run_id": run_id, "mode": "host", "status": "COMPLETE", "reasons": []}
     for name in FILES:
@@ -233,6 +264,13 @@ CASES = [
      window_and_event("OK", {"members": "3", "matched": "3"}), False, S32_02),
     ("outcome event value differs from skew_ns",
      window_and_event("OK", {}, "1999999"), False, "outcome event value"),
+    # V3.3 window card: the selection is in the run and must reproduce the window's numbers
+    ("WINDOW_MEMBER uncertainty widened by 5 ms", member_edit("uncertainty_ns", lambda v: str(int(v) + 5000000)),
+     False, "WINDOW_MEMBER"),
+    ("WINDOW_MEMBER of a source outside the group", member_edit("source_id", lambda v: "4"), False, "WINDOW_MEMBER"),
+    ("WINDOW_MEMBER reference with another sequence", member_edit("sequence", lambda v: str(int(v) + 1), nth=0),
+     False, "WINDOW_MEMBER"),
+    ("WINDOW_MEMBER after the outcome event", member_after_outcome, False, "WINDOW_MEMBER"),
 ]
 
 

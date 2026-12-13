@@ -36,6 +36,7 @@ Optional columns:
 * `ref_ns` is set only for alignment events (`group_id > 0`).
 * `window_id` and `close_reason` are set on every event tied to a window.
   * **Outcome events.** `ALIGN_OK`, `SKEW_EXCEEDED`, `SKEW_UNCERTAIN`, `ALIGN_INCOMPLETE` and `WINDOW_ABORTED`: exactly one per window.
+  * **Selection events (V3.3).** `WINDOW_MEMBER`: one per selected sample of a closing window, the reference first, then the selected members in group order, all before the outcome event. `capture_ns` and `uncertainty_ns` are the sample's, `sequence` and `boot_id` identify it, `value` is its distance to the reference (0 for the reference). An aborted window has none. Both validators re-measure the window's `skew_ns`, `skew_lower_ns` and `skew_upper_ns` from these events (C by running extremes, Python by brute force over all pairs) and reject a selection that is out of order, outside the group or its tolerance, or that does not reproduce the row. `tools/window_card.py` shows them.
   * **Member detail events.** `MISSING_SAMPLE`, `NO_MATCH_IN_WINDOW`, `WINDOW_TIMEOUT` (a member not ready when the full timeout ran out) and `MEMBER_NOT_READY` (a member not ready at an early close: FLUSH, OVERFLOW or DISCONNECT).
 
 The meaning of `value` per event type is given in `include/cg_types.h`. `boot_id` is the source's generation (monotonic, P0-01).

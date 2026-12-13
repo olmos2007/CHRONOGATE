@@ -1,0 +1,36 @@
+#!/bin/sh
+# run_episodes_qnx.sh - the three demonstration episodes on the QNX target (QEMU or board).
+# NOT yet executed on a target: prepared so that the QNX session is execution only.
+#
+#   scripts/run_episodes_qnx.sh            (on the target, from the directory holding config/ and scripts/)
+#
+# Runs normal, clock_offset and lost_candidate through scripts/run_qnx.sh (cg_monitor + cg_replay over
+# native message passing, supervised, sealed by cg_runcheck). Results: $RUNS/<episode>/ with
+# run_status.txt, plus $RUNS/episodes_target.txt (uname, binaries' sha256, exit codes).
+# Then, on the host, after copying $RUNS back:
+#   for e in normal clock_offset lost_candidate; do
+#     python3 tools/run_receipt.py RUNS/$e --mode qnx --write RUNS/$e.receipt.json
+#     python3 tools/check_episode.py RUNS/$e --mode qnx --episode $e
+#     python3 tools/run_report.py RUNS/$e --mode qnx -o RUNS/$e.report.html --receipt RUNS/$e.receipt.json
+#   done
+# Environment as for run_qnx.sh (BIN, RUNS).
+set -u
+BIN=${BIN:-qnx/build/gcc_ntox86_64}
+RUNS=${RUNS:-/tmp/chronogate_runs}
+export BIN RUNS
+mkdir -p "$RUNS"
+INFO=$RUNS/episodes_target.txt
+{
+    echo "uname: $(uname -a)"
+    for b in cg_monitor cg_replay cg_runcheck; do
+        if command -v sha256sum >/dev/null 2>&1; then echo "sha256 $b: $(sha256sum "$BIN/$b" | cut -d' ' -f1)"; fi
+    done
+} >"$INFO"
+rc=0
+for e in normal clock_offset lost_candidate; do
+    scripts/run_qnx.sh "$e" "config/episodes/$e.conf"
+    r=$?
+    echo "episode $e: run_qnx.sh exit $r ($(cat "$RUNS/$e/run_status.txt" 2>/dev/null | head -1))" | tee -a "$INFO"
+    [ $r -eq 0 ] || rc=1
+done
+exit $rc

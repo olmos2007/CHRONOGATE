@@ -8,3 +8,5 @@ __pycache__/
 # large external datasets never go into the repository
 datasets/
 build-rel/
+build-repro/
+runs/

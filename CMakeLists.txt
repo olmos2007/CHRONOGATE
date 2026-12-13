@@ -242,6 +242,12 @@ if(Python3_Interpreter_FOUND)
                    $<TARGET_FILE:cg_host_sim> $<TARGET_FILE:cg_runcheck> ${CMAKE_BINARY_DIR}/receipt_sign
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(receipt_sign PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77 ENVIRONMENT "${CG_SAN_ENV}")
+  # Demonstration episodes end to end: scripts/reproduce.sh, window cards, HTML report, JUnit
+  add_test(NAME episodes
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_episodes.py
+                   ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/episodes
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(episodes PROPERTIES TIMEOUT 600 ENVIRONMENT "${CG_SAN_ENV}")
   # Stage G: research experiments, smoke run only (full numbers in research/results/g_results.json)
   add_test(NAME research_g
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_research_g.py

@@ -37,6 +37,7 @@ static const char *const k_names[CG_EV_COUNT] = {
     "WINDOW_ABORTED",
     "MEMBER_NOT_READY",
     "SAMPLE_EVICTED",
+    "WINDOW_MEMBER",
 };
 
 _Static_assert(sizeof(k_names) / sizeof(k_names[0]) == CG_EV_COUNT, "event name table out of sync");
@@ -117,6 +118,7 @@ int cg_event_is_anomaly(uint32_t type)
     case CG_EV_ACCEPT:
     case CG_EV_ALIGN_OK:
     case CG_EV_SOURCE_RECOVERED: /* a return to normal, not an anomaly */
+    case CG_EV_WINDOW_MEMBER:    /* the evidence of a window decision, not an anomaly */
         return 0;
     default:
         return type < (uint32_t)CG_EV_COUNT;

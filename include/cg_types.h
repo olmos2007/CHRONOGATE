@@ -54,6 +54,10 @@ typedef enum {
                                      DISCONNECT - see close_reason); TIMEOUT uses WINDOW_TIMEOUT */
     CG_EV_SAMPLE_EVICTED,         /* member sample dropped under backpressure to keep the stream moving:
                                      no open window needed it and it waited the group timeout */
+    CG_EV_WINDOW_MEMBER,          /* V3.3: one per selected sample of a closing window, the reference
+                                     first, then members in group order, before the outcome event:
+                                     capture_ns / uncertainty_ns of the sample, sequence, boot_id,
+                                     value = |capture - reference| (0 for the reference) */
     CG_EV_COUNT
 } cg_event_type_t;
 

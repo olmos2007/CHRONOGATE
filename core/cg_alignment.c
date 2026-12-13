@@ -541,6 +541,21 @@ static void close_window(cg_align_group_t *g, const cg_window_t *w, cg_close_rea
     init_record(g, w, reason, now, &rec);
     extremes_init(&ext);
     extremes_add(&ext, 0, ref_lo, ref_hi);
+    /* the selection itself, so every number of the decision can be read back from the run */
+    cg_event_init(&ev, CG_EV_WINDOW_MEMBER);
+    ev.source_id = g->reference_source;
+    ev.group_id = g->group_id;
+    ev.boot_id = w->ref_boot_id;
+    ev.sequence = w->ref_sequence;
+    ev.capture_ns = w->t_ref_ns;
+    ev.map_valid = 1;
+    ev.uncertainty_ns = w->ref_unc_ns;
+    ev.ref_ns = w->t_ref_ns;
+    ev.value = 0;
+    ev.arrival_ns = now;
+    ev.window_id = w->window_id;
+    ev.close_reason = (uint32_t)reason;
+    cg_emit(em, &ev);
     for (uint32_t i = 0; i < g->member_count; ++i) {
         cg_align_member_t *m = &g->members[i];
         const cg_sample_t *best = NULL;
@@ -562,6 +577,20 @@ static void close_window(cg_align_group_t *g, const cg_window_t *w, cg_close_rea
             if (hi < hi_min) hi_min = hi;
             extremes_add(&ext, (int)i + 1, lo, hi);
             rec.matched++;
+            cg_event_init(&ev, CG_EV_WINDOW_MEMBER);
+            ev.source_id = m->source_id;
+            ev.group_id = g->group_id;
+            ev.boot_id = best->boot_id;
+            ev.sequence = best->sequence;
+            ev.capture_ns = best->t_ns;
+            ev.map_valid = 1;
+            ev.uncertainty_ns = best->unc_ns;
+            ev.ref_ns = w->t_ref_ns;
+            ev.value = d;
+            ev.arrival_ns = now;
+            ev.window_id = w->window_id;
+            ev.close_reason = (uint32_t)reason;
+            cg_emit(em, &ev);
         } else {
             missing++;
             if (reason != CG_CLOSE_READY && !watermark_passed(m, win_end)) {

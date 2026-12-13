@@ -1,0 +1,66 @@
+{
+ "schema": "chronogate.episodes/1",
+ "note": "Selected windows must have exactly these verdicts on every platform (host and QNX). The counts are the host reference; on QNX they are reported, not required, because real arrival times can move a window across a timeout.",
+ "episodes": {
+  "normal": {
+   "config": "config/episodes/normal.conf",
+   "windows": {
+    "1:1": "PASS",
+    "1:50": "PASS",
+    "1:100": "PASS"
+   },
+   "host_counts": {
+    "PASS": 100,
+    "FAIL": 0,
+    "INDETERMINATE": 0
+   },
+   "require": {
+    "FAIL": 0,
+    "INDETERMINATE": 0
+   }
+  },
+  "clock_offset": {
+   "config": "config/episodes/clock_offset.conf",
+   "windows": {
+    "1:20": "PASS",
+    "1:21": "FAIL",
+    "1:30": "FAIL",
+    "1:40": "FAIL",
+    "1:41": "PASS"
+   },
+   "host_counts": {
+    "PASS": 80,
+    "FAIL": 20,
+    "INDETERMINATE": 0
+   },
+   "require": {
+    "FAIL": 20
+   }
+  },
+  "lost_candidate": {
+   "config": "config/episodes/lost_candidate.conf",
+   "windows": {
+    "1:30": "PASS",
+    "1:31": "INDETERMINATE",
+    "1:40": "INDETERMINATE",
+    "1:60": "PASS"
+   },
+   "flags": {
+    "1:31": [
+     "LOSS"
+    ],
+    "1:40": [
+     "LOSS"
+    ]
+   },
+   "host_counts": {
+    "PASS": 80,
+    "FAIL": 0,
+    "INDETERMINATE": 17
+   },
+   "require": {
+    "FAIL": 0
+   }
+  }
+ }
+}

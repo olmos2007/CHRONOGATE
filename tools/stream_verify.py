@@ -151,7 +151,7 @@ class WindowJoin:
             self.tally["evidence"][w["evidence"]] += 1
             self.tally["verdict"][w["verdict"]] += 1
         self.tally["close_latency"].add(w["closed_arrival_ns"] - w["created_arrival_ns"])
-        self.buf[key] = [w, 0]
+        self.buf[key] = [w, 0, ar.Selection()]
         self.peak = max(self.peak, len(self.buf))
         if len(self.buf) > self.quota:
             raise ResourceLimit(f"more than {self.quota} windows held by the window/event join")
@@ -165,7 +165,7 @@ class WindowJoin:
         self.last_arrival = max(self.last_arrival, arrival)
         if not self.ordered:
             return
-        for key in [k for k, (w, n) in self.buf.items() if n == 1 and w["closed_arrival_ns"] < arrival]:
+        for key in [k for k, (w, n, _) in self.buf.items() if n == 1 and w["closed_arrival_ns"] < arrival]:
             del self.buf[key]
 
     def outcome_seen(self, key):
@@ -195,7 +195,7 @@ class WindowJoin:
     def finish(self):
         while not self.done:
             self.read_one()
-        if any(n != 1 for _, n in self.buf.values()):
+        if any(entry[1] != 1 for entry in self.buf.values()):
             raise StrictError("events.csv: a window has no or several outcome events")
 
 
@@ -233,6 +233,8 @@ def verify(run_dir, mode, quota=DEFAULT_QUOTA, max_bytes=1 << 40):
             w = entry[0]
             if e["close_reason"] != w["close_reason"]:
                 raise StrictError(f"events.csv: close reason of window {key} disagrees with windows.csv")
+            if e["event_type"] == "WINDOW_MEMBER":
+                entry[2].add(e, w, groups, entry[1] > 0)
             if e["event_type"] in ar.OUTCOME_STATUS:
                 if ar.OUTCOME_STATUS[e["event_type"]] != w["status"]:
                     raise StrictError(f"events.csv: outcome of window {key} disagrees with windows.csv")
@@ -241,6 +243,8 @@ def verify(run_dir, mode, quota=DEFAULT_QUOTA, max_bytes=1 << 40):
                 entry[1] += 1
                 if entry[1] > 1:
                     raise StrictError("events.csv: a window has no or several outcome events")
+                if not legacy:
+                    entry[2].check(w)
                 if key in join.buf:
                     join.outcome_seen(key)
         join.finish()

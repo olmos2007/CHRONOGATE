@@ -87,8 +87,9 @@ EVENT_TYPES = {
     "NO_MATCH_IN_WINDOW", "WINDOW_TIMEOUT", "SOURCE_SILENT", "UNKNOWN_SOURCE", "INVALID_FRAME",
     "CLIENT_DISCONNECTED", "BACKPRESSURE", "SOURCE_NEVER_SEEN", "SOURCE_RECOVERED", "CLOCK_DOMAIN_MISMATCH",
     "AGE_UNCERTAIN", "SKEW_UNCERTAIN", "STALE_EPOCH", "WINDOW_ABORTED", "MEMBER_NOT_READY", "SAMPLE_EVICTED",
+    "WINDOW_MEMBER",
 }
-NOT_ANOMALY = {"ACCEPT", "ALIGN_OK", "SOURCE_RECOVERED"}
+NOT_ANOMALY = {"ACCEPT", "ALIGN_OK", "SOURCE_RECOVERED", "WINDOW_MEMBER"}
 
 # events expected on a labelled frame, per fault kind, most specific first
 PRIMARY = {
@@ -421,6 +422,11 @@ def parse_group(num, body):
     if not members:
         raise StrictError(f"config.conf: [group {num}] needs members")
     body["_reference"], body["_members"] = ref, members
+    try:
+        body["_tolerances"] = [parse_duration(x.split("@")[1].strip()) if "@" in x else None
+                               for x in body["members"].split(",") if x.strip()]
+    except (ValueError, StrictError):
+        body["_tolerances"] = [None] * len(members)
     body["_max_skew_ns"] = parse_duration(body["max_skew"].strip()) if "max_skew" in body else 0
     return body
 
@@ -695,6 +701,53 @@ def outcome_value(w):
     return w["members"] - w["matched"] if w["status"] == "INCOMPLETE" else w["skew_ns"]
 
 
+class Selection:
+    """WINDOW_MEMBER events of one window (V3.3): the reference first, then distinct group members
+    within tolerance, all before the outcome event; value = |capture - reference|. check() re-measures
+    the skew and its exact bounds from these samples by brute force over all pairs."""
+
+    def __init__(self):
+        self.samples = []
+
+    def add(self, e, w, groups, outcome_seen):
+        g = groups.get(w["group_id"]) if groups is not None else None
+        t, unc, ref = e["capture_ns"], e["uncertainty_ns"], e["ref_ns"]
+        ok = (not outcome_seen and g is not None and e["map_valid"] == 1 and t is not None and unc is not None
+              and ref == w["ref_ns"] and e["value"] == abs(t - ref))
+        if ok and not self.samples:
+            ok = (e["source_id"] == w["ref_source"] and t == w["ref_ns"] and e["sequence"] == w["ref_sequence"]
+                  and e["boot_id"] == w["ref_boot_id"])
+        elif ok:
+            src = e["source_id"]
+            ok = src in g["_members"] and src not in [s[0] for s in self.samples[1:]]
+            if ok:
+                tol = g.get("_tolerances", [None] * len(g["_members"]))[g["_members"].index(src)]
+                ok = tol is None or e["value"] <= tol
+        if not ok:
+            raise StrictError(f"events.csv: WINDOW_MEMBER of window {w['window_id']} inconsistent with its window "
+                              "(order, source, reference or distance)")
+        self.samples.append((e["source_id"], t, max(t - unc, 0), min(t + unc, 2**64 - 1)))
+
+    def check(self, w):
+        n = len(self.samples)
+        if w["status"] == "ABORTED":
+            ok = n == 0
+        elif n != w["matched"] + 1:
+            ok = False
+        elif w["status"] == "INCOMPLETE":
+            ok = True
+        else:
+            ts = [s[1] for s in self.samples]
+            lo = [s[2] for s in self.samples]
+            hi = [s[3] for s in self.samples]
+            upper = max((hi[i] - lo[j] for i in range(n) for j in range(n) if i != j), default=0)
+            lower = max(0, max(lo) - min(hi))
+            ok = (w["skew_ns"], w["skew_lower_ns"], w["skew_upper_ns"]) == (max(ts) - min(ts), lower, upper)
+        if not ok:
+            raise StrictError(f"events.csv: the WINDOW_MEMBER selection of window {w['window_id']} does not "
+                              "reproduce its count, skew or bounds")
+
+
 def check_window_ledger(server, events, windows, legacy=False, groups=None):
     """Swiss-clock P0-04: one row and one outcome event per window; counters agree with the summary."""
     if len(windows) != server.get("log_windows_written") or len(windows) != server.get("windows_closed"):
@@ -749,6 +802,7 @@ def check_window_ledger(server, events, windows, legacy=False, groups=None):
                     raise StrictError(f"windows.csv: windows_{field}_{name} differs from the server summary")
     by_key = {(w["session_id"], w["group_id"], w["window_id"]): w for w in windows}
     seen = Counter()
+    selection = defaultdict(Selection)
     for e in events:
         if e["window_id"] is None:
             if e["close_reason"] or e["event_type"] in OUTCOME_STATUS:
@@ -760,6 +814,8 @@ def check_window_ledger(server, events, windows, legacy=False, groups=None):
             raise StrictError(f"events.csv: event for unknown window {key}")
         if e["close_reason"] != w["close_reason"]:
             raise StrictError(f"events.csv: close reason of window {key} disagrees with windows.csv")
+        if e["event_type"] == "WINDOW_MEMBER":
+            selection[key].add(e, w, groups, seen[key] > 0)
         if e["event_type"] in OUTCOME_STATUS:
             if OUTCOME_STATUS[e["event_type"]] != w["status"]:
                 raise StrictError(f"events.csv: outcome of window {key} disagrees with windows.csv")
@@ -768,6 +824,9 @@ def check_window_ledger(server, events, windows, legacy=False, groups=None):
             seen[key] += 1
     if any(seen[k] != 1 for k in by_key):
         raise StrictError("events.csv: a window has no or several outcome events")
+    if not legacy:
+        for k, w in by_key.items():
+            selection[k].check(w)
 
 
 def metrics(mode, server, events, windows, batches, ipc, sources):

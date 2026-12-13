@@ -280,6 +280,12 @@ typedef struct {
     int status, reason;
     int outcomes;
     uint64_t outcome_value;   /* expected value of the outcome event: skew_ns, or missing members */
+    /* V3.3 WINDOW_MEMBER events: the selection, re-measured here independently of the core */
+    uint64_t ref_source, ref_ns, ref_seq, ref_boot, matched, skew, lower, upper;
+    int skew_valid;
+    uint32_t nsel, seen_mask;
+    uint64_t tmin, tmax, lomax, himin, hmax, lmin, u;   /* u = max over i != j of (h_i - l_j) */
+    const cg_group_config_t *gc;
 } win_row_t;
 
 static int win_cmp(const void *a, const void *b)
@@ -355,6 +361,60 @@ static int window_matches_config(char **f, int status, const cg_config_t *cfg)
     return lower <= gc->max_skew_ns && upper > gc->max_skew_ns;
 }
 
+/* One WINDOW_MEMBER event (V3.3): reference first, then distinct group members, all before the
+ * outcome; value = |capture - reference|. The bounds are accumulated with a different method from the
+ * core's (running max/min instead of the two largest / smallest ends). */
+static int add_selected(win_row_t *r, char **f)
+{
+    uint64_t src = 0, seq = 0, boot = 0, t = 0, unc = 0, ref = 0, value = 0, lo, hi;
+    uint32_t bit = 0;
+    if (r->outcomes != 0 || r->gc == NULL) return 0;
+    if (parse_u64_str(f[4], &src) != 0 || parse_u64_str(f[8], &seq) != 0 || parse_u64_str(f[7], &boot) != 0 ||
+        parse_u64_str(f[10], &t) != 0 || parse_u64_str(f[13], &unc) != 0 || parse_u64_str(f[15], &ref) != 0 ||
+        parse_u64_str(f[16], &value) != 0 || strcmp(f[12], "1") != 0) return 0;
+    if (ref != r->ref_ns || value != (t > ref ? t - ref : ref - t)) return 0;
+    if (r->nsel == 0u) {
+        if (src != r->ref_source || t != r->ref_ns || seq != r->ref_seq || boot != r->ref_boot) return 0;
+    } else {
+        uint32_t k = 0;
+        while (k < r->gc->member_count && r->gc->member_source[k] != src) k++;
+        if (k == r->gc->member_count || value > r->gc->member_tolerance_ns[k]) return 0;
+        bit = 1u << k;
+        if (r->seen_mask & bit) return 0;
+        r->seen_mask |= bit;
+    }
+    lo = t > unc ? t - unc : 0u;
+    hi = t > UINT64_MAX - unc ? UINT64_MAX : t + unc;
+    if (r->nsel == 0u) {
+        r->tmin = r->tmax = t;
+        r->lomax = r->lmin = lo;
+        r->himin = r->hmax = hi;
+        r->u = 0;
+    } else {
+        const uint64_t a = hi - (r->lmin < hi ? r->lmin : hi);      /* new sample high, earlier low */
+        const uint64_t b = r->hmax - (lo < r->hmax ? lo : r->hmax);  /* earlier high, new sample low */
+        if (a > r->u) r->u = a;
+        if (b > r->u) r->u = b;
+        if (t < r->tmin) r->tmin = t;
+        if (t > r->tmax) r->tmax = t;
+        if (lo > r->lomax) r->lomax = lo;
+        if (lo < r->lmin) r->lmin = lo;
+        if (hi < r->himin) r->himin = hi;
+        if (hi > r->hmax) r->hmax = hi;
+    }
+    r->nsel++;
+    return 1;
+}
+
+static int selection_matches(const win_row_t *r)
+{
+    if (r->status == CG_WSTATUS_ABORTED) return r->nsel == 0u;
+    if (r->nsel != r->matched + 1u) return 0;
+    if (r->status == CG_WSTATUS_INCOMPLETE) return 1;
+    return r->skew_valid && r->skew == r->tmax - r->tmin && r->upper == r->u &&
+           r->lower == (r->lomax > r->himin ? r->lomax - r->himin : 0u);
+}
+
 static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t rows, const cg_config_t *cfg)
 {
     char path[600];
@@ -402,6 +462,14 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
             uint64_t members = 0, matched = 0, skew = 0;
             (void)parse_u64_str(f[12], &members);
             (void)parse_u64_str(f[13], &matched);
+            (void)parse_u64_str(f[4], &r->ref_source);
+            (void)parse_u64_str(f[5], &r->ref_ns);
+            (void)parse_u64_str(f[6], &r->ref_seq);
+            (void)parse_u64_str(f[7], &r->ref_boot);
+            r->matched = matched;
+            r->skew_valid = f[14][0] != '\0' && parse_u64_str(f[14], &r->skew) == 0 &&
+                            parse_u64_str(f[15], &r->lower) == 0 && parse_u64_str(f[16], &r->upper) == 0;
+            for (uint32_t g = 0; g < cfg->group_count; ++g) if (cfg->groups[g].id == r->group) r->gc = &cfg->groups[g];
             if (r->status == CG_WSTATUS_INCOMPLETE) r->outcome_value = members - matched;
             else if (r->status != CG_WSTATUS_ABORTED && parse_u64_str(f[14], &skew) == 0) r->outcome_value = skew;
             else r->outcome_value = 0;
@@ -469,6 +537,11 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
             }
             hit = n > 0u ? (win_row_t *)bsearch(&key, w, (size_t)n, sizeof(*w), win_cmp) : NULL;
             if (hit == NULL) { fail("events.csv: outcome event for a window not in windows.csv", NULL, NULL); bad = 1; break; }
+            if (strcmp(f[3], "WINDOW_MEMBER") == 0 && !add_selected(hit, f)) {
+                fail("events.csv: WINDOW_MEMBER inconsistent with its window (order, source, reference or distance)", NULL, NULL);
+                bad = 1;
+                break;
+            }
             if (st >= 0) hit->outcomes++;
             if (st >= 0 && st != CG_WSTATUS_ABORTED) {
                 uint64_t value = 0;
@@ -487,6 +560,10 @@ static void check_window_ledger(const char *dir, const jobj_t *srv, uint64_t row
         (void)fclose(fp);
         for (uint64_t i = 0; !bad && i < n; ++i) {
             if (w[i].outcomes != 1) { fail("events.csv: a window has no or several outcome events", NULL, NULL); bad = 1; }
+            else if (!selection_matches(&w[i])) {
+                fail("events.csv: the WINDOW_MEMBER selection does not reproduce the window's count, skew or bounds", NULL, NULL);
+                bad = 1;
+            }
         }
     }
     free(w);
