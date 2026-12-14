@@ -18,7 +18,11 @@
  * instant (cg_batcher_next_due). Only the grouping into messages changes, never the order or the
  * content of the frames; the sample lifecycle keeps late but useful samples whatever the batch
  * boundaries (B2; split_fuzz checks 3,000 batch splits). On time, the batches are exactly those of
- * the plain schedule.
+ * the plain schedule. How many frames a late batch may add is an AIMD window driven by the monitor's
+ * backpressure (cg_catch_up_window_t): it doubles from 1 while batches are accepted and a BUSY reply
+ * closes it, so a larger batch never keeps failing to fit a buffer that single frames still fit
+ * (first QEMU run of the lost_candidate episode without the window: 534 BUSY 32-frame batches,
+ * 6 dropped after the BUSY deadline).
  *
  * Bounded execution (audit P0-03):
  *   - every MsgSend() is preceded by TimerTimeout(CLOCK_MONOTONIC, SEND|REPLY, --ipc-timeout-ms);
@@ -193,6 +197,7 @@ typedef struct {
     uint64_t last_send_offset;   /* unscaled offset of the current batch, for ipc.csv */
     uint64_t catch_up_batches;   /* batches that took frames only because the client was late */
     uint64_t catch_up_frames;    /* frames those batches took beyond the plain schedule */
+    cg_catch_up_window_t window; /* backpressure window: how many frames a late batch may add */
 } qnx_client_t;
 
 /* (now - t0) * speed: the instant of the scenario the client has reached (the inverse of cg_scale_offset). */
@@ -251,6 +256,12 @@ static cg_io_result_t qc_call(void *ctx, const void *req, size_t req_len, void *
             const cg_hello_ack_wire_t *ack = (const cg_hello_ack_wire_t *)rep;
             q->server_max_batch = ack->max_batch;
         }
+        if (hd.message_type == CG_MSG_FRAME_BATCH && *rep_len >= sizeof(cg_batch_ack_wire_t)) {
+            /* only the window reads the status here; the automaton checks the whole reply */
+            const cg_batch_ack_wire_t *ack = (const cg_batch_ack_wire_t *)rep;
+            if (ack->header.message_type == CG_REPLY_BATCH_ACK)
+                cg_catch_up_on_reply(&q->window, ack->header.status == CG_STATUS_BUSY);
+        }
         return CG_IO_OK;
     }
     fprintf(stderr, "cg_replay: MsgSend(0x%04x): %s\n", (unsigned)hd.message_type, strerror(e));
@@ -273,6 +284,7 @@ static int qc_next_batch(void *ctx, cg_frame_batch_wire_t *msg, uint32_t *n, uin
             return -1;
         }
         q->batcher_ready = 1;
+        cg_catch_up_init(&q->window, mb);
         printf("cg_replay: connected, max_batch %" PRIu32 ", %zu frames to send\n", mb, q->count);
         fflush(stdout);
     }
@@ -281,7 +293,8 @@ static int qc_next_batch(void *ctx, cg_frame_batch_wire_t *msg, uint32_t *n, uin
         uint64_t now = 0, now_offset = 0;
         size_t extra = 0;
         if (cg_qnx_now(&now) == 0 && scenario_offset_at(q->t0, now, q->o->speed, &now_offset) == 0) {
-            st = cg_batcher_next_due(&q->batcher, now_offset, &offset, picked, CG_MAX_BATCH, &k, &extra);
+            st = cg_batcher_next_due(&q->batcher, now_offset, q->window.window, &offset, picked, CG_MAX_BATCH, &k,
+                                     &extra);
             if (st == CG_BATCH_READY && extra > 0u) {
                 q->catch_up_batches++;
                 q->catch_up_frames += extra;
@@ -557,8 +570,10 @@ int main(int argc, char **argv)
                    g_cs.flush_logs_drained);
         printf("cg_replay: automaton outcome %s after %" PRIu32 " state entries\n", cg_client_outcome_name(out),
                client.trace_len);
-        printf("cg_replay: catch-up %s: %" PRIu64 " late batches carried %" PRIu64 " frames ahead of the plain schedule\n",
-               o.catch_up && o.speed > 0.0 ? "on" : "off", qc.catch_up_batches, qc.catch_up_frames);
+        printf("cg_replay: catch-up %s: %" PRIu64 " late batches carried %" PRIu64 " frames ahead of the plain schedule;"
+               " %" PRIu64 " BUSY replies closed the window, final window %" PRIu32 "\n",
+               o.catch_up && o.speed > 0.0 ? "on" : "off", qc.catch_up_batches, qc.catch_up_frames, qc.window.busy,
+               qc.window.window);
         if (out == CG_OUT_COMPLETE && o.send_shutdown && !g_stop) {
             cg_shutdown_ack_wire_t sd;
             size_t len = 0;
