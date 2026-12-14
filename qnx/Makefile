@@ -37,7 +37,7 @@ CORE_OBJS := $(patsubst ../%.c,$(OUT)/obj/%.o,$(CORE_SRCS))
 STAMP := $(OUT)/build.flags
 
 TESTS := protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log \
-         lifecycle client_fsm generation split_fuzz
+         lifecycle client_fsm generation split_fuzz wire_fuzz
 TEST_BINS := $(addprefix $(OUT)/test_,$(TESTS))
 
 .PHONY: all tests clean FORCE

@@ -131,8 +131,50 @@ static void test_send_transition(void)
     CHECK(cg_after_attempt(&b,1,CG_ACK_BUSY,1,10,UINT32_MAX,UINT32_MAX,cg_limit_after(10),0,&pause_ns)==CG_SEND_EXHAUSTED);
 }
 
+/* BUSY backoff: the retries of one batch must be able to wait as long as the monitor needs to free
+ * buffer space (group timeout + tick), not only `retries` times the base pause. */
+static void test_busy_backoff(void)
+{
+    const uint64_t ms = 1000000u;
+    /* fixed pause: no cap, a cap at or below the base, or a zero base */
+    for (uint32_t k = 0; k < 40u; ++k) {
+        CHECK_EQ_U64(cg_busy_pause(ms, 0, k), ms);
+        CHECK_EQ_U64(cg_busy_pause(ms, ms, k), ms);
+        CHECK_EQ_U64(cg_busy_pause(0, 50 * ms, k), 0);
+    }
+    CHECK_EQ_U64(cg_busy_pause(0, 50 * ms, UINT32_MAX), 0);
+    /* doubling from the first BUSY, capped */
+    CHECK_EQ_U64(cg_busy_pause(ms, 50 * ms, 1), ms);
+    CHECK_EQ_U64(cg_busy_pause(ms, 50 * ms, 2), 2 * ms);
+    CHECK_EQ_U64(cg_busy_pause(ms, 50 * ms, 6), 32 * ms);
+    CHECK_EQ_U64(cg_busy_pause(ms, 50 * ms, 7), 50 * ms);
+    CHECK_EQ_U64(cg_busy_pause(ms, 50 * ms, UINT32_MAX), 50 * ms);
+    for (uint32_t k = 1; k < 200u; ++k) {   /* monotone, never above the cap */
+        CHECK(cg_busy_pause(ms, 50 * ms, k + 1u) >= cg_busy_pause(ms, 50 * ms, k));
+        CHECK(cg_busy_pause(ms, 50 * ms, k) <= 50 * ms);
+    }
+    /* no overflow near the top */
+    CHECK_EQ_U64(cg_busy_pause(UINT64_MAX / 2u + 1u, UINT64_MAX, 5), UINT64_MAX);
+    CHECK_EQ_U64(cg_busy_pause(3, UINT64_MAX, UINT32_MAX), UINT64_MAX);
+    /* cover: the defaults of cg_replay (20 retries, 1 ms, cap = 50 ms tick) wait 763 ms, more than
+     * a 300 ms group timeout + 50 ms tick; the old fixed pause waited 20 ms */
+    CHECK_EQ_U64(cg_busy_cover(ms, 50 * ms, 20), 763 * ms);
+    CHECK_EQ_U64(cg_busy_cover(ms, 0, 20), 20 * ms);
+    CHECK_EQ_U64(cg_busy_cover(ms, 50 * ms, 0), 0);
+    CHECK_EQ_U64(cg_busy_cover(0, 50 * ms, 100000), 0);
+    CHECK_EQ_U64(cg_busy_cover(ms, 50 * ms, 3), 7 * ms);
+    CHECK_EQ_U64(cg_busy_cover(UINT64_MAX / 2u, 0, 3), UINT64_MAX);         /* saturates */
+    CHECK_EQ_U64(cg_busy_cover(ms, UINT64_MAX, UINT32_MAX), UINT64_MAX);
+    for (uint32_t r = 0; r < 100u; ++r) {   /* equals the plain sum */
+        uint64_t sum = 0;
+        for (uint32_t k = 1; k <= r; ++k) sum += cg_busy_pause(ms, 50 * ms, k);
+        CHECK_EQ_U64(cg_busy_cover(ms, 50 * ms, r), sum);
+    }
+}
+
 int main(void)
 {
+    RUN(test_busy_backoff);
     RUN(test_send_transition);
     RUN(test_sleep_target_beyond_deadline);
     RUN(test_clip_takes_the_smallest_limit);

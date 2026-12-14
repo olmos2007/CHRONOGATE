@@ -81,6 +81,28 @@ What this shows, and what it does not:
 * **Runs on time** (normal, gate, avionics) are practically unchanged: catch-up only acts when the client is late.
 * **Variance.** The `--no-catch-up` run in the same pass hit its run deadline (63 s) where the same client finished in 21 s the day before: the Windows host was compiling at that time. Elapsed times here show the emulator and the host's load, not QNX.
 
+### Hardening (2026-12-14)
+
+A later pass with the same catch-up client (it was the `msg` half of a transport comparison) found a rare failure: `lost_candidate` dropped one 5-frame batch after its 20 BUSY retries and the run was INCOMPLETE (no verdict, never a false PASS). The cause is older than catch-up. The monitor frees buffer space on its 50 ms tick, but 20 retries with a fixed 1 ms pause wait only 20 ms plus the round trips, so whether a batch survives depended on how slow the round trips happened to be. The earlier plain runs had come within 3 attempts of the limit (18 of 21); catch-up makes the client reach a full buffer more often. Three changes, each with its own test, and no change to the monitor's lifecycle rule or to the wire protocol:
+
+* **BUSY backoff** (`cg_busy_pause`, `cg_busy_cover`, unit tests `budget` and `client_fsm`): the pause before a retry doubles after every BUSY reply of a batch, up to the configuration's tick by default (`cg_replay --retry-sleep-max-us`, 0 = the old fixed pause). 20 retries now wait 763 ms, more than group timeout + tick (350 ms here), whatever the round trip. `cg_replay` warns when its retries cannot cover that time; with the old pause it now says so (`warn/` in the evidence). The host simulator keeps its fixed pause.
+* **Log rows without `fprintf`**: the monitor's drain runs on its receive path, and formatting a row with `fprintf` parsed a format of up to 21 conversions each time. Rows are now built with a bounded appender and one `fwrite`. The bytes are those of the former formats (unit test `log` compares 30,000 extreme and random rows), and a row that does not fit is refused with `EOVERFLOW` instead of being cut.
+* **Wire fuzzing** (unit test `wire_fuzz`): 100,000 seeded requests through the monitor's dispatcher (valid, mutated and random, from the session owner and from intruders, misaligned every other call), with invariants after every call, and every reply the server built, damaged on purpose, through the client's checks.
+
+Target pass (`qnx_evidence/2026-12-14_hardening/`): 20 of 20 unit tests, among them `wire_fuzz` (100,000 requests, 40,542 batches accepted, 569,432 checks, 0 failures) and `log`; all six episodes COMPLETE with the same verdicts as before, receipts consistent; `lost_candidate` ten times, alternating with and without the backoff:
+
+| `lost_candidate`, 5 runs each | COMPLETE | BUSY replies per run | Most attempts for one batch | Longest wait for one batch |
+|---|---|---|---|---|
+| backoff (default) | 5 of 5 | 95 to 119 | 9 | 271 ms |
+| fixed 1 ms pause (`--retry-sleep-max-us 0`) | 5 of 5 | 130 to 145 | 10 | 106 ms |
+| fixed 1 ms pause, the failing run of the transport pass | INCOMPLETE | 532 | 21 (limit) | 57 ms |
+
+The failure is rare and did not happen in these ten runs. What changes is the margin: with the backoff a batch can wait 763 ms within its 20 retries, with the fixed pause 20 ms plus round trips; the backoff also sends a fifth fewer BUSY retries.
+
+Log rows: in the same process on the target, a row costs 16 to 18 us with the appender and 103 to 117 us with `fprintf` (`unit/test_log.out`, information only, not a check). In the episode runs the total drain time fell to between a fifth and a half of the catch-up pass (vibration 3.02 s to 1.16 s, `lost_candidate` 2.51 s to 0.48 s, normal 0.40 s to 0.17 s, microgrid 0.35 s to 0.13 s; `log_drain_compare.md`), although the emulator was slower during this pass (vibration took 28 s instead of 12 s, and the core needed 23 us per frame instead of 8). The vibration `AGE_EXCEEDED` count still does not move under emulation.
+
+Two counts moved with timing and are not caused by these changes: `distributed_nodes` aborted 6 windows at the node's restart instead of 5 (the restart arrived while one more window was still open; the window verdicts are the same, 119 / 0 / 41), so `check_episode` reports DIFFERS on that count; and `normal` had 81 `AGE_EXCEEDED` events in this slow pass (0 before; its expected file does not pin the count).
+
 ### What emulation does to timing
 
 These numbers come from software emulation and are not QNX performance figures:

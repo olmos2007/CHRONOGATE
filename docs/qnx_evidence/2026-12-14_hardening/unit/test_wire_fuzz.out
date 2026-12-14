@@ -1,0 +1,2 @@
+test_wire_fuzz: 100000 requests (5089 pure random): 56771 replies, 43229 refused; batches OK 40542, BUSY 0, FORBIDDEN 3004, DUPLICATE 1423; 3247 sessions; 56771 client checks, 42752 damaged replies rejected
+test_wire_fuzz: 569432 checks, 0 failures

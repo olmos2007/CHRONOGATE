@@ -85,6 +85,31 @@ void cg_budget_on_busy(cg_budget_t *b, uint32_t attempt, uint64_t now_ns, cg_lim
     if (attempt == 1u) cg_budget_set_phase(b, now_ns, busy_limit);
 }
 
+uint64_t cg_busy_pause(uint64_t base_ns, uint64_t max_ns, uint32_t attempt)
+{
+    uint64_t p = base_ns;
+    if (base_ns == 0u || max_ns <= base_ns) return base_ns; /* also bounds the loop: p doubles to max_ns */
+    for (uint32_t k = 1u; k < attempt && p < max_ns; ++k) p = p > max_ns / 2u ? max_ns : p * 2u;
+    return p;
+}
+
+uint64_t cg_busy_cover(uint64_t base_ns, uint64_t max_ns, uint32_t retries)
+{
+    uint64_t sum = 0;
+    if (base_ns == 0u) return 0u;
+    for (uint32_t k = 1u; k <= retries; ++k) {
+        const uint64_t p = cg_busy_pause(base_ns, max_ns, k);
+        if (p > UINT64_MAX - sum) return UINT64_MAX;
+        sum += p;
+        if (p == (max_ns > base_ns ? max_ns : base_ns)) { /* constant from here on */
+            const uint64_t left = (uint64_t)(retries - k);
+            if (p != 0u && left > (UINT64_MAX - sum) / p) return UINT64_MAX;
+            return sum + left * p;
+        }
+    }
+    return sum;
+}
+
 cg_budget_status_t cg_budget_retry(const cg_budget_t *b, uint64_t now_ns, uint32_t attempt,
                                   uint32_t retries, uint64_t pause_ns, uint64_t *out_ns)
 {

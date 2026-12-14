@@ -94,6 +94,10 @@ Not claimed: hard real-time behaviour or WCET of the arbiter, a hypervisor or on
 | Q1 | Catch-up batching only regroups frames: a late client sends every frame already due in one message, never a frame before its own send instant, in the same order and with the same content; on time the batches are exactly the plain schedule's | HOST, QEMU | `scenario` (`test_batcher_catch_up`); on QEMU the same verdicts in every run, vibration's 37,810 frames in 1,186 messages instead of 37,810 (`qnx_evidence/2026-12-14_catch_up/`) |
 | Q2 | Backpressure controls catch-up (AIMD window): a BUSY reply returns the client to the plain schedule, so a larger batch never keeps failing where single frames fit | HOST, QEMU | `scenario` (`test_catch_up_window`); `lost_candidate` on QEMU: 125 BUSY replies, 0 batches dropped, COMPLETE (without the window: 534 BUSY 32-frame batches, 6 dropped, INCOMPLETE) |
 
+| Q3 | BUSY retries cover the time the monitor needs to free buffer space: the pause doubles after every BUSY reply of a batch up to the configuration's tick, so 20 retries wait 763 ms instead of 20 ms; `cg_replay` warns when its retries cannot cover group timeout + tick | HOST, QEMU | `budget` (`test_busy_backoff`), `client_fsm` (`test_busy_backoff`); on QEMU `lost_candidate` 10 runs alternating with and without, all COMPLETE, a fifth fewer BUSY retries (`qnx_evidence/2026-12-14_hardening/`) |
+| Q4 | The monitor's log rows are byte for byte those of the former `fprintf` formats, at a sixth of the cost per row on the target; a row that does not fit is refused, never cut | HOST, QEMU | `log` (`test_row_format_matches_printf`, 30,000 extreme and random rows; `test_row_overflow_is_refused`) |
+| Q5 | The dispatcher and the client's reply checks keep their invariants under seeded fuzzing: valid, mutated and random requests, intruding clients, misaligned buffers, damaged replies | HOST, QEMU | `wire_fuzz` (100,000 requests, 0 failures, also under ASan/UBSan) |
+
 Not claimed: that catch-up removes the vibration `AGE_EXCEEDED` count under emulation. It does not; the monitor's log I/O is the bottleneck there.
 
 ## Where QNX is used

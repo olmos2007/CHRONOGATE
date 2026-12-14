@@ -1,0 +1,312 @@
+﻿host checks, 2026-12-14T08:33:59Z, repo 93c0ae8
+### receipt write normal
+CONSISTENT normal COMPLETE 5d3ae2d4e8df3605b6e12779cf878180fec2fc4541e11e71511160eeda05e406
+exit=0
+
+### receipt verify normal
+CONSISTENT normal COMPLETE 5d3ae2d4e8df3605b6e12779cf878180fec2fc4541e11e71511160eeda05e406
+exit=0
+
+### check_episode normal
+episode normal: receipt 5d3ae2d4e8df3605…  terminal COMPLETE
+  counts PASS 100 (host 100), FAIL 0 (host 0), INDETERMINATE 0 (host 0)
+  window 1:1: PASS (expected PASS)
+  window 1:50: PASS (expected PASS)
+  window 1:100: PASS (expected PASS)
+episode normal: AS EXPECTED
+exit=0
+
+### receipt write clock_offset
+CONSISTENT clock_offset COMPLETE ac2c9e6337025cc1a44b615d5f538ffebe258aefa2cab9bb5b0aa8e0c03dfb34
+exit=0
+
+### receipt verify clock_offset
+CONSISTENT clock_offset COMPLETE ac2c9e6337025cc1a44b615d5f538ffebe258aefa2cab9bb5b0aa8e0c03dfb34
+exit=0
+
+### check_episode clock_offset
+episode clock_offset: receipt ac2c9e6337025cc1…  terminal COMPLETE
+  counts PASS 80 (host 80), FAIL 20 (host 20), INDETERMINATE 0 (host 0)
+  window 1:20: PASS (expected PASS)
+  window 1:21: FAIL (expected FAIL)
+  window 1:30: FAIL (expected FAIL)
+  window 1:40: FAIL (expected FAIL)
+  window 1:41: PASS (expected PASS)
+episode clock_offset: AS EXPECTED
+exit=0
+
+### receipt write lost_candidate
+CONSISTENT lost_candidate COMPLETE 3ef62cb03139b17b7b732b1e6b3bae0f4a7393bf597928ca2a7539911f0239b8
+exit=0
+
+### receipt verify lost_candidate
+CONSISTENT lost_candidate COMPLETE 3ef62cb03139b17b7b732b1e6b3bae0f4a7393bf597928ca2a7539911f0239b8
+exit=0
+
+### check_episode lost_candidate
+episode lost_candidate: receipt 3ef62cb03139b17b…  terminal COMPLETE
+  counts PASS 80 (host 80), FAIL 0 (host 0), INDETERMINATE 17 (host 17)
+  window 1:30: PASS (expected PASS)
+  window 1:31: INDETERMINATE (expected INDETERMINATE)
+  window 1:40: INDETERMINATE (expected INDETERMINATE)
+  window 1:60: PASS (expected PASS)
+episode lost_candidate: AS EXPECTED
+exit=0
+
+### receipt write distributed_nodes
+CONSISTENT distributed_nodes COMPLETE e346491d8459ae9304b9f394aad35cd3cd101e4fafc88f3f2e9adb09f78e87b2
+exit=0
+
+### receipt verify distributed_nodes
+CONSISTENT distributed_nodes COMPLETE e346491d8459ae9304b9f394aad35cd3cd101e4fafc88f3f2e9adb09f78e87b2
+exit=0
+
+### check_episode distributed_nodes
+episode distributed_nodes: receipt e346491d8459ae93…  terminal COMPLETE
+  counts PASS 119 (host 119), FAIL 0 (host 0), INDETERMINATE 41 (host 41)
+  window 1:60: PASS (expected PASS)
+  window 1:61: INDETERMINATE (expected INDETERMINATE)
+  window 1:96: INDETERMINATE (expected INDETERMINATE)
+  window 1:97: INDETERMINATE (expected INDETERMINATE)
+  window 1:101: INDETERMINATE (expected INDETERMINATE)
+  window 1:102: PASS (expected PASS)
+  window 1:160: PASS (expected PASS)
+  DIFFERS: WINDOW_ABORTED events: 6, expected 5
+episode distributed_nodes: DIFFERS
+exit=1
+
+### receipt write vibration
+CONSISTENT vibration COMPLETE 522ed1e0c9dac48c45bfaa859e9815c51eb13d9d32e2d48565466300e9d0c88a
+exit=0
+
+### receipt verify vibration
+CONSISTENT vibration COMPLETE 522ed1e0c9dac48c45bfaa859e9815c51eb13d9d32e2d48565466300e9d0c88a
+exit=0
+
+### check_episode vibration
+episode vibration: receipt 522ed1e0c9dac48c…  terminal COMPLETE
+  counts PASS 47 (host 47), FAIL 0 (host 0), INDETERMINATE 3 (host 3)
+  window 1:20: PASS (expected PASS)
+  window 1:21: INDETERMINATE (expected INDETERMINATE)
+  window 1:22: INDETERMINATE (expected INDETERMINATE)
+  window 1:23: PASS (expected PASS)
+  window 1:35: PASS (expected PASS)
+  window 1:36: INDETERMINATE (expected INDETERMINATE)
+  window 1:37: PASS (expected PASS)
+  window 1:50: PASS (expected PASS)
+  DIFFERS: AGE_EXCEEDED events: 37810, expected 128
+episode vibration: DIFFERS
+exit=1
+
+### receipt write microgrid
+CONSISTENT microgrid COMPLETE 27e1349510edef332ab602fff491d98b86d4b09205b7fda8b28c79757b098d7a
+exit=0
+
+### receipt verify microgrid
+CONSISTENT microgrid COMPLETE 27e1349510edef332ab602fff491d98b86d4b09205b7fda8b28c79757b098d7a
+exit=0
+
+### check_episode microgrid
+episode microgrid: receipt 27e1349510edef33…  terminal COMPLETE
+  counts PASS 70 (host 70), FAIL 10 (host 10), INDETERMINATE 40 (host 40)
+  window 1:30: PASS (expected PASS)
+  window 1:31: FAIL (expected FAIL)
+  window 1:40: FAIL (expected FAIL)
+  window 1:41: PASS (expected PASS)
+  window 1:60: PASS (expected PASS)
+  window 2:20: PASS (expected PASS)
+  window 2:21: INDETERMINATE (expected INDETERMINATE)
+  window 2:60: INDETERMINATE (expected INDETERMINATE)
+episode microgrid: AS EXPECTED
+exit=0
+
+### receipt write lc_backoff_1
+CONSISTENT lc_backoff_1 COMPLETE a8c08ba0bf65c233bf6b64fef006a93a2947375a946a83c2514a79131e55e6ba
+exit=0
+
+### analyze_run lc_backoff_1
+run lc_backoff_1 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1710, 2: 597, 3: 236, 4: 100, 5: 68, 6: 61, 7: 53, 8: 40, 9: 51, 10: 40, 11: 51, 12: 48, 13: 54, 14: 37, 15: 34, 16: 23, 17: 12, 18: 3, 19: 4, 20: 3, 21: 4, 22: 3, 23: 1, 24: 2, 25: 1, 26: 1, 27: 1, 28: 1, 29: 1, 30: 1, 31: 2, 32: 8}
+  core_ns (OK batches): {'n': 3251, 'p50': 175894, 'p95': 1122831, 'p99': 2452342, 'p99_9': 7314463, 'max': 9413117}
+  handler_ns: {'n': 3251, 'p50': 207379, 'p95': 1182309, 'p99': 2554565, 'p99_9': 7331078, 'max': 9947439}
+  rtt_ns (OK attempts): {'n': 3251, 'p50': 858622, 'p95': 3117683, 'p99': 6988174, 'p99_9': 15228365, 'max': 39259415}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 34443366 ns, over the 5000000 ns budget 9 times, histogram {'le_10us': 15, 'le_100us': 1405, 'le_1ms': 2137, 'le_10ms': 26, 'le_100ms': 2, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2217, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 459, 'BACKPRESSURE': 95, 'SAMPLE_EVICTED': 1908, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_backoff_2
+CONSISTENT lc_backoff_2 COMPLETE ebbfc1b3c34e7bb6ea13f49dc5c4713805c071529472037aa033964e0571c0a7
+exit=0
+
+### analyze_run lc_backoff_2
+run lc_backoff_2 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 2083, 2: 581, 3: 206, 4: 108, 5: 76, 6: 58, 7: 60, 8: 44, 9: 37, 10: 46, 11: 42, 12: 34, 13: 43, 14: 46, 15: 29, 16: 23, 17: 6, 18: 9, 19: 4, 20: 5, 21: 2, 22: 4, 23: 1, 24: 3, 25: 1, 26: 2, 27: 2, 28: 1, 29: 1, 30: 1, 31: 2, 32: 6}
+  core_ns (OK batches): {'n': 3566, 'p50': 155400, 'p95': 829925, 'p99': 1873820, 'p99_9': 4675609, 'max': 11482438}
+  handler_ns: {'n': 3566, 'p50': 184273, 'p95': 859370, 'p99': 1929887, 'p99_9': 4715468, 'max': 12601297}
+  rtt_ns (OK attempts): {'n': 3566, 'p50': 805636, 'p95': 2118416, 'p99': 3829332, 'p99_9': 11496715, 'max': 15271141}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 7138030 ns, over the 5000000 ns budget 5 times, histogram {'le_10us': 32, 'le_100us': 2000, 'le_1ms': 1874, 'le_10ms': 31, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2218, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 363, 'BACKPRESSURE': 115, 'SAMPLE_EVICTED': 1902, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_backoff_3
+CONSISTENT lc_backoff_3 COMPLETE 9219d7d2494125843ddcfd87b94c63362d243c7164d56fd77a1bedc3aae8ad29
+exit=0
+
+### analyze_run lc_backoff_3
+run lc_backoff_3 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1873, 2: 392, 3: 133, 4: 60, 5: 57, 6: 50, 7: 40, 8: 42, 9: 40, 10: 32, 11: 36, 12: 43, 13: 45, 14: 61, 15: 44, 16: 32, 17: 15, 18: 11, 19: 5, 20: 4, 21: 6, 22: 2, 23: 2, 24: 2, 25: 3, 26: 1, 27: 1, 28: 1, 29: 1, 30: 2, 31: 4, 32: 20}
+  core_ns (OK batches): {'n': 3060, 'p50': 144864, 'p95': 846811, 'p99': 1780947, 'p99_9': 3341098, 'max': 8933452}
+  handler_ns: {'n': 3060, 'p50': 171636, 'p95': 873727, 'p99': 1879617, 'p99_9': 4017869, 'max': 9961580}
+  rtt_ns (OK attempts): {'n': 3060, 'p50': 741131, 'p95': 1841648, 'p99': 3191783, 'p99_9': 11086201, 'max': 22280667}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 12040471 ns, over the 5000000 ns budget 3 times, histogram {'le_10us': 16, 'le_100us': 1811, 'le_1ms': 1559, 'le_10ms': 17, 'le_100ms': 1, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2243, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 643, 'BACKPRESSURE': 97, 'SAMPLE_EVICTED': 1904, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_backoff_4
+CONSISTENT lc_backoff_4 COMPLETE b0973f80effc40dc5c801b636397028b31db29bc9da98728a37b97d00e137fcf
+exit=0
+
+### analyze_run lc_backoff_4
+run lc_backoff_4 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1881, 2: 650, 3: 222, 4: 93, 5: 82, 6: 67, 7: 53, 8: 44, 9: 44, 10: 36, 11: 39, 12: 37, 13: 46, 14: 35, 15: 31, 16: 19, 17: 11, 18: 9, 19: 4, 20: 2, 21: 4, 22: 1, 23: 1, 24: 2, 25: 1, 26: 1, 27: 2, 28: 3, 29: 2, 30: 3, 31: 2, 32: 10}
+  core_ns (OK batches): {'n': 3437, 'p50': 169152, 'p95': 842111, 'p99': 2027792, 'p99_9': 4943564, 'max': 13216761}
+  handler_ns: {'n': 3437, 'p50': 200329, 'p95': 893105, 'p99': 2094126, 'p99_9': 4967110, 'max': 15445604}
+  rtt_ns (OK attempts): {'n': 3437, 'p50': 838604, 'p95': 2381034, 'p99': 4400936, 'p99_9': 10717626, 'max': 25762533}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 9367250 ns, over the 5000000 ns budget 6 times, histogram {'le_10us': 18, 'le_100us': 1606, 'le_1ms': 2152, 'le_10ms': 29, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2212, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 489, 'BACKPRESSURE': 107, 'SAMPLE_EVICTED': 1902, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_backoff_5
+CONSISTENT lc_backoff_5 COMPLETE cc009a15386cebdb2f188327c64e1f1f3dc4455790b2dd030ccbf6259f761cae
+exit=0
+
+### analyze_run lc_backoff_5
+run lc_backoff_5 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1984, 2: 671, 3: 281, 4: 121, 5: 91, 6: 68, 7: 64, 8: 54, 9: 47, 10: 43, 11: 51, 12: 40, 13: 28, 14: 30, 15: 27, 16: 14, 17: 7, 18: 3, 19: 3, 20: 3, 21: 4, 22: 1, 23: 3, 24: 1, 25: 2, 26: 1, 27: 1, 28: 2, 29: 1, 30: 1, 31: 1, 32: 5}
+  core_ns (OK batches): {'n': 3653, 'p50': 174628, 'p95': 960120, 'p99': 1669299, 'p99_9': 3457488, 'max': 21423997}
+  handler_ns: {'n': 3653, 'p50': 206103, 'p95': 1020041, 'p99': 1733398, 'p99_9': 3486565, 'max': 22793725}
+  rtt_ns (OK attempts): {'n': 3653, 'p50': 860737, 'p95': 2348781, 'p99': 3970408, 'p99_9': 14392950, 'max': 28921834}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 13152580 ns, over the 5000000 ns budget 5 times, histogram {'le_10us': 16, 'le_100us': 1727, 'le_1ms': 2263, 'le_10ms': 23, 'le_100ms': 2, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2212, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 425, 'BACKPRESSURE': 119, 'SAMPLE_EVICTED': 1902, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_fixed_1
+CONSISTENT lc_fixed_1 COMPLETE 6d7653dca7fb5aa8c9584737fa16784578cfc5a70433dbc257a9557f2e6a3603
+exit=0
+
+### analyze_run lc_fixed_1
+run lc_fixed_1 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 2021, 2: 457, 3: 174, 4: 79, 5: 67, 6: 55, 7: 45, 8: 48, 9: 45, 10: 29, 11: 34, 12: 37, 13: 50, 14: 37, 15: 41, 16: 23, 17: 13, 18: 6, 19: 6, 20: 7, 21: 5, 22: 4, 23: 3, 24: 4, 25: 2, 26: 1, 27: 1, 28: 1, 29: 1, 30: 2, 31: 1, 32: 19}
+  core_ns (OK batches): {'n': 3318, 'p50': 155209, 'p95': 864690, 'p99': 1785705, 'p99_9': 6796766, 'max': 13575558}
+  handler_ns: {'n': 3318, 'p50': 183211, 'p95': 904148, 'p99': 1855899, 'p99_9': 6820741, 'max': 16106522}
+  rtt_ns (OK attempts): {'n': 3318, 'p50': 770672, 'p95': 2342587, 'p99': 5737231, 'p99_9': 30140158, 'max': 32307852}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 46473708 ns, over the 5000000 ns budget 5 times, histogram {'le_10us': 26, 'le_100us': 1795, 'le_1ms': 1860, 'le_10ms': 22, 'le_100ms': 3, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2231, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 660, 'BACKPRESSURE': 130, 'SAMPLE_EVICTED': 1912, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_fixed_2
+CONSISTENT lc_fixed_2 COMPLETE 5693ae96659f3f4fec91453f633abfe0a231c9cd8db0f4f2569f718034369a85
+exit=0
+
+### analyze_run lc_fixed_2
+run lc_fixed_2 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1712, 2: 336, 3: 126, 4: 76, 5: 71, 6: 59, 7: 59, 8: 50, 9: 53, 10: 44, 11: 49, 12: 58, 13: 68, 14: 42, 15: 38, 16: 19, 17: 9, 18: 5, 19: 4, 20: 3, 21: 4, 22: 3, 23: 1, 24: 2, 25: 2, 26: 1, 27: 1, 28: 2, 29: 2, 30: 2, 31: 2, 32: 18}
+  core_ns (OK batches): {'n': 2921, 'p50': 144428, 'p95': 846481, 'p99': 1585130, 'p99_9': 6869410, 'max': 9895007}
+  handler_ns: {'n': 2921, 'p50': 171190, 'p95': 874855, 'p99': 1648154, 'p99_9': 8223403, 'max': 9924304}
+  rtt_ns (OK attempts): {'n': 2921, 'p50': 711568, 'p95': 1858386, 'p99': 3495257, 'p99_9': 12854346, 'max': 14644793}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 11756505 ns, over the 5000000 ns budget 5 times, histogram {'le_10us': 16, 'le_100us': 1711, 'le_1ms': 1562, 'le_10ms': 19, 'le_100ms': 1, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2298, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 677, 'BACKPRESSURE': 142, 'SAMPLE_EVICTED': 1902, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_fixed_3
+CONSISTENT lc_fixed_3 COMPLETE 3dd0958d90a919a4ffbc608b8cf137243d2ca3776bcde23ceaf7048ecea4466a
+exit=0
+
+### analyze_run lc_fixed_3
+run lc_fixed_3 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1624, 2: 489, 3: 205, 4: 91, 5: 84, 6: 69, 7: 65, 8: 60, 9: 53, 10: 30, 11: 34, 12: 52, 13: 53, 14: 52, 15: 32, 16: 15, 17: 10, 18: 8, 19: 3, 20: 3, 21: 2, 22: 3, 23: 1, 24: 1, 25: 2, 26: 2, 27: 1, 28: 1, 29: 2, 30: 2, 31: 2, 32: 13}
+  core_ns (OK batches): {'n': 3064, 'p50': 151476, 'p95': 876254, 'p99': 1683127, 'p99_9': 3791656, 'max': 9958351}
+  handler_ns: {'n': 3064, 'p50': 178369, 'p95': 919300, 'p99': 1732562, 'p99_9': 3809520, 'max': 9979680}
+  rtt_ns (OK attempts): {'n': 3064, 'p50': 815802, 'p95': 2393828, 'p99': 5123148, 'p99_9': 14152561, 'max': 38167980}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 7637550 ns, over the 5000000 ns budget 5 times, histogram {'le_10us': 22, 'le_100us': 1743, 'le_1ms': 1654, 'le_10ms': 23, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2223, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 535, 'BACKPRESSURE': 131, 'SAMPLE_EVICTED': 1905, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_fixed_4
+CONSISTENT lc_fixed_4 COMPLETE e3a56631def7787ecad9924f2d60492a8e5d60a06d0e9f6f3ce5575689b5b6ed
+exit=0
+
+### analyze_run lc_fixed_4
+run lc_fixed_4 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1945, 2: 773, 3: 276, 4: 121, 5: 86, 6: 66, 7: 69, 8: 60, 9: 50, 10: 36, 11: 37, 12: 24, 13: 46, 14: 36, 15: 28, 16: 17, 17: 8, 18: 4, 19: 3, 20: 2, 21: 1, 22: 1, 23: 2, 24: 1, 25: 1, 26: 1, 27: 1, 28: 1, 29: 1, 30: 1, 31: 1, 32: 3}
+  core_ns (OK batches): {'n': 3702, 'p50': 181075, 'p95': 923958, 'p99': 1935493, 'p99_9': 6769123, 'max': 10610284}
+  handler_ns: {'n': 3702, 'p50': 215380, 'p95': 959561, 'p99': 1994978, 'p99_9': 6840631, 'max': 12173578}
+  rtt_ns (OK attempts): {'n': 3702, 'p50': 900988, 'p95': 2485919, 'p99': 4733965, 'p99_9': 11414432, 'max': 13698880}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 9906477 ns, over the 5000000 ns budget 7 times, histogram {'le_10us': 17, 'le_100us': 1495, 'le_1ms': 2554, 'le_10ms': 29, 'le_100ms': 0, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2212, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 301, 'BACKPRESSURE': 133, 'SAMPLE_EVICTED': 1903, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+
+### receipt write lc_fixed_5
+CONSISTENT lc_fixed_5 COMPLETE 98a08b1f3eb01639ea8e74b59b0770db8741308f54f29844fa8d46282b0bba8a
+exit=0
+
+### analyze_run lc_fixed_5
+run lc_fixed_5 (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1939, 2: 395, 3: 127, 4: 74, 5: 69, 6: 66, 7: 69, 8: 52, 9: 40, 10: 44, 11: 54, 12: 49, 13: 60, 14: 50, 15: 39, 16: 27, 17: 15, 18: 5, 19: 2, 20: 2, 21: 2, 22: 1, 23: 3, 24: 2, 25: 1, 26: 1, 27: 2, 28: 2, 29: 1, 30: 2, 31: 2, 32: 5}
+  core_ns (OK batches): {'n': 3202, 'p50': 148376, 'p95': 796932, 'p99': 1344188, 'p99_9': 2799003, 'max': 10787033}
+  handler_ns: {'n': 3202, 'p50': 174647, 'p95': 830945, 'p99': 1396814, 'p99_9': 2826715, 'max': 12125955}
+  rtt_ns (OK attempts): {'n': 3202, 'p50': 702248, 'p95': 1717443, 'p99': 3019645, 'p99_9': 14557211, 'max': 40207247}
+  windows: 97 closed, {'INCOMPLETE/READY': 17, 'OK/READY': 80}, pressure-flagged 17
+  evidence: {'COMPLETE': 80, 'PARTIAL': 17}, verdict (max_skew): {'INDETERMINATE': 17, 'PASS': 80}
+  log drain: max 15680101 ns, over the 5000000 ns budget 3 times, histogram {'le_10us': 16, 'le_100us': 1919, 'le_1ms': 1663, 'le_10ms': 13, 'le_100ms': 1, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 delay     source 3: matched by LATE_SAMPLE, also {'AGE_EXCEEDED': 2212, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 17, 'ALIGN_INCOMPLETE': 17, 'LATE_SAMPLE': 2}
+  explained by configuration: {'CLOCK_DOMAIN_UNKNOWN': 1}
+  unattributed candidates (not confirmed false positives): {'AGE_EXCEEDED': 383, 'BACKPRESSURE': 145, 'SAMPLE_EVICTED': 1907, 'GAP_PENDING': 1, 'REORDERED': 4}
+exit=0
+

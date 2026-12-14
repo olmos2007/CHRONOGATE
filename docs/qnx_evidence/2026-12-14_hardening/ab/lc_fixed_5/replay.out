@@ -1,0 +1,6 @@
+cg_replay: warning: 20 BUSY retries wait 20 ms in all, below group timeout + tick (350 ms); BUSY batches may be dropped before the monitor can take them
+cg_replay: connected, max_batch 32, 10601 frames to send
+cg_replay: FLUSH windows_closed=97 logs_drained=1
+cg_replay: automaton outcome COMPLETE after 6700 state entries
+cg_replay: catch-up on: 1263 late batches carried 7399 frames ahead of the plain schedule; 145 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 10601/10601 frames in 3202 batches (3347 attempts, 145 BUSY replies, 145 retries, 0 dropped)
