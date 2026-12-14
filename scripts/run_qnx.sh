@@ -14,6 +14,7 @@
 #   MAX_RUN_KB=0: if > 0, a run directory larger than this is not validated (INCOMPLETE)
 # Environment: BIN=dir with cg_monitor, cg_replay, cg_runcheck (default qnx/build/gcc_ntox86_64),
 #              RUNS=parent of run directories (default /tmp/chronogate_runs).
+#              MONITOR_ARGS=extra cg_monitor options, split on spaces (e.g. --shm-ring).
 #
 # What it guarantees (on the host, with stand-in programs: tests/script/test_run_qnx.sh):
 #   - every wait is bounded; on a timeout only the processes started here, by PID, are stopped
@@ -221,7 +222,8 @@ cp "$CONFIG" "$SNAPSHOT" || { echo "run_qnx: cannot snapshot $CONFIG" >&2; exit 
 
 # ---- STARTUP ----
 PHASE=STARTUP
-"$BIN/cg_monitor" -c "$SNAPSHOT" -o "$RUN_DIR" -r "$RUN_ID" > "$MON_OUT" 2>&1 &
+# shellcheck disable=SC2086 # MONITOR_ARGS is a list of options: word splitting intended
+"$BIN/cg_monitor" -c "$SNAPSHOT" -o "$RUN_DIR" -r "$RUN_ID" ${MONITOR_ARGS:-} > "$MON_OUT" 2>&1 &
 MON_PID=$!
 _limit=$(limit_for "$START_TIMEOUT_S")
 _start_phase=$(monotime) || { STATUS=ERROR; finish; exit_with_status; }
