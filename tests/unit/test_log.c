@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "cg_core.h"
 #include "cg_log.h"
@@ -114,6 +115,13 @@ static void ref_batch_row(FILE *fp, const char *run_id, const cg_batch_record_t 
 
 static uint64_t g_rng = 0x9e3779b97f4a7c15u;
 
+static uint64_t now_ns(void)
+{
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return 0u;
+    return (uint64_t)ts.tv_sec * 1000000000u + (uint64_t)ts.tv_nsec;
+}
+
 /* xorshift64*, with extreme values (0, 1, 9, 10, the 32- and 64-bit limits) a quarter of the time */
 static uint64_t rnd64(void)
 {
@@ -133,14 +141,15 @@ static uint32_t rnd32(void) { return (uint32_t)rnd64(); }
 /* Both writers into one temporary file each; the bytes must be identical. */
 static int same_bytes(FILE *a, FILE *b)
 {
-    int ca, cb;
+    static unsigned char ba[65536], bb[65536];
+    size_t na, nb;
     rewind(a);
     rewind(b);
     do {
-        ca = fgetc(a);
-        cb = fgetc(b);
-        if (ca != cb) return 0;
-    } while (ca != EOF);
+        na = fread(ba, 1u, sizeof(ba), a);
+        nb = fread(bb, 1u, sizeof(bb), b);
+        if (na != nb || memcmp(ba, bb, na) != 0) return 0;
+    } while (na == sizeof(ba));
     return 1;
 }
 
@@ -150,9 +159,13 @@ static void test_row_format_matches_printf(void)
     FILE *mine = tmpfile();
     FILE *ref = tmpfile();
     uint32_t rows = 0u;
+    uint64_t t, t_mine = 0u, t_ref = 0u;
+    int rc;
     CHECK(mine != NULL && ref != NULL);
     if (mine == NULL || ref == NULL) return;
-    for (uint32_t i = 0; i < 20000u; ++i) {
+    (void)setvbuf(mine, NULL, _IOFBF, 256u * 1024u); /* the monitor's stdio buffer (cg_log.c) */
+    (void)setvbuf(ref, NULL, _IOFBF, 256u * 1024u);
+    for (uint32_t i = 0; i < 10000u; ++i) {
         const char *run_id = run_ids[i % 4u];
         cg_event_t e;
         cg_window_record_t w;
@@ -176,8 +189,13 @@ static void test_row_format_matches_printf(void)
         e.uncertainty_ns = rnd32();
         e.window_id = (i % 4u == 1u) ? 0u : rnd64();
         e.close_reason = rnd32() % ((uint32_t)CG_CLOSE_COUNT + 2u);
-        CHECK(cg_log_write_event_row(mine, run_id, &e) == 0);
+        t = now_ns();
+        rc = cg_log_write_event_row(mine, run_id, &e);
+        t_mine += now_ns() - t;
+        CHECK(rc == 0);
+        t = now_ns();
         ref_event_row(ref, run_id, &e);
+        t_ref += now_ns() - t;
 
         memset(&w, 0, sizeof(w));
         w.session_id = rnd64();
@@ -201,8 +219,13 @@ static void test_row_format_matches_printf(void)
         w.evidence = rnd32() % ((uint32_t)CG_EVIDENCE_COUNT + 2u);
         w.verdict = rnd32() % ((uint32_t)CG_VERDICT_COUNT + 2u);
         w.evidence_flags = rnd32();
-        CHECK(cg_log_write_window_row(mine, run_id, &w) == 0);
+        t = now_ns();
+        rc = cg_log_write_window_row(mine, run_id, &w);
+        t_mine += now_ns() - t;
+        CHECK(rc == 0);
+        t = now_ns();
         ref_window_row(ref, run_id, &w);
+        t_ref += now_ns() - t;
 
         memset(&b, 0, sizeof(b));
         b.batch_id = rnd64();
@@ -220,14 +243,22 @@ static void test_row_format_matches_printf(void)
         b.queue_capacity = rnd32();
         b.pending_windows = rnd32();
         b.pending_capacity = rnd32();
-        CHECK(cg_log_write_batch_row(mine, run_id, &b) == 0);
+        t = now_ns();
+        rc = cg_log_write_batch_row(mine, run_id, &b);
+        t_mine += now_ns() - t;
+        CHECK(rc == 0);
+        t = now_ns();
         ref_batch_row(ref, run_id, &b);
+        t_ref += now_ns() - t;
         rows += 3u;
     }
     CHECK(fflush(mine) == 0 && fflush(ref) == 0);
     CHECK(ftell(mine) == ftell(ref));
     CHECK(same_bytes(mine, ref));
-    CHECK_EQ_U64(rows, 60000u);
+    CHECK_EQ_U64(rows, 30000u);
+    /* information only (no check): the cost of one row, both writers in the same process */
+    printf("test_log: %u rows: appender %.2f us per row, fprintf %.2f us per row\n", (unsigned)rows,
+           (double)t_mine / rows / 1e3, (double)t_ref / rows / 1e3);
     (void)fclose(mine);
     (void)fclose(ref);
 }

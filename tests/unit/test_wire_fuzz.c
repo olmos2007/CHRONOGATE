@@ -213,13 +213,14 @@ static void one_round(stats_t *st, uint64_t *arrival, uint64_t *next_request, ui
     cg_message_header_wire_t vh;
     int verr;
     uint64_t frames_before;
+    uint64_t session_before;
     uint16_t type = 0;
     uint32_t frames = 0;
     uint64_t request_id = 0;
     uint32_t attempt = 0;
 
     *arrival += (uint64_t)below(20u) * MS;
-    client = below(10u) < 8u ? 7u : 8u + below(2u);
+    client = below(20u) != 0u ? 7u : 8u + below(2u); /* 7 is the replay client; 8 and 9 intrude */
     memset(buf.raw, 0, sizeof(buf.raw));
     if (pick < 5u) {
         len = below(BUF_BYTES + 1u);
@@ -243,6 +244,7 @@ static void one_round(stats_t *st, uint64_t *arrival, uint64_t *next_request, ui
     }
     verr = cg_validate_request(b, len, &vh);
     frames_before = g_core.stats.frames_received;
+    session_before = g_srv.session_id;
     memset(&g_reply, 0xa5, sizeof(g_reply));
     cg_server_dispatch(&g_srv, b, len, client, *arrival, &g_reply, &g_res);
     st->calls++;
@@ -288,8 +290,12 @@ static void one_round(stats_t *st, uint64_t *arrival, uint64_t *next_request, ui
     if (type == CG_MSG_HELLO && g_reply.header.status == CG_STATUS_OK) {
         CHECK(g_srv.session_active && g_srv.session_client == client);
         st->sessions++;
-        if (client == 7u) *next_request = 0; /* a new session starts its request ids again */
+        /* a new session starts its request ids again; a HELLO inside the session changes nothing */
+        if (client == 7u && g_srv.session_id != session_before) *next_request = 0;
     }
+    /* a mutated request id that the server took moves its "last request" forward: follow it, so
+     * that the valid batches after it are not all refused as going backwards */
+    if (type == CG_MSG_FRAME_BATCH && client == 7u && request_id > *next_request) *next_request = request_id;
     if (type == CG_MSG_FLUSH) cg_server_finish_flush(&g_reply, 1);
     client_side(&g_reply, g_res.reply_len, type, frames, request_id, attempt, st);
 }
@@ -311,6 +317,9 @@ int main(int argc, char **argv)
         one_round(&st, &arrival, &next_request, &seq);
         if (below(2000u) == 0u) cg_server_tick(&g_srv, arrival);
         if (below(5000u) == 0u) cg_server_client_disconnected(&g_srv, 7u, arrival);
+        /* an intruder that took the session goes away (or crashes) after a while */
+        if (g_srv.session_active && g_srv.session_client != 7u && below(50u) == 0u)
+            cg_server_client_disconnected(&g_srv, g_srv.session_client, arrival);
     }
     printf("test_wire_fuzz: %llu requests (%llu pure random): %llu replies, %llu refused; batches OK %llu, "
            "BUSY %llu, FORBIDDEN %llu, DUPLICATE %llu; %llu sessions; %llu client checks, %llu damaged replies "

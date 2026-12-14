@@ -1,4 +1,5 @@
-/* cg_monitor - CHRONOGATE server process (QNX SDP 8.0). NOT built or run on a target yet.
+/* cg_monitor - CHRONOGATE server process (QNX SDP 8.0). Built with SDP 8.0 and run on QNX 8.0 x86_64
+ * in QEMU since 2026-12-13 (docs/qnx_qemu_run.md); not yet on hardware.
  *
  * Receive loop order follows the QNX SDP 8.0 name_attach() example:
  *   rcvid == -1  -> MsgReceive error (EINTR: the loop re-checks the stop flag)
