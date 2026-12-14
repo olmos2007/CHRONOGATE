@@ -42,8 +42,9 @@ misbehaves six times, and the same command arbiter guards it, fed in two differe
 
 An engine digital twin shows the same pattern. Fed latest values, it raises a false alarm at 12.1 s, caused by a
 500 ms transport delay. Fed only PASS windows, it raises no false alarm and finds the real degradation 4.55 s after
-onset. Both are host simulations of small synthetic models ([docs/avionics.md](docs/avionics.md)), not flight
-results.
+onset. Both use small synthetic models ([docs/avionics.md](docs/avionics.md)), not flight results. They give the
+same figures when the verdicts come from the QNX monitor and the decisions from the QNX arbiter process in QEMU
+([docs/TEST_REPORT.md](docs/TEST_REPORT.md)).
 
 **Who benefits:** teams who integrate multi-sensor systems on QNX (robotics, ADAS and vehicle test benches,
 avionics rigs, microgrid controllers), safety and test engineers who need evidence that fused data was
@@ -121,6 +122,7 @@ does not.
 | End-to-end on QNX 8.0 | `normal.conf`: exactly the 1 expected anomaly; `demo.conf`: 7/7 injected faults found; repeat run: 100/100 windows identical | QEMU |
 | Six scenarios on QNX 8.0 | all sealed and verified, window counts equal to the host; 5 exactly as expected, vibration has the same verdicts but more `AGE_EXCEEDED` events (emulator too slow, see below) | QEMU |
 | Arbiter as `/dev/cg_arbiter` | 317/317 checks on the target; 30,001 frames byte-identical to the host process; 0 mismatches against the reference model | QEMU |
+| Avionics scenarios on QNX 8.0 | QNX monitor verdicts and QNX arbiter decisions: every figure equal to the host's (max AoA 11.14°, lane switch 59 ms, fallback 49 ms, twin 4.55 s) | QEMU |
 | Timing on QNX hardware, Qnet, hard real-time bounds | not measured | TARGET-PENDING |
 
 ### Scenarios: host reference vs QNX 8.0 in QEMU
@@ -142,8 +144,9 @@ emulation a round trip takes about 0.6 ms, so every frame arrives late, and the 
 verdicts are unchanged because they are judged on capture times. A faithful run needs hardware acceleration or a
 board.
 
-Full results, environments and logs: [docs/RESULTS.md](docs/RESULTS.md). The QNX run itself:
-[docs/qnx_qemu_run.md](docs/qnx_qemu_run.md).
+Full results, environments and logs: [docs/RESULTS.md](docs/RESULTS.md). A second complete pass on host and target,
+with every difference explained and the risks a reviewer should know: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+The first QNX run and the defects it found: [docs/qnx_qemu_run.md](docs/qnx_qemu_run.md).
 
 ## Quick start
 
@@ -236,6 +239,7 @@ research/            isolated experiments with their verdicts, not part of the m
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | components, data flow, window lifecycle, evidence chain, QNX process model |
 | [docs/RESULTS.md](docs/RESULTS.md) | every test result with its environment and evidence |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | full pass on host and QNX 8.0 in QEMU: what matched, what did not and why, risks |
 | [docs/CLAIMS.md](docs/CLAIMS.md) | every claim, its status and the test that backs it |
 | [docs/qnx_qemu_run.md](docs/qnx_qemu_run.md) | the QNX 8.0 target run in QEMU, defects found and fixed |
 | [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md) | detailed build, run and supervisor guide |

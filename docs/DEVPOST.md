@@ -120,7 +120,8 @@ direction and review. Every claim in the repository is tied to a test or a log t
 * On QNX 8.0: the baseline shows exactly the one designed anomaly, **7 of 7** injected faults are found, and a
   repeat run gives **100 of 100** identical windows.
 * The arbiter resource manager on QNX answered **30,001 frames byte for byte** like the host process, with 0
-  mismatches against an independent reference model.
+  mismatches against an independent reference model. With the QNX monitor and the QNX arbiter process in the loop,
+  the avionics demo gave every figure of the host run.
 * **66 of 66** host tests pass under AddressSanitizer and UBSan, and the formal checks cover the skew bound, the
   lifecycle rule, the contract language, diagnosis and the arbiter (92 of 92 properties).
 * A missing piece of evidence can never become a PASS, and two independent validators enforce that on every run.

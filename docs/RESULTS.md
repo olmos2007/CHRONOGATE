@@ -10,6 +10,9 @@ stored. Each result has one of four statuses (as in [CLAIMS.md](CLAIMS.md)):
 | **QEMU** | run on QNX 8.0 x86_64 in QEMU with software emulation (TCG): functional results only, no real-time figures |
 | **TARGET-PENDING** | the code exists, the QNX result does not |
 
+A second, complete pass on host and target (clean rebuild, every run again, the avionics scenarios on QNX), with
+an analysis of each difference and the risks a reviewer should know, is in [TEST_REPORT.md](TEST_REPORT.md).
+
 Summary as of 13 December 2026:
 
 | Area | Result | Status |
@@ -22,6 +25,7 @@ Summary as of 13 December 2026:
 | End-to-end gates on QNX 8.0 | T45a, T45b (7/7 faults), T48 (100/100 windows identical), day-1 probe | QEMU |
 | Six scenarios on QNX 8.0 | 6/6 sealed and verified; window counts equal to the host; 5 exactly as expected, 1 with an emulator-caused extra event count | QEMU |
 | Arbiter resource manager on QNX 8.0 | 317/317 checks; 30,001 frames byte-identical; 0 mismatches against the reference model | QEMU |
+| Avionics scenarios on QNX 8.0 | QNX monitor runs with the host's verdict counts; QNX arbiter process gives every host figure | QEMU |
 | Hardware, real-time timing, Qnet | not run | TARGET-PENDING |
 
 ## 1. Host test suite
@@ -170,7 +174,9 @@ a real system would need a better reversionary law.
 Engine twin: a latest-value twin false-alarms at 12.1 s on a 500 ms transport delay; a twin fed only PASS windows
 (1,040 of 1,200) has no false alarm and finds the real 4 % efficiency loss 4.55 s after onset.
 
-Details and limits: [avionics.md](avionics.md).
+On QNX 8.0 in QEMU the two avionics scenarios ran through the QNX monitor, and the arbiter decisions came from the
+QNX build of the arbiter process on the target. Every figure above was the same, in scenario time
+([TEST_REPORT.md](TEST_REPORT.md), section 2). Details and limits: [avionics.md](avionics.md).
 
 ### Research experiments (stage G)
 
