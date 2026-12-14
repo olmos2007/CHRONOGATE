@@ -1,0 +1,3 @@
+CHRONOGATE: warning: RETENTION_ENVELOPE [source 1] in [group 1] needs 1003 of 256 buffer slots; under backpressure samples will be lost (recorded in the loss ledger)
+cg_monitor: serving /dev/name/local/chronogate (pid 106479640, chid 1), run lc_fixed_warning in /tmp/hu/warn/lc_fixed_warning, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=3943 frames=10601 rejected=0 anomalies=4548 drain_max=6337444ns ticks=244 late_ticks=0

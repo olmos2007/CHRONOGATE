@@ -1,0 +1,73 @@
+uname: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+date_utc: 2026-12-13T23:45:01Z
+source_rev: b51805554864f0c1c53bb5bb5aefba0bcded8c7c+uncommitted(10 files)
+== unit
+test_alignment exit=0 elapsed_s=1
+test_budget exit=0 elapsed_s=0
+test_client exit=0 elapsed_s=0
+test_client_fsm exit=0 elapsed_s=0
+test_clock exit=0 elapsed_s=1
+test_config exit=0 elapsed_s=0
+test_core exit=0 elapsed_s=0
+test_dispatch exit=0 elapsed_s=0
+test_generation exit=0 elapsed_s=0
+test_lifecycle exit=0 elapsed_s=0
+test_log exit=0 elapsed_s=43
+test_p1 exit=0 elapsed_s=0
+test_protocol exit=0 elapsed_s=0
+test_ring exit=0 elapsed_s=0
+test_scenario exit=0 elapsed_s=1
+test_sequence exit=0 elapsed_s=0
+test_split_fuzz exit=0 elapsed_s=13
+test_summary exit=0 elapsed_s=0
+test_swiss exit=0 elapsed_s=1
+test_time exit=0 elapsed_s=0
+passed=20 failed=0
+unit exit=0
+== lost_candidate A/B (backoff / fixed), alternating
+run_qnx: COMPLETE (/tmp/bo/ab/lc_backoff_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_backoff_1 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_fixed_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_fixed_1 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_backoff_2) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_backoff_2 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_fixed_2) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_fixed_2 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_backoff_3) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_backoff_3 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_fixed_3) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_fixed_3 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_backoff_4) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_backoff_4 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_fixed_4) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_fixed_4 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_backoff_5) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_backoff_5 exit=0
+run_qnx: COMPLETE (/tmp/bo/ab/lc_fixed_5) phase=FINALIZE replay=0 monitor=0 runcheck=0
+lc_fixed_5 exit=0
+lc_backoff_1: cg_replay: COMPLETE sent 10601/10601 frames in 3251 batches (3346 attempts, 95 BUSY replies, 95 retries, 0 dropped)
+lc_backoff_2: cg_replay: COMPLETE sent 10601/10601 frames in 3566 batches (3681 attempts, 115 BUSY replies, 115 retries, 0 dropped)
+lc_backoff_3: cg_replay: COMPLETE sent 10601/10601 frames in 3060 batches (3157 attempts, 97 BUSY replies, 97 retries, 0 dropped)
+lc_backoff_4: cg_replay: COMPLETE sent 10601/10601 frames in 3437 batches (3544 attempts, 107 BUSY replies, 107 retries, 0 dropped)
+lc_backoff_5: cg_replay: COMPLETE sent 10601/10601 frames in 3653 batches (3772 attempts, 119 BUSY replies, 119 retries, 0 dropped)
+lc_fixed_1: cg_replay: COMPLETE sent 10601/10601 frames in 3318 batches (3448 attempts, 130 BUSY replies, 130 retries, 0 dropped)
+lc_fixed_2: cg_replay: COMPLETE sent 10601/10601 frames in 2921 batches (3063 attempts, 142 BUSY replies, 142 retries, 0 dropped)
+lc_fixed_3: cg_replay: COMPLETE sent 10601/10601 frames in 3064 batches (3195 attempts, 131 BUSY replies, 131 retries, 0 dropped)
+lc_fixed_4: cg_replay: COMPLETE sent 10601/10601 frames in 3702 batches (3835 attempts, 133 BUSY replies, 133 retries, 0 dropped)
+lc_fixed_5: cg_replay: COMPLETE sent 10601/10601 frames in 3202 batches (3347 attempts, 145 BUSY replies, 145 retries, 0 dropped)
+== episodes
+run_qnx: COMPLETE (/tmp/bo/episodes/normal) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode normal: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: COMPLETE (/tmp/bo/episodes/clock_offset) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode clock_offset: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: COMPLETE (/tmp/bo/episodes/lost_candidate) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode lost_candidate: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: COMPLETE (/tmp/bo/episodes/distributed_nodes) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode distributed_nodes: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: COMPLETE (/tmp/bo/episodes/vibration) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode vibration: run_qnx.sh exit 0 (status=COMPLETE)
+run_qnx: COMPLETE (/tmp/bo/episodes/microgrid) phase=FINALIZE replay=0 monitor=0 runcheck=0
+episode microgrid: run_qnx.sh exit 0 (status=COMPLETE)
+episodes exit=0
+date_utc_end: 2026-12-13T23:51:19Z
+== done

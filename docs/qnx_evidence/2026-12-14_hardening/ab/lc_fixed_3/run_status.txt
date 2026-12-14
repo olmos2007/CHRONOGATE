@@ -1,0 +1,9 @@
+status=COMPLETE
+run_id=lc_fixed_3
+end_phase=FINALIZE
+replay_exit=0
+monitor_exit=0
+runcheck_exit=0
+signals=0
+elapsed_s=20
+notes=

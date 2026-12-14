@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 101412884, chid 1), run vibration in /tmp/bo/episodes/vibration, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1186 frames=37810 rejected=0 anomalies=37971 drain_max=98042790ns ticks=598 late_ticks=497

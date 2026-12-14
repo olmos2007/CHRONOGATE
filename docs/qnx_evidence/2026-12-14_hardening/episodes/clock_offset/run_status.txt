@@ -1,0 +1,9 @@
+status=COMPLETE
+run_id=clock_offset
+end_phase=FINALIZE
+replay_exit=0
+monitor_exit=0
+runcheck_exit=0
+signals=0
+elapsed_s=15
+notes=
