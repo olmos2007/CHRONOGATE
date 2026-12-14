@@ -77,7 +77,7 @@ Every run of both transports in that pass was COMPLETE, sealed and verified, wit
 verdicts.
 
 One frame per request (vibration with `--no-catch-up`: 37,810 requests in one scenario second, the
-heaviest load), interleaved in two rounds (`ring3/`):
+heaviest load), interleaved in two rounds (`qnx_evidence/2026-12-14_shm_ring/ring3/`):
 
 | Round | msg | ring |
 |---|---|---|
