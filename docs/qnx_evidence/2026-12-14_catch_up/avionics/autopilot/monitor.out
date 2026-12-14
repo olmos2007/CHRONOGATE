@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 74563602, chid 1), run autopilot in /tmp/cu/avionics/autopilot, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=7288 frames=11500 rejected=0 anomalies=1119 drain_max=31364668ns ticks=3085 late_ticks=7

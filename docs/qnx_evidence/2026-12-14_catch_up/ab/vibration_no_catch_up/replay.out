@@ -1,0 +1,8 @@
+cg_replay: connected, max_batch 32, 37810 frames to send
+cg_replay: run_deadline_exceeded
+cg_replay: not_all_frames_sent
+cg_replay: flush_failed
+cg_replay: stats_failed
+cg_replay: automaton outcome DEADLINE after 52299 state entries
+cg_replay: catch-up off: 0 late batches carried 0 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: TIMEOUT sent 26147/37810 frames in 26148 batches (26147 attempts, 0 BUSY replies, 0 retries, 0 dropped)

@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 69255188, chid 1), run clock_offset in /tmp/cu/episodes/clock_offset, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1509 frames=1601 rejected=0 anomalies=21 drain_max=11750542ns ticks=222 late_ticks=0

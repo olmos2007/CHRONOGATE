@@ -1,0 +1,4 @@
+cg_arbiter_host: 572 protocol error(s)
+cg_arbiter_rm: serving /dev/cg_arbiter_check, frame time from the request, reset allowed
+cg_arbiter_client: 30001 frames, ACCEPT 2900 CLAMP 4319 FALLBACK 22782, 572 protocol error(s), slowest frame 11274463 ns
+ARBITER TARGET CHECK: resource manager and line process agree on 30001 frames

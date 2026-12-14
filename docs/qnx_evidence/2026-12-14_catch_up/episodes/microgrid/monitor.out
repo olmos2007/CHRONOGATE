@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 71962644, chid 1), run microgrid in /tmp/cu/episodes/microgrid, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=726 frames=880 rejected=0 anomalies=91 drain_max=6748397ns ticks=382 late_ticks=0

@@ -1,0 +1,2 @@
+cg_runcheck: INCOMPLETE /tmp/cu/ab/vibration_no_catch_up
+  - client status is TIMEOUT
