@@ -1,0 +1,2 @@
+cg_runcheck: INCOMPLETE /tmp/ring2/neg/ring_fault
+  - client status is INCOMPLETE

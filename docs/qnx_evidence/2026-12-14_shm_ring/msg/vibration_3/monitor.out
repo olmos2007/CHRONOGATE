@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 116932626, chid 1), run vibration_3 in /tmp/ring2/msg/vibration_3, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1186 frames=37810 rejected=0 anomalies=37978 drain_max=15792649ns ticks=490 late_ticks=378

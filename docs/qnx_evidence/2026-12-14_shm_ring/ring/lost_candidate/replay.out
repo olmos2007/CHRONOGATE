@@ -1,0 +1,7 @@
+cg_replay: connected, max_batch 32, 10601 frames to send
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: FLUSH windows_closed=97 logs_drained=1
+cg_replay: automaton outcome COMPLETE after 7274 state entries
+cg_replay: catch-up on: 1524 late batches carried 7059 frames ahead of the plain schedule; 92 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 3634 batch requests through the ring, 3634 reply pulses
+cg_replay: COMPLETE sent 10601/10601 frames in 3542 batches (3634 attempts, 92 BUSY replies, 92 retries, 0 dropped)

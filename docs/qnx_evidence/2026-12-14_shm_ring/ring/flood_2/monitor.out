@@ -1,0 +1,4 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 113795092, chid 1), run flood_2 in /tmp/ring2/ring/flood_2, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: ring attached for pid 113852439: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1601 frames=1601 rejected=0 anomalies=1301 drain_max=42376833ns ticks=82 late_ticks=2
+cg_monitor: ring: 1 attach(es), 1601 requests, 1601 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped

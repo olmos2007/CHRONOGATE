@@ -1,0 +1,2 @@
+cg_runcheck: INCOMPLETE /tmp/ring3/ring/vibration_plain_2
+  - client status is TIMEOUT

@@ -1,0 +1,3 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 123260946, chid 1), run msg_client in /tmp/ring2/neg/msg_client, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1221 frames=1601 rejected=0 anomalies=18 drain_max=11030529ns ticks=222 late_ticks=1
+cg_monitor: ring: 0 attach(es), 0 requests, 0 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped

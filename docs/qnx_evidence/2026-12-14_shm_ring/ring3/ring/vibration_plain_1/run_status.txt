@@ -1,0 +1,9 @@
+status=TIMEOUT
+run_id=vibration_plain_1
+end_phase=VALIDATE
+replay_exit=0
+monitor_exit=0
+runcheck_exit=none
+signals=0
+elapsed_s=45
+notes=cg_runcheck exceeded its limit

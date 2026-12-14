@@ -1,0 +1,226 @@
+uname: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+date_utc: 2026-12-14T00:01:54Z
+source_rev: e83666e7768b9ddb0f31deb045555a468354e5ee
+== test_ring
+test_ring: 200000 requests through 8 slots on two threads
+test_ring: 6096 checks, 0 failures
+test_ring exit=0 elapsed_s=1
+== round 1
+run_qnx: COMPLETE (/tmp/ring2/msg/flood_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg flood_1 exit=0
+msg flood_1 verify exit=0
+cg_replay: catch-up off: 0 late batches carried 0 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 1601/1601 frames in 1601 batches (1601 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1601 frames=1601 rejected=0 anomalies=1301 drain_max=10416971ns ticks=64 late_ticks=0
+run_qnx: COMPLETE (/tmp/ring2/msg/n1_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg n1_1 exit=0
+msg n1_1 verify exit=0
+cg_replay: catch-up on: 265 late batches carried 387 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 1601/1601 frames in 1214 batches (1214 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1214 frames=1601 rejected=0 anomalies=4 drain_max=8954534ns ticks=225 late_ticks=0
+run_qnx: COMPLETE (/tmp/ring2/msg/vibration_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg vibration_1 exit=0
+msg vibration_1 verify exit=0
+cg_replay: catch-up on: 1185 late batches carried 36624 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 37810/37810 frames in 1186 batches (1186 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1186 frames=37810 rejected=0 anomalies=38044 drain_max=73371653ns ticks=660 late_ticks=435
+run_qnx: COMPLETE (/tmp/ring2/ring/flood_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring flood_1 exit=0
+ring flood_1 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up off: 0 late batches carried 0 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1601 batch requests through the ring, 1601 reply pulses
+cg_replay: COMPLETE sent 1601/1601 frames in 1601 batches (1601 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 109625364: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1601 frames=1601 rejected=0 anomalies=1301 drain_max=13446672ns ticks=72 late_ticks=0
+cg_monitor: ring: 1 attach(es), 1601 requests, 1601 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+run_qnx: COMPLETE (/tmp/ring2/ring/n1_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring n1_1 exit=0
+ring n1_1 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up on: 261 late batches carried 417 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1184 batch requests through the ring, 1184 reply pulses
+cg_replay: COMPLETE sent 1601/1601 frames in 1184 batches (1184 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 110092308: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1184 frames=1601 rejected=0 anomalies=33 drain_max=10850262ns ticks=224 late_ticks=1
+cg_monitor: ring: 1 attach(es), 1184 requests, 1184 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+run_qnx: COMPLETE (/tmp/ring2/ring/vibration_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring vibration_1 exit=0
+ring vibration_1 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up on: 1185 late batches carried 36624 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1186 batch requests through the ring, 1186 reply pulses
+cg_replay: COMPLETE sent 37810/37810 frames in 1186 batches (1186 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 110731284: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1186 frames=37810 rejected=0 anomalies=37960 drain_max=22973554ns ticks=488 late_ticks=402
+cg_monitor: ring: 1 attach(es), 1186 requests, 1186 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+== round 2
+run_qnx: COMPLETE (/tmp/ring2/msg/flood_2) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg flood_2 exit=0
+msg flood_2 verify exit=0
+cg_replay: catch-up off: 0 late batches carried 0 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 1601/1601 frames in 1601 batches (1601 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1601 frames=1601 rejected=0 anomalies=1301 drain_max=16753800ns ticks=54 late_ticks=0
+run_qnx: COMPLETE (/tmp/ring2/msg/n1_2) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg n1_2 exit=0
+msg n1_2 verify exit=0
+cg_replay: catch-up on: 280 late batches carried 426 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 1601/1601 frames in 1175 batches (1175 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1175 frames=1601 rejected=0 anomalies=22 drain_max=7753589ns ticks=225 late_ticks=0
+run_qnx: COMPLETE (/tmp/ring2/msg/vibration_2) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg vibration_2 exit=0
+msg vibration_2 verify exit=0
+cg_replay: catch-up on: 1185 late batches carried 36624 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 37810/37810 frames in 1186 batches (1186 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1186 frames=37810 rejected=0 anomalies=37983 drain_max=25832372ns ticks=539 late_ticks=399
+run_qnx: COMPLETE (/tmp/ring2/ring/flood_2) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring flood_2 exit=0
+ring flood_2 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up off: 0 late batches carried 0 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1601 batch requests through the ring, 1601 reply pulses
+cg_replay: COMPLETE sent 1601/1601 frames in 1601 batches (1601 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 113852439: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1601 frames=1601 rejected=0 anomalies=1301 drain_max=42376833ns ticks=82 late_ticks=2
+cg_monitor: ring: 1 attach(es), 1601 requests, 1601 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+run_qnx: COMPLETE (/tmp/ring2/ring/n1_2) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring n1_2 exit=0
+ring n1_2 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up on: 265 late batches carried 411 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1190 batch requests through the ring, 1190 reply pulses
+cg_replay: COMPLETE sent 1601/1601 frames in 1190 batches (1190 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 114311188: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1190 frames=1601 rejected=0 anomalies=31 drain_max=5648715ns ticks=224 late_ticks=0
+cg_monitor: ring: 1 attach(es), 1190 requests, 1190 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+run_qnx: COMPLETE (/tmp/ring2/ring/vibration_2) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring vibration_2 exit=0
+ring vibration_2 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up on: 1185 late batches carried 36624 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1186 batch requests through the ring, 1186 reply pulses
+cg_replay: COMPLETE sent 37810/37810 frames in 1186 batches (1186 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 114950164: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1186 frames=37810 rejected=0 anomalies=37966 drain_max=21691207ns ticks=492 late_ticks=383
+cg_monitor: ring: 1 attach(es), 1186 requests, 1186 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+== round 3
+run_qnx: COMPLETE (/tmp/ring2/msg/flood_3) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg flood_3 exit=0
+msg flood_3 verify exit=0
+cg_replay: catch-up off: 0 late batches carried 0 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 1601/1601 frames in 1601 batches (1601 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1601 frames=1601 rejected=0 anomalies=1301 drain_max=6416084ns ticks=45 late_ticks=0
+run_qnx: COMPLETE (/tmp/ring2/msg/n1_3) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg n1_3 exit=0
+msg n1_3 verify exit=0
+cg_replay: catch-up on: 267 late batches carried 408 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 1601/1601 frames in 1193 batches (1193 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1193 frames=1601 rejected=0 anomalies=31 drain_max=6844285ns ticks=220 late_ticks=0
+run_qnx: COMPLETE (/tmp/ring2/msg/vibration_3) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg vibration_3 exit=0
+msg vibration_3 verify exit=0
+cg_replay: catch-up on: 1185 late batches carried 36624 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 37810/37810 frames in 1186 batches (1186 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1186 frames=37810 rejected=0 anomalies=37978 drain_max=15792649ns ticks=490 late_ticks=378
+run_qnx: COMPLETE (/tmp/ring2/ring/flood_3) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring flood_3 exit=0
+ring flood_3 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up off: 0 late batches carried 0 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1601 batch requests through the ring, 1601 reply pulses
+cg_replay: COMPLETE sent 1601/1601 frames in 1601 batches (1601 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 117960724: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1601 frames=1601 rejected=0 anomalies=1301 drain_max=16993553ns ticks=81 late_ticks=0
+cg_monitor: ring: 1 attach(es), 1601 requests, 1601 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+run_qnx: COMPLETE (/tmp/ring2/ring/n1_3) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring n1_3 exit=0
+ring n1_3 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up on: 281 late batches carried 430 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1171 batch requests through the ring, 1171 reply pulses
+cg_replay: COMPLETE sent 1601/1601 frames in 1171 batches (1171 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 118419476: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1171 frames=1601 rejected=0 anomalies=40 drain_max=15751130ns ticks=222 late_ticks=1
+cg_monitor: ring: 1 attach(es), 1171 requests, 1171 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+run_qnx: COMPLETE (/tmp/ring2/ring/vibration_3) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring vibration_3 exit=0
+ring vibration_3 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up on: 1185 late batches carried 36624 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1186 batch requests through the ring, 1186 reply pulses
+cg_replay: COMPLETE sent 37810/37810 frames in 1186 batches (1186 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 119058452: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1186 frames=37810 rejected=0 anomalies=37972 drain_max=26530327ns ticks=499 late_ticks=394
+cg_monitor: ring: 1 attach(es), 1186 requests, 1186 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+run_qnx: COMPLETE (/tmp/ring2/msg/d1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg d1 exit=0
+msg d1 verify exit=0
+cg_replay: catch-up on: 263 late batches carried 383 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 1588/1588 frames in 1205 batches (1205 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=1205 frames=1588 rejected=0 anomalies=45 drain_max=5100938ns ticks=227 late_ticks=1
+run_qnx: COMPLETE (/tmp/ring2/msg/lost_candidate) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg lost_candidate exit=0
+msg lost_candidate verify exit=0
+cg_replay: catch-up on: 1448 late batches carried 6879 frames ahead of the plain schedule; 88 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 10601/10601 frames in 3722 batches (3810 attempts, 88 BUSY replies, 88 retries, 0 dropped)
+cg_monitor: COMPLETE (stop: signal) batches=3810 frames=10601 rejected=0 anomalies=4639 drain_max=7226593ns ticks=242 late_ticks=0
+run_qnx: COMPLETE (/tmp/ring2/ring/d1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring d1 exit=0
+ring d1 verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up on: 263 late batches carried 410 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 1178 batch requests through the ring, 1178 reply pulses
+cg_replay: COMPLETE sent 1588/1588 frames in 1178 batches (1178 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+cg_monitor: ring attached for pid 121532436: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=1178 frames=1588 rejected=0 anomalies=67 drain_max=9780347ns ticks=227 late_ticks=0
+cg_monitor: ring: 1 attach(es), 1178 requests, 1178 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+run_qnx: COMPLETE (/tmp/ring2/ring/lost_candidate) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring lost_candidate exit=0
+ring lost_candidate verify exit=0
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: catch-up on: 1524 late batches carried 7059 frames ahead of the plain schedule; 92 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 3634 batch requests through the ring, 3634 reply pulses
+cg_replay: COMPLETE sent 10601/10601 frames in 3542 batches (3634 attempts, 92 BUSY replies, 92 retries, 0 dropped)
+cg_monitor: ring attached for pid 122171412: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=3634 frames=10601 rejected=0 anomalies=4680 drain_max=5755687ns ticks=236 late_ticks=0
+cg_monitor: ring: 1 attach(es), 3634 requests, 3634 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+== negative: ring client, monitor without --shm-ring (expected: INCOMPLETE, RING_ATTACH refused)
+run_qnx: INCOMPLETE (/tmp/ring2/neg/no_ring) phase=STOP replay=1 monitor=0 runcheck=1
+no_ring exit=1
+cg_replay: RING_ATTACH: Function not implemented (is cg_monitor running with --shm-ring?)
+cg_replay: transport ring: 0 batch requests through the ring, 0 reply pulses, ring abandoned
+cg_replay: INCOMPLETE sent 0/1601 frames in 1 batches (1 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+== negative: msg client, monitor with --shm-ring (expected: COMPLETE, ring unused)
+run_qnx: COMPLETE (/tmp/ring2/neg/msg_client) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg_client exit=0
+cg_monitor: ring: 0 attach(es), 0 requests, 0 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+== negative: client corrupts the ring after 9 batches (expected: run INCOMPLETE, monitor exit 0, ring dropped)
+run_qnx: INCOMPLETE (/tmp/ring2/neg/ring_fault) phase=STOP replay=1 monitor=0 runcheck=1
+ring_fault exit=1
+status=INCOMPLETE
+run_id=ring_fault
+end_phase=STOP
+replay_exit=1
+monitor_exit=0
+runcheck_exit=1
+signals=0
+elapsed_s=7
+notes=
+cg_monitor: serving /dev/name/local/chronogate (pid 124334098, chid 1), run ring_fault in /tmp/ring2/neg/ring_fault, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: ring attached for pid 124391444: 16384 bytes, 8 slots
+cg_monitor: ring: take: Protocol error; the ring is dropped, the client's batches time out
+cg_monitor: COMPLETE (stop: signal) batches=9 frames=20 rejected=0 anomalies=12 drain_max=10179482ns ticks=69 late_ticks=0
+cg_monitor: ring: 1 attach(es), 9 requests, 10 doorbells (0 stray), 0 refused, 0 deliver errors, 1 dropped
+cg_replay: connected, max_batch 32, 1601 frames to send
+cg_replay: transport ring: 16384 bytes, 8 slots, doorbell pulses both ways
+cg_replay: MsgSend(0x4002): Connection timed out
+cg_replay: ipc_timeout
+cg_replay: not_all_frames_sent
+cg_replay: flush_failed
+cg_replay: stats_failed
+cg_replay: automaton outcome UNKNOWN_OUTCOME after 23 state entries
+cg_replay: catch-up on: 5 late batches carried 11 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: transport ring: 10 batch requests through the ring, 9 reply pulses, ring abandoned
+cg_replay: INCOMPLETE sent 20/1601 frames in 10 batches (10 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+date_utc_end: 2026-12-14T00:10:57Z
+== done
