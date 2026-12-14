@@ -38,6 +38,7 @@ current state.
 | [intelligence_tfpg.md](intelligence_tfpg.md) | failure propagation graph, diagnosis, restoration |
 | [advanced_f.md](advanced_f.md) | interval clock calibration, UUID generations, signed receipts |
 | [early_warning_holdover.md](early_warning_holdover.md) | CUSUM early warning and holdover forecast (experimental) |
+| [log_advisor.md](log_advisor.md) | offline log advisor: adaptive state model over seven run-level quantities (experimental) |
 | [overhead_host.md](overhead_host.md) | cost of recording in the measured path (Linux) |
 | [target_validation.md](target_validation.md) | QNX target checklist T01–T48 and the record of executed steps |
 | [research_programs.md](research_programs.md), [../research/RESULTS.md](../research/RESULTS.md) | research scaffolds and stage G experiments with their verdicts |

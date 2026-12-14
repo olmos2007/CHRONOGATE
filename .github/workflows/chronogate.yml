@@ -17,6 +17,8 @@ jobs:
         run: python3 -m pip install --user --break-system-packages z3-solver highspy numpy cryptography ripser mcap
       - name: Host IPC model
         run: python3 tests/tools/test_host_ipc.py
+      - name: Offline log advisor (experimental, outside CTest)
+        run: python3 tests/tools/test_log_advisor.py
       - name: GCC, sanitizers, Release and Clang
         shell: bash
         run: |
