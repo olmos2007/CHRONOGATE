@@ -93,6 +93,8 @@ typedef struct {
     cg_limit_t busy_limit;       /* time for BUSY retries of one batch, from its first BUSY */
     uint32_t retries;            /* BUSY retries per batch */
     uint64_t retry_pause_ns;     /* 0 = immediate retry */
+    uint64_t retry_pause_max_ns; /* > retry_pause_ns: the pause doubles after every BUSY reply of a batch
+                                  * up to this cap (cg_busy_pause); otherwise the pause is fixed */
     int      stop_on_busy;       /* a batch given up after BUSY stops the run (strict policy, --on-busy abort) */
     uint64_t control_limit_ns;   /* time for FLUSH + STATS */
     const uint8_t *config_digest;

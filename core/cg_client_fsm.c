@@ -169,7 +169,8 @@ static step_t send_batch(cg_client_t *c, const cg_client_params_t *p, const cg_c
                              : CG_ACK_INVALID;
         if (a.io == CG_IO_OK && k == CG_ACK_BUSY) c->sum->busy_replies++;
         step = cg_after_attempt(b, a.io == CG_IO_OK, k, c->sum->clock_errors == 0u, te, msg->info.attempt,
-                                p->retries, p->busy_limit, p->retry_pause_ns, &pause);
+                                p->retries, p->busy_limit,
+                                cg_busy_pause(p->retry_pause_ns, p->retry_pause_max_ns, msg->info.attempt), &pause);
         switch (step) {
         case CG_SEND_UNKNOWN_OUTCOME:
             /* the batch may have been committed; never resend (audit P0-03) */

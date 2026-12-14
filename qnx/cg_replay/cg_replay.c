@@ -29,7 +29,9 @@
  *   - a timeout or transport error ends the run as INCOMPLETE; the batch is NOT resent, because a
  *     timeout does not prove the server did not process it;
  *   - a batch is resent only after an explicit BUSY with accepted == rejected == 0, at most
- *     --retries times and never after --busy-deadline-ms;
+ *     --retries times and never after --busy-deadline-ms; the pause before a retry doubles after
+ *     every BUSY reply of the batch up to the configuration's tick (cg_busy_pause), so the retries
+ *     cover the time the monitor needs to free buffer space;
  *   - the whole run has a deadline (--run-deadline-s); SIGINT/SIGTERM stop the run (INTERRUPTED)
  *     without any further control request - the monitor sees the disconnect pulse instead.
  *
@@ -84,6 +86,7 @@ typedef struct {
     double   speed;          /* 1.0 = real time; 0 = as fast as possible (IPC benchmark only) */
     uint32_t retries;
     uint64_t retry_sleep_ns;
+    uint64_t retry_sleep_max_ns; /* backoff cap; UINT64_MAX = the configuration's tick; 0 = fixed pause */
     cg_limit_t busy_deadline;   /* R32-01: LIMITED (N ms > 0) or UNLIMITED ("none"); 0 is refused */
     uint64_t ipc_timeout_ns;
     uint64_t run_deadline_ns; /* 0 = scenario duration / speed + 30 s */
@@ -111,7 +114,9 @@ static void usage(void)
             "  --ipc-timeout-ms N     deadline of every MsgSend (default 2000)\n"
             "  --run-deadline-s N     deadline of the whole run (default: duration/speed + 30 s)\n"
             "  --retries N            BUSY retries per batch (default 20)\n"
-            "  --retry-sleep-us N     pause between BUSY retries (default 1000)\n"
+            "  --retry-sleep-us N     pause before the first BUSY retry (default 1000)\n"
+            "  --retry-sleep-max-us N the pause doubles after every BUSY reply of a batch up to N\n"
+            "                         (default: the configuration's tick); 0 = the same pause every time\n"
             "  --busy-deadline-ms N   give up on a BUSY batch after N > 0 ms (default 1000);\n"
             "                         'none' = no BUSY time limit (only --retries); 0 is refused:\n"
             "                         use --retries 0 for no retries\n"
@@ -141,6 +146,7 @@ static int parse_args(int argc, char **argv, options_t *o)
     o->speed = 1.0;
     o->retries = 20;
     o->retry_sleep_ns = MS;
+    o->retry_sleep_max_ns = UINT64_MAX;
     o->busy_deadline = cg_limit_after(1000u * MS);
     o->ipc_timeout_ns = 2000u * MS;
     o->connect_retries = 50;
@@ -164,6 +170,9 @@ static int parse_args(int argc, char **argv, options_t *o)
         else if (strcmp(a, "--run-deadline-s") == 0) { if (parse_u64_arg(val, 1000u * MS, &o->run_deadline_ns) != 0) return -1; }
         else if (strcmp(a, "--retries") == 0) { if (parse_u64_arg(val, 1u, &v) != 0 || v > 100000u) return -1; o->retries = (uint32_t)v; }
         else if (strcmp(a, "--retry-sleep-us") == 0) { if (parse_u64_arg(val, 1000u, &o->retry_sleep_ns) != 0) return -1; }
+        else if (strcmp(a, "--retry-sleep-max-us") == 0) {
+            if (parse_u64_arg(val, 1000u, &o->retry_sleep_max_ns) != 0 || o->retry_sleep_max_ns == UINT64_MAX) return -1;
+        }
         else if (strcmp(a, "--busy-deadline-ms") == 0) {
             if (strcmp(val, "none") == 0) o->busy_deadline = cg_limit_unlimited();
             else if (parse_u64_arg(val, MS, &v) != 0 || v == 0u) return -1; /* R32-01: no ambiguous 0 */
@@ -512,12 +521,25 @@ int main(int argc, char **argv)
         /* P0-03: BUSY lasts at most one group timeout + one tick once the buffered samples have
          * waited; a shorter BUSY budget would give up on batches the monitor is about to accept */
         uint64_t need = 0;
+        uint64_t cover;
+        if (o.retry_sleep_max_ns == UINT64_MAX) o.retry_sleep_max_ns = cfg.tick_ns;
         for (uint32_t g = 0; g < cfg.group_count; ++g) if (cfg.groups[g].timeout_ns > need) need = cfg.groups[g].timeout_ns;
         if (cg_u64_add(need, cfg.tick_ns, &need) == 0 && o.busy_deadline.kind == CG_LIMIT_LIMITED &&
             o.busy_deadline.ns < need) {
             fprintf(stderr, "cg_replay: warning: --busy-deadline-ms %" PRIu64 " is below group timeout + tick (%" PRIu64
                     " ms); BUSY batches may be dropped before the monitor can take them\n",
                     o.busy_deadline.ns / MS, need / MS);
+        }
+        /* The retries must be able to wait that long too. The monitor frees buffer space on its
+         * tick, so with a fixed 1 ms pause 20 retries wait 20 ms against a 50 ms tick: the QEMU runs
+         * of lost_candidate came within 3 attempts of the limit with one frame per batch and
+         * dropped a batch once catch-up made the client reach a full buffer more often. With the
+         * default backoff (1 ms doubling up to the tick) 20 retries wait 763 ms. */
+        cover = cg_busy_cover(o.retry_sleep_ns, o.retry_sleep_max_ns, o.retries);
+        if (cover < need && o.retries > 0u) {
+            fprintf(stderr, "cg_replay: warning: %" PRIu32 " BUSY retries wait %" PRIu64 " ms in all, below group timeout"
+                    " + tick (%" PRIu64 " ms); BUSY batches may be dropped before the monitor can take them\n",
+                    o.retries, cover / MS, need / MS);
         }
     }
     {
@@ -547,6 +569,7 @@ int main(int argc, char **argv)
         p.busy_limit = o.busy_deadline;
         p.retries = o.retries;
         p.retry_pause_ns = o.retry_sleep_ns;
+        p.retry_pause_max_ns = o.retry_sleep_max_ns;
         p.stop_on_busy = o.abort_on_busy;
         p.control_limit_ns = o.ipc_timeout_ns > UINT64_MAX / 3u ? UINT64_MAX : 3u * o.ipc_timeout_ns;
         p.config_digest = g_digest;

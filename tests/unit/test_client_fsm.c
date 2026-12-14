@@ -285,6 +285,30 @@ static void test_zero_pause_and_retries(void)
     CHECK_EQ_U64(s.dropped_batches, 1);
 }
 
+/* BUSY backoff: the pause doubles after every BUSY reply of the batch up to its cap, and starts
+ * again from the base pause for the next batch; without a cap the pause is fixed */
+static void test_busy_backoff(void)
+{
+    static const step_t sc[] = { { R_BUSY, 0 }, { R_BUSY, 0 }, { R_BUSY, 0 }, { R_BUSY, 0 }, { R_BUSY, 0 }, { R_OK, 0 },
+                                 { R_BUSY, 0 }, { R_OK, 0 }, { R_OK, 0 }, { R_OK, 0 } };
+    for (int capped = 0; capped < 2; ++capped) {
+        fake_t f = fake(sc, 10, 2);
+        cg_client_t c;
+        cg_client_summary_t s;
+        cg_client_params_t p = params(&f);
+        cg_client_io_t io = io_for(&f);
+        memset(&s, 0, sizeof(s));
+        f.batch_gap_ns = 0;                       /* both batches due at once: every sleep is a BUSY pause */
+        p.retry_pause_max_ns = capped ? 8 * MS : 0;
+        CHECK_EQ_U64(cg_client_run(&c, &s, &p, &io), CG_OUT_COMPLETE);
+        CHECK_EQ_U64(s.busy_replies, 6);
+        CHECK_EQ_U64(s.retry_attempts, 6);
+        CHECK_EQ_U64(s.dropped_batches, 0);
+        /* capped: 1 + 2 + 4 + 8 + 8 ms for the first batch, 1 ms for the second; fixed: 6 x 1 ms */
+        CHECK_EQ_U64(f.sleeps_total, capped ? 24 * MS : 6 * MS);
+    }
+}
+
 /* the run deadline equals the next send time: the sleep is not started (T24) */
 static void test_exact_deadline(void)
 {
@@ -420,6 +444,7 @@ int main(void)
     RUN(test_first_send_timeout);
     RUN(test_busy_budget_zero);
     RUN(test_zero_pause_and_retries);
+    RUN(test_busy_backoff);
     RUN(test_exact_deadline);
     RUN(test_clock_failures);
     RUN(test_control_failed_vs_skipped);

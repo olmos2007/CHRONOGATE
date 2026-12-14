@@ -81,5 +81,6 @@ void cg_log_write_event_header(FILE *fp);
 int  cg_log_write_event_row(FILE *fp, const char *run_id, const cg_event_t *ev);
 void cg_log_write_window_header(FILE *fp);
 int  cg_log_write_window_row(FILE *fp, const char *run_id, const cg_window_record_t *w);
+int  cg_log_write_batch_row(FILE *fp, const char *run_id, const cg_batch_record_t *b);
 
 #endif /* CG_LOG_H */

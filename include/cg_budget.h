@@ -55,6 +55,13 @@ cg_budget_status_t cg_budget_sleep_target(const cg_budget_t *b, uint64_t now_ns,
 /* Begin a batch without a retry phase. Start the BUSY phase only on its first BUSY reply, with the
  * same meaning of the limit as cg_budget_set_phase (LIMITED 0: no time for a retry). */
 void cg_budget_on_busy(cg_budget_t *b, uint32_t attempt, uint64_t now_ns, cg_limit_t busy_limit);
+/* Pause before the retry that follows BUSY reply number `attempt` (1-based) of one batch. With
+ * max_ns > base_ns the pause doubles after every BUSY reply up to max_ns (backoff); otherwise it is
+ * base_ns every time. A zero base stays an immediate retry. Saturating, never overflows. */
+uint64_t cg_busy_pause(uint64_t base_ns, uint64_t max_ns, uint32_t attempt);
+/* Sum of the pauses of `retries` retries (saturating): how long a batch can wait for the monitor
+ * to take it, not counting the round trips. */
+uint64_t cg_busy_cover(uint64_t base_ns, uint64_t max_ns, uint32_t retries);
 /* A zero retry pause is valid, not an expired budget. A retry at the deadline is never started. */
 cg_budget_status_t cg_budget_retry(const cg_budget_t *b, uint64_t now_ns, uint32_t attempt,
                                   uint32_t retries, uint64_t pause_ns, uint64_t *out_ns);
