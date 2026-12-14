@@ -242,6 +242,7 @@ research/            isolated experiments with their verdicts, not part of the m
 | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | full pass on host and QNX 8.0 in QEMU: what matched, what did not and why, risks |
 | [docs/CLAIMS.md](docs/CLAIMS.md) | every claim, its status and the test that backs it |
 | [docs/qnx_qemu_run.md](docs/qnx_qemu_run.md) | the QNX 8.0 target run in QEMU, defects found and fixed |
+| [docs/shm_ring.md](docs/shm_ring.md) | the optional shared-memory transport: how to switch it on, design, security, results |
 | [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md) | detailed build, run and supervisor guide |
 | [docs/protocol.md](docs/protocol.md), [docs/run_artifacts.md](docs/run_artifacts.md) | wire protocol, run files and their invariants |
 | [docs/IMPROVEMENTS_SINCE_2026-11-02.md](docs/IMPROVEMENTS_SINCE_2026-11-02.md) | what was built during the hackathon window |

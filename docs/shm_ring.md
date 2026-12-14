@@ -4,6 +4,24 @@ Status: QEMU. Built with QNX SDP 8.0 and run on QNX 8.0 x86_64 in QEMU (software
 (`qnx_evidence/2026-12-14_shm_ring/`). Not run on hardware. Native message passing (`MsgSend`) stays the
 default; the ring is chosen explicitly with `cg_monitor --shm-ring` and `cg_replay --transport ring`.
 
+## How to switch
+
+The transport is chosen per run; nothing is rebuilt. With the supervisor, set `TRANSPORT`:
+
+```sh
+cd /data/cg
+sh scripts/run_qnx.sh n1 config/normal.conf                  # MsgSend, the default (TRANSPORT=msg)
+TRANSPORT=ring sh scripts/run_qnx.sh n1r config/normal.conf  # the shared-memory ring
+```
+
+`TRANSPORT=ring` starts `cg_monitor` with `--shm-ring` and adds `--transport ring` to `cg_replay`; any
+other value than `msg` or `ring` is refused before anything starts (exit 2). By hand, the two options
+are independent: a monitor started with `--shm-ring` serves `MsgSend` clients and ring clients alike, so
+several clients can each pick their transport with `cg_replay --transport msg|ring`. A ring client
+against a monitor without `--shm-ring` is refused at attach and its run ends INCOMPLETE; it never falls
+back silently. The run's `replay.out` and `monitor.out` say which transport was used ("transport ring:
+... batch requests through the ring" and "ring: N attach(es), ...").
+
 ## What it is
 
 By default every request of `cg_replay` is one `MsgSend` to `cg_monitor`: the kernel copies the request,

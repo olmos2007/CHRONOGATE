@@ -10,6 +10,7 @@ FAILS=0
 cat > "$WORK/bin/cg_monitor" <<'S'
 #!/bin/sh
 # stand-in: -c CFG -o DIR -r ID ; FAKE_MON=ok|fail|ignore_int
+echo "args: $*"
 while [ $# -gt 0 ]; do case "$1" in -o) DIR=$2; shift;; esac; shift; done
 mkdir -p "$DIR"
 case "${FAKE_MON:-ok}" in
@@ -20,6 +21,7 @@ esac
 S
 cat > "$WORK/bin/cg_replay" <<'S'
 #!/bin/sh
+echo "args: $*"
 [ -n "${FAKE_REP_IGNORE_TERM:-}" ] && trap '' TERM INT
 sleep "${FAKE_REP_SLEEP:-0}"
 exit "${FAKE_REP_RC:-0}"
@@ -59,6 +61,16 @@ expect monitor_fails   INCOMPLETE 1 FAKE_MON=fail
 expect runcheck_hangs  TIMEOUT    1 FAKE_CHECK_SLEEP=60 VALIDATE_TIMEOUT_S=3
 grep -q "^end_phase=VALIDATE" "$WORK/runs/runcheck_hangs/run_status.txt" || { echo "FAIL runcheck_hangs: end_phase"; FAILS=$((FAILS + 1)); }
 grep -q "^end_phase=FINALIZE" "$WORK/runs/complete/run_status.txt" || { echo "FAIL complete: end_phase"; FAILS=$((FAILS + 1)); }
+# TRANSPORT=ring: the monitor gets --shm-ring and the replay --transport ring; the default gets neither
+expect transport_ring  COMPLETE   0 TRANSPORT=ring
+grep -q "^args:.* --shm-ring" "$WORK/runs/transport_ring/monitor.out" || { echo "FAIL transport_ring: monitor without --shm-ring"; FAILS=$((FAILS + 1)); }
+grep -q "^args:.* --transport ring" "$WORK/runs/transport_ring/replay.out" || { echo "FAIL transport_ring: replay without --transport ring"; FAILS=$((FAILS + 1)); }
+if grep -q -e "--shm-ring" "$WORK/runs/complete/monitor.out" || grep -q -e "--transport" "$WORK/runs/complete/replay.out"; then
+    echo "FAIL complete: the default run is not plain MsgSend"; FAILS=$((FAILS + 1))
+fi
+env BIN="$WORK/bin" RUNS="$WORK/runs" TRANSPORT=shm sh "$ROOT/scripts/run_qnx.sh" transport_bad config/normal.conf > "$WORK/transport_bad.log" 2>&1
+rc=$?
+if [ "$rc" = 2 ] && [ ! -e "$WORK/runs/transport_bad" ]; then echo "ok   transport_bad: exit=2, nothing started"; else echo "FAIL transport_bad: exit=$rc"; cat "$WORK/transport_bad.log"; FAILS=$((FAILS + 1)); fi
 # both processes were given the same snapshot, which is removed afterwards
 [ ! -e "$WORK/runs/complete.config.snapshot" ] || { echo "FAIL complete: snapshot left behind"; FAILS=$((FAILS + 1)); }
 
