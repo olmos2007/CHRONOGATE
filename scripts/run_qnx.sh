@@ -14,6 +14,9 @@
 #   MAX_RUN_KB=0: if > 0, a run directory larger than this is not validated (INCOMPLETE)
 # Environment: BIN=dir with cg_monitor, cg_replay, cg_runcheck (default qnx/build/gcc_ntox86_64),
 #              RUNS=parent of run directories (default /tmp/chronogate_runs).
+#              MONITOR_ARGS=extra cg_monitor options, split on spaces (e.g. --shm-ring).
+#              TRANSPORT=msg (default) or ring: ring starts cg_monitor with --shm-ring and cg_replay
+#              with --transport ring (FRAME_BATCH through shared memory, docs/shm_ring.md).
 #
 # What it guarantees (on the host, with stand-in programs: tests/script/test_run_qnx.sh):
 #   - every wait is bounded; on a timeout only the processes started here, by PID, are stopped
@@ -45,6 +48,12 @@ VALIDATE_TIMEOUT_S=${VALIDATE_TIMEOUT_S:-30}
 TOTAL_TIMEOUT_S=${TOTAL_TIMEOUT_S:-$((START_TIMEOUT_S + REPLAY_TIMEOUT_S + STOP_TIMEOUT_S + VALIDATE_TIMEOUT_S))}
 KILL_GRACE_S=${KILL_GRACE_S:-3}
 MAX_RUN_KB=${MAX_RUN_KB:-0}
+TRANSPORT=${TRANSPORT:-msg}
+case "$TRANSPORT" in
+    msg) TRANSPORT_MON="" ;;
+    ring) TRANSPORT_MON="--shm-ring"; set -- ${1+"$@"} --transport ring ;;
+    *) echo "run_qnx: TRANSPORT must be msg or ring" >&2; exit 2 ;;
+esac
 
 RUN_DIR=$RUNS/$RUN_ID
 MON_OUT=$RUNS/$RUN_ID.monitor.out
@@ -221,7 +230,8 @@ cp "$CONFIG" "$SNAPSHOT" || { echo "run_qnx: cannot snapshot $CONFIG" >&2; exit 
 
 # ---- STARTUP ----
 PHASE=STARTUP
-"$BIN/cg_monitor" -c "$SNAPSHOT" -o "$RUN_DIR" -r "$RUN_ID" > "$MON_OUT" 2>&1 &
+# shellcheck disable=SC2086 # MONITOR_ARGS and TRANSPORT_MON are lists of options: word splitting intended
+"$BIN/cg_monitor" -c "$SNAPSHOT" -o "$RUN_DIR" -r "$RUN_ID" ${MONITOR_ARGS:-} $TRANSPORT_MON > "$MON_OUT" 2>&1 &
 MON_PID=$!
 _limit=$(limit_for "$START_TIMEOUT_S")
 _start_phase=$(monotime) || { STATUS=ERROR; finish; exit_with_status; }

@@ -1,0 +1,61 @@
+uname: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+date_utc: 2026-12-13T23:35:08Z
+source_rev: 0608fe4096ad4c9a2d8ed5f13c8c94fb87f9b408
+== test_ring
+test_ring: 200000 requests through 8 slots on two threads
+test_ring: 6096 checks, 0 failures
+test_ring exit=0 elapsed_s=0
+== msg
+run_qnx: COMPLETE (/tmp/ring/msg/flood) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg flood exit=0
+msg flood verify exit=0
+run_qnx: COMPLETE (/tmp/ring/msg/n1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg n1 exit=0
+msg n1 verify exit=0
+run_qnx: COMPLETE (/tmp/ring/msg/d1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg d1 exit=0
+msg d1 verify exit=0
+run_qnx: COMPLETE (/tmp/ring/msg/vibration) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg vibration exit=0
+msg vibration verify exit=0
+run_qnx: COMPLETE (/tmp/ring/msg/vibration_plain) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg vibration_plain exit=0
+msg vibration_plain verify exit=0
+run_qnx: INCOMPLETE (/tmp/ring/msg/lost_candidate) phase=STOP replay=1 monitor=0 runcheck=1
+msg lost_candidate exit=1
+msg lost_candidate verify exit=1
+== ring
+run_qnx: COMPLETE (/tmp/ring/ring/flood) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring flood exit=0
+ring flood verify exit=0
+run_qnx: COMPLETE (/tmp/ring/ring/n1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring n1 exit=0
+ring n1 verify exit=0
+run_qnx: COMPLETE (/tmp/ring/ring/d1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring d1 exit=0
+ring d1 verify exit=0
+run_qnx: COMPLETE (/tmp/ring/ring/vibration) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring vibration exit=0
+ring vibration verify exit=0
+run_qnx: INCOMPLETE (/tmp/ring/ring/vibration_plain) phase=STOP replay=1 monitor=0 runcheck=1
+ring vibration_plain exit=1
+ring vibration_plain verify exit=1
+run_qnx: COMPLETE (/tmp/ring/ring/lost_candidate) phase=FINALIZE replay=0 monitor=0 runcheck=0
+ring lost_candidate exit=0
+ring lost_candidate verify exit=0
+== negative: ring client, monitor without --shm-ring (expected: INCOMPLETE, RING_ATTACH refused)
+run_qnx: INCOMPLETE (/tmp/ring/neg/no_ring) phase=STOP replay=1 monitor=0 runcheck=1
+no_ring exit=1
+== negative: msg client, monitor with --shm-ring (expected: COMPLETE, ring unused)
+run_qnx: COMPLETE (/tmp/ring/neg/msg_client) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg_client exit=0
+cg_monitor: ring: 0 attach(es), 0 requests, 0 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped
+== negative: client corrupts the ring after 9 batches (expected: run INCOMPLETE, monitor exit 0, ring dropped)
+scripts/run_qnx.sh[72]: /tmp/ring/faultbin/cg_monotime: cannot execute - No such file or directory
+run_qnx: monotonic clock unavailable (build cg_monotime)
+ring_fault exit=2
+grep: /tmp/ring/neg/ring_fault/run_status.txt: No such file or directory
+grep: /tmp/ring/neg/ring_fault/monitor.out: No such file or directory
+grep: /tmp/ring/neg/ring_fault/replay.out: No such file or directory
+date_utc_end: 2026-12-13T23:40:23Z
+== done

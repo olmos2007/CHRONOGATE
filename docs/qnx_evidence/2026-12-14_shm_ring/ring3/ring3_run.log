@@ -1,0 +1,17 @@
+date_utc: 2026-12-14T00:12:26Z
+source_rev: e83666e7768b9ddb0f31deb045555a468354e5ee
+run_qnx: COMPLETE (/tmp/ring3/msg/vibration_plain_1) phase=FINALIZE replay=0 monitor=0 runcheck=0
+msg vibration_plain_1 exit=0
+cg_replay: COMPLETE sent 37810/37810 frames in 37810 batches (37810 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+run_qnx: cg_runcheck exceeded its limit
+run_qnx: TIMEOUT (/tmp/ring3/ring/vibration_plain_1) phase=VALIDATE replay=0 monitor=0 runcheck=none
+ring vibration_plain_1 exit=1
+cg_replay: COMPLETE sent 37810/37810 frames in 37810 batches (37810 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+run_qnx: INCOMPLETE (/tmp/ring3/msg/vibration_plain_2) phase=STOP replay=1 monitor=0 runcheck=1
+msg vibration_plain_2 exit=1
+cg_replay: TIMEOUT sent 29091/37810 frames in 29092 batches (29091 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+run_qnx: INCOMPLETE (/tmp/ring3/ring/vibration_plain_2) phase=STOP replay=1 monitor=0 runcheck=1
+ring vibration_plain_2 exit=1
+cg_replay: TIMEOUT sent 35076/37810 frames in 35077 batches (35076 attempts, 0 BUSY replies, 0 retries, 0 dropped)
+date_utc_end: 2026-12-14T00:15:38Z
+== done

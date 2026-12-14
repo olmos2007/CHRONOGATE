@@ -98,6 +98,10 @@ Not claimed: hard real-time behaviour or WCET of the arbiter, a hypervisor or on
 | Q4 | The monitor's log rows are byte for byte those of the former `fprintf` formats, at a sixth of the cost per row on the target; a row that does not fit is refused, never cut | HOST, QEMU | `log` (`test_row_format_matches_printf`, 30,000 extreme and random rows; `test_row_overflow_is_refused`) |
 | Q5 | The dispatcher and the client's reply checks keep their invariants under seeded fuzzing: valid, mutated and random requests, intruding clients, misaligned buffers, damaged replies | HOST, QEMU | `wire_fuzz` (100,000 requests, 0 failures, also under ASan/UBSan) |
 
+| Q6 | Optional transport through a shared-memory ring with pulses (`--shm-ring`, `--transport ring`): the same dispatcher, verdicts and sealed runs as `MsgSend`; the ring is anonymous, sealed and opened only by the session owner's pid; a peer that writes impossible values loses the ring, the monitor keeps serving | HOST, QEMU | `ring` (`test_ring`, hostile producer and consumer, 200,000 pipelined requests); on QEMU msg and ring interleaved, every run COMPLETE with the same verdicts, three negative runs (`docs/shm_ring.md`) |
+
+Not claimed: that the ring is faster than `MsgSend`. Under emulation it is not (between equal and a third slower per request, about equal for 32-frame batches; `docs/shm_ring.md`).
+
 Not claimed: that catch-up removes the vibration `AGE_EXCEEDED` count under emulation. It does not; the monitor's log I/O is the bottleneck there.
 
 ## Where QNX is used
@@ -107,6 +111,7 @@ Not claimed: that catch-up removes the vibration `AGE_EXCEEDED` count under emul
 | `qnx/cg_monitor/cg_monitor.c` | `name_attach`, `MsgReceive`, `MsgReply`, `MsgError`, `ConnectAttach`, `MsgSend`, pulses (`_PULSE_CODE_DISCONNECT`, `_PULSE_CODE_UNBLOCK`), `timer_create(CLOCK_MONOTONIC)` with `SIGEV_PULSE_INIT` (tick pulse), `name_detach` | Monitor server: native message passing, tick pulses, client disconnect handling |
 | `qnx/cg_replay/cg_replay.c` | `name_open`, `MsgSend`, `name_close` | Replay client: HELLO with config digest, FRAME_BATCH with request id and attempt, BUSY retries, FLUSH, STATS |
 | `qnx/common/cg_qnx_util.h` | `clock_gettime(CLOCK_MONOTONIC)`, `clock_nanosleep(TIMER_ABSTIME)` | Monotonic time and absolute sleeps |
+| `cg_monitor.c`, `cg_replay.c` with `--shm-ring` / `--transport ring` | `shm_open(SHM_ANON)`, `shm_ctl(SHMCTL_ANON \| SHMCTL_SEAL)`, `mmap`, `shm_create_handle`, `shm_open_handle`, `MsgSendPulse`, `MsgRegisterEvent`, `MsgDeliverEvent`, `ChannelCreate(_NTO_CHF_PRIVATE)`, `MsgReceivePulse`, `TimerTimeout` | Optional transport: FRAME_BATCH through a shared-memory ring with pulses (`docs/shm_ring.md`) |
 | `qnx/Makefile` | `qcc -Vgcc_ntox86_64` (or `gcc_ntoaarch64le`) | Builds the two programs, the core and the unit tests for QNX |
 | `scripts/run_qnx.sh`, `scripts/run_qnx_bench.sh` | — | Supervised runs on the target |
 | `qnx/cg_arbiter/cg_arbiter_rm.c`, `cg_arbiter_client.c` | `resmgr_attach`, `iofunc_func_init`, `iofunc_attr_init`, `iofunc_open_default`, `iofunc_devctl_default`, `resmgr_msgget`, `dispatch_block` / `dispatch_handler`, `devctl` (`__DIOTF`, `__DIOF`, `__DION`), `pthread_setschedparam(SCHED_FIFO)` | Command arbiter as a resource manager (separate `qnx/cg_arbiter/Makefile`, not part of the monitor build) |

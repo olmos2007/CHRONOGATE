@@ -1,0 +1,4 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 125997074, chid 1), run vibration_plain_1 in /tmp/ring3/ring/vibration_plain_1, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: ring attached for pid 126054420: 16384 bytes, 8 slots
+cg_monitor: COMPLETE (stop: signal) batches=37810 frames=37810 rejected=0 anomalies=38034 drain_max=13721549ns ticks=2643 late_ticks=13
+cg_monitor: ring: 1 attach(es), 37810 requests, 37810 doorbells (0 stray), 0 refused, 0 deliver errors, 0 dropped

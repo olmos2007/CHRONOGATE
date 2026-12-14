@@ -48,27 +48,36 @@
  * Exit code: 0 only if the client summary is COMPLETE.
  */
 #include <errno.h>
+#include <fcntl.h>
 #include <inttypes.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/dispatch.h>
+#include <sys/mman.h>
 #include <sys/neutrino.h>
 #include <time.h>
+#include <unistd.h>
 
 #include "../common/cg_qnx_util.h"
+#include "../common/cg_ring_qnx.h"
 #include "cg_budget.h"
 #include "cg_client.h"
 #include "cg_client_fsm.h"
 #include "cg_config.h"
 #include "cg_dispatch.h"
 #include "cg_protocol.h"
+#include "cg_ring.h"
 #include "cg_runio.h"
 #include "cg_scenario.h"
 #include "cg_sha256.h"
 #include "cg_summary.h"
 #include "cg_time.h"
+
+#ifndef CG_TEST_RING_FAULT
+#define CG_TEST_RING_FAULT 0 /* test builds only: corrupt the shared ring (cg_replay_ring_fault) */
+#endif
 
 #define START_DELAY_NS UINT64_C(100000000) /* first frame 100 ms after HELLO */
 #define MS UINT64_C(1000000)
@@ -96,6 +105,7 @@ typedef struct {
     int      overwrite;
     int      do_fsync;
     int      catch_up;       /* paced runs: behind the schedule, send every due frame in one message */
+    int      ring;           /* --transport ring: FRAME_BATCH through the monitor's shared ring */
 } options_t;
 
 static cg_client_summary_t g_cs;
@@ -111,6 +121,8 @@ static void usage(void)
             "  -x SPEED               time scale %.2f..%.0f, or 0 = flood (IPC benchmark only)\n"
             "  --no-catch-up          one batch per send instant even when behind the schedule\n"
             "                         (default: a late client sends every frame already due in one message)\n"
+            "  --transport msg|ring   msg (default): every request by MsgSend; ring: FRAME_BATCH through a\n"
+            "                         shared-memory ring with pulses (cg_monitor --shm-ring), control by MsgSend\n"
             "  --ipc-timeout-ms N     deadline of every MsgSend (default 2000)\n"
             "  --run-deadline-s N     deadline of the whole run (default: duration/speed + 30 s)\n"
             "  --retries N            BUSY retries per batch (default 20)\n"
@@ -182,6 +194,10 @@ static int parse_args(int argc, char **argv, options_t *o)
         else if (strcmp(a, "--on-busy") == 0) {
             if (strcmp(val, "abort") == 0) o->abort_on_busy = 1;
             else if (strcmp(val, "drop") != 0) return -1;
+        }
+        else if (strcmp(a, "--transport") == 0) {
+            if (strcmp(val, "ring") == 0) o->ring = 1;
+            else if (strcmp(val, "msg") != 0) return -1;
         } else return -1;
     }
     if (o->config_path == NULL || o->run_dir == NULL || o->run_id == NULL) return -1;
@@ -207,6 +223,15 @@ typedef struct {
     uint64_t catch_up_batches;   /* batches that took frames only because the client was late */
     uint64_t catch_up_frames;    /* frames those batches took beyond the plain schedule */
     cg_catch_up_window_t window; /* backpressure window: how many frames a late batch may add */
+    /* --transport ring */
+    int ring_state;              /* 0 not attached, 1 attached, -1 failed or abandoned: no more ring calls */
+    int ring_chid;               /* private channel that receives the monitor's "reply ready" pulse */
+    int ring_self_coid;
+    cg_ring_t *ring;
+    size_t ring_bytes;
+    cg_ring_producer_t prod;
+    uint64_t ring_calls;
+    uint64_t ring_wakeups;
 } qnx_client_t;
 
 /* (now - t0) * speed: the instant of the scenario the client has reached (the inverse of cg_scale_offset). */
@@ -253,13 +278,117 @@ static cg_io_result_t qc_connect(void *ctx, uint64_t timeout_ns)
 static int ipc_call(int coid, const void *req, size_t req_len, void *rep, size_t rep_cap,
                     uint64_t timeout_ns, size_t *rep_len);
 
+/* RING_ATTACH: a private channel for the "reply ready" pulse, the event registered for the monitor's
+ * connection only, then the monitor's anonymous shared object opened by the handle it made for our
+ * pid. Returns 0 or an errno value. */
+static int ring_attach(qnx_client_t *q, uint64_t timeout_ns)
+{
+    cg_ring_attach_msg_t m;
+    cg_ring_attach_reply_t rep;
+    size_t rl = 0;
+    void *p;
+    int fd;
+    int e;
+    q->ring_chid = ChannelCreate(_NTO_CHF_PRIVATE);
+    if (q->ring_chid == -1) return errno;
+    q->ring_self_coid = ConnectAttach(0, 0, q->ring_chid, _NTO_SIDE_CHANNEL, 0);
+    if (q->ring_self_coid == -1) return errno;
+    memset(&m, 0, sizeof(m));
+    m.message_type = CG_MSG_RING_ATTACH;
+    m.version = CG_RING_ATTACH_VERSION;
+    m.magic = CG_WIRE_MAGIC;
+    m.total_bytes = (uint32_t)sizeof(m);
+    SIGEV_PULSE_INIT(&m.event, q->ring_self_coid, SIGEV_PULSE_PRIO_INHERIT, CG_PULSE_CODE_RING_DONE, 0);
+    if (MsgRegisterEvent(&m.event, q->coid) == -1) return errno;
+    e = ipc_call(q->coid, &m, sizeof(m), &rep, sizeof(rep), timeout_ns, &rl);
+    if (e != 0) return e;
+    if (rl != sizeof(rep) || rep.message_type != CG_REPLY_RING_ATTACH || rep.version != CG_RING_ATTACH_VERSION ||
+        rep.status != 0u || rep.slots != CG_RING_SLOTS || rep.bytes < sizeof(cg_ring_t) || rep.bytes > (1u << 20))
+        return EBADMSG;
+    fd = shm_open_handle((shm_handle_t)rep.handle, O_RDWR);
+    if (fd == -1) return errno;
+    p = mmap(NULL, (size_t)rep.bytes, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    e = errno;
+    (void)close(fd);
+    if (p == MAP_FAILED) return e;
+    if (cg_ring_check_header((const cg_ring_t *)p, (size_t)rep.bytes) != 0) {
+        (void)munmap(p, (size_t)rep.bytes);
+        return EBADMSG;
+    }
+    q->ring = (cg_ring_t *)p;
+    q->ring_bytes = (size_t)rep.bytes;
+    cg_ring_producer_init(&q->prod);
+    printf("cg_replay: transport ring: %zu bytes, %u slots, doorbell pulses both ways\n", q->ring_bytes, CG_RING_SLOTS);
+    fflush(stdout);
+    return 0;
+}
+
+/* One request through the ring, with the same contract as ipc_call: 0 and the reply, or an errno
+ * value (ETIMEDOUT: the outcome is unknown, the request may have been served). */
+static int ring_call(qnx_client_t *q, const void *req, size_t req_len, void *rep, size_t rep_cap,
+                     uint64_t timeout_ns, size_t *rep_len)
+{
+    uint64_t start = 0;
+    uint64_t ticket = 0;
+    int refused = 0;
+    int e;
+    memset(rep, 0, rep_cap);
+    *rep_len = 0;
+    if (q->ring_state < 0) return EIO;
+    if (cg_qnx_now(&start) != 0) return EIO;
+    if (q->ring_state == 0) {
+        e = ring_attach(q, timeout_ns);
+        if (e != 0) {
+            fprintf(stderr, "cg_replay: RING_ATTACH: %s (is cg_monitor running with --shm-ring?)\n", strerror(e));
+            q->ring_state = -1;
+            return e;
+        }
+        q->ring_state = 1;
+    }
+    e = cg_ring_post(q->ring, &q->prod, req, req_len, &ticket);
+    if (e != 0) return e == EAGAIN ? EBUSY : e;
+    q->ring_calls++;
+#if CG_TEST_RING_FAULT
+    /* test build only (make -C qnx tests): from the 10th batch on, claim more requests than the ring
+     * holds. The monitor must drop the ring and keep serving; this run then ends INCOMPLETE. */
+    if (ticket == 9u) __atomic_store_n(&q->ring->posted, q->prod.next + 2u * CG_RING_SLOTS, __ATOMIC_RELEASE);
+#endif
+    if (MsgSendPulse(q->coid, -1, CG_PULSE_CODE_RING, (long)(ticket & 0x7fffffffu)) == -1) {
+        e = errno;
+        q->ring_state = -1;
+        return e;
+    }
+    for (;;) {
+        struct _pulse pl;
+        uint64_t now = 0;
+        uint64_t left;
+        e = cg_ring_poll_reply(q->ring, &q->prod, ticket, rep, rep_cap, rep_len, &refused);
+        if (e == 0) return refused;                 /* refused: the monitor's errno, as with MsgError */
+        if (e != EAGAIN) { q->ring_state = -1; return e == EPROTO ? EBADMSG : e; }
+        if (cg_qnx_now(&now) != 0) return EIO;
+        if (now - start >= timeout_ns) { q->ring_state = -1; return ETIMEDOUT; } /* never reuse a ticket in doubt */
+        left = timeout_ns - (now - start);
+        if (TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_RECEIVE, NULL, &left, NULL) == -1) return errno;
+        if (MsgReceivePulse(q->ring_chid, &pl, sizeof(pl), NULL) == -1) {
+            if (errno == ETIMEDOUT) continue;       /* one last look at the ring, then the deadline */
+            if (errno == EINTR) { if (g_stop) return EINTR; continue; }
+            return errno;
+        }
+        q->ring_wakeups++;
+    }
+}
+
 static cg_io_result_t qc_call(void *ctx, const void *req, size_t req_len, void *rep, size_t rep_cap,
                               uint64_t timeout_ns, size_t *rep_len)
 {
     qnx_client_t *q = (qnx_client_t *)ctx;
     cg_message_header_wire_t hd;
-    const int e = ipc_call(q->coid, req, req_len, rep, rep_cap, timeout_ns, rep_len);
+    int e;
     memcpy(&hd, req, sizeof(hd));
+    if (q->o->ring && hd.message_type == CG_MSG_FRAME_BATCH)
+        e = ring_call(q, req, req_len, rep, rep_cap, timeout_ns, rep_len);
+    else
+        e = ipc_call(q->coid, req, req_len, rep, rep_cap, timeout_ns, rep_len);
     if (e == 0) {
         if (hd.message_type == CG_MSG_HELLO && *rep_len >= sizeof(cg_hello_ack_wire_t)) {
             const cg_hello_ack_wire_t *ack = (const cg_hello_ack_wire_t *)rep;
@@ -597,6 +726,9 @@ int main(int argc, char **argv)
                " %" PRIu64 " BUSY replies closed the window, final window %" PRIu32 "\n",
                o.catch_up && o.speed > 0.0 ? "on" : "off", qc.catch_up_batches, qc.catch_up_frames, qc.window.busy,
                qc.window.window);
+        if (o.ring)
+            printf("cg_replay: transport ring: %" PRIu64 " batch requests through the ring, %" PRIu64
+                   " reply pulses%s\n", qc.ring_calls, qc.ring_wakeups, qc.ring_state < 0 ? ", ring abandoned" : "");
         if (out == CG_OUT_COMPLETE && o.send_shutdown && !g_stop) {
             cg_shutdown_ack_wire_t sd;
             size_t len = 0;

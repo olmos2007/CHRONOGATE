@@ -1,0 +1,2 @@
+run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,created_arrival_ns,closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,skew_upper_ns,pressure,evidence,verdict,evidence_flags
+ring_fault,1,1,1,3,21282971282468,0,1,21283038641757,21283043828845,OK,READY,2,2,1999532,1998532,2000532,0,COMPLETE,PASS,0

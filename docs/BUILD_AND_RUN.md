@@ -116,6 +116,10 @@ numbers but are not required to match, because real arrival times can move a win
 * **Signals.** A second signal during cleanup does not abort the cleanup.
 * **Result.** TIMEOUT, INTERRUPTED, INCOMPLETE or ERROR. COMPLETE needs `cg_replay`, `cg_monitor` and
   `cg_runcheck` all to succeed.
+* **Transport.** `TRANSPORT=msg` (default) uses native message passing; `TRANSPORT=ring` starts the monitor with
+  `--shm-ring` and the replay with `--transport ring`, the optional shared-memory ring
+  ([shm_ring.md](shm_ring.md)). Any other value is refused with exit 2. `MONITOR_ARGS` adds further monitor
+  options.
 
 Output per run: `{events,windows,batches,ipc,scenario}.csv`, `*_summary.json`, `manifest.json`,
 `run_status.txt` ([run_artifacts.md](run_artifacts.md)).
@@ -128,7 +132,7 @@ then `kill -TERM` the monitor and run `cg_runcheck RUN_DIR`.
 `-s FILE` replays a scenario CSV instead of simulating; `-p MS` batch period; `-b N` maximum frames per batch;
 `-x SPEED` time scale (0.01..100; 0 = flood, IPC benchmark only); `--ipc-timeout-ms`, `--run-deadline-s`,
 `--retries`, `--retry-sleep-us`, `--busy-deadline-ms`, `--on-busy drop|abort`, `--shutdown`, `--overwrite`,
-`--fsync`.
+`--fsync`, `--transport msg|ring` (ring needs `cg_monitor --shm-ring`; [shm_ring.md](shm_ring.md)).
 
 * **Deadlines.** Every sleep, send, retry and control request is clipped to one run deadline plus a per-phase
   deadline (`core/cg_budget.c`). It never sleeps towards a send time beyond the deadline.

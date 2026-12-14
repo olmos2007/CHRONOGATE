@@ -32,17 +32,17 @@ CORE_SRCS := ../core/cg_events.c ../core/cg_sequence.c ../core/cg_clock.c ../cor
              ../core/cg_time.c ../core/cg_sha256.c ../core/cg_summary.c ../core/cg_runio.c \
              ../core/cg_client.c ../core/cg_client_fsm.c ../core/cg_budget.c ../core/cg_calib.c \
              ../core/cg_generation.c ../simulator/cg_scenario.c ../replay/cg_scenario_io.c \
-             ../replay/cg_batcher.c
+             ../replay/cg_batcher.c ../core/cg_ring.c
 CORE_OBJS := $(patsubst ../%.c,$(OUT)/obj/%.o,$(CORE_SRCS))
 STAMP := $(OUT)/build.flags
 
 TESTS := protocol sequence clock alignment core dispatch config scenario time client summary p1 swiss budget log \
-         lifecycle client_fsm generation split_fuzz wire_fuzz
+         lifecycle client_fsm generation split_fuzz wire_fuzz ring
 TEST_BINS := $(addprefix $(OUT)/test_,$(TESTS))
 
 .PHONY: all tests clean FORCE
 all: $(OUT)/cg_monitor $(OUT)/cg_replay $(OUT)/cg_runcheck $(OUT)/cg_monotime
-tests: $(TEST_BINS)
+tests: $(TEST_BINS) $(OUT)/cg_replay_ring_fault
 
 # rewritten only when the flags actually change
 $(STAMP): FORCE
@@ -60,6 +60,10 @@ $(OUT)/cg_monitor: cg_monitor/cg_monitor.c $(CORE_OBJS) $(STAMP)
 
 $(OUT)/cg_replay: cg_replay/cg_replay.c $(CORE_OBJS) $(STAMP)
 	$(CC) $(ALL_CFLAGS) cg_replay/cg_replay.c $(CORE_OBJS) -o $@
+
+# test build: a client that corrupts the shared ring after 9 batches (the monitor must survive it)
+$(OUT)/cg_replay_ring_fault: cg_replay/cg_replay.c $(CORE_OBJS) $(STAMP)
+	$(CC) $(ALL_CFLAGS) -DCG_TEST_RING_FAULT=1 cg_replay/cg_replay.c $(CORE_OBJS) -o $@
 
 $(OUT)/cg_runcheck: ../tools/cg_runcheck.c $(CORE_OBJS) $(STAMP)
 	$(CC) $(ALL_CFLAGS) ../tools/cg_runcheck.c $(CORE_OBJS) -o $@

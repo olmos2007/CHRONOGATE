@@ -1,0 +1,9 @@
+status=INCOMPLETE
+run_id=vibration_plain_2
+end_phase=STOP
+replay_exit=1
+monitor_exit=0
+runcheck_exit=1
+signals=0
+elapsed_s=64
+notes=

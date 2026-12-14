@@ -36,6 +36,7 @@ add_library(cg_core STATIC
   core/cg_calib.c
   core/cg_generation.c
   core/cg_budget.c
+  core/cg_ring.c
   simulator/cg_scenario.c
   replay/cg_scenario_io.c
   replay/cg_batcher.c
@@ -98,6 +99,12 @@ add_executable(test_arbiter tests/unit/test_arbiter.c)
 target_link_libraries(test_arbiter PRIVATE cg_arbiter m)
 target_include_directories(test_arbiter PRIVATE tests/unit)
 add_test(NAME arbiter COMMAND test_arbiter WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+# Shared-memory request ring of the optional QNX "ring" transport: protocol, hostile peers, two threads
+find_package(Threads REQUIRED)
+add_executable(test_ring tests/unit/test_ring.c)
+target_link_libraries(test_ring PRIVATE cg_core Threads::Threads)
+target_include_directories(test_ring PRIVATE tests/unit)
+add_test(NAME ring COMMAND test_ring 200000 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 # ---------------------------------------------------------------------------
 # End-to-end host cases (tests/e2e/run_case.cmake): pass/fail is decided by the exit code,

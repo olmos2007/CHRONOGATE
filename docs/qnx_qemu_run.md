@@ -103,6 +103,15 @@ Log rows: in the same process on the target, a row costs 16 to 18 us with the ap
 
 Two counts moved with timing and are not caused by these changes: `distributed_nodes` aborted 6 windows at the node's restart instead of 5 (the restart arrived while one more window was still open; the window verdicts are the same, 119 / 0 / 41), so `check_episode` reports DIFFERS on that count; and `normal` had 81 `AGE_EXCEEDED` events in this slow pass (0 before; its expected file does not pin the count).
 
+### Shared-memory transport (2026-12-14)
+
+An optional transport, switched on per run with `TRANSPORT=ring scripts/run_qnx.sh ...`: batches go through
+a sealed shared-memory ring with pulses instead of `MsgSend` ([shm_ring.md](shm_ring.md)). With msg and ring
+runs interleaved, every run of both was COMPLETE with the same window verdicts, a client that corrupts the
+ring loses it while the monitor keeps serving, and the ring was not faster (between equal and a third
+slower per request). `MsgSend` stays the default. With the ring branch's build all 21 unit tests pass on
+the target.
+
 ### What emulation does to timing
 
 These numbers come from software emulation and are not QNX performance figures:

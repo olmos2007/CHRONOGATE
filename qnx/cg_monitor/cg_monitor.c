@@ -21,12 +21,21 @@
  * log is drained and fflush()ed BEFORE the FLUSH_ACK, so LOGS_DRAINED in the ACK is true.
  * Any log I/O error stops the monitor (INCOMPLETE): it never keeps serving without its log.
  *
+ * Optional transport "ring" (--shm-ring, docs/shm_ring.md): the session owner may ask for a shared
+ * request ring (RING_ATTACH, answered here, never by the dispatcher). Its FRAME_BATCH requests then
+ * arrive through anonymous, sealed shared memory that only its pid can open, with a pulse as the
+ * doorbell; each is copied into private memory, served by the same cg_server_dispatch, and its reply
+ * is published in the ring with MsgDeliverEvent. Before any message of the owner is dispatched, its
+ * ring is drained, so batches and control requests keep the order the client sent them in. Without
+ * --shm-ring nothing of this runs and RING_ATTACH is refused by the dispatcher like any unknown type.
+ *
  * Build flags:
  *   -DCG_ENABLE_DEMO_SHUTDOWN=1  accept SHUTDOWN from the session owner (isolated tests only)
  *   -DCG_ACCEPT_IO_CONNECT=1     reply EOK to _IO_CONNECT - only if the day-1 probe shows that
  *                                name_open() on your target needs it (default off)
  */
 #include <errno.h>
+#include <fcntl.h>
 #include <inttypes.h>
 #include <signal.h>
 #include <stdio.h>
@@ -34,16 +43,19 @@
 #include <string.h>
 #include <sys/dispatch.h>
 #include <sys/iomsg.h>
+#include <sys/mman.h>
 #include <sys/neutrino.h>
 #include <time.h>
 #include <unistd.h>
 
 #include "../common/cg_qnx_util.h"
+#include "../common/cg_ring_qnx.h"
 #include "cg_config.h"
 #include "cg_core.h"
 #include "cg_dispatch.h"
 #include "cg_log.h"
 #include "cg_protocol.h"
+#include "cg_ring.h"
 #include "cg_runio.h"
 #include "cg_sha256.h"
 #include "cg_summary.h"
@@ -80,6 +92,34 @@ static cg_server_summary_t g_ss;
 static cg_tick_stats_t g_ticks;
 static uint64_t g_tick_ns;
 
+/* optional shared-memory ring of the session owner (--shm-ring) */
+typedef struct {
+    int enabled;
+    int attached;
+    int fd;
+    cg_ring_t *ring;
+    size_t bytes;
+    shm_handle_t handle;
+    uint64_t owner;              /* client id (scoid) of the process that attached it */
+    rcvid_t rcvid;               /* of RING_ATTACH: MsgDeliverEvent target */
+    struct sigevent event;       /* registered by the client */
+    cg_ring_consumer_t cons;
+    uint64_t attaches;
+    uint64_t requests;
+    uint64_t doorbells;
+    uint64_t stray_doorbells;    /* pulses from anyone but the owner, or with no ring */
+    uint64_t refused;            /* requests other than FRAME_BATCH */
+    uint64_t deliver_errors;
+    uint64_t broken;             /* rings dropped because the owner wrote what no correct client writes */
+} ring_state_t;
+
+static ring_state_t g_rs = { .fd = -1 };
+static union {
+    cg_frame_batch_wire_t batch;
+    uint8_t raw[CG_RING_REQ_CAP];
+} g_ring_rx;                     /* private copy of each ring request: shared bytes are never parsed */
+static cg_reply_buffer_t g_ring_reply;
+
 static void on_signal(int sig)
 {
     (void)sig;
@@ -96,7 +136,7 @@ static uint64_t clock_cb(void *ctx)
 
 static void usage(void)
 {
-    fprintf(stderr, "usage: cg_monitor -c CONFIG -o RUN_DIR -r RUN_ID [--overwrite] [--fsync]\n");
+    fprintf(stderr, "usage: cg_monitor -c CONFIG -o RUN_DIR -r RUN_ID [--overwrite] [--fsync] [--shm-ring]\n");
 }
 
 static uint64_t client_id_from_scoid(int scoid)
@@ -120,10 +160,166 @@ static int drain_measured(int barrier)
     return rc;
 }
 
+/* FRAME_BATCH bookkeeping after the client was answered; arrival = when the request was taken */
+static void log_batch(const cg_dispatch_result_t *res, uint64_t arrival, uint64_t before_reply)
+{
+    cg_batch_record_t rec;
+    memset(&rec, 0, sizeof(rec));
+    rec.batch_id = res->batch_id;
+    rec.request_id = res->request_id;
+    rec.attempt = res->attempt;
+    rec.session_id = g_server.session_id;
+    rec.arrival_ns = arrival;
+    rec.core_ns = res->core_ns;
+    rec.handler_ns = before_reply >= arrival ? before_reply - arrival : 0u;
+    rec.frames = res->frames;
+    rec.accepted = res->accepted;
+    rec.rejected = res->rejected;
+    rec.status = res->status;
+    rec.queue_depth = res->queue_depth;
+    rec.queue_capacity = res->queue_capacity;
+    rec.pending_windows = res->pending_windows;
+    rec.pending_capacity = res->pending_capacity;
+    if (res->pending_windows > g_ss.pending_windows_max) g_ss.pending_windows_max = res->pending_windows;
+    cg_log_batch(&g_log, &rec);
+}
+
+static void ring_detach(void)
+{
+    if (g_rs.ring != NULL) (void)munmap(g_rs.ring, g_rs.bytes);
+    if (g_rs.fd != -1) (void)close(g_rs.fd);
+    if (g_rs.attached) (void)shm_delete_handle(g_rs.handle); /* fails harmlessly once the client opened it */
+    g_rs.ring = NULL;
+    g_rs.fd = -1;
+    g_rs.attached = 0;
+}
+
+static void ring_break(const char *what, int e)
+{
+    fprintf(stderr, "cg_monitor: ring: %s: %s; the ring is dropped, the client's batches time out\n", what,
+            strerror(e));
+    g_rs.broken++;
+    ring_detach();
+}
+
+/* RING_ATTACH from the session owner: anonymous, sealed shared memory that only its pid can open. */
+static void ring_attach(rcvid_t rcvid, const struct _msg_info *info, int64_t msglen)
+{
+    cg_ring_attach_msg_t m;
+    cg_ring_attach_reply_t rep;
+    const uint64_t client = client_id_from_scoid(info->scoid);
+    long page = sysconf(_SC_PAGESIZE);
+    shm_handle_t handle = 0;
+    size_t bytes;
+    void *p;
+    int fd;
+    int e;
+
+    if (msglen != (int64_t)sizeof(m)) { (void)MsgError(rcvid, EINVAL); return; }
+    memcpy(&m, g_rx.raw, sizeof(m));
+    if (m.version != CG_RING_ATTACH_VERSION || m.magic != CG_WIRE_MAGIC || m.total_bytes != (uint32_t)sizeof(m) ||
+        m.reserved0 != 0u) {
+        (void)MsgError(rcvid, EINVAL);
+        return;
+    }
+    if (!g_server.session_active || g_server.session_client != client) { (void)MsgError(rcvid, EPERM); return; }
+    if (g_rs.attached) { (void)MsgError(rcvid, EBUSY); return; }
+    if (page <= 0) page = 4096;
+    bytes = (sizeof(cg_ring_t) + (size_t)page - 1u) / (size_t)page * (size_t)page;
+
+    fd = shm_open(SHM_ANON, O_RDWR | O_CREAT, 0600);
+    if (fd == -1) { e = errno; goto fail; }
+    /* sealed: the client cannot resize the object under our mapping (no SIGBUS here) */
+    if (shm_ctl(fd, SHMCTL_ANON | SHMCTL_SEAL, 0, bytes) == -1) { e = errno; (void)close(fd); goto fail; }
+    p = mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (p == MAP_FAILED) { e = errno; (void)close(fd); goto fail; }
+    cg_ring_init((cg_ring_t *)p);
+    if (shm_create_handle(fd, info->pid, O_RDWR, &handle, 0) == -1) {
+        e = errno;
+        (void)munmap(p, bytes);
+        (void)close(fd);
+        goto fail;
+    }
+    g_rs.fd = fd;
+    g_rs.ring = (cg_ring_t *)p;
+    g_rs.bytes = bytes;
+    g_rs.handle = handle;
+    g_rs.owner = client;
+    g_rs.rcvid = rcvid;
+    g_rs.event = m.event;
+    cg_ring_consumer_init(&g_rs.cons);
+    g_rs.attached = 1;
+    g_rs.attaches++;
+
+    memset(&rep, 0, sizeof(rep));
+    rep.message_type = CG_REPLY_RING_ATTACH;
+    rep.version = CG_RING_ATTACH_VERSION;
+    rep.handle = (uint64_t)handle;
+    rep.bytes = (uint64_t)bytes;
+    rep.slots = CG_RING_SLOTS;
+    if (MsgReply(rcvid, (long)sizeof(rep), &rep, sizeof(rep)) == -1) {
+        fprintf(stderr, "cg_monitor: MsgReply(RING_ATTACH): %s\n", strerror(errno));
+        g_ss.reply_errors++;
+        ring_detach();
+        return;
+    }
+    printf("cg_monitor: ring attached for pid %d: %zu bytes, %u slots\n", (int)info->pid, bytes, CG_RING_SLOTS);
+    (void)fflush(stdout);
+    return;
+fail:
+    fprintf(stderr, "cg_monitor: RING_ATTACH: %s\n", strerror(e));
+    (void)MsgError(rcvid, e);
+}
+
+/* Serves every request the owner posted, in ticket order, then rings its doorbell once. */
+static void ring_drain(void)
+{
+    uint64_t served = 0;
+    while (g_rs.attached) {
+        cg_dispatch_result_t res;
+        uint64_t ticket = 0;
+        uint64_t arrival = 0;
+        uint64_t before_reply = 0;
+        size_t len = 0;
+        uint16_t type = 0;
+        int e = cg_ring_take(g_rs.ring, &g_rs.cons, g_ring_rx.raw, sizeof(g_ring_rx.raw), &len, &ticket);
+        if (e == EAGAIN) break;
+        if (e != 0) { ring_break("take", e); break; }
+        served++;
+        if (cg_qnx_now(&arrival) != 0) {
+            g_ss.clock_errors++;
+            (void)cg_ring_complete(g_rs.ring, &g_rs.cons, ticket, NULL, 0, EIO);
+            break;
+        }
+        if (len >= sizeof(type)) memcpy(&type, g_ring_rx.raw, sizeof(type));
+        if (type != CG_MSG_FRAME_BATCH) {          /* control requests stay on MsgSend */
+            g_rs.refused++;
+            (void)cg_ring_complete(g_rs.ring, &g_rs.cons, ticket, NULL, 0, EINVAL);
+            continue;
+        }
+        memset(&g_ring_reply, 0, sizeof(g_ring_reply));
+        cg_server_dispatch(&g_server, g_ring_rx.raw, len, g_rs.owner, arrival, &g_ring_reply, &res);
+        if (cg_qnx_now(&before_reply) != 0) { g_ss.clock_errors++; before_reply = arrival; }
+        if (res.kind == CG_DISPATCH_ERROR)
+            e = cg_ring_complete(g_rs.ring, &g_rs.cons, ticket, NULL, 0, res.error > 0 ? res.error : EINVAL);
+        else
+            e = cg_ring_complete(g_rs.ring, &g_rs.cons, ticket, &g_ring_reply, res.reply_len, 0);
+        if (e != 0) { g_ss.reply_errors++; ring_break("complete", e); break; }
+        g_rs.requests++;
+        if (res.is_batch) log_batch(&res, arrival, before_reply);
+    }
+    if (served > 0u && g_rs.attached && MsgDeliverEvent(g_rs.rcvid, &g_rs.event) == -1) g_rs.deliver_errors++;
+    if (served > 0u) (void)drain_measured(0);
+}
+
 static void handle_pulse(const struct _pulse *p, uint64_t now)
 {
     switch (p->code) {
     case _PULSE_CODE_DISCONNECT:
+        if (g_rs.attached && client_id_from_scoid(p->scoid) == g_rs.owner) {
+            ring_drain();   /* what the owner posted before it went away is served first */
+            ring_detach();
+        }
         /* all connections of a client are gone (name_close or a crash): close its windows,
          * confirm gaps, push the log to the OS, then release the server connection */
         cg_server_client_disconnected(&g_server, client_id_from_scoid(p->scoid), now);
@@ -140,6 +336,15 @@ static void handle_pulse(const struct _pulse *p, uint64_t now)
         cg_tick_stats_update(&g_ticks, now, g_tick_ns);
         cg_server_tick(&g_server, now);
         (void)drain_measured(0);
+        break;
+    case CG_PULSE_CODE_RING:
+        /* doorbell: only the ring's owner can ring it */
+        if (g_rs.attached && client_id_from_scoid(p->scoid) == g_rs.owner) {
+            g_rs.doorbells++;
+            ring_drain();
+        } else {
+            g_rs.stray_doorbells++;
+        }
         break;
     default:
         break;
@@ -171,6 +376,7 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--overwrite") == 0) { overwrite = 1; continue; }
         if (strcmp(argv[i], "--fsync") == 0) { do_fsync = 1; continue; }
+        if (strcmp(argv[i], "--shm-ring") == 0) { g_rs.enabled = 1; continue; }
         if (i + 1 >= argc) { usage(); return 2; }
         if (strcmp(argv[i], "-c") == 0) config_path = argv[++i];
         else if (strcmp(argv[i], "-o") == 0) run_dir = argv[++i];
@@ -325,6 +531,13 @@ int main(int argc, char **argv)
             continue;
         }
 
+        if (g_rs.enabled && type == CG_MSG_RING_ATTACH) {
+            ring_attach(rcvid, &info, msglen);
+            continue;
+        }
+        /* the owner's ring first: a batch it posted before this message is served before it */
+        if (g_rs.attached && client_id_from_scoid(info.scoid) == g_rs.owner) ring_drain();
+
         memset(&g_reply, 0, sizeof(g_reply));
         cg_server_dispatch(&g_server, g_rx.raw, (size_t)msglen, client_id_from_scoid(info.scoid), now, &g_reply, &res);
         if (res.flush_barrier) {
@@ -340,27 +553,7 @@ int main(int argc, char **argv)
         }
 
         /* everything below runs after the client was unblocked */
-        if (res.is_batch) {
-            cg_batch_record_t rec;
-            memset(&rec, 0, sizeof(rec));
-            rec.batch_id = res.batch_id;
-            rec.request_id = res.request_id;
-            rec.attempt = res.attempt;
-            rec.session_id = g_server.session_id;
-            rec.arrival_ns = now;
-            rec.core_ns = res.core_ns;
-            rec.handler_ns = before_reply >= now ? before_reply - now : 0u;
-            rec.frames = res.frames;
-            rec.accepted = res.accepted;
-            rec.rejected = res.rejected;
-            rec.status = res.status;
-            rec.queue_depth = res.queue_depth;
-            rec.queue_capacity = res.queue_capacity;
-            rec.pending_windows = res.pending_windows;
-            rec.pending_capacity = res.pending_capacity;
-            if (res.pending_windows > g_ss.pending_windows_max) g_ss.pending_windows_max = res.pending_windows;
-            cg_log_batch(&g_log, &rec);
-        }
+        if (res.is_batch) log_batch(&res, now, before_reply);
         if (res.request_type == CG_MSG_HELLO && g_server.session_active) g_ss.sessions = g_server.next_session_id;
         (void)drain_measured(0);
         if (cg_log_failed(&g_log)) { stop_reason = "io_error"; break; }
@@ -375,6 +568,7 @@ cleanup:
         if (cg_qnx_now(&cleanup_now) != 0) { g_ss.clock_errors++; cleanup_now = now; }
         cg_server_client_disconnected(&g_server, g_server.session_client, cleanup_now);
     }
+    ring_detach();
     if (timer_created && timer_delete(timer_id) != 0) fprintf(stderr, "cg_monitor: timer_delete: %s\n", strerror(errno));
     if (self_coid != -1) (void)ConnectDetach(self_coid);
     if (attach != NULL && name_detach(attach, 0) != 0) fprintf(stderr, "cg_monitor: name_detach: %s\n", strerror(errno));
@@ -398,6 +592,11 @@ cleanup:
            " anomalies=%" PRIu64 " drain_max=%" PRIu64 "ns ticks=%" PRIu64 " late_ticks=%" PRIu64 "\n",
            status, stop_reason, g_core.stats.batches, g_core.stats.frames_received, g_core.stats.frames_rejected,
            g_core.stats.anomalies_total, g_ss.drain_ns_max, g_ticks.ticks, g_ticks.late);
+    if (g_rs.enabled)
+        printf("cg_monitor: ring: %" PRIu64 " attach(es), %" PRIu64 " requests, %" PRIu64 " doorbells (%" PRIu64
+               " stray), %" PRIu64 " refused, %" PRIu64 " deliver errors, %" PRIu64 " dropped\n",
+               g_rs.attaches, g_rs.requests, g_rs.doorbells, g_rs.stray_doorbells, g_rs.refused, g_rs.deliver_errors,
+               g_rs.broken);
     for (size_t i = 0; i < reasons.n; ++i) fprintf(stderr, "cg_monitor: %s\n", reasons.items[i]);
     return strcmp(status, "COMPLETE") == 0 ? 0 : 1;
 }

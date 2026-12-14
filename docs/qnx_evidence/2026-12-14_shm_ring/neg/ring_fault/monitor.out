@@ -1,0 +1,5 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 124334098, chid 1), run ring_fault in /tmp/ring2/neg/ring_fault, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: ring attached for pid 124391444: 16384 bytes, 8 slots
+cg_monitor: ring: take: Protocol error; the ring is dropped, the client's batches time out
+cg_monitor: COMPLETE (stop: signal) batches=9 frames=20 rejected=0 anomalies=12 drain_max=10179482ns ticks=69 late_ticks=0
+cg_monitor: ring: 1 attach(es), 9 requests, 10 doorbells (0 stray), 0 refused, 0 deliver errors, 1 dropped
