@@ -29,7 +29,7 @@ CSS = BASE_CSS + """
 .key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 4px -1px 10px}
 .key i.l{height:3px;margin-bottom:3px}
 .note{color:var(--ink2);font-size:13px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:800px){.two{grid-template-columns:1fr}}
+.two>*{min-width:0;overflow-x:auto}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:800px){.two{grid-template-columns:1fr}}
 """
 
 JS = """
@@ -52,9 +52,15 @@ document.querySelectorAll('svg.lc').forEach(svg=>{
     const head=document.createElement('b');head.textContent='t = '+xs[i].toFixed(2)+' s';tip.appendChild(head);
     ser.forEach(s=>{const v=s.v[i];const d=document.createElement('div');
       d.textContent=(v===null?'no value':(typeof v==='number'?v.toFixed(s.p):v))+'  '+s.n;tip.appendChild(d);});
-    tip.style.display='block';tip.style.left=(ev.clientX+14)+'px';tip.style.top=(ev.clientY+14)+'px';
+    tip.style.display='block';
+    tip.style.left=Math.max(8,Math.min(ev.clientX+14,innerWidth-tip.offsetWidth-8))+'px';
+    tip.style.top=Math.max(8,ev.clientY+tip.offsetHeight+14<innerHeight?
+      ev.clientY+14:ev.clientY-tip.offsetHeight-12)+'px';
   }
   function hide(){cross.style.display='none';tip.style.display='none';}
+  svg.addEventListener('click',show);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+  document.addEventListener('scroll',hide,true);
   svg.addEventListener('pointermove',show);svg.addEventListener('pointerleave',hide);
 });
 })();
@@ -161,7 +167,7 @@ def tile(value, label):
 def autopilot_section(a):
     cfg, rc = a["configs"], a["reconfiguration"]
     g, hl, no = cfg["gated"], cfg["hold_last"], cfg["none"]
-    s = ["<h2>1 and 3. Arbiter for an untrusted autopilot, with reconfiguration on sensor loss</h2>",
+    s = ["<h2 id='arbiter'>Autopilot commands during sensor loss</h2>",
          "<p class='note'>A scripted stand-in for an adaptive or learned autopilot flies a simplified point-mass "
          "aircraft for 30 s with six misbehaviour episodes. The arbiter is a separate process "
          "(<code>cg_arbiter_host</code>) that checks every command against the declared envelope "
@@ -241,7 +247,7 @@ def twin_section(t):
     tw = t["twins"]
     lat, gat = tw["latest"], tw["gated"]
     f = t["faults"]
-    s = ["<h2>2. Engine health twin that judges only complete evidence</h2>",
+    s = ["<h2 id='twin'>Engine twin · latest readings vs PASS windows</h2>",
          "<p class='note'>A synthetic turbofan for 60 s: fan speed N1 follows throttle steps every 3 s; fuel flow and "
          f"exhaust temperature follow N1 and an efficiency that falls by 4 % from {t['degradation_starts_s']} s to 50 s. "
          "The twin's fuel constant starts 3 % wrong and is calibrated on the first 10 s, then a one-sided CUSUM "
@@ -254,7 +260,7 @@ def twin_section(t):
         tile(fmt(lat["first_alarm_s"], 2, " s"), "latest-value twin: first alarm (false)" if lat["false_alarm"]
              else "latest-value twin: first alarm"),
         tile(fmt(gat["first_alarm_s"], 2, " s"), "gated twin: first alarm"),
-        tile(fmt(gat["detection_delay_s"], 2, " s"), "after the degradation began"),
+        tile(fmt(gat["detection_delay_s"], 2, " s"), "after onset in event time"),
         tile(str(gat["windows_without_judgement"]), "windows without judgement"),
         tile(f"{gat['calibrated_fuel_constant']:.0f}", f"calibrated fuel constant (true 2400, prior {gat['prior_fuel_constant']:.0f})")])
         + "</div>")
@@ -302,7 +308,8 @@ def main():
             f"<style>{CSS}</style></head><body><main><h1>CHRONOGATE avionics demonstrations</h1>"
             "<div class='sub'>Host, virtual time, synthetic physics. The CHRONOGATE monitor only observes; the arbiter "
             "and the twin are separate components that read its verdicts. No certification, flight-safety or "
-            "real-time claim; nothing here ran on QNX.</div>"
+            "real-time claim; this report uses the host simulation.</div>"
+            "<p><a href='#twin'>Compare engine alarms</a> · <a href='#arbiter'>Inspect the arbiter</a></p>"
             + autopilot_section(auto) + twin_section(twin) +
             "<h2>What is not shown</h2><p class='note'>No real flight-control law, no actuator reallocation after a "
             "surface failure, no process isolation or restart on QNX, no QNX hypervisor, no generator of resource "

@@ -2,12 +2,24 @@
 
 **Can these sensor readings be fused right now? A temporal-integrity monitor for multi-sensor systems on QNX 8.0.**
 
-<!-- Demo video (under 3 minutes): add the YouTube link here before submitting. -->
+## Try the recorded QNX run
+
+**A 500 ms fuel sensor delay triggers a false engine alarm at 12.10 s.** Give the same detector only
+time-aligned samples and its first alarm moves to 44.55 s, after the simulated efficiency loss at 40 s.
+
+1. Download [demo.html](docs/demo.html) using GitHub's **Download raw file** button and open it locally.
+   English and Russian are built in. No installation, server or network is needed for playback.
+2. Choose **False alarm** to inspect window 243, then **Detection** for window 892.
+   Use the arrow keys on the timeline to step by 50 ms.
+3. [Check the source windows](docs/qnx_evidence/2026-12-14_catch_up/avionics/twin/windows.csv) or run `scripts/avionics.sh` on a Linux or macOS host to regenerate the synthetic host experiment.
+
+QNX 8.0 in QEMU produced the recorded verdicts. The Python host simulated the engine and computed
+the alarms. Times on the slider are event times. The result does not measure end-to-end latency.
 
 ## In 20 seconds
 
 Robots, vehicles, aircraft and power grids combine readings from many sensors. Each sensor has its own clock,
-rate and transport. A fusion step usually pairs the "latest value" of each one. Nothing checks whether those
+rate and transport. A fusion step usually pairs the "latest value" of each one. That rule alone cannot establish whether those
 values were actually taken at nearly the same moment, or whether one of them is stale, lost or comes from a node
 that just rebooted.
 
@@ -26,7 +38,7 @@ data or commands of the system it watches.
 
 ## Why it matters
 
-A wrong answer about time looks exactly like a right one. A camera frame paired with lidar data from 40 ms earlier
+A camera frame paired with lidar data from 40 ms earlier
 fuses without error. A node that rebooted restarts its sequence counter, and a latest-value consumer cannot tell.
 A clock that is 25 ms off still produces plausible numbers. These faults are silent, so the consumer has to be
 told when the time evidence is missing.
@@ -111,14 +123,14 @@ does not.
 
 | What | Result | Status |
 |---|---|---|
-| Host test suite: 66 CTest tests (unit, end-to-end, fault injection, both validators, tools) | gcc ASan+UBSan 66/66; Release 60/60 and clang 60/60 (6 slow tests run in the sanitizer pass) | HOST |
+| 13 Dec host test suite: 66 CTest tests (unit, end-to-end, fault injection, both validators, tools) | gcc ASan+UBSan 66/66; Release 60/60 and clang 60/60 (6 slow tests run in the sanitizer pass) | HOST |
 | Exact skew bound `U = max over i≠j of (h_i − l_j)` | equal to enumeration and a Z3 model | FORMAL |
 | Sample lifecycle (admission, retention, overflow, late data) | SMT: no counterexample up to 4 windows × 4 samples; 1,000 cases vs an ideal unbounded model; 3,000 split-batch scenarios, 0 unexplained differences | FORMAL |
 | Temporal contracts (bounded MTL, three-valued) | 3,000 cases equal to per-nanosecond brute force | FORMAL |
 | Failure diagnosis and restoration plan | relaxation sound and SMT exact on 400 random graphs; MILP plan equal to exhaustive search | FORMAL |
 | Command arbiter | 92/92 SMT properties on 5 envelopes (reference model); C equals the model on 90,001 frames | FORMAL + HOST |
 | QNX build | `make -C qnx clean all tests` with qcc 12.2.0: no errors, no warnings | QEMU |
-| Unit tests on QNX 8.0 | 19/19 test binaries pass on the target | QEMU |
+| 13 Dec unit tests on QNX 8.0 | 19/19 test binaries pass on the target | QEMU |
 | End-to-end on QNX 8.0 | `normal.conf`: exactly the 1 expected anomaly; `demo.conf`: 7/7 injected faults found; repeat run: 100/100 windows identical | QEMU |
 | Six scenarios on QNX 8.0 | all sealed and verified, window counts equal to the host; 5 exactly as expected, vibration has the same verdicts but more `AGE_EXCEEDED` events (emulator too slow, see below) | QEMU |
 | Arbiter as `/dev/cg_arbiter` | 317/317 checks on the target; 30,001 frames byte-identical to the host process; 0 mismatches against the reference model | QEMU |
@@ -138,11 +150,12 @@ Windows by verdict: PASS / FAIL / INDETERMINATE.
 | `vibration` | 25.6 kHz accelerometer + 12.8 kHz microphone, burst loss and late samples | 47 / 0 / 3 | 47 / 0 / 3 |
 | `microgrid` | grid loss; the PV inverter loses time sync for 1 s | 70 / 10 / 40 | 70 / 10 / 40 |
 
-In `vibration` the producer sends 37,810 frames in one second, one IPC round trip each. Under QEMU software
-emulation a round trip takes about 0.6 ms, so every frame arrives late, and the monitor reports 37,809
+In the 13 Dec `vibration` baseline, the producer replays one second of data (37,810 frames) with one IPC round trip per frame. Under QEMU software
+emulation a round trip takes about 0.6 ms, so nearly every frame arrives late, and the monitor reports 37,809
 `AGE_EXCEEDED` events instead of the 128 that were injected. It reports the slowdown and does not hide it. The
-verdicts are unchanged because they are judged on capture times. A faithful run needs hardware acceleration or a
-board.
+verdicts are unchanged because they are judged on capture times. On 14 Dec, [catch-up batching](docs/qnx_qemu_run.md) reduced the message count to 1,186.
+The late-frame count stayed at 37,809. [Shared memory](docs/shm_ring.md) showed no consistent speedup
+with one outstanding request, so MsgSend remains the default.
 
 Full results, environments and logs: [docs/RESULTS.md](docs/RESULTS.md). A second complete pass on host and target,
 with every difference explained and the risks a reviewer should know: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
@@ -160,7 +173,7 @@ git clone https://github.com/olmos2007/chronogate.git && cd chronogate
 python3 -m pip install z3-solver highspy numpy cryptography mcap   # optional: formal and signing tests
 
 cmake -S . -B build && cmake --build build -j
-ctest --test-dir build --output-on-failure        # 66 tests, about 2 minutes on 4 cores
+ctest --test-dir build --output-on-failure        # test count depends on the build
 
 scripts/reproduce.sh clock_offset                 # one scenario end to end; the last line is the HTML report
 scripts/reproduce.sh usecases                     # distributed nodes, vibration, microgrid
@@ -191,7 +204,7 @@ the target, then run there:
 
 ```sh
 cd /data/cg
-sh scripts/run_unit_qnx.sh               # 19 unit tests on the target
+sh scripts/run_unit_qnx.sh               # unit tests on the target
 sh scripts/run_episodes_qnx.sh           # six supervised, sealed runs over native message passing
 ```
 
