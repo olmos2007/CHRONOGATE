@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 66465810, chid 1), run vibration_no_catch_up in /tmp/cu/ab/vibration_no_catch_up, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=26147 frames=26147 rejected=0 anomalies=26615 drain_max=29504348ns ticks=2532 late_ticks=2274

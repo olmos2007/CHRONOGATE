@@ -117,7 +117,7 @@ Each run has a receipt and a self-contained HTML report next to it in `qnx_evide
 | `vibration` | 25.6 kHz accelerometer and 12.8 kHz acoustic sensor, one frame per sample; 640-sample burst loss, 128 late samples | COMPLETE | 47 / 0 / 3 | 47 / 0 / 3 | DIFFERS: `AGE_EXCEEDED` 37,809, expected 128 |
 | `microgrid` | grid loss at 2 s; the PV inverter loses time sync for 1 s | COMPLETE | 70 / 10 / 40 | 70 / 10 / 40 | AS EXPECTED |
 
-**Why vibration differs.** The scenario sends 37,810 frames in one second with one IPC round trip per frame. Under
+**Why vibration differs.** (Since 2026-12-14 the client batches adaptively when it is late: 1,186 messages instead of 37,810 and frames 2.5 times younger, with the same count, because the monitor's log I/O is now the bottleneck under emulation; `docs/qnx_qemu_run.md`, "Catch-up batching".) The scenario sends 37,810 frames in one second with one IPC round trip per frame. Under
 QEMU software emulation a round trip takes about 0.6 ms at the median, so the producer falls behind. It still
 delivered every frame (in 19 s instead of 1 s), and the monitor correctly reported every frame as older than its
 5 ms `max_age`. The window verdicts are judged on capture times, so they equal the host's. In an earlier, slower

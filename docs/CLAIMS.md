@@ -87,6 +87,15 @@ No certification or flight-safety claim. Synthetic aircraft and engine models; t
 
 Not claimed: hard real-time behaviour or WCET of the arbiter, a hypervisor or onboard deployment of the twin, actuator or process isolation, the generator of isolated services (idea not implemented), and the arbiter reading verdicts directly from the monitor (the demo driver passes them in the request).
 
+## QNX transport (`cg_replay`, `docs/qnx_qemu_run.md`)
+
+| ID | Claim | Status | Evidence |
+|---|---|---|---|
+| Q1 | Catch-up batching only regroups frames: a late client sends every frame already due in one message, never a frame before its own send instant, in the same order and with the same content; on time the batches are exactly the plain schedule's | HOST, QEMU | `scenario` (`test_batcher_catch_up`); on QEMU the same verdicts in every run, vibration's 37,810 frames in 1,186 messages instead of 37,810 (`qnx_evidence/2026-12-14_catch_up/`) |
+| Q2 | Backpressure controls catch-up (AIMD window): a BUSY reply returns the client to the plain schedule, so a larger batch never keeps failing where single frames fit | HOST, QEMU | `scenario` (`test_catch_up_window`); `lost_candidate` on QEMU: 125 BUSY replies, 0 batches dropped, COMPLETE (without the window: 534 BUSY 32-frame batches, 6 dropped, INCOMPLETE) |
+
+Not claimed: that catch-up removes the vibration `AGE_EXCEEDED` count under emulation. It does not; the monitor's log I/O is the bottleneck there.
+
 ## Where QNX is used
 
 | File | QNX functions | Role |

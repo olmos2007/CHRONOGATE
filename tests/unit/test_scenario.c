@@ -154,6 +154,94 @@ static void test_batcher(void)
     CHECK(cg_batcher_init(&b, f, 5, 10, CG_MAX_BATCH + 1u) != 0);
 }
 
+/* Catch-up batching: on time it is cg_batcher_next; behind, every due frame goes in one message, in order,
+ * never before its own send instant, never above max_batch. */
+static void test_batcher_catch_up(void)
+{
+    cg_scenario_frame_t f[8];
+    const cg_scenario_frame_t *out[CG_MAX_BATCH];
+    cg_batcher_t a, b;
+    uint64_t ta = 0, tb = 0;
+    size_t na = 0, nb = 0, extra = 9;
+    memset(f, 0, sizeof(f));
+    for (int i = 0; i < 8; ++i) f[i].send_offset_ns = (uint64_t)(10 * (i + 1));   /* 10, 20, ..., 80 */
+    /* on time (now <= next instant): identical to cg_batcher_next, frame by frame */
+    CHECK(cg_batcher_init(&a, f, 8, 0, 32) == 0 && cg_batcher_init(&b, f, 8, 0, 32) == 0);
+    for (int i = 0; i < 8; ++i) {
+        CHECK(cg_batcher_next(&a, &ta, out, CG_MAX_BATCH, &na) == CG_BATCH_READY);
+        CHECK(cg_batcher_next_due(&b, ta, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+        CHECK(ta == tb && na == nb && extra == 0u && a.next == b.next);
+    }
+    CHECK(cg_batcher_next_due(&b, 1000, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_EOF && nb == 0u);
+    /* behind: at now = 45 the frames due at 10..40 go together, sent at 40 (the last one's instant) */
+    CHECK(cg_batcher_init(&b, f, 8, 0, 32) == 0);
+    CHECK(cg_batcher_next_due(&b, 45, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+    CHECK(nb == 4u && extra == 3u && tb == 40u && out[0] == &f[0] && out[3] == &f[3] && b.next == 4u);
+    /* the next one is on time again */
+    CHECK(cg_batcher_next_due(&b, 45, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+    CHECK(nb == 1u && extra == 0u && tb == 50u);
+    /* max_batch caps a catch-up batch; the rest follows in the next one */
+    CHECK(cg_batcher_init(&b, f, 8, 0, 3) == 0);
+    CHECK(cg_batcher_next_due(&b, 1000, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+    CHECK(nb == 3u && extra == 2u && tb == 30u);
+    CHECK(cg_batcher_next_due(&b, 1000, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+    CHECK(nb == 3u && extra == 2u && tb == 60u && out[0] == &f[3]);
+    CHECK(cg_batcher_next_due(&b, 1000, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+    CHECK(nb == 2u && extra == 1u && tb == 80u && b.next == 8u);
+    /* with a period the send instant is the last frame's instant rounded up to the period */
+    CHECK(cg_batcher_init(&b, f, 8, 25, 32) == 0);
+    CHECK(cg_batcher_next_due(&b, 65, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+    CHECK(nb == 6u && extra == 4u && tb == 75u);   /* 10, 20 by the period (25), then 30..60 due by now; 60 -> 75 */
+    /* property: never a frame sent before its own instant, order kept, every frame exactly once */
+    {
+        size_t seen = 0;
+        uint64_t now = 0;
+        CHECK(cg_batcher_init(&b, f, 8, 0, 4) == 0);
+        while (cg_batcher_next_due(&b, now, CG_MAX_BATCH, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY) {
+            for (size_t i = 0; i < nb; ++i) {
+                CHECK(out[i] == &f[seen + i] && out[i]->send_offset_ns <= tb);
+            }
+            CHECK(nb >= 1u && nb <= 4u);
+            seen += nb;
+            now = tb + 27u;   /* each send takes longer than the frame spacing */
+        }
+        CHECK(seen == 8u);
+    }
+    /* the backpressure window bounds the extra frames: 0 is the plain schedule, 2 adds at most two */
+    CHECK(cg_batcher_init(&a, f, 8, 0, 32) == 0 && cg_batcher_init(&b, f, 8, 0, 32) == 0);
+    CHECK(cg_batcher_next(&a, &ta, out, CG_MAX_BATCH, &na) == CG_BATCH_READY);
+    CHECK(cg_batcher_next_due(&b, 1000, 0, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+    CHECK(ta == tb && na == nb && extra == 0u && a.next == b.next);
+    CHECK(cg_batcher_next_due(&b, 1000, 2, &tb, out, CG_MAX_BATCH, &nb, &extra) == CG_BATCH_READY);
+    CHECK(nb == 3u && extra == 2u && tb == 40u && out[0] == &f[1]);
+}
+
+/* AIMD window of catch-up batching: doubling, then +1, closed by BUSY, capped by max. */
+static void test_catch_up_window(void)
+{
+    cg_catch_up_window_t w;
+    const uint32_t ramp[] = {2, 4, 8, 16, 32, 32};
+    cg_catch_up_init(&w, 32);
+    CHECK(w.window == 1u && w.threshold == 32u && w.busy == 0u);
+    for (size_t i = 0; i < sizeof(ramp) / sizeof(ramp[0]); ++i) {
+        cg_catch_up_on_reply(&w, 0);
+        CHECK_EQ_U64(w.window, ramp[i]);
+    }
+    cg_catch_up_on_reply(&w, 1);                       /* BUSY at 32: plain schedule, threshold 16 */
+    CHECK(w.window == 0u && w.threshold == 16u && w.busy == 1u);
+    cg_catch_up_on_reply(&w, 1);                       /* still BUSY: threshold never below 1 */
+    CHECK(w.window == 0u && w.threshold == 1u && w.busy == 2u);
+    cg_catch_up_on_reply(&w, 0);
+    CHECK_EQ_U64(w.window, 1);
+    cg_catch_up_on_reply(&w, 0);                       /* past the threshold: +1 */
+    CHECK_EQ_U64(w.window, 2);
+    for (int i = 0; i < 100; ++i) cg_catch_up_on_reply(&w, 0);
+    CHECK_EQ_U64(w.window, 32);                        /* never above max */
+    cg_catch_up_init(&w, 0);
+    cg_catch_up_on_reply(&w, 0);
+    CHECK_EQ_U64(w.window, 0);                         /* max 0: catch-up stays off */
+}
+
 /* P0-02 regression: rounding near UINT64_MAX must not wrap and stall the cursor. */
 static void test_batcher_extremes(void)
 {
@@ -238,6 +326,8 @@ int main(void)
     RUN(test_csv_roundtrip);
     RUN(test_csv_strict);
     RUN(test_batcher);
+    RUN(test_batcher_catch_up);
+    RUN(test_catch_up_window);
     RUN(test_batcher_extremes);
     RUN(test_validate);
     RUN(test_wire_frame_domains);

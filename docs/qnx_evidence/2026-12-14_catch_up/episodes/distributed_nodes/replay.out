@@ -1,0 +1,5 @@
+cg_replay: connected, max_batch 32, 860 frames to send
+cg_replay: FLUSH windows_closed=160 logs_drained=1
+cg_replay: automaton outcome COMPLETE after 1666 state entries
+cg_replay: catch-up on: 26 late batches carried 30 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: COMPLETE sent 860/860 frames in 830 batches (830 attempts, 0 BUSY replies, 0 retries, 0 dropped)

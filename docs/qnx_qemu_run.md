@@ -56,6 +56,31 @@ Every window count equals the host's, and every selected window has its expected
 
 Either way CHRONOGATE never turns a run it could not keep up with into a clean PASS. A faithful vibration run needs QEMU with hardware acceleration (KVM, or WHPX on Windows) or a board.
 
+### Catch-up batching (2026-12-14)
+
+Since this run `cg_replay` batches adaptively. A frame is still never sent before its own send instant, but a client that is behind its schedule puts every frame already due into the next message, up to the batch limit (`cg_batcher_next_due`). Only the grouping of frames into messages changes, never their order or content, and on time the batches are exactly those of the plain schedule (unit test `scenario`, `test_batcher_catch_up`). The monitor and its lifecycle rule are unchanged. `--no-catch-up` restores the old behaviour.
+
+The first target pass with catch-up found a problem: in `lost_candidate` (a 1 kHz IMU against a 256-slot buffer, backpressure by design) late 32-frame batches kept coming back BUSY while single frames still fitted, 6 batches were dropped after the BUSY deadline and the run was INCOMPLETE. How many frames a late batch may add is therefore a window driven by the monitor's backpressure, as in TCP congestion control (`cg_catch_up_window_t`): it doubles from 1 while batches are accepted, a BUSY reply closes it and halves its threshold, and then it grows by one per accepted batch (unit test `test_catch_up_window`).
+
+Second pass with the window, same build otherwise (`qnx_evidence/2026-12-14_catch_up/`): 19 of 19 unit tests, all six episodes COMPLETE with the same verdicts as before (5 AS EXPECTED, vibration DIFFERS on the `AGE_EXCEEDED` count as before), n1, d1, d2, autopilot and twin COMPLETE and verified, d1/d2 7 of 7 faults matched, T48 identical, arbiter check 0 mismatches. The numbers below come from `compare_runs.py` in that directory; "before" is the full pass of 2026-12-13 (`qnx_evidence/2026-12-13_full_pass/`).
+
+| Run | Status (elapsed) | Messages (with BUSY retries) | Frames per message | Round trip p50 / p99 | Log drain total | `AGE_EXCEEDED` | Frame age p50 / max | PASS / FAIL / INDET |
+|---|---|---|---|---|---|---|---|---|
+| vibration, before | COMPLETE (21 s) | 37,810 | 1.0 | 0.13 / 0.56 ms | 4.08 s | 37,809 | 3.27 / 7.93 s | 47 / 0 / 3 |
+| vibration, catch-up | COMPLETE (12 s) | 1,186 | 31.9 | 2.41 / 10.70 ms | 3.02 s | 37,809 | 1.32 / 2.51 s | 47 / 0 / 3 |
+| vibration, `--no-catch-up`, same pass | INCOMPLETE (63 s, run deadline) | 26,147 | 1.0 | 0.74 / 3.75 ms | 11.21 s | 26,147 | 14.73 / 30.30 s | 33 / 0 / 2 |
+| lost_candidate, before | COMPLETE (14 s) | 11,071 | 1.0 | 0.29 / 0.79 ms | 1.77 s | 2,468 | 0.19 / 0.81 s | 80 / 0 / 17 |
+| lost_candidate, catch-up | COMPLETE (20 s) | 4,958 | 2.3 | 0.59 / 5.09 ms | 2.51 s | 2,518 | 0.23 / 0.91 s | 80 / 0 / 17 |
+| normal, before | COMPLETE (12 s) | 1,601 | 1.0 | 0.54 / 1.85 ms | 0.47 s | 0 | - | 100 / 0 / 0 |
+| normal, catch-up | COMPLETE (12 s) | 1,517 | 1.1 | 0.49 / 1.67 ms | 0.40 s | 0 | - | 100 / 0 / 0 |
+
+What this shows, and what it does not:
+
+* **Vibration**: 32 times fewer messages, the run 9 s shorter, and frames 2.5 times younger at the median and 3 times at the maximum. The `AGE_EXCEEDED` count does not move: every frame is still older than its 5 ms `max_age` when it arrives. Per frame the monitor's core needs 7.7 us, but the monitor spends 3.0 s writing the log (37,809 `AGE_EXCEEDED` rows and the batch rows) on a 1 s scenario, and every drain delays the next `MsgReceive`. Under software emulation the bottleneck is now the monitor's log I/O, not the IPC.
+* **lost_candidate**: the window kept every batch (125 BUSY replies, 0 dropped, against 377 BUSY replies before) and halved the number of messages. It did not make the run faster: under backpressure the buffer, not the transport, sets the pace.
+* **Runs on time** (normal, gate, avionics) are practically unchanged: catch-up only acts when the client is late.
+* **Variance.** The `--no-catch-up` run in the same pass hit its run deadline (63 s) where the same client finished in 21 s the day before: the Windows host was compiling at that time. Elapsed times here show the emulator and the host's load, not QNX.
+
 ### What emulation does to timing
 
 These numbers come from software emulation and are not QNX performance figures:

@@ -1,0 +1,29 @@
+{
+  "canonical_manifest_sha256": "96fde55bed66ad5cb891956e5f82c8bb250daf2a3d74f656fca72d13dda3a99b",
+  "client_outcome": "COMPLETE",
+  "client_schema": "chronogate.client_summary/3",
+  "client_status": "COMPLETE",
+  "execution": "COMPLETE",
+  "manifest_sha256": "759bb74f0d86eaab1af53e5a5f6adff58421ca5ec857f93f8a5e852c167e8683",
+  "manifest_status": "COMPLETE",
+  "mode": "qnx",
+  "run_id": "d2",
+  "schema": "chronogate.receipt/1",
+  "server_schema": "chronogate.server_summary/3",
+  "server_status": "COMPLETE",
+  "sha256": "0bd540275950825799521909f1991337e811ae18dd05eafdc6f7092aeefd1692",
+  "supervisor_fields": {
+    "elapsed_s": "13",
+    "end_phase": "FINALIZE",
+    "monitor_exit": "0",
+    "notes": "",
+    "replay_exit": "0",
+    "run_id": "d2",
+    "runcheck_exit": "0",
+    "signals": "0",
+    "status": "COMPLETE"
+  },
+  "supervisor_sha256": "38c2af660f63fd60e43d8867962238d81023921d8bdedb07f86022e8b5894196",
+  "terminal_status": "COMPLETE",
+  "validation": "VERIFIED"
+}
