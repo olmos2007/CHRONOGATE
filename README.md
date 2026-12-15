@@ -204,10 +204,15 @@ supervisor and the day-1 IPC probe: [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.m
 `tools/log_advisor.py` reads a sealed run after the fact. It needs only Python 3 and numpy. It never
 changes a verdict, the arbiter never reads it, and it is not on the QNX path.
 
-It follows seven quantities per time bin: CPU per frame, skew, throughput, accepted share, decided
-share, age budget and verdict latency. It tracks them with an adaptive state model with a gate, so
-it does not learn from anomalies, and an explicit goal. For each incident it gives the quantities
-behind it and the arbiter's verdicts in the same span.
+It follows seven quantities per time bin: skew, throughput, accepted share, decided share, age budget,
+verdict latency, and "physics". Without telemetry, physics is only a proxy (monitor CPU time per frame,
+no energy is measured); with `--physical`, it is measured power, and temperature and other channels are
+added. It tracks them with an adaptive state model with a gate, so it does not learn from anomalies,
+and an explicit goal. A lasting change is never taken as a new normal: an abrupt one stays SHIFTED and
+a slow one BASELINE_DRIFT until the state is back, a declared operating mode fits, or an operator
+accepts it. It refuses to calibrate on a damaged state. For each incident it gives the quantities
+behind it, the arbiter's verdicts in the same span, and six cause hypotheses (mode change, ageing,
+fault, data corruption, one sensor, environment), each CONSISTENT, NOT_SUPPORTED or UNKNOWN.
 
 ```sh
 python3 tools/log_advisor.py RUN --mode qnx --calibration NORMAL_RUN --json advisor.json
@@ -216,10 +221,13 @@ python3 tests/tools/test_log_advisor.py
 
 On the committed QNX runs:
 
-* 30 pairs of normal runs: no incident;
-* all 19 injected faults outside `vibration` found, in three passes;
+* 30 pairs of normal runs: no incident, every calibration clean;
+* all 19 injected faults outside `vibration` found, in three passes; the skewed or lost source (GPS,
+  NODE_C_ARM, GRID_PMU) named as consistent with a single-sensor error;
 * in `lost_candidate`, the BUSY backpressure is flagged 0.4 to 0.5 s before the first INDETERMINATE
-  window.
+  window;
+* in `vibration`, the frame age grows about 0.7 s per second through every run. The first version
+  learned that as normal; now it is one BASELINE_DRIFT incident from about 0.55 s to the end.
 
 Method, results and limits: [docs/log_advisor.md](docs/log_advisor.md).
 
