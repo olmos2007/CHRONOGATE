@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 155455510, chid 1), run jury_clock_offset_20261215T112257Z in /tmp/cg_jury/jury_clock_offset_20261215T112257Z, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1184 frames=1601 rejected=0 anomalies=58 drain_max=29663883ns ticks=237 late_ticks=0

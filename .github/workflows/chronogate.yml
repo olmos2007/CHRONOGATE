@@ -29,10 +29,11 @@ jobs:
         shell: bash
         run: |
           set -eo pipefail
+          mkdir -p runs
           sh scripts/jury_demo.sh --doctor --mode host
-          sh scripts/jury_demo.sh --mode host --scenario clock_offset --out runs/jury-ci 2>&1 | tee jury-host.log
+          sh scripts/jury_demo.sh --mode host --scenario clock_offset --out runs/jury-ci 2>&1 | tee runs/jury-host.log
           test -s runs/jury-ci/clock_offset/report.html
-          grep -q 'verdicts: PASS 80, FAIL 20, INDETERMINATE 0' jury-host.log
+          grep -q 'verdicts: PASS 80, FAIL 20, INDETERMINATE 0' runs/jury-host.log
           # no QNX target here: qnx mode must refuse, never pretend
           if QNX_PORT=1 sh scripts/jury_demo.sh --mode qnx --no-build --scenario normal --out runs/jury-ci-qnx; then
             echo "qnx mode without a target must fail"; exit 1; fi

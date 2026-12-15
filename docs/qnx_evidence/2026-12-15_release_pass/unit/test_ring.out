@@ -1,0 +1,2 @@
+test_ring: 20000 requests through 8 slots on two threads
+test_ring: 6096 checks, 0 failures

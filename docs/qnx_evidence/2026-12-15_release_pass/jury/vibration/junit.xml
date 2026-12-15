@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="chronogate.jury_vibration_20261215T112501Z" tests="50" failures="0" skipped="3">
+  <testcase classname="chronogate.window" name="group 1 window 1 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 2 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 3 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 4 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 5 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 6 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 7 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 8 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 9 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 10 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 11 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 12 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 13 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 14 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 15 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 16 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 17 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 18 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 19 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 20 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 21 (session 1)">
+    <skipped message="Incomplete: 1 of 2 members selected; missing ACCEL_BEARING (WINDOW_TIMEOUT). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/>
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 22 (session 1)">
+    <skipped message="Incomplete: 1 of 2 members selected; missing ACCEL_BEARING (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/>
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 23 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 24 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 25 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 26 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 27 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 28 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 29 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 30 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 31 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 32 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 33 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 34 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 35 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 36 (session 1)">
+    <skipped message="Incomplete: 1 of 2 members selected; missing ACOUSTIC (NO_MATCH_IN_WINDOW). The skew is undefined, so the max_skew contract cannot be decided (completeness is its own contract)."/>
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 37 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 38 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 39 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 40 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 41 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 42 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 43 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 44 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 45 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 46 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 47 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 48 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 49 (session 1)">
+  </testcase>
+  <testcase classname="chronogate.window" name="group 1 window 50 (session 1)">
+  </testcase>
+</testsuite>

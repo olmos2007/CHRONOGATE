@@ -1,0 +1,40 @@
+jury_demo qnx normal, 20261215T112330Z
+git revision: bfb3cb887d16d9d0c4fc8edab142900f5bb09c11
+
+=== [1] reach the QNX target (root@127.0.0.1 port 2222)
+$ reach
+target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+cg_monitor=3ed2700943d7b1d006b3286d834f2044507f99a42676bc4d7fee68960414d0cc
+cg_replay=e6ad343bb02d2c20ca20c72a3cfad975152743b373646f26a92273163ab8d84a
+cg_runcheck=ba229a366c758e2ccdb1838b020c93e8c4c520c405656df14ade5d477a667a74
+
+=== [2] copy binaries, config/ and scripts/ to /data/cg on the target
+$ deploy
+
+=== [3] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh)
+$ run_on_target
+run_qnx: COMPLETE (/tmp/cg_jury/jury_normal_20261215T112330Z) phase=FINALIZE replay=0 monitor=0 runcheck=0
+
+=== [4] copy the sealed run back from the target
+$ fetch
+
+=== [5] write the receipt outside the run directory (tools/run_receipt.py)
+$ py <checkout>/tools/run_receipt.py <results>/normal/run --mode qnx --write <results>/normal/receipt.json
+CONSISTENT jury_normal_20261215T112330Z COMPLETE f4694901bfe2d3b4f93bfda406a66d62648e1015f30ca730cf7666f1721bd8d5
+
+=== [6] write the HTML report and JUnit (tools/run_report.py)
+$ py <checkout>/tools/run_report.py <results>/normal/run --mode qnx -o <results>/normal/report.html --receipt <results>/normal/receipt.json --provenance <results>/normal/provenance.json --junit <results>/normal/junit.xml
+<results>\normal\report.html
+
+=== [7] check the expected verdicts (tools/check_episode.py --mode qnx)
+$ py <checkout>/tools/check_episode.py <results>/normal/run --mode qnx --episode normal
+episode normal: receipt f4694901bfe2d3b4…  terminal COMPLETE
+  counts PASS 100 (host 100), FAIL 0 (host 0), INDETERMINATE 0 (host 0)
+  window 1:1: PASS (expected PASS)
+  window 1:50: PASS (expected PASS)
+  window 1:100: PASS (expected PASS)
+episode normal: AS EXPECTED
+
+=== [8] re-verify the run against its receipt (tools/run_receipt.py --verify)
+$ py <checkout>/tools/run_receipt.py <results>/normal/run --mode qnx --verify <results>/normal/receipt.json
+CONSISTENT jury_normal_20261215T112330Z COMPLETE f4694901bfe2d3b4f93bfda406a66d62648e1015f30ca730cf7666f1721bd8d5

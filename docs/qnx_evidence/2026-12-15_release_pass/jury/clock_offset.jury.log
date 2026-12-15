@@ -1,0 +1,47 @@
+jury_demo qnx clock_offset, 20261215T112257Z
+git revision: bfb3cb887d16d9d0c4fc8edab142900f5bb09c11
+
+=== [1] build for QNX with qcc (<sdp>/host/win64/x86_64/usr/bin/qcc, make -C qnx all VARIANT=gcc_ntox86_64)
+$ make -C <checkout>/qnx all VARIANT=gcc_ntox86_64
+make: Entering directory '<checkout>/qnx'
+make: Leaving directory '<checkout>/qnx'
+
+=== [2] reach the QNX target (root@127.0.0.1 port 2222)
+$ reach
+target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+cg_monitor=3ed2700943d7b1d006b3286d834f2044507f99a42676bc4d7fee68960414d0cc
+cg_replay=e6ad343bb02d2c20ca20c72a3cfad975152743b373646f26a92273163ab8d84a
+cg_runcheck=ba229a366c758e2ccdb1838b020c93e8c4c520c405656df14ade5d477a667a74
+
+=== [3] copy binaries, config/ and scripts/ to /data/cg on the target
+$ deploy
+
+=== [4] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh)
+$ run_on_target
+run_qnx: COMPLETE (/tmp/cg_jury/jury_clock_offset_20261215T112257Z) phase=FINALIZE replay=0 monitor=0 runcheck=0
+
+=== [5] copy the sealed run back from the target
+$ fetch
+
+=== [6] write the receipt outside the run directory (tools/run_receipt.py)
+$ py <checkout>/tools/run_receipt.py <results>/clock_offset/run --mode qnx --write <results>/clock_offset/receipt.json
+CONSISTENT jury_clock_offset_20261215T112257Z COMPLETE 46939909e18b1eebc5f7dd0c24f39e9d557abb22a3162328482085d51215572d
+
+=== [7] write the HTML report and JUnit (tools/run_report.py)
+$ py <checkout>/tools/run_report.py <results>/clock_offset/run --mode qnx -o <results>/clock_offset/report.html --receipt <results>/clock_offset/receipt.json --provenance <results>/clock_offset/provenance.json --junit <results>/clock_offset/junit.xml
+<results>\clock_offset\report.html
+
+=== [8] check the expected verdicts (tools/check_episode.py --mode qnx)
+$ py <checkout>/tools/check_episode.py <results>/clock_offset/run --mode qnx --episode clock_offset
+episode clock_offset: receipt 46939909e18b1eeb…  terminal COMPLETE
+  counts PASS 80 (host 80), FAIL 20 (host 20), INDETERMINATE 0 (host 0)
+  window 1:20: PASS (expected PASS)
+  window 1:21: FAIL (expected FAIL)
+  window 1:30: FAIL (expected FAIL)
+  window 1:40: FAIL (expected FAIL)
+  window 1:41: PASS (expected PASS)
+episode clock_offset: AS EXPECTED
+
+=== [9] re-verify the run against its receipt (tools/run_receipt.py --verify)
+$ py <checkout>/tools/run_receipt.py <results>/clock_offset/run --mode qnx --verify <results>/clock_offset/receipt.json
+CONSISTENT jury_clock_offset_20261215T112257Z COMPLETE 46939909e18b1eebc5f7dd0c24f39e9d557abb22a3162328482085d51215572d
