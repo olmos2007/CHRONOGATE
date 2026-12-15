@@ -146,6 +146,68 @@ static void test_flush_closes_everything(void)
     CHECK_EQ_U64(g_core.groups[0].windows_closed, 10);
 }
 
+/* Age check, member selection (docs/age_check.md). The three sensors of k_three_sensor_config with age_band on
+ * every source. After learning, the GPS reference's stamp jumps 8 ms ahead in one window: its age falls 8 ms
+ * below the floor, so its true time lies 8-9 ms before the stamp and the IMU sample chosen by stamp (2 ms away)
+ * is at least 9 ms away in true time, beyond its 5 ms tolerance. Without the rule the widened intervals still
+ * gave PASS (skew bound 16 ms <= 20 ms). A GPS frame that is only delayed 8 ms in transport is not mistaken for
+ * a clock fault, and without age_band the same stream is unchanged. */
+static const char *const k_age_config =
+    "[monitor]\nconfig_schema = 1\ntick = 50ms\nmax_mapping_uncertainty = 50ms\n"
+    "[domain 1]\nkind = monotonic\n"
+    "[source 1]\nname = IMU\ndomain = 1\nreorder_window = 64\nmax_lateness = 20ms\nsilence_timeout = 500ms\n"
+    "age_band = 1ms\nage_learn = 3\n"
+    "[source 2]\nname = RADAR\ndomain = 1\nmax_lateness = 20ms\nsilence_timeout = 500ms\nage_band = 1ms\nage_learn = 3\n"
+    "[source 3]\nname = GPS\ndomain = 1\nsilence_timeout = 0\nage_band = 1ms\nage_learn = 3\n"
+    "[group 1]\nreference = 3\nmembers = 1@5ms, 2@30ms\nmax_skew = 20ms\ntimeout = 300ms\n";
+
+static void run_age(const char *conf)
+{
+    cg_config_t cfg;
+    cg_ingest_result_t r;
+    g_count = 0;
+    for (uint64_t k = 0; k < 100; ++k) push(1, k, k * 10 * MS, 1 * MS);
+    for (uint64_t k = 0; k < 20; ++k) push(2, k, k * 50 * MS + 2 * MS, 5 * MS);
+    for (uint64_t k = 0; k < 10; ++k) {
+        timed_frame_t *t;
+        push(3, k, k * 100 * MS, 40 * MS);
+        t = &g_stream[g_count - 1u];
+        if (k == 6) t->f.capture_timestamp_raw += 8 * MS; /* stamp 8 ms ahead; arrival unchanged */
+        if (k == 7) t->arrival += 8 * MS;                 /* transport 8 ms slower; stamp right */
+    }
+    qsort(g_stream, g_count, sizeof(g_stream[0]), by_arrival);
+    CHECK(load_config_or_die(conf, &cfg) == 0);
+    collector_reset(&g_col);
+    CHECK(cg_core_init(&g_core, &cfg, collector_sink, &g_col) == 0);
+    cg_core_begin_session(&g_core, 1, T0);
+    for (uint32_t i = 0; i < g_count; ++i) {
+        cg_core_ingest(&g_core, &g_stream[i].f, 1, g_stream[i].arrival, i + 1u, &r);
+        CHECK(r.status == CG_STATUS_OK);
+    }
+}
+
+static void test_age_selection(void)
+{
+    uint32_t no_match = 0;
+    run_age(k_age_config);
+    CHECK_EQ_U64(g_col.by_type[CG_EV_ALIGN_OK], 9);
+    CHECK_EQ_U64(g_col.by_type[CG_EV_ALIGN_INCOMPLETE], 1);
+    for (uint32_t i = 0; i < g_col.n; ++i) {
+        const cg_event_t *e = &g_col.ev[i];
+        if (e->type != CG_EV_NO_MATCH_IN_WINDOW) continue;
+        no_match++;
+        CHECK(e->source_id == 1u);
+        CHECK(e->ref_ns == T0 + 608 * MS);
+        CHECK_EQ_U64(e->value, 2 * MS);                   /* by stamp it was within the tolerance */
+        CHECK_EQ_U64(e->uncertainty_ns, 9 * MS);          /* the true distance the age proves */
+    }
+    CHECK_EQ_U64(no_match, 1);
+    /* the same stream without the age check: every window passes, as before */
+    run_age(k_three_sensor_config);
+    CHECK_EQ_U64(g_col.by_type[CG_EV_ALIGN_OK], 10);
+    CHECK_EQ_U64(g_col.by_type[CG_EV_NO_MATCH_IN_WINDOW], 0);
+}
+
 int main(void)
 {
     RUN(test_clean_multirate);
@@ -154,5 +216,6 @@ int main(void)
     RUN(test_late_sample);
     RUN(test_timeout_and_silence);
     RUN(test_flush_closes_everything);
+    RUN(test_age_selection);
     TEST_MAIN_END("test_alignment");
 }

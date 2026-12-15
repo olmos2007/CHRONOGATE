@@ -10,7 +10,9 @@
 #   make -C qnx TEST_FAIL_TIMER=1            # test build: start-up must fail without a timer (T04)
 #
 # Changing a flag rebuilds everything: the flags are recorded in $(OUT)/build.flags and every object
-# depends on that file; header dependencies are generated with -MMD -MP.
+# depends on that file. Changing a header rebuilds everything too: qcc writes no -MMD dependency files,
+# so every object and program depends on every header (an incremental build once kept an object
+# compiled against an older struct layout, and a unit test failed until a clean build).
 
 VARIANT ?= gcc_ntox86_64
 DEMO_SHUTDOWN ?= 0
@@ -75,6 +77,11 @@ $(OUT)/test_%: ../tests/unit/test_%.c $(CORE_OBJS) $(STAMP)
 	$(CC) $(ALL_CFLAGS) -I../tests/unit $< $(CORE_OBJS) -o $@
 
 -include $(CORE_OBJS:.o=.d)
+
+# after every rule, so that each recipe's own first prerequisite stays $<
+HEADERS := $(wildcard ../include/*.h ../tests/unit/*.h common/*.h cg_arbiter/*.h)
+$(CORE_OBJS) $(TEST_BINS) $(OUT)/cg_monitor $(OUT)/cg_replay $(OUT)/cg_replay_ring_fault $(OUT)/cg_runcheck \
+  $(OUT)/cg_monotime: $(HEADERS)
 
 clean:
 	rm -rf build

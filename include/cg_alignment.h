@@ -46,6 +46,11 @@ typedef struct {
     uint64_t boot_id;
     uint64_t arrival_ns;
     uint32_t unc_ns;      /* timestamp + mapping uncertainty */
+    /* Age check (docs/age_check.md), all 0 when it is off or still learning: the band, the uncertainty
+     * before the age widened it, and the signed age deviation a = age - floor. Member selection uses them. */
+    uint32_t age_band_ns;
+    int64_t age_dev_ns;
+    uint32_t decl_unc_ns;
 } cg_sample_t;
 
 typedef struct {
@@ -56,6 +61,9 @@ typedef struct {
     uint64_t ref_boot_id;
     uint32_t ref_unc_ns;
     uint32_t ref_late;    /* the reference arrived below W_ref (broke its lateness contract) */
+    uint32_t ref_age_band_ns;   /* the reference's age check, as in cg_sample_t */
+    int64_t ref_age_dev_ns;
+    uint32_t ref_decl_unc_ns;
 } cg_window_t;
 
 /* Loss ledger (V3.3, N32-01): every potentially useful member sample that leaves the buffer is
