@@ -207,7 +207,7 @@ def build_html(run, cards, prov, early):
     p.append("<h2>What produced it, what went in, what it proves</h2><div class='panel'>")
     rows = []
     if prov:
-        for k in ("git_revision", "git_dirty", "build_type", "compiler", "command", "created_utc"):
+        for k in ("git_revision", "git_dirty", "platform", "target", "build_type", "compiler", "command", "created_utc"):
             if k in prov:
                 rows.append((k, prov[k]))
     else:
