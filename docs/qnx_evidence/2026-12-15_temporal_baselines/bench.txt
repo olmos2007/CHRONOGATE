@@ -1,0 +1,88 @@
+
+base  truth: OK 100
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance               100               0               0               0               0               0
+  B2 watermark/timeout matcher               100               0               0               0               0               0
+  B3 interval-aware matcher                  100               0               0               0               0               0
+  B4 CHRONOGATE                              100               0               0               0               0               0
+
+clock_shift  truth: BAD_TIME 20, OK 80
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance                80               0               0               0              20               0
+  B2 watermark/timeout matcher                80               0               0               0              20               0
+  B3 interval-aware matcher                   80               0               0               0              20               0
+  B4 CHRONOGATE                               80               0               0               0              20               0
+
+transport_delay  truth: OK 100
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance               100               0               0               0               0               0
+  B2 watermark/timeout matcher               100               0               0               0               0               0
+  B3 interval-aware matcher                  100               0               0               0               0               0
+  B4 CHRONOGATE                              100               0               0               0               0               0
+
+lost_candidate  truth: MISSING 10, OK 90
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance                90               0               0               0               0              10
+  B2 watermark/timeout matcher                90               0               0               0              10               0
+  B3 interval-aware matcher                   90               0               0               0               0              10
+  B4 CHRONOGATE                               90               0               0               0              10               0
+
+restart  truth: BAD_TIME 50, OK 50
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance                50               0               0               0              50               0
+  B2 watermark/timeout matcher                50               0               0               0              50               0
+  B3 interval-aware matcher                   50               0               0               0              50               0
+  B4 CHRONOGATE                               50               0               0               0              50               0
+
+weak_observability  truth: OK 100
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance               100               0               0               0               0               0
+  B2 watermark/timeout matcher               100               0               0               0               0               0
+  B3 interval-aware matcher                   90               0               0              10               0               0
+  B4 CHRONOGATE                               90               0               0              10               0               0
+
+x_honest_jitter  truth: OK 100
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance                99               0               1               0               0               0
+  B2 watermark/timeout matcher                99               0               1               0               0               0
+  B3 interval-aware matcher                   80               0               0              20               0               0
+  B4 CHRONOGATE                               80               0               0              20               0               0
+
+x_drift  truth: BAD_TIME 79, OK 21
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance                27              21               0               0              52               0
+  B2 watermark/timeout matcher                27              57               0               0              16               0
+  B3 interval-aware matcher                   27              57               0               0              16               0
+  B4 CHRONOGATE                               27              26               0               0              47               0
+
+x_drift_member  truth: BAD_TIME 79, OK 21
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance                43              44               0               0              13               0
+  B2 watermark/timeout matcher                43              44               0               0              13               0
+  B3 interval-aware matcher                   43              44               0               0              13               0
+  B4 CHRONOGATE                               26               0               0               0              74               0
+
+x_drift_member_slow  truth: BAD_TIME 79, OK 21
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0             100               0               0               0               0
+  B1 nearest stamp + tolerance                48               0               0               0              52               0
+  B2 watermark/timeout matcher                48              40               0               0              12               0
+  B3 interval-aware matcher                   48              40               0               0              12               0
+  B4 CHRONOGATE                               48              40               0               0              12               0
+
+ALL TRIALS  truth: BAD_TIME 307, MISSING 10, OK 683
+  method                            correct_pass     unsafe_pass      false_fail   coverage_loss  correct_reject fail_on_missing
+  B0 latest available                          0            1000               0               0               0               0
+  B1 nearest stamp + tolerance               737              65               1               0             187              10
+  B2 watermark/timeout matcher               737             141               1               0             121               0
+  B3 interval-aware matcher                  708             141               0              30             111              10
+  B4 CHRONOGATE                              691              66               0              30             213               0

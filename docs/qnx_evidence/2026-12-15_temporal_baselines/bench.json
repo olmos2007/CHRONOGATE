@@ -1,0 +1,384 @@
+{
+ "schema": "chronogate.temporal_baselines/1",
+ "methods": {
+  "B0": "latest available",
+  "B1": "nearest stamp + tolerance",
+  "B2": "watermark/timeout matcher",
+  "B3": "interval-aware matcher",
+  "B4": "CHRONOGATE"
+ },
+ "trials": {
+  "base": {
+   "transform": null,
+   "params": {},
+   "truth": {
+    "OK": 100
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 100
+    },
+    "B2": {
+     "correct_pass": 100
+    },
+    "B3": {
+     "correct_pass": 100
+    },
+    "B4": {
+     "correct_pass": 100
+    }
+   }
+  },
+  "clock_shift": {
+   "transform": "clock_shift",
+   "params": {
+    "source": 3,
+    "first": 20,
+    "count": 20,
+    "shift_ns": 25000000
+   },
+   "truth": {
+    "OK": 80,
+    "BAD_TIME": 20
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 80,
+     "correct_reject": 20
+    },
+    "B2": {
+     "correct_pass": 80,
+     "correct_reject": 20
+    },
+    "B3": {
+     "correct_pass": 80,
+     "correct_reject": 20
+    },
+    "B4": {
+     "correct_pass": 80,
+     "correct_reject": 20
+    }
+   }
+  },
+  "transport_delay": {
+   "transform": "transport_delay",
+   "params": {
+    "source": 1,
+    "first": 200,
+    "count": 200,
+    "delay_ns": 8000000
+   },
+   "truth": {
+    "OK": 100
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 100
+    },
+    "B2": {
+     "correct_pass": 100
+    },
+    "B3": {
+     "correct_pass": 100
+    },
+    "B4": {
+     "correct_pass": 100
+    }
+   }
+  },
+  "lost_candidate": {
+   "transform": "lost_candidate",
+   "params": {
+    "source": 2,
+    "first": 60,
+    "count": 20,
+    "every": 2
+   },
+   "truth": {
+    "OK": 90,
+    "MISSING": 10
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 90,
+     "fail_on_missing": 10
+    },
+    "B2": {
+     "correct_pass": 90,
+     "correct_reject": 10
+    },
+    "B3": {
+     "correct_pass": 90,
+     "fail_on_missing": 10
+    },
+    "B4": {
+     "correct_pass": 90,
+     "correct_reject": 10
+    }
+   }
+  },
+  "restart": {
+   "transform": "restart",
+   "params": {
+    "source": 2,
+    "at": 100,
+    "new_boot": 2,
+    "restart_seq": 0,
+    "sequence_bits": 8,
+    "clock_step_ns": -3000000000,
+    "replay_frame": 99,
+    "replay_after_ns": 20000000,
+    "reach_back_ns": 30000000
+   },
+   "truth": {
+    "OK": 50,
+    "BAD_TIME": 50
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 50,
+     "correct_reject": 50
+    },
+    "B2": {
+     "correct_pass": 50,
+     "correct_reject": 50
+    },
+    "B3": {
+     "correct_pass": 50,
+     "correct_reject": 50
+    },
+    "B4": {
+     "correct_pass": 50,
+     "correct_reject": 50
+    }
+   }
+  },
+  "weak_observability": {
+   "transform": "weak_observability",
+   "params": {
+    "source": 2,
+    "first": 60,
+    "count": 20,
+    "uncertainty_ns": 25000000
+   },
+   "truth": {
+    "OK": 100
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 100
+    },
+    "B2": {
+     "correct_pass": 100
+    },
+    "B3": {
+     "correct_pass": 90,
+     "coverage_loss": 10
+    },
+    "B4": {
+     "correct_pass": 90,
+     "coverage_loss": 10
+    }
+   }
+  },
+  "x_honest_jitter": {
+   "transform": "honest_jitter",
+   "params": {
+    "source": 2,
+    "first": 60,
+    "count": 40,
+    "uncertainty_ns": 25000000,
+    "seed": 7
+   },
+   "truth": {
+    "OK": 100
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 99,
+     "false_fail": 1
+    },
+    "B2": {
+     "correct_pass": 99,
+     "false_fail": 1
+    },
+    "B3": {
+     "correct_pass": 80,
+     "coverage_loss": 20
+    },
+    "B4": {
+     "correct_pass": 80,
+     "coverage_loss": 20
+    }
+   }
+  },
+  "x_drift": {
+   "transform": "drift",
+   "params": {
+    "source": 3,
+    "first": 20,
+    "ppm": 8000
+   },
+   "truth": {
+    "OK": 21,
+    "BAD_TIME": 79
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 27,
+     "unsafe_pass": 21,
+     "correct_reject": 52
+    },
+    "B2": {
+     "correct_pass": 27,
+     "unsafe_pass": 57,
+     "correct_reject": 16
+    },
+    "B3": {
+     "correct_pass": 27,
+     "unsafe_pass": 57,
+     "correct_reject": 16
+    },
+    "B4": {
+     "correct_pass": 27,
+     "unsafe_pass": 26,
+     "correct_reject": 47
+    }
+   }
+  },
+  "x_drift_member": {
+   "transform": "drift",
+   "params": {
+    "source": 2,
+    "first": 40,
+    "ppm": 8000
+   },
+   "truth": {
+    "OK": 21,
+    "BAD_TIME": 79
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 43,
+     "correct_reject": 13,
+     "unsafe_pass": 44
+    },
+    "B2": {
+     "correct_pass": 43,
+     "correct_reject": 13,
+     "unsafe_pass": 44
+    },
+    "B3": {
+     "correct_pass": 43,
+     "correct_reject": 13,
+     "unsafe_pass": 44
+    },
+    "B4": {
+     "correct_pass": 26,
+     "correct_reject": 74
+    }
+   }
+  },
+  "x_drift_member_slow": {
+   "transform": "drift",
+   "params": {
+    "source": 2,
+    "first": 40,
+    "ppm": -8000
+   },
+   "truth": {
+    "OK": 21,
+    "BAD_TIME": 79
+   },
+   "scores": {
+    "B0": {
+     "unsafe_pass": 100
+    },
+    "B1": {
+     "correct_pass": 48,
+     "correct_reject": 52
+    },
+    "B2": {
+     "correct_pass": 48,
+     "correct_reject": 12,
+     "unsafe_pass": 40
+    },
+    "B3": {
+     "correct_pass": 48,
+     "correct_reject": 12,
+     "unsafe_pass": 40
+    },
+    "B4": {
+     "correct_pass": 48,
+     "correct_reject": 12,
+     "unsafe_pass": 40
+    }
+   }
+  }
+ },
+ "total": {
+  "truth": {
+   "OK": 683,
+   "BAD_TIME": 307,
+   "MISSING": 10
+  },
+  "scores": {
+   "B0": {
+    "unsafe_pass": 1000
+   },
+   "B1": {
+    "correct_pass": 737,
+    "correct_reject": 187,
+    "fail_on_missing": 10,
+    "false_fail": 1,
+    "unsafe_pass": 65
+   },
+   "B2": {
+    "correct_pass": 737,
+    "correct_reject": 121,
+    "false_fail": 1,
+    "unsafe_pass": 141
+   },
+   "B3": {
+    "correct_pass": 708,
+    "correct_reject": 111,
+    "fail_on_missing": 10,
+    "coverage_loss": 30,
+    "unsafe_pass": 141
+   },
+   "B4": {
+    "correct_pass": 691,
+    "correct_reject": 213,
+    "coverage_loss": 30,
+    "unsafe_pass": 66
+   }
+  }
+ }
+}
