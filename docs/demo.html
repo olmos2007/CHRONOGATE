@@ -255,14 +255,54 @@ body:not(.pro) .pro{display:none!important}
 .algos .footnote{padding:14px 20px 18px}
 @media(max-width:820px){.strips{margin-right:0}#dplot{height:150px;margin-right:12px}.algos td:first-child{min-width:150px}.ubar{width:50px}}
 @media(max-width:550px){#view button{padding:4px 7px}.benchtop{gap:10px}}
+
+.learn{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.learn .wide{grid-column:1/-1}
+.learn .panel>p.lead{margin:12px 21px 4px}
+.steps{list-style:none;margin:0;padding:14px 21px 18px;display:grid;gap:10px;counter-reset:st}
+.steps li{display:grid;grid-template-columns:29px 1fr auto;gap:12px;align-items:center;counter-increment:st}
+.steps li:before{content:counter(st);font:600 14px var(--mono);width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#20364d;color:#b0c6dd}
+.steps p{font-size:14px}
+.show{height:30px;padding:0 10px;font-size:13px;color:var(--mint);border:1px solid #2f5a58;background:#102a2d;white-space:nowrap}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:16px 21px 20px;counter-reset:fl}
+.flow div{border:1px solid #2a3c51;background:#142235;border-radius:10px;padding:12px 13px;counter-increment:fl;position:relative}
+.flow div:not(:last-child):after{content:'→';position:absolute;right:-10px;top:14px;color:#5f7d9b;font-size:13px}
+.flow b{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.flow b:before{content:counter(fl);font:600 12px var(--mono);width:22px;height:22px;display:grid;place-items:center;border-radius:6px;background:var(--mint);color:#0d2c2e;flex:none}
+.flow p{font-size:13px;line-height:1.45}
+.verdicts{padding:6px 21px 16px;display:grid;gap:4px}
+.verdicts div{display:grid;grid-template-columns:128px 1fr;gap:14px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.verdicts div:first-child{border:0}
+.verdicts p{font-size:14px}
+.verdicts .pill{justify-self:start}
+.verdicts small{display:block;color:#8fa4bd;font-size:13px;margin-top:3px}
+.map{padding:4px 21px 18px}
+.map h4{margin:16px 0 4px;font-size:13px;color:#a4b8cd;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.map div{display:grid;grid-template-columns:200px 1fr auto;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.map b{font-size:14px;font-weight:600}
+.map p{font-size:14px}
+.terms{margin:6px 21px 16px}
+.terms div{display:grid;grid-template-columns:190px 1fr;gap:14px;justify-content:normal;align-items:start}
+.terms dt{color:var(--text);font-weight:600}
+.terms dd{text-align:left;color:#b1c1d5;font-size:14px;line-height:1.5}
+.faq{padding:6px 21px 16px}
+.faq details{border-top:1px solid var(--line);padding:11px 0}
+.faq details:first-child{border:0}
+.faq summary{cursor:pointer;font-weight:600;font-size:14px}
+.faq details p{margin-top:8px}
+.spot{outline:3px solid var(--mint)!important;outline-offset:4px;border-radius:12px;animation:spot .9s ease 3}
+@keyframes spot{50%{outline-color:transparent}}
+@media(max-width:1140px){.flow{grid-template-columns:repeat(3,1fr)}.flow div:nth-child(3):after{display:none}}
+@media(max-width:820px){.learn{grid-template-columns:1fr}.map div{grid-template-columns:1fr auto}.map div p{grid-column:1/-1;grid-row:2}.terms div{grid-template-columns:1fr;gap:3px}.verdicts div{grid-template-columns:1fr;gap:6px}}
+@media(max-width:550px){.flow{grid-template-columns:1fr 1fr}.flow div:after{display:none}nav i{display:none}nav button{padding:0 2px}}
 </style>
 </head>
 <body>
 <header><div class="wrap bar">
 <button class="brand" data-page="replay" aria-label="CHRONOGATE">
 <svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34 12A16 16 0 1 0 34 28"/><path d="M9 21H15L19 12L23 28L27 19H37"/></svg>CHRONO<span>GATE</span></button>
-<nav id="nav"><button data-page="replay"><i data-icon="pulse"></i><span data-t="Разбор|Replay"></span></button><button data-page="log"><i data-icon="rows"></i><span data-t="Журнал|Windows"></span></button><button data-page="bench"><i data-icon="clock"></i><span data-t="Сравнение|Benchmark"></span></button><button data-page="twin"><i data-icon="layers"></i>TwinLive</button></nav>
-<div class="right"><div class="switcher" id="view" role="group" data-h="Уровень подробностей|Level of detail"><button data-view="basic" data-t="Базовый|Basic"></button><button data-view="pro" data-t="Профи|Pro"></button></div><button class="soft" id="lang"><i data-icon="world"></i><span id="langText"></span></button><button class="plain" id="help" data-h="Как читать данные|Reading the data"><i data-icon="help"></i></button></div>
+<nav id="nav"><button data-page="replay"><i data-icon="pulse"></i><span data-t="Разбор|Replay"></span></button><button data-page="log"><i data-icon="rows"></i><span data-t="Журнал|Windows"></span></button><button data-page="bench"><i data-icon="clock"></i><span data-t="Сравнение|Benchmark"></span></button><button data-page="twin"><i data-icon="layers"></i>TwinLive</button><button data-page="learn"><i data-icon="help"></i><span data-t="Обучение|Guide"></span></button></nav>
+<div class="right"><div class="switcher" id="view" role="group" data-h="Уровень подробностей|Level of detail"><button data-view="basic" data-t="Базовый|Basic"></button><button data-view="pro" data-t="Профи|Pro"></button></div><button class="soft" id="lang"><i data-icon="world"></i><span id="langText"></span></button><button class="plain" id="help" data-h="Обучение: как пользоваться|Guide: how to use this page"><i data-icon="help"></i></button></div>
 </div></header>
 <main class="wrap">
 <div class="heading">
@@ -350,6 +390,16 @@ body:not(.pro) .pro{display:none!important}
 <div class="tablebox"><table><thead><tr><th data-t="Алгоритм|Algorithm"></th><th data-t="Верный PASS|Correct PASS"></th><th data-t="Ошибочный PASS|Unsafe PASS"></th><th data-t="Ложный FAIL|False FAIL"></th><th data-t="Потеря покрытия|Coverage loss"></th><th class="pro" data-t="Верный отказ|Correct reject"></th><th class="pro" data-t="FAIL при потере|FAIL on a loss"></th></tr></thead><tbody id="algoRows"></tbody></table></div>
 <p class="footnote" data-t="Истинное время известно генератору корпуса, поэтому каждое решение можно оценить. Ошибочный PASS: время на самом деле рассогласовано, а монитор сказал PASS. Один синтетический корпус, 1 000 зависимых окон, без доверительных интервалов.|The corpus generator knows the true time, so every decision can be scored. Unsafe PASS: the timing was really inconsistent, yet the verdict was PASS. One synthetic corpus, 1,000 dependent windows, no confidence intervals."></p>
 </article>
+</section>
+<section id="learn" hidden>
+<div class="learn">
+<article class="panel"><div class="cap"><h2><i data-icon="play"></i><span data-t="С чего начать: 2 минуты|Start here: 2 minutes"></span></h2></div><ol class="steps" id="lStart"></ol></article>
+<article class="panel"><div class="cap"><h2><i data-icon="check"></i><span data-t="Три вердикта|Three verdicts"></span></h2></div><div class="verdicts" id="lVerdicts"></div></article>
+<article class="panel wide"><div class="cap"><h2><i data-icon="cog"></i><span data-t="Как работает CHRONOGATE|How CHRONOGATE works"></span></h2></div><p class="lead" data-t="Монитор не меняет данные. Он только решает, можно ли объединять измерения разных датчиков, и записывает почему.|The monitor never changes the data. It only decides whether measurements from different sensors may be used together, and records why."></p><div class="flow" id="lFlow"></div></article>
+<article class="panel wide"><div class="cap"><h2><i data-icon="split"></i><span data-t="Что за что отвечает|What each part does"></span></h2></div><div class="map" id="lMap"></div></article>
+<article class="panel"><div class="cap"><h2><i data-icon="book"></i><span data-t="Словарь|Glossary"></span></h2><span class="code pro" data-t="Профи: все термины|Pro: all terms"></span></div><dl class="terms" id="lTerms"></dl></article>
+<article class="panel"><div class="cap"><h2><i data-icon="help"></i><span data-t="Частые вопросы|Questions"></span></h2></div><div class="faq" id="lFaq"></div></article>
+</div>
 </section>
 <footer><span id="scope"></span><button id="guide" class="bare"><i data-icon="book"></i><span data-t="Методика и источники|Method & sources"></span></button></footer>
 </main>
@@ -511,15 +561,15 @@ function labels(){
 }
 function showPage(name){
  stop();screenName=name;
- for(let s of ['replay','log','twin','bench'])$(s).hidden=name!==s;
+ for(let s of ['replay','log','twin','bench','learn'])$(s).hidden=name!==s;
  all('nav button').forEach(b=>{if(b.dataset.page===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- const twin=name==='twin',bn=name==='bench';
- $('metrics').hidden=twin||bn;$('bmetrics').hidden=!bn;
- put('source',bn?t('Бенчмарк  ·  QNX 8.0  ·  10 записей','Benchmark  ·  QNX 8.0  ·  10 recordings'):twin?t('TwinLive  ·  Запись QNX  ·  6 каналов','TwinLive  ·  QNX recording  ·  6 channels'):t('Запись QNX 8.0  ·  QEMU  ·  20 Гц','QNX 8.0 recording  ·  QEMU  ·  20 Hz'));
- put('title',bn?t('Проверка возраста и дрейф часов','Age check and clock drift'):twin?t('Проверка диагноза','Diagnosis check'):name==='log'?t('Журнал окон','Window log'):t('Диагностика двигателя','Engine diagnostics'));
+ const twin=name==='twin',bn=name==='bench',ln=name==='learn';
+ $('metrics').hidden=twin||bn||ln;$('bmetrics').hidden=!bn;
+ put('source',ln?t('Обучение  ·  5 минут','Guide  ·  5 minutes'):bn?t('Бенчмарк  ·  QNX 8.0  ·  10 записей','Benchmark  ·  QNX 8.0  ·  10 recordings'):twin?t('TwinLive  ·  Запись QNX  ·  6 каналов','TwinLive  ·  QNX recording  ·  6 channels'):t('Запись QNX 8.0  ·  QEMU  ·  20 Гц','QNX 8.0 recording  ·  QEMU  ·  20 Hz'));
+ put('title',ln?t('Как пользоваться CHRONOGATE','How to use CHRONOGATE'):bn?t('Проверка возраста и дрейф часов','Age check and clock drift'):twin?t('Проверка диагноза','Diagnosis check'):name==='log'?t('Журнал окон','Window log'):t('Диагностика двигателя','Engine diagnostics'));
  document.title=$('title').textContent+' · CHRONOGATE';
- put('scope',bn?t('Синтетический корпус · Запуски на QNX · 15 декабря 2026','Synthetic corpus · QNX runs · 15 Dec 2026'):twin?t('Эксперимент TwinLive · Синтетические данные · 15 декабря 2026','TwinLive research · Synthetic data · 15 Dec 2026'):t('Синтетические данные · Исходный детектор · 14 декабря 2026','Synthetic data · Original detector · 14 Dec 2026'));
- if(twin)live();else if(name==='log')journal();else if(bn)bench();else render();
+ put('scope',ln?t('Справка по этой странице · Все данные синтетические','Help for this page · All data is synthetic'):bn?t('Синтетический корпус · Запуски на QNX · 15 декабря 2026','Synthetic corpus · QNX runs · 15 Dec 2026'):twin?t('Эксперимент TwinLive · Синтетические данные · 15 декабря 2026','TwinLive research · Synthetic data · 15 Dec 2026'):t('Синтетические данные · Исходный детектор · 14 декабря 2026','Synthetic data · Original detector · 14 Dec 2026'));
+ if(twin)live();else if(name==='log')journal();else if(bn)bench();else if(ln)learn();else render();
 }
 function decision(i){
  const fuel=i>=240&&i<360,egt=i>=600&&i<640,alarm=i>=891,loss=i>=800;
@@ -683,7 +733,7 @@ function guide(){
  const links=twin?[['TwinLive','research/twinlive/INTEGRATION.md'],['loss','research/twinlive/results/verified_loss/events.jsonl'],['coordinated','research/twinlive/results/verified_coordinated/events.jsonl']]:[['windows.csv','docs/qnx_evidence/2026-12-14_catch_up/avionics/twin/windows.csv'],['avionics.md','docs/avionics.md']];
  modal(t('Методика и источники','Method & sources'),paras.map(p=>'<p>'+p+'</p>').join('')+'<p><b>'+t('Ссылки требуют доступа к репозиторию','Links require repository access')+'</b><br>'+links.map(([label,url])=>'<a href="'+base+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('')+'</p>');
 }
-$('help').onclick=$('guide').onclick=guide;
+$('guide').onclick=guide;$('help').onclick=()=>{showPage('learn');window.scrollTo(0,0)};
 function live(){
  const r=D.live[mode][+$('ls').value],conflict=r.status==='counter_conflict',numeric=r.loss_pct!=null;
  all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode));
@@ -823,6 +873,108 @@ $('report').onclick=()=>{
  a.download='chronogate_report.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 setView(pro);
+
+function spot(page,sel,before){
+ if(page==='log')openLog();else showPage(page);
+ if(before)before();
+ const el=document.querySelector(sel);if(!el)return;
+ el.scrollIntoView({behavior:'smooth',block:'center'});
+ el.classList.remove('spot');void el.offsetWidth;el.classList.add('spot');
+ setTimeout(()=>el.classList.remove('spot'),3000);
+}
+const L=(r,e)=>({ru:r,en:e});
+const lStart=[
+ [L('Откройте «Разбор» и нажмите клавишу 1. Датчик топлива опаздывает на 500 мс: без проверки времени детектор поднимает ложную тревогу, CHRONOGATE пропускает это окно.','Open Replay and press 1. The fuel sensor is 500 ms late: without a timing check the detector raises a false alarm, CHRONOGATE skips the window.'),()=>spot('replay','#replay .compare',()=>jump(242))],
+ [L('Нажмите 4. Двигатель действительно теряет КПД, и детектор с CHRONOGATE находит это на 44,55 с.','Press 4. The engine really loses efficiency, and the detector behind CHRONOGATE finds it at 44.55 s.'),()=>spot('replay','#replay .compare',()=>jump(891))],
+ [L('Нажмите «Почему принято это решение»: границы, причина закрытия и исходная строка окна.','Click "How the decision was made": the bounds, the closure reason and the raw window row.'),()=>spot('replay','#evidence')],
+ [L('Откройте «Сравнение» и выключите проверку возраста: часы GPS уходят вперёд, и 26 окон получают ошибочный PASS. Включите её: ошибок 0.','Open Benchmark and switch the age check off: the GPS clock runs ahead and 26 windows get an unsafe PASS. Switch it on: none.'),()=>spot('bench','#age',()=>{ageOn=false;bench()})],
+ [L('Кликните окно на графике дрейфа и откройте «Доказательство этого решения».','Click a window on the drift chart and open "Evidence for this decision".'),()=>spot('bench','#wProof',()=>{ageOn=true;bench();pickWindow(27)})]
+];
+const lVerdicts=[
+ ['PASS','mint',L('Время согласовано, и это доказано: даже в худшем случае разброс меток не больше допуска.','Timing is consistent, and provably so: even in the worst case the stamps are within the limit.'),L('Данные можно объединять. PASS говорит только о времени, а не об исправности двигателя.','The data may be used together. PASS is about timing only, not engine health.')],
+ ['FAIL','violet',L('Доказано рассогласование: даже в лучшем случае разброс больше допуска.','Proven inconsistency: even in the best case the spread exceeds the limit.'),L('Объединять нельзя. Это сигнал о сбое часов или доставки.','Do not use the data together. It signals a clock or delivery fault.')],
+ ['INDETERMINATE','gold',L('Доказать нельзя ни то, ни другое: не пришёл участник или неопределённость слишком велика.','Neither can be proven: a member is missing or the uncertainty is too large.'),L('Честное «не знаю». Потребитель пропускает окно или переходит в резервный режим.','An honest "unknown". The consumer skips the window or falls back.')]
+];
+const lFlow=[
+ L('Источники|Датчики шлют кадры: значение, метку времени по своим часам и номер в последовательности.','Sources|Sensors send frames: a value, a timestamp from their own clock, a sequence number.'),
+ L('Приём|Монитор на QNX фиксирует время прихода, проверяет последовательность (пропуски, повторы, перезапуски) и переводит метку в общее время с погрешностью.','Admission|The QNX monitor records the arrival time, checks the sequence (gaps, duplicates, restarts) and maps the stamp to common time with an uncertainty.'),
+ L('Окно|Каждый кадр опорного источника открывает окно. Для каждого участника выбирается кадр, ближайший по метке, в пределах его допуска.','Window|Each frame of the reference source opens a window. For each member the frame nearest by stamp, within its tolerance, is chosen.'),
+ L('Границы|Каждая метка — это интервал [t − u; t + u]. Из интервалов точно вычисляются границы разброса [L; U]: истинный разброс лежит между ними.','Bounds|Each stamp is an interval [t − u, t + u]. The intervals give exact skew bounds [L, U]: the true spread lies between them.'),
+ L('Вердикт|U ≤ max_skew — PASS. L > max_skew — FAIL. Иначе, или если не хватает участника, — INDETERMINATE.','Verdict|U ≤ max_skew: PASS. L > max_skew: FAIL. Otherwise, or with a member missing: INDETERMINATE.'),
+ L('Доказательства|Решения и их входные данные пишутся в windows.csv и events.csv и запечатываются хешами. Валидаторы на C и Python пересчитывают каждое решение.','Evidence|Decisions and their inputs go to windows.csv and events.csv, sealed with hashes. Validators in C and Python recompute every decision.')
+];
+const lMap=[
+ [L('Шапка','Header'),[
+  ['learn','#nav',L('Разделы','Pages'),L('Разбор — запись работы на QNX по шагам. Журнал — все 1 200 окон. Сравнение — бенчмарк и проверка возраста. TwinLive — исследовательский двойник. Обучение — эта страница.','Replay: the QNX recording step by step. Windows: all 1,200 windows. Benchmark: scoring and the age check. TwinLive: the research twin. Guide: this page.')],
+  ['learn','#view',L('Базовый / Профи','Basic / Pro'),L('Профи добавляет технические столбцы, исходные строки CSV, названия событий и все термины словаря.','Pro adds technical columns, raw CSV rows, event names and every glossary term.')],
+  ['learn','#lang',L('Язык','Language'),L('Русский и английский; данные одни и те же.','Russian and English; the data is the same.')]]],
+ [L('Разбор','Replay'),[
+  ['replay','#metrics',L('Счётчики окон','Window counters'),L('Всего окон, принято (PASS) и пропущено (INDETERMINATE). Клик открывает журнал с этим фильтром.','All windows, accepted (PASS) and skipped (INDETERMINATE). A click opens the log with that filter.')],
+  ['replay','#sensors',L('Каналы двигателя','Engine channels'),L('N1 — обороты, расход топлива, EGT — температура выхлопа. Жёлтым отмечен канал, который опаздывает или пропал.','N1 is spool speed, then fuel flow and EGT, the exhaust temperature. A late or missing channel turns yellow.')],
+  ['replay','#replay .compare',L('Сравнение решений','Decision comparison'),L('Что сделал бы детектор без проверки времени и что он делает с CHRONOGATE в тот же момент.','What the detector would do without a timing check, and what it does behind CHRONOGATE at the same moment.')],
+  ['replay','#track',L('Шкала времени','Timeline'),L('Синяя линия — сколько миллисекунд прошло до решения по окну. Полоса внизу: зелёные окна приняты, жёлтые пропущены. Фиолетовая зона — падение КПД. Стрелки ← и → — шаг 50 мс.','Blue: milliseconds until each window was decided. The strip: green accepted, yellow skipped. Purple: the efficiency drop. ← and → step by 50 ms.')],
+  ['replay','#chapters',L('Ключевые события','Key events'),L('Четыре момента записи; клавиши 1–4.','Four moments of the recording; keys 1–4.')]]],
+ [L('Журнал','Windows'),[
+  ['log','#filters',L('Фильтр','Filter'),L('Все окна, только PASS или только INDETERMINATE.','All windows, PASS only or INDETERMINATE only.')],
+  ['log','#jump',L('Переход к окну','Go to window'),L('Введите номер — откроется окно с его данными.','Enter a number to open that window.')],
+  ['log','#csv',L('Весь CSV','Full CSV'),L('Скачать все окна в формате windows.csv.','Download every window as windows.csv.')]]],
+ [L('Сравнение','Benchmark'),[
+  ['bench','#age',L('Проверка возраста','Age check'),L('Одни и те же данные с проверкой и без неё. Она сверяет метку каждого кадра со временем его прихода.','The same data with and without the check. It compares each frame\'s stamp with the time it arrived.')],
+  ['bench','#dplot',L('График дрейфа','Drift chart'),L('Жёлтый пунктир — истинная ошибка часов GPS (её знает только генератор). Синяя полоса — где монитор находит эту ошибку по возрасту кадров.','Yellow dashes: the true GPS clock error, known to the generator only. Blue band: where the monitor locates that error from frame ages.')],
+  ['bench','#strips',L('Полосы решений','Verdict strips'),L('Решение по каждому окну GPS: зелёный PASS, красный — ошибочный PASS, фиолетовый FAIL, жёлтый INDETERMINATE.','One verdict per GPS window: green PASS, red unsafe PASS, purple FAIL, yellow INDETERMINATE.')],
+  ['bench','#ivl',L('Интервалы окна','Window intervals'),L('Белая черта — метка, синий отрезок — где может быть истинное время, жёлтая точка — истина. Зелёная зона — допуск IMU; красная линия — доказанный разрыв.','White tick: the stamp. Blue bar: where the true time can be. Yellow dot: the truth. Green zone: the IMU tolerance; red line: the proven distance.')],
+  ['bench','#wProof',L('Доказательство','Evidence'),L('Правило, числа и исходные строки запусков на QNX для выбранного окна.','The rule, the numbers and the raw QNX rows for the selected window.')],
+  ['bench','#algos',L('Таблица алгоритмов','Algorithm table'),L('Четыре альтернативных способа сопоставления и CHRONOGATE на одних и тех же 1 000 окнах.','Four alternative matchers and CHRONOGATE on the same 1,000 windows.')],
+  ['bench','#report',L('Технический отчёт','Technical report'),L('Скачать отчёт в Markdown: таблицы, окна дрейфа, выбранное окно и ограничения.','Download a Markdown report: tables, drift windows, the selected window and limits.')]]],
+ ['TwinLive',[
+  ['twin','#modes',L('Сценарий','Scenario'),L('Реальное падение КПД или согласованная ошибка датчиков.','A real efficiency loss or a coordinated sensor error.')],
+  ['twin','#bars',L('Расхождение по блокам','Block differences'),L('Насколько расходятся два счётчика топлива в каждом полусекундном блоке.','How far two fuel counters disagree in each half-second block.')],
+  ['twin','.twinResult',L('Итог проверки','Check result'),L('Оценка потери КПД или её блокировка, если счётчики конфликтуют.','The efficiency-loss estimate, or its block when the counters conflict.')],
+  ['twin','#ls',L('Ползунок','Slider'),L('Время расчёта TwinLive, с 14 до 20 с.','The TwinLive calculation time, 14 to 20 s.')]]]
+];
+const lTerms=[
+ [0,L('Окно','Window'),L('Набор кадров разных датчиков, которые монитор относит к одному моменту — моменту опорного кадра.','A set of frames from different sensors that the monitor assigns to one moment, the reference frame\'s.')],
+ [0,L('Опорный кадр','Reference frame'),L('Кадр, задающий время окна: в «Разборе» — блок управления двигателем каждые 50 мс, в «Сравнении» — GPS.','The frame that sets the window time: the engine control unit every 50 ms in Replay, GPS in Benchmark.')],
+ [0,L('Метка времени','Timestamp'),L('Когда измерение снято, по часам самого датчика. Часы могут врать.','When the measurement was taken, by the sensor\'s own clock. That clock can be wrong.')],
+ [0,L('Время прихода','Arrival time'),L('Когда кадр получил монитор, по часам QNX.','When the monitor received the frame, by the QNX clock.')],
+ [0,L('Разброс','Skew'),L('Насколько далеко друг от друга по времени измерения одного окна.','How far apart in time the measurements of one window are.')],
+ [0,L('Границы [L; U]','Bounds [L, U]'),L('Наименьший и наибольший возможный разброс с учётом погрешностей. Истинный разброс точно между ними.','The smallest and largest possible skew given the uncertainties. The true skew is certainly between them.')],
+ [0,L('Допуск и max_skew','Tolerance and max_skew'),L('Допуск участника — как далеко от опорного кадра может лежать его кадр. max_skew — наибольший разрешённый разброс окна.','A member\'s tolerance: how far from the reference its frame may lie. max_skew: the largest skew a window may have.')],
+ [0,L('До закрытия','Closure'),L('Сколько миллисекунд прошло от опорной метки до решения по окну.','Milliseconds from the reference stamp to the window\'s decision.')],
+ [0,L('Ошибочный PASS','Unsafe PASS'),L('PASS, хотя по истинному времени данные рассогласованы. Самая опасная ошибка; в бенчмарке её можно посчитать, потому что генератор знает истину.','A PASS although by true time the data is inconsistent. The most dangerous error; the benchmark can count it because the generator knows the truth.')],
+ [0,L('Проверка возраста','Age check'),L('Возраст кадра = время прихода − метка. Монитор запоминает наименьший возраст; кадр, пришедший «раньше, чем мог», доказывает, что часы источника ушли вперёд. По умолчанию выключена.','Frame age = arrival − stamp. The monitor learns the smallest age; a frame arriving sooner than it could proves the source clock ran ahead. Off by default.')],
+ [1,L('Полоса задержки (age_band)','Latency band (age_band)'),L('Объявленный разброс задержки доставки над минимумом. Измеряется на реальном транспорте.','The declared spread of delivery latency above its minimum. It must be measured on the real transport.')],
+ [1,'READY / TIMEOUT / FLUSH',L('Причина закрытия окна: все участники пришли; ждать дольше нельзя; запись закончилась.','Why a window closed: every member arrived; waiting longer is not allowed; the recording ended.')],
+ [1,'OK / INCOMPLETE / SKEW_EXCEEDED / SKEW_UNCERTAIN',L('Статус окна: PASS; не хватает участника; L > max_skew (FAIL); L ≤ max_skew < U (INDETERMINATE).','Window status: PASS; a member missing; L > max_skew (FAIL); L ≤ max_skew < U (INDETERMINATE).')],
+ [1,'FUTURE_TIMESTAMP',L('Метка позже момента прихода: кадр не мог прийти из будущего, он отброшен.','A stamp later than the arrival: a frame cannot come from the future, so it is dropped.')],
+ [1,'CLOCK_MAPPING_UNCERTAIN',L('Неопределённость перевода метки в общее время больше max_mapping_uncertainty: кадр не используется.','The uncertainty of mapping the stamp to common time exceeds max_mapping_uncertainty: the frame is not used.')],
+ [1,'NO_MATCH_IN_WINDOW',L('Для участника не найден подходящий кадр. С проверкой возраста поле uncertainty_ns содержит доказанный разрыв.','No suitable frame for a member. With the age check, uncertainty_ns holds the proven distance.')],
+ [1,L('Потеря покрытия','Coverage loss'),L('INDETERMINATE там, где время на самом деле было согласовано: цена осторожности.','INDETERMINATE where the timing was actually fine: the cost of caution.')],
+ [1,'cg_runcheck / analyze_run.py',L('Независимые валидаторы на C и Python: пересчитывают каждое решение из журнала запуска.','Independent validators in C and Python: they recompute every decision from the run log.')]
+];
+const lFaq=[
+ L('PASS значит, что двигатель исправен?|Нет. PASS говорит только о том, что измерения относятся к одному моменту. Исправность оценивает детектор (двойник), а CHRONOGATE отдаёт ему только согласованные данные.','Does PASS mean the engine is healthy?|No. PASS only says the measurements belong to one moment. Health is judged by the detector (the twin); CHRONOGATE feeds it consistent data only.'),
+ L('Почему INDETERMINATE — не провал?|Монитор не может доказать ни согласованность, ни рассогласование и честно говорит об этом. Это безопаснее, чем угадать: потребитель пропускает окно.','Why is INDETERMINATE not a failure?|The monitor can prove neither consistency nor inconsistency and says so. That is safer than a guess: the consumer skips the window.'),
+ L('Откуда известна «истина»?|Данные синтетические: генератор знает истинное время каждого измерения. Монитор его не видит; истина нужна только для оценки решений.','Where does the "truth" come from?|The data is synthetic: the generator knows the true time of every measurement. The monitor never sees it; the truth only scores the decisions.'),
+ L('Это работает на реальном оборудовании?|Все результаты получены на QNX 8.0 в эмуляторе QEMU. Время на реальном железе не измерялось.','Does it run on real hardware?|Every result comes from QNX 8.0 in the QEMU emulator. Timing on real hardware was not measured.'),
+ L('Как проверить самому?|Каждый запуск содержит windows.csv и events.csv с хешами в manifest.json. cg_runcheck и analyze_run.py пересчитывают решения, а scripts/jury_demo.sh повторяет запуск целиком.','How can I check it myself?|Every run holds windows.csv and events.csv with hashes in manifest.json. cg_runcheck and analyze_run.py recompute the decisions, and scripts/jury_demo.sh repeats a whole run.'),
+ L('Почему проверка возраста выключена по умолчанию?|Полосу задержки нужно измерить на реальном транспорте. Слишком узкая полоса превращает обычные очереди в INDETERMINATE.','Why is the age check off by default?|The latency band must be measured on the real transport. A band that is too narrow turns ordinary queueing into INDETERMINATE.')
+];
+const pick=o=>ru?o.ru:o.en;
+function learn(){
+ setView(pro);
+ const showBtn=(i,kind)=>'<button class="show" data-'+kind+'="'+i+'">'+t('Показать','Show')+'</button>';
+ $('lStart').innerHTML=lStart.map(([x],i)=>'<li><p>'+pick(x)+'</p>'+showBtn(i,'ls')+'</li>').join('');
+ $('lVerdicts').innerHTML=lVerdicts.map(([v,c,a,b])=>'<div><span class="pill '+c+'">'+v+'</span><p>'+pick(a)+'<small>'+pick(b)+'</small></p></div>').join('');
+ $('lFlow').innerHTML=lFlow.map(x=>{const [h,p]=pick(x).split('|');return '<div><b>'+h+'</b><p>'+p+'</p></div>'}).join('');
+ let k=0;const flat=[];
+ $('lMap').innerHTML=lMap.map(([g,items])=>'<h4>'+(typeof g==='string'?g:pick(g))+'</h4>'+items.map(([page,sel,name,desc])=>{flat.push([page,sel]);return '<div><b>'+pick(name)+'</b><p>'+pick(desc)+'</p>'+showBtn(k++,'lm')+'</div>'}).join('')).join('');
+ $('lTerms').innerHTML=lTerms.map(([lvl,n,d])=>'<div class="'+(lvl?'pro':'')+'"><dt>'+(typeof n==='string'?n:pick(n))+'</dt><dd>'+pick(d)+'</dd></div>').join('');
+ $('lFaq').innerHTML=lFaq.map(x=>{const [q,a]=pick(x).split('|');return '<details><summary>'+q+'</summary><p>'+a+'</p></details>'}).join('');
+ $('lFaq').querySelector('details').open=true;
+ all('[data-ls]').forEach(b=>b.onclick=()=>lStart[+b.dataset.ls][1]());
+ all('[data-lm]').forEach(b=>b.onclick=()=>{const [page,sel]=flat[+b.dataset.lm];spot(page,sel)});
+}
 graph();labels();
 </script>
 </body></html>

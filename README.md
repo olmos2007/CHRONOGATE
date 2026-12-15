@@ -20,6 +20,8 @@ time-aligned samples and its first alarm moves to 44.55 s, after the simulated e
 3. [Check the source windows](docs/qnx_evidence/2026-12-14_catch_up/avionics/twin/windows.csv) or run `scripts/avionics.sh` on a Linux or macOS host to regenerate the synthetic host experiment.
 4. Open **Benchmark** to compare four alternative matchers with CHRONOGATE on 1,000 scored windows. On a drifting GPS
    clock, switch the age check off and on, and open any window to see its bounds and the raw QNX rows behind the verdict.
+5. New to the page? **Guide** (or the **?** button) explains every panel, verdict and term, and its **Show** buttons
+   highlight each part on the page.
 
 QNX 8.0 in QEMU produced the recorded verdicts. The Python host simulated the engine and computed
 the alarms. Times on the slider are event times. The result does not measure end-to-end latency.
