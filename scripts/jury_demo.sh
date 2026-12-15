@@ -81,6 +81,7 @@ pick_python() {
     return 1
 }
 PY=$(pick_python) || PY=""
+PYTHONIOENCODING=${PYTHONIOENCODING:-utf-8}; export PYTHONIOENCODING   # the tools print Δ, ±; a Windows console is cp125x
 
 LOG=/dev/null
 STEP=0
@@ -285,12 +286,17 @@ for f in sys.argv[1:]: print(f + "=" + hashlib.sha256(open(f, "rb").read()).hexd
     sed 's/^/    /' "$DEST/run/run_status.txt" | head -3 >&2
     step "write the receipt outside the run directory (tools/run_receipt.py)" \
         "$PY" "$ROOT/tools/run_receipt.py" "$DEST/run" --mode qnx --write "$DEST/receipt.json"
+    if [ "$BUILD_QNX" -eq 1 ]; then
+        CC_DESC="qcc -V$VARIANT ($(qcc -V"$VARIANT" --version 2>&1 | head -1 | tr -s ' \t' ' '))"
+    else
+        CC_DESC="not rebuilt by this run (--no-build): binaries already in $BIN_REL"
+    fi
     "$PY" - "$DEST/provenance.json" "$REV" "${DIRTY:+yes}" "$CONF_REL" "$SCENARIO" "$TARGET_UNAME" \
-        "$(qcc -V 2>&1 | head -1)" "$BIN_HASHES" <<'PYEOF'
+        "$CC_DESC" "$BIN_HASHES" <<'PYEOF'
 import json, sys, datetime
 out, rev, dirty, config, name, uname, cc, hashes = sys.argv[1:9]
 json.dump({"schema": "chronogate.provenance/1", "git_revision": rev, "git_dirty": bool(dirty),
-           "platform": "qnx", "target": uname, "compiler": cc or "qcc (prebuilt)",
+           "platform": "qnx", "target": uname, "compiler": cc,
            "binaries_sha256": dict(l.split("=", 1) for l in hashes.splitlines() if "=" in l),
            "config": config, "run_id": name, "command": f"scripts/jury_demo.sh --mode qnx --scenario {name}",
            "created_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
