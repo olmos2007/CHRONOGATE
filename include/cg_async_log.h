@@ -25,7 +25,9 @@ typedef struct {
     uint64_t wait_budget_ns;    /* 0 = wait without limit (the former behaviour) */
     uint64_t timeouts;
     uint64_t wait_ns, copy_ns, flush_ns, coalesced;
-    uint64_t writes, write_ns, max_write_ns, deferred, waits, clock_errors;
+    uint64_t writes, write_ns, max_write_ns, deferred, waits;
+    uint64_t clock_errors;        /* producer side only */
+    uint64_t writer_clock_errors; /* writer side, under the lock */
     uint64_t peak_events, peak_batches, peak_windows;
 } cg_async_log_t;
 

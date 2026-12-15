@@ -22,13 +22,14 @@ static void *writer(void *arg)
         uint64_t before = stamp();
         (void)cg_log_drain(&a->page);
         uint64_t after = stamp();
+
+        /* the writer's counters change under the lock only: the producer reads them */
+        pthread_mutex_lock(&a->lock);
         a->writes++;
         if (before && after >= before) {
             a->write_ns += after - before;
             if (after - before > a->max_write_ns) a->max_write_ns = after - before;
-        } else a->clock_errors++;
-
-        pthread_mutex_lock(&a->lock);
+        } else a->writer_clock_errors++;
         a->busy = 0;
         pthread_cond_broadcast(&a->changed);
     }

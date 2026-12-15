@@ -39,6 +39,19 @@ jobs:
             echo "qnx mode without a target must fail"; exit 1; fi
           if sh scripts/jury_demo.sh --mode host --scenario clock_offset --out runs/jury-ci; then
             echo "an existing result must not be overwritten"; exit 1; fi
+      - name: ThreadSanitizer on the threaded tests (async log writer, shared-memory ring)
+        shell: bash
+        run: |
+          set -eo pipefail
+          # TSan needs fewer mmap random bits than ubuntu-24.04 kernels use by default
+          sudo sysctl -w vm.mmap_rnd_bits=28
+          mkdir -p runs
+          cmake -S . -B build/ci-tsan -DCMAKE_BUILD_TYPE=Debug -DCG_SANITIZE=OFF \
+            -DCMAKE_C_FLAGS="-fsanitize=thread -g -O1" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread" > /dev/null
+          cmake --build build/ci-tsan -j 4 --target test_async_log test_ring
+          export TSAN_OPTIONS=halt_on_error=1:second_deadlock_stack=1
+          ctest --test-dir build/ci-tsan --output-on-failure --timeout 600 -R '^(async_log|ring)$' 2>&1 | tee runs/tsan.log
+          grep -q '100% tests passed' runs/tsan.log
       - name: Preserve test logs
         if: always()
         uses: actions/upload-artifact@v4
