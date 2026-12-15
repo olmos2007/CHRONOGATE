@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 159248406, chid 1), run jury_vibration_20261215T112501Z in /tmp/cg_jury/jury_vibration_20261215T112501Z, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1873 frames=37810 rejected=0 anomalies=17335 drain_max=11620164ns ticks=705 late_ticks=5

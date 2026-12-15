@@ -1,0 +1,42 @@
+jury_demo qnx vibration, 20261215T112501Z
+git revision: bfb3cb887d16d9d0c4fc8edab142900f5bb09c11 (working tree has uncommitted changes)
+
+=== [1] reach the QNX target (root@127.0.0.1 port 2222)
+$ reach
+target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+cg_monitor=3ed2700943d7b1d006b3286d834f2044507f99a42676bc4d7fee68960414d0cc
+cg_replay=e6ad343bb02d2c20ca20c72a3cfad975152743b373646f26a92273163ab8d84a
+cg_runcheck=ba229a366c758e2ccdb1838b020c93e8c4c520c405656df14ade5d477a667a74
+
+=== [2] copy binaries, config/ and scripts/ to /data/cg on the target
+$ deploy
+
+=== [3] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh)
+$ run_on_target
+run_qnx: COMPLETE (/tmp/cg_jury/jury_vibration_20261215T112501Z) phase=FINALIZE replay=0 monitor=0 runcheck=0
+
+=== [4] copy the sealed run back from the target
+$ fetch
+
+=== [5] write the receipt outside the run directory (tools/run_receipt.py)
+$ py <checkout>/tools/run_receipt.py <results>/vibration/run --mode qnx --write <results>/vibration/receipt.json
+CONSISTENT jury_vibration_20261215T112501Z COMPLETE b53952f41ec1e918f8941f4d4f4d8ada4f48c7b031b614d87c51dd6b08a5b956
+
+=== [6] write the HTML report and JUnit (tools/run_report.py)
+$ py <checkout>/tools/run_report.py <results>/vibration/run --mode qnx -o <results>/vibration/report.html --receipt <results>/vibration/receipt.json --provenance <results>/vibration/provenance.json --junit <results>/vibration/junit.xml
+<results>\vibration\report.html
+
+=== [7] check the expected verdicts (tools/check_episode.py --mode qnx)
+$ py <checkout>/tools/check_episode.py <results>/vibration/run --mode qnx --episode vibration
+episode vibration: receipt b53952f41ec1e918…  terminal COMPLETE
+  counts PASS 47 (host 47), FAIL 0 (host 0), INDETERMINATE 3 (host 3)
+  window 1:20: PASS (expected PASS)
+  window 1:21: INDETERMINATE (expected INDETERMINATE)
+  window 1:22: INDETERMINATE (expected INDETERMINATE)
+  window 1:23: PASS (expected PASS)
+  window 1:35: PASS (expected PASS)
+  window 1:36: INDETERMINATE (expected INDETERMINATE)
+  window 1:37: PASS (expected PASS)
+  window 1:50: PASS (expected PASS)
+  DIFFERS: AGE_EXCEEDED events: 17188, expected 128
+episode vibration: DIFFERS

@@ -1,0 +1,17 @@
+{
+ "schema": "chronogate.provenance/1",
+ "git_revision": "bfb3cb887d16d9d0c4fc8edab142900f5bb09c11",
+ "git_dirty": false,
+ "platform": "qnx",
+ "target": "QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+ "compiler": "qcc -Vgcc_ntox86_64 (Toolchain: 12.2.0 Version: gcc_ntox86_64)",
+ "binaries_sha256": {
+  "cg_monitor": "3ed2700943d7b1d006b3286d834f2044507f99a42676bc4d7fee68960414d0cc",
+  "cg_replay": "e6ad343bb02d2c20ca20c72a3cfad975152743b373646f26a92273163ab8d84a",
+  "cg_runcheck": "ba229a366c758e2ccdb1838b020c93e8c4c520c405656df14ade5d477a667a74"
+ },
+ "config": "config/episodes/clock_offset.conf",
+ "run_id": "clock_offset",
+ "command": "scripts/jury_demo.sh --mode qnx --scenario clock_offset",
+ "created_utc": "2026-12-15T11:23:28Z"
+}

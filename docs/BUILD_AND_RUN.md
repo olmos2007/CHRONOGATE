@@ -67,6 +67,11 @@ Tested: QNX SDP 8.0.6 on Windows 11, `qcc -Vgcc_ntox86_64` (GCC 12.2.0), no warn
 
 ## 3. QNX target in QEMU
 
+Once the target below is running, `scripts/jury_demo.sh --mode qnx --scenario <name>` does the build, the copy, the
+supervised run, the copy back and every host check in one command (`--doctor --mode qnx` first; settings `QNX_SDP`,
+`QNX_KEY`, `QNX_SSH`, `QNX_PORT`, `QNX_DIR`; see `--help`). The manual steps follow.
+
+
 ```sh
 mkdir img && cd img
 mkqnximage --type=qemu --arch=x86_64 --ssh-ident=$HOME/.ssh/id_ed25519.pub --data-size=512

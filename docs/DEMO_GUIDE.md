@@ -17,6 +17,16 @@ The blue curve shows (closed_arrival_ns − ref_ns) / 1,000,000 in milliseconds.
 The latest-value baseline reads at ECU arrival. The gated twin waits until window closure.
 This comparison uses different decision times. Neither alarm time measures wall-clock response.
 
+## One command for a reviewer
+
+```sh
+scripts/jury_demo.sh --doctor --mode host                  # or --mode qnx
+scripts/jury_demo.sh --mode host --scenario clock_offset
+scripts/jury_demo.sh --mode qnx  --scenario clock_offset    # QNX SDP and a QNX target over SSH
+```
+
+Each step is printed and logged; the last line is the report path. The [codelab](codelab-temporal-debugging.md) walks through the result, and [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md) lists the recorded QNX runs of every scenario.
+
 ## Reproduce the experiment
 
 The markers above illustrate the original detector. The current [detector](engine_logging.md)

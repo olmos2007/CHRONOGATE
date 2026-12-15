@@ -1,0 +1,3 @@
+CHRONOGATE: warning: RETENTION_ENVELOPE [source 1] in [group 1] needs 1003 of 256 buffer slots; under backpressure samples will be lost (recorded in the loss ledger)
+cg_monitor: serving /dev/name/local/chronogate (pid 156966934, chid 1), run jury_lost_candidate_20261215T112400Z in /tmp/cg_jury/jury_lost_candidate_20261215T112400Z, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=6713 frames=10601 rejected=0 anomalies=4688 drain_max=27870438ns ticks=228 late_ticks=0

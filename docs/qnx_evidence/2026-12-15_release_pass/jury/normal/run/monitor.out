@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 156196886, chid 1), run jury_normal_20261215T112330Z in /tmp/cg_jury/jury_normal_20261215T112330Z, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1454 frames=1601 rejected=0 anomalies=2 drain_max=21041773ns ticks=220 late_ticks=0
