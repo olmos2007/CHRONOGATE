@@ -1,0 +1,26 @@
+uname: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+date_utc: 2026-12-15T01:15:50Z
+source_rev: 90ac00ba0fbe2e91ba97e3a7758828a16075d7d6
+test_alignment exit=0 elapsed_s=0
+test_async_log exit=0 elapsed_s=5
+test_budget exit=0 elapsed_s=1
+test_client exit=0 elapsed_s=0
+test_client_fsm exit=0 elapsed_s=1
+test_clock exit=0 elapsed_s=0
+test_config exit=0 elapsed_s=0
+test_core exit=0 elapsed_s=1
+test_dispatch exit=0 elapsed_s=0
+test_generation exit=0 elapsed_s=0
+test_lifecycle exit=0 elapsed_s=1
+test_log exit=0 elapsed_s=6
+test_p1 exit=0 elapsed_s=0
+test_protocol exit=0 elapsed_s=0
+test_ring exit=0 elapsed_s=0
+test_scenario exit=0 elapsed_s=0
+test_sequence exit=0 elapsed_s=0
+test_split_fuzz exit=0 elapsed_s=13
+test_summary exit=0 elapsed_s=0
+test_swiss exit=0 elapsed_s=1
+test_time exit=0 elapsed_s=0
+test_wire_fuzz exit=0 elapsed_s=2
+passed=22 failed=0

@@ -59,6 +59,10 @@ make -C qnx clean all tests               # x86_64 (QEMU); VARIANT=gcc_ntoaarch6
 make -C qnx/cg_arbiter clean all tests    # the arbiter resource manager, built separately
 ```
 
+`cg_monitor` options for the log: `--async-log` (a writer thread), `--coalesce-log` (also coalesces small
+handoffs), `--log-wait-budget DURATION` (the longest wait for that writer, default 10 s; a run that
+exceeds it stops INCOMPLETE with stop reason `log_timeout`, docs/engine_logging.md).
+
 Output: `qnx/build/<variant>/` with `cg_monitor`, `cg_replay`, `cg_runcheck`, `cg_monotime` and the 19 unit test
 binaries. Optional flags: `DEMO_SHUTDOWN=1` (accept the SHUTDOWN command; isolated tests only) and
 `ACCEPT_IO_CONNECT=1` (see the day-1 probe below).

@@ -1,0 +1,12 @@
+vibration --async-log: status=COMPLETE
+"stop_reason": "signal"
+drain_max=26552024ns
+normal --async-log: status=COMPLETE
+"stop_reason": "signal"
+drain_max=14120290ns
+vibration --coalesce-log: status=COMPLETE
+"stop_reason": "signal"
+drain_max=177793046ns
+normal --coalesce-log: status=COMPLETE
+"stop_reason": "signal"
+drain_max=22304467ns

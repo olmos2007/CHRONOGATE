@@ -1,0 +1,16 @@
+passed=22 failed=0
+monitor exit: 1 after 7s (limit 60s, budget 500ms)
+  monitor: cg_monitor: serving /dev/name/local/chronogate (pid 168095767, chid 1), run log_hang in /tmp/cg_hang_final, shutdown disabled, core 167776 B + log 2850984 B static
+  monitor: cg_monitor: log writer still blocked after 500000000 ns; run INCOMPLETE
+  monitor: cg_monitor: abnormal_stop
+  monitor: cg_monitor: log_io_error
+  monitor: cg_monitor: log_close_failed
+  monitor: cg_monitor: window_ledger_mismatch
+  monitor: cg_monitor: INCOMPLETE (stop: log_timeout) batches=171 frames=5347 rejected=0 anomalies=5359 drain_max=501354230ns ticks=321 late_ticks=292
+PASS monitor ended within 60s
+PASS monitor exit status non-zero
+PASS server_summary.json written
+PASS status INCOMPLETE
+PASS stop reason log_timeout
+PASS log_close_ok false
+LOG HANG TEST: PASS

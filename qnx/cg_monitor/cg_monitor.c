@@ -90,6 +90,9 @@ static cg_log_t g_log;
 static cg_async_log_t *g_writer;
 static uint64_t g_reply_total, g_reply_max, g_reply_count, g_core_total, g_handler_total;
 static int g_profile, g_coalesce;
+/* CG-104: the longest the receive thread waits for the async log writer, per wait (--log-wait-budget).
+ * A wait that runs out stops the monitor: the run is INCOMPLETE (stop "log_timeout"). */
+static uint64_t g_log_wait_budget_ns = UINT64_C(10000000000);
 
 static void profile_reply(uint64_t start)
 {
@@ -152,12 +155,18 @@ static uint64_t clock_cb(void *ctx)
 
 static void usage(void)
 {
-    fprintf(stderr, "usage: cg_monitor -c CONFIG -o RUN_DIR -r RUN_ID [--overwrite] [--fsync] [--shm-ring] [--async-log] [--coalesce-log] [--profile]\n");
+    fprintf(stderr, "usage: cg_monitor -c CONFIG -o RUN_DIR -r RUN_ID [--overwrite] [--fsync] [--shm-ring] [--async-log] [--coalesce-log] [--log-wait-budget DURATION] [--profile]\n");
 }
 
 static uint64_t client_id_from_scoid(int scoid)
 {
     return (uint64_t)(uint32_t)scoid;
+}
+
+/* why the log stopped the monitor: a bounded wait for the writer ran out, or an I/O error */
+static const char *log_stop_reason(void)
+{
+    return g_writer != NULL && g_writer->timed_out ? "log_timeout" : "io_error";
 }
 
 /* drain (or barrier) with its cost measured: it delays the next MsgReceive */
@@ -406,6 +415,9 @@ int main(int argc, char **argv)
         if (strcmp(argv[i], "-c") == 0) config_path = argv[++i];
         else if (strcmp(argv[i], "-o") == 0) run_dir = argv[++i];
         else if (strcmp(argv[i], "-r") == 0) run_id = argv[++i];
+        else if (strcmp(argv[i], "--log-wait-budget") == 0) {
+            if (cg_parse_duration_ns(argv[++i], &g_log_wait_budget_ns) != 0) { usage(); return 2; }
+        }
         else { usage(); return 2; }
     }
     if (config_path == NULL || run_dir == NULL || run_id == NULL) { usage(); return 2; }
@@ -449,7 +461,7 @@ int main(int argc, char **argv)
         if (pthread_sigmask(SIG_BLOCK, &mask, &prior) != 0) goto cleanup;
         cg_async_log_t *a = calloc(1, sizeof(*a));
         int error = a ? cg_async_start(a, &g_log) : ENOMEM;
-        if (error == 0) { g_writer = a; a->profile = g_profile; }
+        if (error == 0) { g_writer = a; a->profile = g_profile; a->wait_budget_ns = g_log_wait_budget_ns; }
         else free(a);
         if (pthread_sigmask(SIG_SETMASK, &prior, NULL) != 0 || error != 0) {
             fprintf(stderr, "cg_monitor: async log startup failed\n");
@@ -545,7 +557,7 @@ int main(int argc, char **argv)
         }
         if (rcvid == 0) {
             handle_pulse(&g_rx.pulse, now);
-            if (cg_log_failed(&g_log)) { stop_reason = "io_error"; break; }
+            if (cg_log_failed(&g_log)) { stop_reason = log_stop_reason(); break; }
             continue;
         }
 
@@ -597,7 +609,7 @@ int main(int argc, char **argv)
         if (res.is_batch) { profile_reply(before_reply); log_batch(&res, now, before_reply); }
         if (res.request_type == CG_MSG_HELLO && g_server.session_active) g_ss.sessions = g_server.next_session_id;
         (void)drain_measured(0, 0);
-        if (cg_log_failed(&g_log)) { stop_reason = "io_error"; break; }
+        if (cg_log_failed(&g_log)) { stop_reason = log_stop_reason(); break; }
         if (g_ss.clock_errors != 0u) { stop_reason = "clock_error"; break; }
         if (res.stop) { stop_reason = "shutdown"; break; }
     }
@@ -618,8 +630,19 @@ cleanup:
     g_ss.ticks = g_ticks.ticks;
     g_ss.late_ticks = g_ticks.late;
     g_ss.tick_interval_max_ns = g_ticks.interval_max_ns;
+    int writer_hung = 0;
     if (g_writer) {
-        if (cg_async_stop(g_writer, &g_log) != 0) g_ss.stop_reason = "io_error";
+        const int stopped = cg_async_stop(g_writer, &g_log);
+        if (stopped == CG_ASYNC_HUNG) {
+            /* The writer is blocked in I/O on the log streams: they and the writer's page must not
+             * be touched, closed or freed. Record the failure, write the summary, leave with _exit. */
+            writer_hung = 1;
+            g_ss.stop_reason = "log_timeout";
+            fprintf(stderr, "cg_monitor: log writer still blocked after %" PRIu64 " ns; run INCOMPLETE\n",
+                    g_log_wait_budget_ns);
+        } else if (stopped != 0) g_ss.stop_reason = log_stop_reason();
+    }
+    if (g_writer && !writer_hung) {
         if (g_profile) fprintf(stderr, "handoff_profile coalesced=%" PRIu64 " copy_ns=%" PRIu64
             " wait_ns=%" PRIu64 " flush_ns=%" PRIu64 "\n", g_writer->coalesced,
             g_writer->copy_ns, g_writer->wait_ns, g_writer->flush_ns);
@@ -635,7 +658,8 @@ cleanup:
     }
     uint64_t close_start = 0, close_end = 0;
     if (g_profile && cg_qnx_now(&close_start) != 0) g_ss.clock_errors++;
-    if (log_open) g_ss.log_close_ok = cg_log_close(&g_log, do_fsync) == 0;
+    if (log_open && !writer_hung) g_ss.log_close_ok = cg_log_close(&g_log, do_fsync) == 0;
+    else g_ss.log_close_ok = 0;
     if (g_profile) {
         if (cg_qnx_now(&close_end) != 0 || close_end < close_start) g_ss.clock_errors++;
         else fprintf(stderr, "batch_profile core_ns=%" PRIu64 " handler_ns=%" PRIu64
@@ -663,5 +687,11 @@ cleanup:
                g_rs.attaches, g_rs.requests, g_rs.doorbells, g_rs.stray_doorbells, g_rs.refused, g_rs.deliver_errors,
                g_rs.broken);
     for (size_t i = 0; i < reasons.n; ++i) fprintf(stderr, "cg_monitor: %s\n", reasons.items[i]);
+    if (writer_hung) {
+        /* exit() would flush every stdio stream, including the ones the blocked writer holds */
+        (void)fflush(stdout);
+        (void)fflush(stderr);
+        _exit(1);
+    }
     return strcmp(status, "COMPLETE") == 0 ? 0 : 1;
 }

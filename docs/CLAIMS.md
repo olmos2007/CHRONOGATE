@@ -100,6 +100,8 @@ Not claimed: hard real-time behaviour or WCET of the arbiter, a hypervisor or on
 
 | Q6 | Optional transport through a shared-memory ring with pulses (`--shm-ring`, `--transport ring`): the same dispatcher, verdicts and sealed runs as `MsgSend`; the ring is anonymous, sealed and opened only by the session owner's pid; a peer that writes impossible values loses the ring, the monitor keeps serving | HOST, QEMU | `ring` (`test_ring`, hostile producer and consumer, 200,000 pipelined requests); on QEMU msg and ring interleaved, every run COMPLETE with the same verdicts, three negative runs (`docs/shm_ring.md`) |
 
+| Q7 | With `--async-log`, a log writer blocked in I/O cannot hang the monitor: every wait for it is bounded (`--log-wait-budget`, default 10 s); the run then ends INCOMPLETE with stop reason `log_timeout`, the blocked writer's streams are not touched and the process exits | HOST, QEMU | `async_log` (a writer blocked on a pipe: the producer gives up within its budget, nothing handed over or lost silently, stop returns HUNG); `tests/qnx/log_hang.sh` on QEMU: before the change the monitor never ended, after it ended in 7 s with `log_timeout` (`qnx_evidence/2026-12-15_log_budget/`). The synchronous default has no such bound |
+
 Not claimed: that the ring is faster than `MsgSend`. Under emulation it is not (between equal and a third slower per request, about equal for 32-frame batches; `docs/shm_ring.md`).
 
 Not claimed: that catch-up removes the vibration `AGE_EXCEEDED` count under emulation. It does not; the monitor's log I/O is the bottleneck there.

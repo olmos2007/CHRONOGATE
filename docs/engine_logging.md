@@ -57,6 +57,24 @@ Existing per-stream drop counters make those runs INCOMPLETE. A write error is l
 for both pages and fflush before reporting success. Shutdown joins the worker before file close.
 A successful flush alone gives no power-loss guarantee. The optional fsync still runs at close.
 
+### Bounded waits for the writer (CG-104)
+
+Every wait of the receive thread for the worker is bounded by `--log-wait-budget DURATION` (default
+10 s, `0` = no limit, the former behaviour). The deadline is on `CLOCK_MONOTONIC`. When a wait runs out
+the monitor hands nothing over, keeps the rows in its own page, skips the stream barrier (the worker
+may still own the streams), latches `ETIMEDOUT` and stops serving with stop reason `log_timeout`: the
+run is INCOMPLETE and a FLUSH is never acknowledged as drained. At shutdown the worker gets the same
+budget to finish; if it is still blocked in I/O it is not joined or cancelled. The monitor then leaves
+the worker's page and the log streams alone, writes `server_summary.json` (INCOMPLETE, `log_close_ok`
+false) and exits with `_exit(1)`, so the supervisor sees the failure instead of a hang.
+
+Checked on QNX 8.0 in QEMU with `tests/qnx/log_hang.sh`: `events.csv` is a FIFO whose reader is stopped
+with SIGSTOP, so the worker really blocks in `write(2)`. A monitor built before this change never
+ended (killed after 60 s, no summary); with a 500 ms budget the monitor ended after 7 s with stop
+reason `log_timeout`. The unit test `async_log` does the same with a pipe. Evidence:
+[`qnx_evidence/2026-12-15_log_budget/`](qnx_evidence/2026-12-15_log_budget/). The synchronous default
+writes in the receive thread and has no such bound: a blocked disk there still blocks the monitor.
+
 `--profile` adds aggregate timing to monitor.out. Batch handler time includes core time.
 Reply time measures the return from the IPC reply or ring completion. The existing drain histogram
 measures time charged to the monitor, including handoff or waiting. Async CSV time runs concurrently.
