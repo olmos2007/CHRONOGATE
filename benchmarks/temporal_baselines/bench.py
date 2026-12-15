@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Temporal baselines B0-B3 against CHRONOGATE (B4) on one input, judged against hidden truth (CG-201, reduced).
 
-    bench.py CORPUS --sim PATH [--work DIR] [--json OUT]       run cg_host_sim (B4) here
-    bench.py CORPUS --emit DIR                                  only write the recordings (to run B4 elsewhere)
-    bench.py CORPUS --runs DIR [--json OUT]                     B4 from runs made elsewhere: DIR/<trial>/{windows,events}.csv
+    bench.py CORPUS --sim PATH [--work DIR] [--json OUT]       run cg_host_sim (B4, B5) here
+    bench.py CORPUS --emit DIR                                  only write the recordings and b5.conf (to run elsewhere)
+    bench.py CORPUS --runs DIR [--runs-b5 DIR] [--json OUT]     B4 (and B5) from runs made elsewhere:
+                                                                DIR/<trial>/{windows,events}.csv
 
 CORPUS is a corpus version (corpus/v1). Its trials are applied with tools/corpus.py's own transforms, and every
 row also keeps its TRUE capture time (the base recording's stamp, before the transform). Two bench-only trials
@@ -22,6 +23,8 @@ max_skew 20 ms, timeout 300 ms). Nothing is tuned: every method uses the toleran
   B3  B2 with stamps as intervals [stamp - u, stamp + u]: PASS if the upper skew bound <= max_skew, FAIL if the
       lower bound > max_skew, else UNKNOWN; no loss ledger (a missing candidate is FAIL), no generations.
   B4  CHRONOGATE: the verdict of cg_host_sim and its WINDOW_MEMBER selection (INDETERMINATE -> UNKNOWN).
+  B5  CHRONOGATE with the age-consistency check on (docs/age_check.md): the corpus config plus an age_band
+      per source (AGE_BANDS), calibrated on a held-out recording (seed 43, not the seed 42 of every trial).
 
 Truth, from true times (hidden from every method):
   a selection is SAFE when each member's true time is within its tolerance of the reference's true time and
@@ -54,9 +57,26 @@ import corpus  # noqa: E402  (the corpus's own transforms; nothing else)
 REF, MEMBERS, MAX_SKEW, TIMEOUT = 3, {1: 5_000_000, 2: 30_000_000}, 20_000_000, 300_000_000
 DOMAIN_UNC = {1: 0, 2: 1_000}          # source -> uncertainty of its clock domain (monitor.conf)
 EPS = 1_000                             # 1 us: what counts as an exact stamp
-METHODS = ["B0", "B1", "B2", "B3", "B4"]
+METHODS = ["B0", "B1", "B2", "B3", "B4", "B5"]
 NAMES = {"B0": "latest available", "B1": "nearest stamp + tolerance", "B2": "watermark/timeout matcher",
-         "B3": "interval-aware matcher", "B4": "CHRONOGATE"}
+         "B3": "interval-aware matcher", "B4": "CHRONOGATE", "B5": "CHRONOGATE + age check"}
+# B5's age_band per source: the age spread (max - min) of a cg_host_sim run of the corpus config with seed 43,
+# x 1.25, rounded up to 0.5 ms (docs/qnx_evidence/2026-12-15_age_check/calibration.txt). Fixed before any trial
+# was run with the check; the trials all derive from the seed 42 base recording.
+AGE_BANDS = {1: "500us", 2: "2500us", 3: "5ms"}
+
+
+def b5_config(conf_text):
+    """The corpus config with age_band set for every source of AGE_BANDS (nothing else changes)."""
+    out = []
+    for line in conf_text.replace("\r\n", "\n").split("\n"):
+        out.append(line)
+        head = line.strip()
+        if head.startswith("[source ") and head.endswith("]"):
+            sid = int(head[len("[source "):-1])
+            if sid in AGE_BANDS:
+                out.append(f"age_band = {AGE_BANDS[sid]}       # B5: age consistency (bench.py AGE_BANDS)")
+    return "\n".join(out)
 
 
 def t_honest_jitter(rows, p):
@@ -282,7 +302,7 @@ def score(dec, sel, ref, label):
 COLS = ["correct_pass", "unsafe_pass", "false_fail", "coverage_loss", "correct_reject", "fail_on_missing"]
 
 
-def bench_trial(rows, base, b4):
+def bench_trial(rows, base, b4, b5=None):
     refs = sorted((x for x in rows if x["source"] == REF), key=lambda x: x["send"])
     labels = collections.Counter()
     res = {m: collections.Counter() for m in METHODS}
@@ -290,8 +310,9 @@ def bench_trial(rows, base, b4):
         label = truth(ref, rows, base)
         labels[label] += 1
         decisions = {"B0": b0(ref, rows), "B1": b1(ref, rows), "B2": b2(ref, rows), "B3": b3(ref, rows)}
-        if b4 is not None:
-            decisions["B4"] = b4.get((ref["source"], ref["boot"], ref["seq"]), ("UNKNOWN", {}))
+        for name, d in (("B4", b4), ("B5", b5)):
+            if d is not None:
+                decisions[name] = d.get((ref["source"], ref["boot"], ref["seq"]), ("UNKNOWN", {}))
         for m, (d, sel) in decisions.items():
             res[m][score(d, sel, ref, label)] += 1
     return labels, res
@@ -308,11 +329,19 @@ def main():
     g.add_argument("--sim")
     g.add_argument("--runs")
     g.add_argument("--emit")
+    ap.add_argument("--runs-b5")
     ap.add_argument("--work", default="bench-work")
     ap.add_argument("--json")
     a = ap.parse_args()
     m, ts = trials(a.corpus)
     conf = os.path.join(a.corpus, m["base"]["config"])
+    with open(conf, encoding="utf-8") as f:
+        conf5_text = b5_config(f.read())
+    if a.emit or a.sim:
+        os.makedirs(a.emit or a.work, exist_ok=True)
+        conf5 = os.path.join(a.emit or a.work, "b5.conf")
+        with open(conf5, "w", encoding="utf-8", newline="\n") as f:
+            f.write(conf5_text)
     report = {"schema": "chronogate.temporal_baselines/1", "methods": NAMES, "trials": {}}
     total = {mm: collections.Counter() for mm in METHODS}
     total_labels = collections.Counter()
@@ -328,10 +357,13 @@ def main():
             rec = os.path.join(d, "recording.csv")
             write_recording(rows, rec)
             corpus.run_sim(a.sim, conf, rec, os.path.join(d, "run"), t["name"])
-            run_dir = os.path.join(d, "run")
+            corpus.run_sim(a.sim, conf5, rec, os.path.join(d, "run_b5"), t["name"])
+            run_dir, run_b5 = os.path.join(d, "run"), os.path.join(d, "run_b5")
         else:
             run_dir = os.path.join(a.runs, t["name"])
-        labels, res = bench_trial(rows, base, b4_decisions(run_dir, rows))
+            run_b5 = os.path.join(a.runs_b5, t["name"]) if a.runs_b5 else None
+        labels, res = bench_trial(rows, base, b4_decisions(run_dir, rows),
+                                  b4_decisions(run_b5, rows) if run_b5 else None)
         report["trials"][t["name"]] = {"transform": t["transform"], "params": t["params"],
                                        "truth": dict(labels), "scores": {k: dict(v) for k, v in res.items()}}
         total_labels.update(labels)
@@ -340,14 +372,16 @@ def main():
         print(f"\n{t['name']}  truth: " + ", ".join(f"{k} {v}" for k, v in sorted(labels.items())))
         print(f"  {'method':<30}" + "".join(f"{c:>16}" for c in COLS))
         for mm in METHODS:
-            print(f"  {mm + ' ' + NAMES[mm]:<30}" + "".join(f"{res[mm][c]:>16}" for c in COLS))
+            if sum(res[mm].values()):
+                print(f"  {mm + ' ' + NAMES[mm]:<30}" + "".join(f"{res[mm][c]:>16}" for c in COLS))
     if a.emit:
         print(f"recordings written to {a.emit}; config {conf}")
         return 0
     print("\nALL TRIALS  truth: " + ", ".join(f"{k} {v}" for k, v in sorted(total_labels.items())))
     print(f"  {'method':<30}" + "".join(f"{c:>16}" for c in COLS))
     for mm in METHODS:
-        print(f"  {mm + ' ' + NAMES[mm]:<30}" + "".join(f"{total[mm][c]:>16}" for c in COLS))
+        if sum(total[mm].values()):
+            print(f"  {mm + ' ' + NAMES[mm]:<30}" + "".join(f"{total[mm][c]:>16}" for c in COLS))
     report["total"] = {"truth": dict(total_labels), "scores": {k: dict(v) for k, v in total.items()}}
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:

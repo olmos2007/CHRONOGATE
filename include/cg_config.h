@@ -27,6 +27,11 @@ typedef struct {
     uint64_t silence_timeout_ns;  /* receive-time; 0 = disabled */
     uint64_t first_arrival_timeout_ns; /* from session start; 0 = disabled */
     int      first_arrival_set;   /* if 0, first_arrival_timeout = silence_timeout */
+    /* Age consistency (docs/age_check.md), off when age_band_ns == 0: the first age_learn mapped frames
+     * learn the floor of age = arrival - capture; after that every frame's stamp uncertainty grows by
+     * |age - floor| + age_band (the declared spread of the transport latency). */
+    uint64_t age_band_ns;
+    uint32_t age_learn;           /* 0 = CG_AGE_LEARN_DEFAULT */
     /* simulator-only fields */
     double   rate_hz;
     int      rate_declared; /* explicit configuration, not a measured rate */
@@ -70,6 +75,8 @@ typedef struct {
 } cg_fault_config_t;
 
 #define CG_CONFIG_SCHEMA 1u
+#define CG_AGE_LEARN_DEFAULT 20u        /* frames that learn the age floor when age_learn is not set */
+#define CG_AGE_BAND_MAX_NS 10000000000u  /* 10 s */
 
 typedef struct {
     /* [monitor] */

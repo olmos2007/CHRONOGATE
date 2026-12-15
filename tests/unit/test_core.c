@@ -66,6 +66,67 @@ static void test_age_future_and_max_age(void)
     if (e != NULL) CHECK_EQ_U64(e->value, 70 * MS);
 }
 
+static const cg_event_t *accept_of(uint32_t source, uint64_t seq)
+{
+    for (uint32_t i = 0; i < g_col.n; ++i) {
+        const cg_event_t *e = &g_col.ev[i];
+        if (e->type == CG_EV_ACCEPT && e->source_id == source && e->sequence == seq) return e;
+    }
+    return NULL;
+}
+
+/* age consistency (docs/age_check.md): learn the floor, then widen by |age - floor| + age_band */
+static void test_age_consistency(void)
+{
+    cg_ingest_result_t r;
+    const cg_event_t *e;
+    const uint64_t US = MS / 1000u;
+    init_core("[monitor]\nmax_mapping_uncertainty = 10ms\n"
+              "[source 5]\nname = AGE\ndomain = 1\nage_band = 1ms\nage_learn = 3\n"
+              "[source 6]\nname = PLAIN\ndomain = 1\n");
+    ingest1(mkframe(5, 1, 1, 0, T0), T0 + 5 * MS, &r);                /* learning: age 5 ms */
+    ingest1(mkframe(5, 1, 1, 1, T0 + 10 * MS), T0 + 14 * MS, &r);     /* age 4 ms: the floor */
+    ingest1(mkframe(5, 1, 1, 2, T0 + 20 * MS), T0 + 26 * MS, &r);     /* age 6 ms */
+    for (uint64_t k = 0; k < 3u; ++k) {
+        e = accept_of(5, k);
+        CHECK(e != NULL);
+        if (e != NULL) { CHECK(e->map_valid == 1u); CHECK_EQ_U64(e->uncertainty_ns, 0); }
+    }
+    CHECK(g_core.sources[4].age_floor_ns == (int64_t)(4 * MS));
+    /* in band: |4.5 - 4| + 1 ms */
+    ingest1(mkframe(5, 1, 1, 3, T0 + 30 * MS), T0 + 34 * MS + 500 * US, &r);
+    e = accept_of(5, 3);
+    CHECK(e != NULL);
+    if (e != NULL) { CHECK(e->map_valid == 1u); CHECK_EQ_U64(e->uncertainty_ns, 1500 * US); }
+    /* the clock jumps 3 ms ahead: age 1 ms, below the floor; |1 - 4| + 1 ms, still usable */
+    ingest1(mkframe(5, 1, 1, 4, T0 + 43 * MS), T0 + 44 * MS, &r);
+    e = accept_of(5, 4);
+    CHECK(e != NULL);
+    if (e != NULL) { CHECK(e->map_valid == 1u); CHECK_EQ_U64(e->uncertainty_ns, 4 * MS); CHECK(e->age_ns == (int64_t)MS); }
+    CHECK(g_core.sources[4].age_floor_ns == (int64_t)(4 * MS)); /* frozen: not learned again */
+    /* age 20 ms: 16 + 1 ms > the 10 ms mapping limit -> not aligned on, one event per transition */
+    ingest1(mkframe(5, 1, 1, 5, T0 + 50 * MS), T0 + 70 * MS, &r);
+    ingest1(mkframe(5, 1, 1, 6, T0 + 60 * MS), T0 + 85 * MS, &r);
+    e = accept_of(5, 5);
+    CHECK(e != NULL);
+    if (e != NULL) { CHECK(e->map_valid == 0u); CHECK(e->age_ns == CG_AGE_UNKNOWN); CHECK_EQ_U64(e->uncertainty_ns, 17 * MS); }
+    CHECK_EQ_U64(g_col.by_type[CG_EV_CLOCK_MAPPING_UNCERTAIN], 1);
+    /* back at the floor: usable again with the band only */
+    ingest1(mkframe(5, 1, 1, 7, T0 + 90 * MS), T0 + 94 * MS, &r);
+    e = accept_of(5, 7);
+    CHECK(e != NULL);
+    if (e != NULL) { CHECK(e->map_valid == 1u); CHECK_EQ_U64(e->uncertainty_ns, 1 * MS); }
+    /* a source without age_band is untouched */
+    for (uint64_t k = 0; k < 30u; ++k)
+        ingest1(mkframe(6, 1, 1, k, T0 + 100 * MS + k * 10 * MS), T0 + 100 * MS + k * 10 * MS + (k % 7u) * MS, &r);
+    e = accept_of(6, 29);
+    CHECK(e != NULL);
+    if (e != NULL) { CHECK(e->map_valid == 1u); CHECK_EQ_U64(e->uncertainty_ns, 0); }
+    /* a new session learns again */
+    cg_core_begin_session(&g_core, 2, T0 + 500 * MS);
+    CHECK(g_core.sources[4].age_learned == 0u);
+}
+
 static void test_backpressure_is_atomic(void)
 {
     cg_ingest_result_t r;
@@ -161,6 +222,7 @@ int main(void)
     RUN(test_drop_reference_order);
     RUN(test_unknown_clock_and_source);
     RUN(test_age_future_and_max_age);
+    RUN(test_age_consistency);
     RUN(test_backpressure_is_atomic);
     RUN(test_drop_oldest_policy);
     RUN(test_duplicate_restart_and_disconnect);
