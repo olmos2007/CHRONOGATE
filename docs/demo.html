@@ -36,13 +36,49 @@ article p{margin-bottom:0}
 details,footer{margin-top:16px;font-size:14px}summary{color:var(--ink);padding:8px 0}
 a{overflow-wrap:anywhere}
 @media(max-width:660px){nav{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}section,article,button{padding:12px}header small{order:3;width:100%}nav button{font-size:14px}.metrics{display:grid;gap:4px}#clock{font-size:20px}}
+
+main{width:min(1120px,94%);padding-top:14px}
+header{padding-bottom:10px}
+h1{font-size:clamp(24px,3vw,34px);margin-top:16px}
+nav{margin:14px 0}
+nav button{padding:10px 14px}
+nav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--mint)}
+#story{border-left:4px solid var(--mint);background:#112332;border-radius:0 10px 10px 0;padding:12px 20px}
+#story p{margin:3px 0 0;color:var(--ink)}
+#story strong{font-size:23px;margin:0}
+#story.gap{border-color:var(--gold);background:#28242a}
+#story.gap strong{color:var(--gold)}
+#story:not(.gap) strong{color:var(--mint)}
+article{padding:13px 18px}
+article p{margin-top:3px;line-height:1.4}
+article small{font-weight:600}
+.cards{margin:12px 0;align-items:stretch}
+section{padding:12px 18px}
+#clock{font-size:21px}
+#controls{display:flex;align-items:center;gap:6px}
+#controls button{padding:8px 12px}
+#controls button:disabled{opacity:.4;cursor:default}
+#chart{height:82px;margin-top:5px}
+.metrics{margin-top:6px;padding-top:8px}
+#key{display:block}
+#more{font-weight:600}
+details{margin-top:7px}
+#jump{margin-top:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#jump input{width:7em;height:43px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px;background:#081222}
+#intro{margin:5px 0}
+@media(max-width:660px){#story strong{font-size:19px}header small{display:none}nav button{padding:9px}#controls{order:3;width:100%}#play{flex:1}article{padding:12px}#story{padding:10px 14px}main{width:92%}.row{gap:6px}}
 </style></head>
 <body><main>
 <header><b>CHRONOGATE</b><small id="source"></small><button id="lang">Русский</button></header>
 <h1 id="headline"></h1><p id="intro"></p>
 <nav id="chapters"></nav>
+<div id="story"><strong id="event"></strong><p id="reason"></p></div>
+<div class="cards">
+<article><small id="left"></small><strong id="latest"></strong><p id="cause"></p></article>
+<article><small id="right"></small><strong id="gate" class="mint"></strong><p id="effect"></p></article>
+</div>
 <section>
-<div class="row"><button id="play"></button><output id="clock" aria-live="off"></output><small id="window"></small></div>
+<div class="row"><div id="controls"><button id="restart">↺</button><button id="prev">−</button><button id="play"></button><button id="next">+</button></div><output id="clock" aria-live="off"></output><small id="window"></small></div>
 <svg id="chart" viewBox="0 0 1200 118" preserveAspectRatio="none" role="img">
 <path stroke="#304259" d="M0 23H1200M0 48H1200M0 73H1200"/>
 <rect x="800" width="200" height="88" fill="#ba9fff" opacity=".14"/>
@@ -54,11 +90,7 @@ a{overflow-wrap:anywhere}
 <div class="row metrics"><b id="verdict"></b><span id="lag"></span><span id="skew"></span></div>
 <div class="row"><small id="key"></small><small><span class="mint">1,040 PASS</span> · <span class="gold">160 INDETERMINATE</span> · 0 FAIL</small></div>
 </section>
-<div class="cards">
-<article><small id="left"></small><strong id="latest"></strong><p id="cause"></p></article>
-<article><small id="right"></small><strong id="gate" class="mint"></strong><p id="effect"></p></article>
-</div>
-<details><summary id="more"></summary><p id="notes"></p><a id="csv" href="https://github.com/olmos2007/CHRONOGATE/blob/0cccfa2bac0ee5093bab4fa80d4f747cdcc7bc43/docs/qnx_evidence/2026-12-14_catch_up/avionics/twin/windows.csv">windows.csv ↗</a> · <a href="https://github.com/olmos2007/CHRONOGATE/blob/0cccfa2bac0ee5093bab4fa80d4f747cdcc7bc43/docs/avionics.md">avionics.md ↗</a></details>
+<details><summary id="more"></summary><form id="jump"><label for="number" id="prompt"></label><input type="number" id="number" min="1" max="1200" required><button id="go"></button></form><p id="notes"></p><a id="csv" href="https://github.com/olmos2007/CHRONOGATE/blob/0cccfa2bac0ee5093bab4fa80d4f747cdcc7bc43/docs/qnx_evidence/2026-12-14_catch_up/avionics/twin/windows.csv">windows.csv ↗</a> · <a href="https://github.com/olmos2007/CHRONOGATE/blob/0cccfa2bac0ee5093bab4fa80d4f747cdcc7bc43/docs/avionics.md">avionics.md ↗</a></details>
 <footer><span id="scope"></span><span>QNX 8.0 / x86_64 / QEMU TCG</span></footer>
 <noscript>Enable JavaScript to explore the recording. First alarms in event time: latest 12.10 s, gated 44.55 s.</noscript>
 </main>
@@ -91,36 +123,54 @@ function render(){
  $('verdict').className=skip?'gold':'mint';
  put('lag',t('Closed after ','До закрытия ')+Math.abs(data[i]).toFixed(1)+t(' ms',' мс'));
  put('skew',t('Capture skew ','Разброс меток ')+(skip?'—':t('6 ms','6 мс')));
- put('latest',i<242?t('No alarm yet','Тревог ещё нет'):t('First alarm at 12.10 s','Первая тревога в 12,10 с'));
+ const fuel=i>=240&&i<360, egt=i>=600&&i<640, degrading=i>=800, alarm=i>=891;
+ $('story').className=skip?'gap':'';
+ put('event',fuel?t('Fuel measurement delayed by 500 ms','Расход топлива приходит на 500 мс позже'):
+ egt?t('Exhaust temperature is missing','Нет показаний температуры выхлопа'):
+ alarm?t('Degradation detected at 44.55 s','Деградация обнаружена на 44,55 с'):
+ degrading?t('Engine efficiency is falling','КПД двигателя снижается'):
+ i<200?t('Learning the healthy baseline','Калибровка на исправном двигателе'):
+ t('Sensor readings align in time','Измерения согласованы по времени'));
+ put('reason',skip?t('No matching sample. The monitor cannot confirm timing, so the twin skips this window.','Нет подходящего измерения. Проверить время нельзя, поэтому двойник пропускает окно.'):
+ degrading?t('PASS confirms timing only. The engine loses 4% efficiency between 40 and 50 s.','PASS подтверждает только согласованность по времени. С 40 по 50 с КПД двигателя падает на 4%.'):
+ t('All three measurements fit the timing limit. The twin can use this window.','Все три измерения укладываются в допуск по времени. Двойник использует окно.'));
+ put('latest',i<242?t('No alarm yet','Тревог ещё нет'):t('False alarm at 12.10 s','Ложная тревога на 12,10 с'));
  $('latest').className=i<242?'':'gold';
- put('cause',i<240?t('The engine starts healthy. The twin uses the first 10 seconds to calibrate.','В начале двигатель исправен. Первые 10 секунд уходят на калибровку.'):
- i>=600&&i<640?t('Exhaust temperature samples disappear for two seconds. The latest reading is now stale.','Показания температуры выхлопа пропали на две секунды. Последнее значение устарело.'):
- t('Fuel readings arrive 500 ms late from 12 to 18 s. The first alarm is false. Efficiency only drops at 40 s.','С 12 до 18 с расход топлива приходит с задержкой 500 мс. Первая тревога ложная. КПД снижается только на 40-й секунде.'));
- put('gate',skip?t('Window skipped','Окно пропущено'):i>=891?t('First alarm at 44.55 s','Первая тревога в 44,55 с'):t('No alarm yet','Тревог ещё нет'));
+ put('cause',egt?t('The latest available temperature is already stale.','Последнее значение температуры уже устарело.'):
+ i<240?t('Uses the last value received from each sensor.','Берёт последнее полученное значение каждого датчика.'):
+ t('Old fuel data and fresh engine speed look like a fault.','Старый расход топлива в паре со свежими оборотами выглядит как сбой.'));
+ put('gate',skip?t('Window skipped','Окно пропущено'):alarm?t('Fault detected at 44.55 s','Сбой обнаружен на 44,55 с'):t('No alarm yet','Тревог ещё нет'));
  $('gate').className=skip?'gold':'mint';
- put('effect',skip?t('A required sample is missing. The twin makes no judgement for this window.','Нет подходящего измерения. Двойник пропускает это окно и не делает вывод о состоянии двигателя.'):
- i<800?t('The measurements align in time. The twin can use this window.','Измерения согласованы по времени. Двойник может использовать это окно.'):
- i<891?t('A 4% efficiency loss begins at 40 s. Evidence of a physical change is accumulating.','На 40-й секунде КПД падает на 4%. Двойник накапливает признаки изменения.'):
- t('Detection took 4.55 s in event time. PASS confirms timing. The engine can still be degraded.','До тревоги прошло 4,55 с по времени событий. PASS подтверждает согласованность измерений. Двигатель при этом может быть неисправен.'));
- [...$('chapters').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i>=[240,600,800,891][j]&&i<[360,640,891,1000][j])));
+ put('effect',fuel?t('Skips 120 windows while fuel data is late.','Пропускает 120 окон за время задержки.'):
+ egt?t('Skips 40 windows. Checks resume at 32 s.','Пропускает 40 окон. Проверки возобновятся на 32 с.'):
+ alarm?t('4.55 s after onset in simulation time.','Через 4,55 с после начала сбоя по времени симуляции.'):
+ degrading?t('Enough evidence has not accumulated yet.','Признаков для тревоги пока недостаточно.'):
+ t('Uses only readings that pass the timing check.','Берёт только измерения, прошедшие проверку времени.'));
+ $('prev').disabled=i===0;$('next').disabled=i===1199;
+ if(document.activeElement!==$('number'))$('number').value=i+1;
+ [...$('chapters').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i>=[240,600,800,891][j]&&i<[360,640,891,1200][j])));
  put('play',timer?t('Pause','Пауза'):i===1199?t('Replay','Сначала'):t('Play','Пуск'));
 }
 function labels(){
  document.documentElement.lang=ru?'ru':'en';
  put('lang',t('Русский','English'));
+ for(const [id,label] of [['restart',t('Back to start','В начало')],['prev',t('Previous window','Предыдущее окно')],['next',t('Next window','Следующее окно')]]){
+  $(id).title=label;$(id).setAttribute('aria-label',label)
+ }
+ put('prompt',t('Window number (1–1200)','Номер окна (1–1200)'));put('go',t('Show window','Показать окно'));
  put('source',t('Recorded run • Engine twin','Запись прогона • Двойник двигателя'));
- put('headline',t('Did the engine fail, or was the reading late?','Сбой двигателя или задержка данных?'));
- put('intro',t('Compare two ways to feed the same simulated engine model. Pick an event or scrub through 60 seconds of sensor data.','Сравните два способа подачи данных одной модели двигателя. Выберите событие или перемещайтесь по записи длиной 60 секунд.'));
- put('key',t('Blue line · time to close  /  Shaded · efficiency loss','Синяя линия · время до закрытия  /  Фон · снижение КПД'));
- put('left',t('Latest readings • Python host','Последние показания • Python'));
- put('right',t('CHRONOGATE + Python twin','CHRONOGATE + двойник на Python'));
+ put('headline',t('Engine fault or late data?','Сбой двигателя или задержка данных?'));
+ put('intro',t('Choose an event. Compare what the two twins do with the same sensor data.','Выберите событие и сравните решения двух двойников на одних и тех же данных.'));
+ put('key',t('Blue · closing delay   /   Shaded · efficiency drop','Синяя линия · время до закрытия  /  Фон · снижение КПД'));
+ put('left',t('A   /   Latest readings','А   /   Последние показания'));
+ put('right',t('B   /   CHRONOGATE timing check','Б   /   Проверка CHRONOGATE'));
  put('more',t('How to read this run and verify the data','Как читать график и проверить данные'));
  put('notes',t('QNX evaluated timestamps in QEMU. The blue trace shows closure minus reference time, rounded to 0.1 ms. The strip shows verdicts. The host simulated the engine and calculated both alarms. The baseline reads at ECU arrival. The gated twin waits for window closure. The clock shows event time. The links below require repository access.','QNX в QEMU проверяла метки времени. Линия показывает разность между закрытием окна и опорным временем с округлением до 0,1 мс. Полоса показывает вердикты. Обе тревоги рассчитаны на хосте. Первый вариант берёт данные при поступлении кадра ECU, второй ждёт закрытия окна. На шкале указано время событий. Для ссылок нужен доступ к репозиторию.'));
  put('scope',t('Synthetic scenario • Hardware timing untested','Синтетические данные • На оборудовании время не проверялось'));
  seek.setAttribute('aria-label',t('Event time','Время события'));
  $('chart').setAttribute('aria-label',$('key').textContent);
  $('chapters').setAttribute('aria-label',t('Jump to event','Перейти к событию'));
- const names=ru?['Ложная тревога','Нет данных EGT','Падение КПД','Обнаружение']:['False alarm','Missing EGT','Efficiency loss','Detection'];
+ const names=ru?['1. Задержка','2. Пропуск','3. Падение КПД','4. Обнаружение']:['1. Late fuel data','2. Missing data','3. Efficiency loss','4. Detection'];
  $('chapters').replaceChildren(...stops.map((i,j)=>{
   const b=document.createElement('button'),label=document.createElement('small');
   label.textContent=seconds(i);b.append(label,names[j]);b.onclick=()=>jump(i);return b;
@@ -134,6 +184,10 @@ $('play').onclick=()=>{
  timer=setInterval(()=>{seek.stepUp();if(+seek.value===1199)jump(1199);else render()},50);
  render();
 };
+$('restart').onclick=()=>jump(0);
+$('prev').onclick=()=>jump(+seek.value-1);
+$('next').onclick=()=>jump(+seek.value+1);
+$('jump').onsubmit=e=>{e.preventDefault();jump(Number($('number').value)-1);$('clock').tabIndex=-1;$('clock').focus()};
 seek.oninput=()=>jump(seek.value);
 $('chart').onclick=e=>{const rect=$('chart').getBoundingClientRect();jump(Math.floor(1200*(e.clientX-rect.left)/rect.width))};
 $('lang').onclick=()=>{ru=!ru;labels()};

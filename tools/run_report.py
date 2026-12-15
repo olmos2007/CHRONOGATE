@@ -33,6 +33,10 @@ CSS = """
 @media (prefers-color-scheme: dark){:root{--surface:#191919;--page:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;
 --grid:#303030;--axis:#474747}}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+#review{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+#review input,#review select,#review button,.route{padding:9px 12px;border:1px solid var(--axis);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit;max-width:100%;box-sizing:border-box}
+#review button{cursor:pointer}.route{display:inline-block;margin:4px 6px 4px 0;font-weight:600}
+:focus-visible{outline:3px solid #3684c5;outline-offset:2px}
 main{max-width:1100px;margin:0 auto;padding:24px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}h3{font-size:15px;margin:16px 0 6px}
 .sub{color:var(--ink2)}
@@ -62,6 +66,26 @@ border-radius:6px;padding:6px 8px;font-size:12px;display:none;max-width:min(420p
 .warn{border-left:4px solid var(--warning)}.bad{border-left:4px solid var(--critical)}
 """
 JS = """
+const filters=document.getElementById('review');
+if(filters){
+ const items=Array.from(document.querySelectorAll('[data-review]'));
+ const apply=()=>{
+  const query=filters.elements.namedItem('windowKey').value.trim();
+  const kind=filters.elements.namedItem('kind').value;
+  let n=0;
+  for(const item of items){
+   const id=item.dataset.window;
+   item.hidden=!!((kind && item.dataset.review!==kind) ||
+     (query && id!==query && id.split(':')[1]!==query));
+   if(!item.hidden)n++;
+  }
+  document.getElementById('matches').textContent=n ? n+' of '+items.length+' exceptions' : 'No matching exceptions. Clear filters or check the full table.';
+ };
+ filters.addEventListener('input',apply);
+ filters.addEventListener('submit',e=>{e.preventDefault();apply()});
+ filters.addEventListener('reset',()=>setTimeout(apply,0));
+ apply();
+}
 const tip=document.getElementById('tip');
 function hideTip(){tip.style.display='none'}
 function showTip(e){
@@ -167,9 +191,19 @@ def build_html(run, cards, prov, early):
     p.append("<div class='tiles' style='margin-top:12px'>" + "".join(
         f"<div class='tile'><b>{vcount.get(v, 0)}</b><span>{badge(v)}</span></div>" for v in ("PASS", "FAIL", "INDETERMINATE"))
         + f"<div class='tile'><b>{sum(anomalies.values())}</b><span>anomaly events</span></div></div>")
+    if not cards:
+        summary = "No windows to evaluate."
+    elif vcount["FAIL"]:
+        summary = "Timing violations found. Review the failed windows first."
+    elif vcount["INDETERMINATE"]:
+        summary = "Some windows lack enough evidence to decide. Review missing measurements."
+    else:
+        summary = "All evaluated windows meet the timing limit."
+    p.append(f"<h2>{summary}</h2>")
     p.append("<p class='sub'>PASS confirms timing under the configured bounds. FAIL proves excessive skew. "
              "INDETERMINATE means the evidence cannot settle the question. "
-             "<a href='#verdicts'>Inspect windows</a> · <a href='#cards'>Review exceptions</a></p>")
+             "</p><nav><a class='route' href='#cards'>Review exceptions</a> "
+             "<a class='route' href='#verdicts'>Inspect timing</a> <a class='route' href='#all'>All windows</a></nav>")
     p.append("<h2>What produced it, what went in, what it proves</h2><div class='panel'>")
     rows = []
     if prov:
@@ -207,11 +241,17 @@ def build_html(run, cards, prov, early):
         p.append("</table></div>")
     p.append("<h2 id='cards'>Window cards: FAIL and INDETERMINATE</h2>")
     bad = sorted((c for c in cards if c["verdict"] != "PASS"), key=lambda c: c["verdict"] != "FAIL")
+    if bad:
+        p.append("<form id='review'><label>Verdict <select name='kind'><option value=''>All exceptions</option>"
+                 "<option>FAIL</option><option>INDETERMINATE</option></select></label>"
+                 "<label>Window <input name='windowKey' type='search' placeholder='243 or 1:243' size='14'></label>"
+                 "<button type='reset'>Clear filters</button><span role='status' id='matches'></span></form>")
     for c in bad:
         cls = "bad" if c["verdict"] == "FAIL" else "warn"
-        p.append(f"<div class='panel card {cls}'>{badge(c['verdict'])} <b>window {c['group_id']}:{c['window_id']}</b> "
+        p.append(f"<div class='panel card {cls}' data-review='{esc(c['verdict'])}' data-window='{c['group_id']}:{c['window_id']}'>{badge(c['verdict'])} <b>window {c['group_id']}:{c['window_id']}</b> "
                  f"<span class='sub'>{esc(c['status'])}, evidence {esc(c['evidence'])}</span>"
-                 f"<pre class='mono'>{esc(window_card.render_text(c))}</pre></div>")
+                 f"<p>{esc(c['reason'])}</p><details><summary>Show evidence</summary>"
+                 f"<pre class='mono'>{esc(window_card.render_text(c))}</pre></details></div>")
     if not bad:
         p.append("<p class='sub'>none</p>")
     good = [c for c in cards if c["verdict"] == "PASS"]
@@ -224,7 +264,7 @@ def build_html(run, cards, prov, early):
     p.append("<h2>Anomaly events</h2><div class='panel'><table><tr><th>event</th><th class='num'>count</th></tr>"
              + "".join(f"<tr><td>{esc(k)}</td><td class='num'>{n}</td></tr>" for k, n in sorted(anomalies.items()))
              + "</table></div>")
-    p.append("<h2>Windows (table view)</h2><details><summary>all windows</summary><div class='panel'><table>"
+    p.append("<h2 id='all'>Windows (table view)</h2><details><summary>all windows</summary><div class='panel'><table>"
              "<tr><th class='num'>window</th><th>verdict</th><th>status</th><th>evidence</th>"
              "<th class='num'>skew ms</th><th class='num'>L ms</th><th class='num'>U ms</th><th>close</th></tr>")
     for c in cards:

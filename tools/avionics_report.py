@@ -168,7 +168,8 @@ def autopilot_section(a):
     cfg, rc = a["configs"], a["reconfiguration"]
     g, hl, no = cfg["gated"], cfg["hold_last"], cfg["none"]
     s = ["<h2 id='arbiter'>Autopilot commands during sensor loss</h2>",
-         "<p class='note'>A scripted stand-in for an adaptive or learned autopilot flies a simplified point-mass "
+         "<p>Compare the same commands with three input policies. Check how long each run spends above the simulated limit.</p>"
+         "<details><summary>Simulation settings and sensor faults</summary><p class='note'>A scripted stand-in for an adaptive or learned autopilot flies a simplified point-mass "
          "aircraft for 30 s with six misbehaviour episodes. The arbiter is a separate process "
          "(<code>cg_arbiter_host</code>) that checks every command against the declared envelope "
          "<code>config/avionics/arbiter.conf</code>. Sensor timing, losses and window verdicts come from the "
@@ -176,7 +177,7 @@ def autopilot_section(a):
          f"{esc(a['terminal_status'])}). Lane A: ADC_1 is lost from {rc['adc1_lost_from_s']} s to {rc['adc1_back_s']} s "
          f"and comes back power-cycled. Lane B: ADC_2's clock is 10 ms off from {rc['adc2_clock_fault_from_s']} s to "
          f"{rc['adc2_clock_fault_end_s']} s. The aircraft model has no stall; above 15° the angle of attack only marks "
-         "an exceedance. Nothing here is flight software or says anything about a real aircraft.</p>"]
+         "an exceedance. Nothing here is flight software or says anything about a real aircraft.</p></details>"]
     s.append("<div class='tiles'>" + "".join([
         tile(fmt(no["metrics"]["alpha_first_above_stall_s"], 2, " s"), "no arbiter: first above stall AoA"),
         tile(fmt(hl["metrics"]["alpha_max_deg"], 1, "°"), "arbiter without evidence: max AoA"),
@@ -248,14 +249,16 @@ def twin_section(t):
     lat, gat = tw["latest"], tw["gated"]
     f = t["faults"]
     s = ["<h2 id='twin'>Engine twin · latest readings vs PASS windows</h2>",
-         "<p class='note'>A synthetic turbofan for 60 s: fan speed N1 follows throttle steps every 3 s; fuel flow and "
+         "<p>Compare the two first alarms with the start of efficiency loss. PASS confirms timing only. "
+         "A skipped window contributes no new measurement to the detector.</p>"
+         "<details><summary>Model settings and injected faults</summary><p class='note'>A synthetic turbofan for 60 s: fan speed N1 follows throttle steps every 3 s; fuel flow and "
          f"exhaust temperature follow N1 and an efficiency that falls by 4 % from {t['degradation_starts_s']} s to 50 s. "
          "The twin's fuel constant starts 3 % wrong and is calibrated on the first 10 s, then a one-sided CUSUM "
          "watches the fuel-flow ratio and the temperature residual. Timing from the verified CHRONOGATE run "
          f"<code>{esc(t['run_id'])}</code> (receipt <code>{esc(t['receipt_sha256'][:16])}…</code>): "
          + "; ".join(f"{esc(v['source'])} {esc(v['type'])}{' ' + esc(v['value']) if v['value'] else ''} "
                      f"{v['from_s']}–{v['to_s']} s" for v in f.values()) + ". The engine model is synthetic; nothing here "
-         "describes a real engine, and the twin runs offline on the host, not in a QNX hypervisor guest.</p>"]
+         "describes a real engine, and the twin runs offline on the host, not in a QNX hypervisor guest.</p></details>"]
     s.append("<div class='tiles'>" + "".join([
         tile(fmt(lat["first_alarm_s"], 2, " s"), "latest-value twin: first alarm (false)" if lat["false_alarm"]
              else "latest-value twin: first alarm"),
@@ -309,8 +312,9 @@ def main():
             "<div class='sub'>Host, virtual time, synthetic physics. The CHRONOGATE monitor only observes; the arbiter "
             "and the twin are separate components that read its verdicts. No certification, flight-safety or "
             "real-time claim; this report uses the host simulation.</div>"
-            "<p><a href='#twin'>Compare engine alarms</a> · <a href='#arbiter'>Inspect the arbiter</a></p>"
-            + autopilot_section(auto) + twin_section(twin) +
+            "<nav><a class='route' href='#twin'>Compare engine alarms</a> "
+            "<a class='route' href='#arbiter'>Inspect the arbiter</a></nav>"
+            + twin_section(twin) + autopilot_section(auto) +
             "<h2>What is not shown</h2><p class='note'>No real flight-control law, no actuator reallocation after a "
             "surface failure, no process isolation or restart on QNX, no QNX hypervisor, no generator of resource "
             "managers from a physical model. See docs/avionics.md.</p>"

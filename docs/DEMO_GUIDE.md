@@ -9,7 +9,7 @@ The two alarm annotations come from the [host twin analysis](avionics.md). The [
 |---|---:|---|
 | 12.10 s | 243 | Delayed fuel flow. Latest readings trigger a false alarm. The gated twin skips this window. |
 | 30.50 s | 611 | Exhaust gas temperature (EGT) is missing. No timing decision is possible. |
-| 40.00 s | 801 | Simulated efficiency drops 4%. The measurements still pass the timing check. |
+| 40.00 s | 801 | Efficiency starts falling and drops 4% over ten seconds. The measurements still pass the timing check. |
 | 44.55 s | 892 | The gated twin flags degradation. The capture skew is 6 ms. This window closed 79.5 ms after its reference time. |
 
 Each step is 50 ms. Event time is the difference between ref_ns and the first reference, in seconds.
@@ -30,16 +30,19 @@ This command generates a fresh host run. To reproduce QNX execution, follow the 
 and [QEMU notes](qnx_qemu_run.md). The recorded run used QNX SDP 8.0.6, qcc, gcc_ntox86_64 and QNX 8.0 in QEMU TCG.
 Closure times vary by machine. For a case with FAIL, run `scripts/reproduce.sh clock_offset` and inspect the window cards.
 
-## Suggested English video script • 2 min 35 s
+## Walkthrough • 2 min 59 s
 
-| Time | Screen | Narration |
-|---|---|---|
-| 0:00–0:20 | Show window 243. Keep the false alarm and skipped window visible together. | This engine looks faulty at twelve seconds. We know it is healthy because we control the simulation. A fuel reading arrived half a second late. Can a developer catch that before trusting the alarm? |
-| 0:20–0:55 | Show actual QNX 8.0 guest footage, the target terminal and a replay run. | Our replay process sends timestamp records to a QNX monitor through native message passing. The monitor checks which measurements could belong together, even with uncertain clocks. It records a decision for each window and leaves the original sensor stream alone. |
-| 0:55–1:20 | Open the report, a missing window and a FAIL card from the clock-offset example. | Here we lack a required sample. That makes the answer indeterminate. Here the timestamps prove the skew is too large, so the answer is fail. We can inspect both decisions and check the run with two independent validators. |
-| 1:20–1:55 | Show windows 611, 801 and 892. Label the recording and the host simulation. | The Python twin uses only passing windows. It skips 160 windows across two data gaps. At forty seconds we reduce simulated efficiency. The readings still align, so the twin can detect the change. Its first alarm comes 4.55 seconds later in event time. |
-| 1:55–2:20 | Show the vibration row in TEST_REPORT.md. | We checked a much faster vibration stream too. The verdict counts matched, yet almost every frame arrived late in software emulation. Batching reduced message traffic. The delivery deadline remains an open hardware test. |
-| 2:20–2:35 | Show the README and reproduction command. | Open the offline demo to inspect all twelve hundred windows, or regenerate the host report with one command. Every skipped window gives the developer a starting point for investigation. |
+| Time | Screen |
+|---|---|
+| 0:00–0:05 | Welcome the judges. |
+| 0:05–0:25 | Introduce CHRONOGATE and distinguish capture time from arrival time. |
+| 0:25–0:45 | Ask about false alarms, missing temperature readings and missed faults. |
+| 0:45–1:45 | Compare the twins at windows 243, 611, 801 and 892. |
+| 1:45–2:59 | Explain native IPC, timing bounds and the loss ledger. Show the recorded QNX log, batching results and the outstanding deadline issue. |
+
+Use the timeline controls to step through individual windows. To go directly to a number, expand **How to read this run and verify the data**.
+In a generated run report, choose **Review exceptions**. Filter by verdict and window number, then open **Show evidence**.
+The report filters only change the view. Counts always describe the complete run.
 
 ## Before submitting
 

@@ -9,7 +9,7 @@ time-aligned samples and its first alarm moves to 44.55 s, after the simulated e
 
 1. Download [demo.html](docs/demo.html) using GitHub's **Download raw file** button and open it locally.
    English and Russian are built in. No installation, server or network is needed for playback.
-2. Choose **False alarm** to inspect window 243, then **Detection** for window 892.
+2. Choose **1. Late fuel data** to inspect window 243, then **4. Detection** for window 892.
    Use the arrow keys on the timeline to step by 50 ms.
 3. [Check the source windows](docs/qnx_evidence/2026-12-14_catch_up/avionics/twin/windows.csv) or run `scripts/avionics.sh` on a Linux or macOS host to regenerate the synthetic host experiment.
 
