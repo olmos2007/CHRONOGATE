@@ -122,7 +122,10 @@ wait_bounded() {
     return 0
 }
 
-# stop_child PID NAME: TERM, then KILL, then give up (reported) - never an unbounded wait
+# stop_child PID NAME [later]: TERM, then KILL, then give up (reported) - never an unbounded wait.
+# With "later" a process that survives SIGKILL is not yet reported: on QNX a client REPLY-blocked on
+# a server that handles unblock requests (_NTO_CHF_UNBLOCK) cannot die before that server replies
+# or goes away, so cg_replay is tried again after cg_monitor has been stopped (finish).
 stop_child() {
     _pid=$1
     alive "$_pid" || { [ -n "$_pid" ] && reap "$_pid"; return 0; }
@@ -135,6 +138,7 @@ stop_child() {
         while alive "$_pid" && [ "$_t" -lt "$KILL_GRACE_S" ]; do sleep 1; _t=$((_t + 1)); done
     fi
     if alive "$_pid"; then
+        [ "${3:-}" = later ] && return 1
         note "$2 (pid $_pid) did not stop after SIGKILL"
         STATUS=ERROR
         return 1
@@ -164,8 +168,15 @@ finish() {
     trap 'SIGNALS=$((SIGNALS + 1))' INT TERM   # counted; the cleanup is not interrupted
     END_PHASE=${END_PHASE:-$PHASE}
     PHASE=STOP
-    stop_child "$REP_PID" cg_replay
+    _blocked=""
+    stop_child "$REP_PID" cg_replay later || _blocked=$REP_PID
     stop_child "$MON_PID" cg_monitor
+    if [ -n "$_blocked" ]; then
+        # SIGKILL is pending on it; with the monitor gone the kernel can deliver it
+        if stop_child "$_blocked" cg_replay; then
+            note "cg_replay (pid $_blocked) ended only after cg_monitor was stopped (blocked on the monitor)"
+        fi
+    fi
     if [ -d "$RUN_DIR" ]; then
         [ -f "$MON_OUT" ] && mv "$MON_OUT" "$RUN_DIR/monitor.out"
         [ -f "$REP_OUT" ] && mv "$REP_OUT" "$RUN_DIR/replay.out"
@@ -263,7 +274,7 @@ else
     note "cg_replay exceeded its limit"
     STATUS=TIMEOUT
     END_PHASE=RUN
-    stop_child "$REP_PID" cg_replay && REP_PID=""
+    stop_child "$REP_PID" cg_replay later && REP_PID=""
 fi
 
 # ---- STOP ----

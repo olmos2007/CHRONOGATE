@@ -1,0 +1,9 @@
+status=TIMEOUT
+run_id=monitor_stop_1
+end_phase=STOP
+replay_exit=1
+monitor_exit=none
+runcheck_exit=1
+signals=0
+elapsed_s=17
+notes=cg_monitor did not stop within its limit

@@ -1,0 +1,508 @@
+{
+ "schema": "chronogate.fault_oracle/1",
+ "ok": true,
+ "cases": {
+  "none": {
+   "runs": 10,
+   "PASS": 10,
+   "FAIL": 0,
+   "INVALID_TEST": 0,
+   "statuses": {
+    "COMPLETE": 10
+   },
+   "elapsed_max_s": 17
+  },
+  "replay_kill": {
+   "runs": 10,
+   "PASS": 10,
+   "FAIL": 0,
+   "INVALID_TEST": 0,
+   "statuses": {
+    "INCOMPLETE": 10
+   },
+   "elapsed_max_s": 10
+  },
+  "replay_stop": {
+   "runs": 10,
+   "PASS": 10,
+   "FAIL": 0,
+   "INVALID_TEST": 0,
+   "statuses": {
+    "TIMEOUT": 10
+   },
+   "elapsed_max_s": 35
+  },
+  "monitor_kill": {
+   "runs": 10,
+   "PASS": 10,
+   "FAIL": 0,
+   "INVALID_TEST": 0,
+   "statuses": {
+    "INCOMPLETE": 10
+   },
+   "elapsed_max_s": 7
+  },
+  "monitor_stop": {
+   "runs": 10,
+   "PASS": 10,
+   "FAIL": 0,
+   "INVALID_TEST": 0,
+   "statuses": {
+    "TIMEOUT": 10
+   },
+   "elapsed_max_s": 46
+  }
+ },
+ "runs": [
+  {
+   "run_id": "none_1",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 16,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_2",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 16,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_3",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 16,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_4",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 16,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_5",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 16,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_6",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 16,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_7",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 17,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_8",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 16,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_9",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 17,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "none_10",
+   "case": "none",
+   "verdict": "PASS",
+   "status": "COMPLETE",
+   "elapsed_s": 17,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "replay_kill_1",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 10,
+   "problems": [],
+   "note": "27 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_2",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 10,
+   "problems": [],
+   "note": "30 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_3",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 10,
+   "problems": [],
+   "note": "27 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_4",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 10,
+   "problems": [],
+   "note": "26 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_5",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 10,
+   "problems": [],
+   "note": "28 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_6",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 9,
+   "problems": [],
+   "note": "28 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_7",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 10,
+   "problems": [],
+   "note": "29 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_8",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 8,
+   "problems": [],
+   "note": "24 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_9",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 10,
+   "problems": [],
+   "note": "26 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_kill_10",
+   "case": "replay_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 10,
+   "problems": [],
+   "note": "28 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_1",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 35,
+   "problems": [],
+   "note": "26 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_2",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 34,
+   "problems": [],
+   "note": "29 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_3",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 34,
+   "problems": [],
+   "note": "29 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_4",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 34,
+   "problems": [],
+   "note": "30 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_5",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 33,
+   "problems": [],
+   "note": "27 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_6",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 32,
+   "problems": [],
+   "note": "33 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_7",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 31,
+   "problems": [],
+   "note": "35 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_8",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 31,
+   "problems": [],
+   "note": "36 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_9",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 29,
+   "problems": [],
+   "note": "36 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "replay_stop_10",
+   "case": "replay_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 31,
+   "problems": [],
+   "note": "36 windows, 0 closed after the disconnect"
+  },
+  {
+   "run_id": "monitor_kill_1",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_2",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_3",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_4",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_5",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_6",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_7",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_8",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_9",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 7,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_kill_10",
+   "case": "monitor_kill",
+   "verdict": "PASS",
+   "status": "INCOMPLETE",
+   "elapsed_s": 6,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_1",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 17,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_2",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 43,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_3",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 42,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_4",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 44,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_5",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 43,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_6",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 43,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_7",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 43,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_8",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 44,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_9",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 45,
+   "problems": [],
+   "note": ""
+  },
+  {
+   "run_id": "monitor_stop_10",
+   "case": "monitor_stop",
+   "verdict": "PASS",
+   "status": "TIMEOUT",
+   "elapsed_s": 46,
+   "problems": [],
+   "note": ""
+  }
+ ]
+}

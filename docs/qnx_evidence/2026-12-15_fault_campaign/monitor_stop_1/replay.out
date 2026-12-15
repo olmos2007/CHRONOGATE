@@ -1,0 +1,9 @@
+cg_replay: connected, max_batch 32, 1601 frames to send
+cg_replay: MsgSend(0x4002): Connection timed out
+cg_replay: ipc_timeout
+cg_replay: not_all_frames_sent
+cg_replay: flush_failed
+cg_replay: stats_failed
+cg_replay: automaton outcome UNKNOWN_OUTCOME after 807 state entries
+cg_replay: catch-up on: 95 late batches carried 155 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: INCOMPLETE sent 556/1601 frames in 402 batches (402 attempts, 0 BUSY replies, 0 retries, 0 dropped)

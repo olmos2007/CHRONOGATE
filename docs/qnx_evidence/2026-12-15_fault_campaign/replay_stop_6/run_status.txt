@@ -1,0 +1,9 @@
+status=TIMEOUT
+run_id=replay_stop_6
+end_phase=RUN
+replay_exit=none
+monitor_exit=0
+runcheck_exit=1
+signals=0
+elapsed_s=31
+notes=cg_replay exceeded its limit

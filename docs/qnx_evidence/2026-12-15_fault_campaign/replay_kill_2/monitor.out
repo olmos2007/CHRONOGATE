@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 189042712, chid 1), run replay_kill_2 in /tmp/cg_faults/replay_kill_2, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=332 frames=486 rejected=0 anomalies=34 drain_max=9871754ns ticks=91 late_ticks=1

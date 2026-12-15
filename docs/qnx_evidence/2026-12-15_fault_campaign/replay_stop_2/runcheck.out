@@ -1,0 +1,4 @@
+cg_runcheck: INCOMPLETE /tmp/cg_faults/replay_stop_2
+  - missing or unreadable file client_summary.json
+  - client_summary.json is not valid JSON
+  - ipc.csv: last line is truncated

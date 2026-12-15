@@ -114,6 +114,8 @@ Until then, present it as a **host-tested prototype**, with no QNX figures.
 | 2026-12-13 | same | same | d3d7710 | Episodes + use cases | 5 AS EXPECTED, vibration DIFFERS | host window counts in all six; vibration: 37,809 `AGE_EXCEEDED` vs 128 (emulator too slow for 37,810 frames/s) |
 | 2026-12-13 | same | same | 64659d1 | Avionics arbiter (`qnx/cg_arbiter`) | PASS | built without warnings; `test_arbiter` 317/317 on the target; `target_check.sh`: resource manager and line process byte-identical on 30,001 frames, 0 mismatches against the reference model (`arbiter/summary.txt`); no timing claim |
 | 2026-12-13 | same | same | 005bdb4 (before the fixes) | first attempts | FAIL | `run_qnx.sh` `"$@"` under `set -u`; `cg_replay` without the client automaton: both fixed in d3d7710 (`docs/qnx_qemu_run.md`) |
+| 2026-12-15 | QEMU 11.1 x86_64, TCG, 2 vCPU, 1 GB | SDP 8.0.6 / gcc_ntox86_64 | 68149533 + supervisor of CG-101 | T28 (`replay_kill` ×10) | PARTIAL | INCOMPLETE every time, `CLIENT_DISCONNECTED` logged, no PASS after it, monitor kept serving; no window was open at the disconnect, so reason DISCONNECT not observed (`docs/fault_campaign.md`) |
+| 2026-12-15 | same | same | same | T26 (`monitor_stop` ×10) | PASS | 9/10 REPLY-blocked: the client survives SIGKILL until the monitor is stopped (semantics confirmed); `run_qnx.sh` now retries it after the monitor → TIMEOUT, no leftovers. 1/10 SEND-blocked: client IPC timeout, `UNKNOWN_OUTCOME` (T25 behaviour) |
 
 ## Swiss Clock R2 — additional blocked target gates
 

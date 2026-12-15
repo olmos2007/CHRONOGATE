@@ -1,0 +1,9 @@
+status=TIMEOUT
+run_id=monitor_stop_9
+end_phase=RUN
+replay_exit=none
+monitor_exit=none
+runcheck_exit=1
+signals=0
+elapsed_s=44
+notes=cg_replay exceeded its limit;cg_monitor did not stop within its limit;cg_replay (pid 228274201) ended only after cg_monitor was stopped (blocked on the monitor)
