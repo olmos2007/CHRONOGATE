@@ -29,7 +29,7 @@ Platforms:
 
 | Workflow | Revision | Run | Result |
 |---|---|---|---|
-| `chronogate.yml` (ASan+UBSan, Release, Clang, jury demo host mode) | `CI_SHA` | CI_RUN | CI_RESULT |
+| `chronogate.yml` (ASan+UBSan, Release, Clang, jury demo host mode) | `ed47efb` | [49529146317](https://github.com/olmos2007/CHRONOGATE/actions/runs/49529146317) | success: 70/70 ASan+UBSan, 64/64 Release, 64/64 Clang; jury host mode PASS 80 / FAIL 20 / INDETERMINATE 0, qnx mode refused without a target |
 | `dual.yml` (Monitor and Intelligence stress agreement) | `931e79b` | [49527444905](https://github.com/olmos2007/CHRONOGATE/actions/runs/49527444905) | success |
 | `chronogate.yml` on `main` before this release | `42b784d` | [49514992993](https://github.com/olmos2007/CHRONOGATE/actions/runs/49514992993) | success |
 
