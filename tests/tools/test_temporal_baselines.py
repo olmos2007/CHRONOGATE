@@ -5,7 +5,7 @@
 
 1. Hand-made windows: each baseline and the truth/score rules do what bench.py documents.
 2. The whole benchmark with this build's cg_host_sim gives exactly the scores recorded on QNX
-   (docs/qnx_evidence/2026-12-15_age_check/bench.json: B0-B5, B5 = the age-consistency check on): the
+   (docs/qnx_evidence/2026-12-15_age_selection/bench.json: B0-B5, B5 = the age-consistency check on): the
    same recordings must give the same CHRONOGATE decisions on both platforms, with the check off and on,
    and the baselines must not drift unnoticed.
 """
@@ -71,7 +71,7 @@ def full(sim, work):
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     got = json.load(open(out))
-    want = json.load(open(os.path.join(ROOT, "docs", "qnx_evidence", "2026-12-15_age_check", "bench.json")))
+    want = json.load(open(os.path.join(ROOT, "docs", "qnx_evidence", "2026-12-15_age_selection", "bench.json")))
     bad = []
     for name, t in want["trials"].items():
         g = got["trials"].get(name)

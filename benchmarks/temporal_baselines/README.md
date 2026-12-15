@@ -52,7 +52,7 @@ The B4 runs were made on QNX 8.0 (x86_64 in QEMU) with `cg_host_sim` built by `q
 | B2 watermark/timeout matcher | 737 | **141** | 1 | 0 | 121 | 0 |
 | B3 interval-aware matcher | 708 | **141** | 0 | 30 | 111 | 10 |
 | B4 CHRONOGATE | 691 | **66** | 0 | 30 | 213 | 0 |
-| B5 CHRONOGATE + age check | 672 | **3** | 0 | 30 | 295 | 0 |
+| B5 CHRONOGATE + age check | 672 | **0** | 0 | 30 | 298 | 0 |
 
 **Unsafe PASS per trial:**
 
@@ -81,8 +81,8 @@ The B4 runs were made on QNX 8.0 (x86_64 in QEMU) with `cg_host_sim` built by `q
 
 **B5, the age-consistency check.**
 - B5 was added after this benchmark showed the drift blind spot. It is opt-in, and it checks each stamp against the monitor's own arrival clock ([docs/age_check.md](../../docs/age_check.md)).
-- It cuts unsafe PASS from 66 to 3, with no new false FAIL and no new coverage loss on windows that were truly fine.
-- The 3 left keep the true skew inside `max_skew`. In them a member chosen by its stamp lies beyond its selection tolerance by true time.
+- It cuts unsafe PASS from 66 to 0, with no new false FAIL and no new coverage loss on windows that were truly fine.
+- The last 3 (a member chosen by its stamp, beyond its tolerance by true time, with the skew still inside `max_skew`) are excluded by the selection step: an age below the floor proves the reference's stamp ran ahead.
 - Its latency band is a declared contract, calibrated here on a held-out recording.
 
 **Limits.** These limits are written down rather than worked around:

@@ -21,6 +21,10 @@ age_learn = 20        # frames that learn the age floor (default 20)
 3. **Same rules as before.**
    - If the widened uncertainty exceeds `max_mapping_uncertainty`, the frame is handled like a mapping whose declared uncertainty is over the limit. The sample is not aligned on, and `CLOCK_MAPPING_UNCERTAIN` is logged once per transition.
    - Otherwise the widened interval goes into the window's skew bounds. A window passes only if even the widened intervals fit `max_skew`.
+4. **Select.** Member selection keeps choosing the sample nearest the reference by stamp, within the member's tolerance. Then the sign of `a = age - floor` is used:
+   - An age below the floor means the stamp moved ahead. With the latency between the floor and floor + `age_band`, the true time lies in `[t + a - age_band - u, t + a + u]`, `u` being the uncertainty before widening.
+   - A positive `a` may be a slower transport, so it is not used on the low side: the interval is `[t - age_band - u, t + a + u]`.
+   - If the reference's interval and the selected member's interval are farther apart than the member's tolerance, the member is proven outside it. It is not selected: the window is INCOMPLETE (INDETERMINATE), and `NO_MATCH_IN_WINDOW` carries the proven distance in `uncertainty_ns` (its `value` is still the distance by stamp).
 
 The ACCEPT and WINDOW_MEMBER events carry the widened uncertainty, so every number of a decision can still be read back from the run (`cg_runcheck` and `analyze_run.py` re-check the bounds from them).
 
@@ -37,7 +41,7 @@ Widening cannot create a PASS: it only raises the upper skew bound, or removes a
 It assumes, and does not check:
 - **The clock is right while learning.** A source that starts with a broken clock teaches a broken floor.
 - **The latency band holds.** A transport that is slower than the band without any clock fault costs coverage (INDETERMINATE), never a false PASS. A transport that is *faster* than its learned minimum by more than the band breaks the bound.
-- **The frame's own stamp tolerance is not covered.** Member selection still uses the stamps (see the residual cases below).
+- **Selection uses the sign of the age only where it is safe.** A positive deviation is never read as a clock running slow, so a slower transport cannot exclude a member.
 
 ## Result
 
@@ -49,16 +53,19 @@ The benchmark has 1,000 windows with hidden true times; B4 runs the default conf
 |---|---|---|---|---|---|---|
 | B1 nearest stamp + tolerance | 737 | **65** | 1 | 0 | 187 | 10 |
 | B4 CHRONOGATE (default) | 691 | **66** | 0 | 30 | 213 | 0 |
-| **B5 CHRONOGATE + age check** | 672 | **3** | 0 | 30 | 295 | 0 |
+| **B5 CHRONOGATE + age check** | 672 | **0** | 0 | 30 | 298 | 0 |
 
-- **Unsafe PASS fall from 66 to 3**, with no new false FAIL and no new coverage loss on windows that were truly fine (30, as before).
-  - Clock drift is now caught in both directions: the RADAR drifting fast (0 unsafe, as before) and slow (40 → 0), and the GPS drifting (26 → 3).
+- **Unsafe PASS fall from 66 to 0**, with no new false FAIL and no new coverage loss on windows that were truly fine (30, as before).
+  - Clock drift is now caught in both directions: the RADAR drifting fast (0 unsafe, as before) and slow (40 → 0), and the GPS drifting (26 → 0).
 - **19 fewer correct PASS** (691 → 672), all in the RADAR-slow trial. These windows had a broken clock but, by luck, a consistent selection. B5 rejects them, which the truth counts as correct.
-- **The 3 remaining unsafe PASS** are GPS windows 27–29 of `x_drift`.
-  - The GPS stamp had drifted 5.6–7.2 ms. The true skew of the selection is 10 ms, inside `max_skew` 20 ms, so the verdict's own contract holds.
-  - The IMU sample chosen by stamp lies 10 ms from the reference by true time, beyond its 5 ms selection tolerance. The benchmark's truth is stricter than the PASS contract, and member selection still trusts stamps.
+- **The last 3 unsafe PASS were removed by the selection step (rule 4).** They were GPS windows 27–29 of `x_drift`.
+  - The GPS stamp had drifted 5.6–7.2 ms. The true skew of the selection was 10 ms, inside `max_skew` 20 ms, so the skew contract held.
+  - The IMU sample chosen by stamp lay 10 ms from the reference by true time, beyond its 5 ms tolerance. The GPS age had fallen 4.4–6.4 ms below its floor, which proves the stamp ran ahead.
+  - Rule 4 excludes exactly these 3 windows: they are now INDETERMINATE. No correct PASS is lost on any trial, including the 8 ms transport delay and the honest jitter, because a positive age deviation is never used against a member.
+  - Before rule 4 the same runs gave 3 unsafe PASS and 295 correct rejects ([`qnx_evidence/2026-12-15_age_check/`](qnx_evidence/2026-12-15_age_check/)). With it: [`qnx_evidence/2026-12-15_age_selection/`](qnx_evidence/2026-12-15_age_selection/).
 - **Off means off.** With the default configuration the new code gives byte-identical `windows.csv` and `events.csv` on all 10 trials (20 of 20 files, compared with the earlier QNX runs).
-- **Tests.** The unit test `test_core` covers: learning; in-band widening; a jump below the floor; the mapping limit with one event per transition; recovery; a source without the check; re-learning in a new session.
+- **Tests.** The unit test `test_core` covers: learning; in-band widening; a jump below the floor; the mapping limit with one event per transition; recovery; a source without the check; re-learning in a new session. `test_alignment` (`test_age_selection`) covers rule 4: a reference stamp 8 ms ahead excludes the IMU sample (proven distance 9 ms), a reference only delayed 8 ms in transport does not, and the same stream without `age_band` passes every window.
+  - With rule 4, QNX unit suite: **22 of 22** (`qnx_evidence/2026-12-15_age_selection/unit_qnx.txt`).
   - QNX unit suite, first run: 21 of 22. `test_async_log`, a module this change does not touch, exited 1 with no output captured; it passed when re-run alone.
   - QNX unit suite, second run: 22 of 22.
   - The build has no warnings.
@@ -68,6 +75,6 @@ The benchmark has 1,000 windows with hidden true times; B4 runs the default conf
 - One synthetic corpus, 1,000 dependent windows, no confidence intervals. The four drift and jitter trials were written for this benchmark.
 - The latency band is a declared contract. On a real system it must be measured on the real transport, and queueing spikes larger than the band cost coverage.
 - Drift during learning, or a transport getting faster, is not covered.
-- Selection tolerance is still judged on stamps (the 3 residual cases).
+- Selection still chooses by stamp; the age can only exclude the chosen sample, never pick another one.
 - Not a clock model: it does not estimate the drift rate, and nothing is corrected. The monitor still only observes.
 - Related, separate and experimental: `tools/early_warning.py` (`docs/early_warning_holdover.md`) runs CUSUM detectors on the same age outside the monitor and never changes a verdict. This check is deterministic, in the monitor, and opt-in.
