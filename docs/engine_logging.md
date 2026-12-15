@@ -90,3 +90,52 @@ at 12.10 s. The gated warning arrived at 44.65 s and the two-channel indication 
 in event time. Efficiency starts falling at 40 s. Neither time measures end-to-end latency.
 22 target unit binaries and seven Python test methods passed. The QNX test includes
 20,000 handoffs attempted, an overflow of three batch records and a missing output stream.
+
+## Follow-up tests and optional coalescing
+
+Use `MONITOR_ARGS="--coalesce-log --profile" sh scripts/run_qnx.sh c1 config/usecases/vibration.conf`.
+This option includes async logging. Small submissions stay in preallocated producer arrays until
+128 events, 16 batches, 8 windows, a timer tick or a barrier. A busy writer can still defer normal
+handoffs below half capacity. Overflow and barriers use the original accounting and wait path.
+The tick is a submission opportunity, not a durability deadline. The default remains synchronous.
+The async worker now occupies 2,851,120 bytes on this build. The optional handoff profile measures
+page copies, idle checks including waits, and barrier drain/fflush. It excludes initial lock acquisition
+and cannot isolate device latency. Worker CSV time overlaps producer work.
+
+Run `python3 tools/vibration_audit.py runs/a1 runs/c1` on copied supervised QNX runs.
+The tool matches source, boot and sequence across verified scenario and event files. It separates
+AGE_EXCEEDED for the 128 injected acoustic delays from the other late frames. Those other frames
+may also be affected indirectly by the injected burst. The first 50 ms use scenario capture offsets.
+Normal p99 excludes all deliberately delayed frames. No samples are removed from the verdicts.
+
+QNX 8.0 x86_64 in QEMU TCG, two vCPUs and 1 GiB. Order a1 c1 c2 a2 a3 c3.
+All six retained 37,810 frames, 47 PASS, three INDETERMINATE and zero log drops.
+All 128 injected delays were late in every run. Each entry below is a separate run.
+
+| Mode | Additional late frames | Monitor drain ms | Writer pages |
+|---|---|---|---|
+| async (a1–a3) | 236 / 855 / 638 | 140.92 / 130.29 / 125.63 | 3441 / 2871 / 3005 |
+| coalesced (c1–c3) | 725 / 1162 / 388 | 32.73 / 31.00 / 29.00 | 392 / 395 / 389 |
+
+Median drain time fell by 76%, but median additional late frames increased from 638 to 725.
+Five runs had all additional late frames in the first 50 ms. The sixth had 324 of 388 there.
+Do not infer a deadline improvement. Three additional coalesced runs with replay -p 1
+(p1–p3) had 8846 / 1836 / 23175 total late frames. An experimental pre-service warmup
+(w1–w3 coalesced and x1–x3 async) gave highly variable results and was removed.
+These extra nine runs retained the same verdicts and no log drops.
+
+### Synthetic engine checks
+
+At least five one-second blocks must each contain five clean stable observations. Compare
+each block median with the mean of all other retained samples. Reject deviations above 36
+fuel coefficient units or 4 °C. This is an internal consistency check after global trimming,
+not independent validation. The last half-second needs six valid observations before trimming.
+Its median must also agree with the fit within the same limits. The diagnostic now requires
+20 valid observations spanning at most 1.25 s. CUSUM scores saturate at twice their thresholds
+to allow recovery after a prolonged fault. Warnings can still appear without confirmation.
+
+Reanalysis of the previous QNX twin evidence retained 132 observations in seven qualifying
+seconds. First gated warning and confirmation were unchanged at 44.65 and 44.70 s.
+The thresholds and model are specific to the simulator. The QNX unit suite passed 22/22
+and the Python twin suite passed 11/11.
+

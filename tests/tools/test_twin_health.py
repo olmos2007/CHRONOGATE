@@ -81,6 +81,39 @@ class TestTwin(unittest.TestCase):
         self.assertIsNotNone(t.alarm_at)
         self.assertIsNone(t.confirmed_at)
 
+    def test_tail(self):
+        for pattern, reason in [
+            (lambda i: {"scale": 1.04 if i >= 190 else 1}, "terminal_drift"),
+            (lambda i: {"bias": 8 if i >= 190 else 0}, "terminal_drift"),
+            (lambda i: {"usable": i < 190}, "missing_tail"),
+        ]:
+            with self.subTest(reason=reason):
+                self.assertEqual(start(pattern).quality["reason"], reason)
+        t = start(lambda i: {"scale": 3 if i == 199 else 1})
+        self.assertEqual(t.quality["validation_blocks"], 10)
+        self.assertEqual(t.quality["state"], "validated")
+
+    def test_local_bias(self):
+        t = start(lambda i: {"bias": 4.8 if 80 <= i < 100 else 0})
+        self.assertEqual(t.quality["reason"], "inconsistent_blocks")
+
+    def test_recovery(self):
+        t = start()
+        for i in range(201, 2201):
+            feed(t, i, scale=1.04, bias=12)
+        self.assertIsNotNone(t.confirmed_at)
+        for i in range(2201, 2221):
+            row = feed(t, i)
+        self.assertEqual(row["diagnosis"], "nominal")
+        self.assertIsNotNone(t.alarms[-1][1])
+
+    def test_sparse_confirmation(self):
+        t = start()
+        for i in range(204, 404, 4):
+            feed(t, i, scale=1.04, bias=12)
+        self.assertIsNotNone(t.alarm_at)
+        self.assertIsNone(t.confirmed_at)
+
     def test_degradation(self):
         t = start()
         for i in range(201, 401):

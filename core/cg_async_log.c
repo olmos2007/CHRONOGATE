@@ -60,6 +60,23 @@ static void await_idle(cg_async_log_t *a)
     while (a->busy) pthread_cond_wait(&a->changed, &a->lock);
 }
 
+int cg_async_accumulate(cg_async_log_t *a, cg_log_t *src)
+{
+    /* Producer-owned fields only. Never skip a loss or a known failure. */
+    if (src->ev_count >= 128 || src->b_count >= 16 || src->w_count >= 8 ||
+        src->ev_dropped || src->b_dropped || src->w_dropped || src->io_errno)
+        return cg_async_submit(a, src, 0);
+    a->coalesced++;
+    return 0;
+}
+
+static void elapsed(cg_async_log_t *a, uint64_t start, uint64_t *total)
+{
+    uint64_t end = stamp();
+    if (start && end >= start) *total += end - start;
+    else a->clock_errors++; /* caller owns lock or worker is idle */
+}
+
 int cg_async_submit(cg_async_log_t *a, cg_log_t *src, int barrier)
 {
     cg_log_t *p = &a->page;
@@ -74,8 +91,10 @@ int cg_async_submit(cg_async_log_t *a, cg_log_t *src, int barrier)
         pthread_mutex_unlock(&a->lock);
         return 0;
     }
+    uint64_t start = a->profile ? stamp() : 0;
     if (a->busy) a->waits++;
     await_idle(a);
+    if (a->profile) elapsed(a, start, &a->wait_ns);
     if (p->io_errno && !src->io_errno) src->io_errno = p->io_errno;
     /* Producer heads stay at zero: it only appends. Reuse worker arrays
      * only after its last complete drain, including on the I/O error path. */
@@ -84,17 +103,27 @@ int cg_async_submit(cg_async_log_t *a, cg_log_t *src, int barrier)
         p->ev_count = src->ev_count;
         p->b_count = src->b_count;
         p->w_count = src->w_count;
+        if (a->profile) start = stamp();
         memcpy(p->events, src->events, p->ev_count * sizeof(p->events[0]));
         memcpy(p->batches, src->batches, p->b_count * sizeof(p->batches[0]));
         memcpy(p->windows, src->windows, p->w_count * sizeof(p->windows[0]));
+        if (a->profile) elapsed(a, start, &a->copy_ns);
         src->ev_count = src->b_count = src->w_count = 0;
         a->busy = 1;
         pthread_cond_signal(&a->changed);
     }
-    if (barrier || loss) await_idle(a);
+    if (barrier || loss) {
+        if (a->profile) start = stamp();
+        await_idle(a);
+        if (a->profile) elapsed(a, start, &a->wait_ns);
+    }
     if (!a->busy && p->io_errno && !src->io_errno) src->io_errno = p->io_errno;
     pthread_mutex_unlock(&a->lock);
-    if (barrier) (void)cg_log_barrier(src);
+    if (barrier) {
+        if (a->profile) start = stamp();
+        (void)cg_log_barrier(src);
+        if (a->profile) elapsed(a, start, &a->flush_ns);
+    }
     return loss || src->io_errno ? -1 : 0;
 }
 

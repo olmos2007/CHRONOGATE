@@ -15,8 +15,7 @@
  * with an INCOMPLETE server_summary.json. Window timeouts and silence detection depend on that
  * pulse, so there is no "run without timer" mode.
  *
- * The handler appends to a RAM ring. With --async-log, a worker can write earlier batches in parallel.
- * Without it, events stay in the ring
+ * Logging never happens between MsgReceive and MsgReply of a FRAME_BATCH: events go to a RAM ring
  * and are written after the reply and on timer pulses; the cost of each drain is measured
  * (drain_ns_* in the summary) because it delays the next MsgReceive. FLUSH is the exception: the
  * log is drained and fflush()ed BEFORE the FLUSH_ACK, so LOGS_DRAINED in the ACK is true.
@@ -90,7 +89,7 @@ static cg_server_summary_t g_ss;
 static cg_log_t g_log;
 static cg_async_log_t *g_writer;
 static uint64_t g_reply_total, g_reply_max, g_reply_count, g_core_total, g_handler_total;
-static int g_profile;
+static int g_profile, g_coalesce;
 
 static void profile_reply(uint64_t start)
 {
@@ -153,7 +152,7 @@ static uint64_t clock_cb(void *ctx)
 
 static void usage(void)
 {
-    fprintf(stderr, "usage: cg_monitor -c CONFIG -o RUN_DIR -r RUN_ID [--overwrite] [--fsync] [--shm-ring] [--async-log] [--profile]\n");
+    fprintf(stderr, "usage: cg_monitor -c CONFIG -o RUN_DIR -r RUN_ID [--overwrite] [--fsync] [--shm-ring] [--async-log] [--coalesce-log] [--profile]\n");
 }
 
 static uint64_t client_id_from_scoid(int scoid)
@@ -162,13 +161,15 @@ static uint64_t client_id_from_scoid(int scoid)
 }
 
 /* drain (or barrier) with its cost measured: it delays the next MsgReceive */
-static int drain_measured(int barrier)
+static int drain_measured(int barrier, int tick)
 {
     uint64_t t0 = 0;
     uint64_t t1 = 0;
     int rc;
     const int c0 = cg_qnx_now(&t0);
-    rc = g_writer ? cg_async_submit(g_writer, &g_log, barrier) : barrier ? cg_log_barrier(&g_log) : cg_log_drain(&g_log);
+    if (g_coalesce && g_writer && !barrier && !tick)
+        rc = cg_async_accumulate(g_writer, &g_log);
+    else rc = g_writer ? cg_async_submit(g_writer, &g_log, barrier) : barrier ? cg_log_barrier(&g_log) : cg_log_drain(&g_log);
     if (c0 != 0 || cg_qnx_now(&t1) != 0 || t1 < t0) {
         g_ss.clock_errors++;           /* a missing measurement is reported, never recorded as 0 */
     } else {
@@ -329,7 +330,7 @@ static void ring_drain(void)
         if (res.is_batch) log_batch(&res, arrival, before_reply);
     }
     if (served > 0u && g_rs.attached && MsgDeliverEvent(g_rs.rcvid, &g_rs.event) == -1) g_rs.deliver_errors++;
-    if (served > 0u) (void)drain_measured(0);
+    if (served > 0u) (void)drain_measured(0, 0);
 }
 
 static void handle_pulse(const struct _pulse *p, uint64_t now)
@@ -343,7 +344,7 @@ static void handle_pulse(const struct _pulse *p, uint64_t now)
         /* all connections of a client are gone (name_close or a crash): close its windows,
          * confirm gaps, push the log to the OS, then release the server connection */
         cg_server_client_disconnected(&g_server, client_id_from_scoid(p->scoid), now);
-        (void)drain_measured(1);
+        (void)drain_measured(1, 0);
         (void)ConnectDetach(p->scoid);
         break;
     case _PULSE_CODE_UNBLOCK:
@@ -355,7 +356,7 @@ static void handle_pulse(const struct _pulse *p, uint64_t now)
         /* the pulse only says "look at the clock": timeouts use `now`, never a pulse count */
         cg_tick_stats_update(&g_ticks, now, g_tick_ns);
         cg_server_tick(&g_server, now);
-        (void)drain_measured(0);
+        (void)drain_measured(0, 1);
         break;
     case CG_PULSE_CODE_RING:
         /* doorbell: only the ring's owner can ring it */
@@ -398,6 +399,7 @@ int main(int argc, char **argv)
         if (strcmp(argv[i], "--overwrite") == 0) { overwrite = 1; continue; }
         if (strcmp(argv[i], "--fsync") == 0) { do_fsync = 1; continue; }
         if (strcmp(argv[i], "--async-log") == 0) { async_log = 1; continue; }
+        if (strcmp(argv[i], "--coalesce-log") == 0) { async_log = g_coalesce = 1; continue; }
         if (strcmp(argv[i], "--profile") == 0) { g_profile = 1; continue; }
         if (strcmp(argv[i], "--shm-ring") == 0) { g_rs.enabled = 1; continue; }
         if (i + 1 >= argc) { usage(); return 2; }
@@ -447,7 +449,7 @@ int main(int argc, char **argv)
         if (pthread_sigmask(SIG_BLOCK, &mask, &prior) != 0) goto cleanup;
         cg_async_log_t *a = calloc(1, sizeof(*a));
         int error = a ? cg_async_start(a, &g_log) : ENOMEM;
-        if (error == 0) g_writer = a;
+        if (error == 0) { g_writer = a; a->profile = g_profile; }
         else free(a);
         if (pthread_sigmask(SIG_SETMASK, &prior, NULL) != 0 || error != 0) {
             fprintf(stderr, "cg_monitor: async log startup failed\n");
@@ -581,7 +583,7 @@ int main(int argc, char **argv)
         cg_server_dispatch(&g_server, g_rx.raw, (size_t)msglen, client_id_from_scoid(info.scoid), now, &g_reply, &res);
         if (res.flush_barrier) {
             /* FLUSH: logs reach the OS before the ACK claims LOGS_DRAINED */
-            cg_server_finish_flush(&g_reply, drain_measured(1) == 0);
+            cg_server_finish_flush(&g_reply, drain_measured(1, 0) == 0);
         }
         if (cg_qnx_now(&before_reply) != 0) { g_ss.clock_errors++; before_reply = now; }
         if (res.kind == CG_DISPATCH_ERROR) {
@@ -594,7 +596,7 @@ int main(int argc, char **argv)
         /* everything below runs after the client was unblocked */
         if (res.is_batch) { profile_reply(before_reply); log_batch(&res, now, before_reply); }
         if (res.request_type == CG_MSG_HELLO && g_server.session_active) g_ss.sessions = g_server.next_session_id;
-        (void)drain_measured(0);
+        (void)drain_measured(0, 0);
         if (cg_log_failed(&g_log)) { stop_reason = "io_error"; break; }
         if (g_ss.clock_errors != 0u) { stop_reason = "clock_error"; break; }
         if (res.stop) { stop_reason = "shutdown"; break; }
@@ -618,6 +620,9 @@ cleanup:
     g_ss.tick_interval_max_ns = g_ticks.interval_max_ns;
     if (g_writer) {
         if (cg_async_stop(g_writer, &g_log) != 0) g_ss.stop_reason = "io_error";
+        if (g_profile) fprintf(stderr, "handoff_profile coalesced=%" PRIu64 " copy_ns=%" PRIu64
+            " wait_ns=%" PRIu64 " flush_ns=%" PRIu64 "\n", g_writer->coalesced,
+            g_writer->copy_ns, g_writer->wait_ns, g_writer->flush_ns);
         g_ss.clock_errors += g_writer->clock_errors;
         if (g_profile) fprintf(stderr, "async_profile writer_pages=%" PRIu64 " csv_ns=%" PRIu64
             " csv_max_ns=%" PRIu64 " busy_deferrals=%" PRIu64 " waits=%" PRIu64

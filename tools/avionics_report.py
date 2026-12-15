@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run_report import CSS as BASE_CSS  # noqa: E402
 
 CSS = BASE_CSS + """
+@media(max-width:720px){table{display:block;overflow-x:auto;max-width:100%}body *{min-width:0;overflow-wrap:anywhere}svg,canvas{max-width:100%}}
 :root{--s1:#257de0;--s2:#f47230;--s3:#00b894;--none:#c2c2c2}
 @media (prefers-color-scheme: dark){:root{--s1:#338ced;--s2:#e76624;--s3:#00a888;--none:#474747}}
 .ln{fill:none;stroke-width:2;stroke-linejoin:round}.ln.s1{stroke:var(--s1)}.ln.s2{stroke:var(--s2)}
@@ -274,6 +275,12 @@ def twin_section(t):
         s.append(f"<div class='panel'><b>Calibration · {esc(status)}</b> {esc(reason)}"
                  f"<p>Stable observations: {quality.get('stable', 0)} / {quality.get('observations', 0)}. "
                  f"Retained: {quality.get('inliers', 0)}. Gap resets: {gat['gap_resets']}.</p>")
+        if "block_fuel_error" in quality:
+            s.append(f"<p>Stable seconds checked: {quality['validation_blocks']}. "
+                     f"Worst held-out fuel coefficient error: {quality['block_fuel_error']:.2f}. "
+                     f"Worst EGT offset error: {quality['block_egt_error']:.2f} °C.</p>")
+        if "tail_count" in quality:
+            s.append(f"<p>Final half-second: {quality['tail_count']} observations before trimming.</p>")
         if status != "validated":
             s.append("<p>Diagnosis unavailable. A missing alarm cannot establish healthy operation.</p>")
         else:

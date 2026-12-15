@@ -516,6 +516,34 @@ class Twin:
         k, e = (sum(r[i] for r in clean) / len(clean) for i in (1, 2))
         if not (2350 <= k <= 2450 and abs(e) <= 5):
             return reject("outside_healthy_envelope")
+        # Validate held-out seconds against the other clean seconds. Report
+        # worst block bias in coefficient units and degrees, not confidence.
+        errors = []
+        for second in range(int(self.CAL_END_S)):
+            block = [r for r in clean if int(r[0]) == second]
+            if len(block) < 5:
+                continue
+            train = [r for r in clean if int(r[0]) != second]
+            errors.append(tuple(abs(median(r[i] for r in block) -
+                                    sum(r[i] for r in train) / len(train)) for i in (1, 2)))
+        self.quality["validation_blocks"] = len(errors)
+        if len(errors) < 5:
+            return reject("insufficient_stable_blocks")
+        worst_k, worst_e = map(max, zip(*errors))
+        self.quality.update(block_fuel_error=worst_k, block_egt_error=worst_e)
+        if worst_k > 36 or worst_e > 4:
+            return reject("inconsistent_blocks")
+        # A sustained onset near cutoff can be completely removed by MAD.
+        # Evaluate the last half-second before trimming, even during acceleration.
+        tail = [r for r in self.cal if r[0] >= self.CAL_END_S - .5]
+        self.quality["tail_count"] = len(tail)
+        if len(tail) < 6:
+            return reject("missing_tail")
+        tail_k = median(r[1] for r in tail) - k
+        tail_e = median(r[2] for r in tail) - e
+        self.quality.update(tail_fuel_shift=tail_k, tail_egt_shift=tail_e)
+        if abs(tail_k) > 36 or abs(tail_e) > 4:
+            return reject("terminal_drift")
         self.k, self.egt_off = k, e
         self.quality["state"] = "validated"
 
@@ -557,6 +585,10 @@ class Twin:
         weight = min(1.0, dt / self.PERIOD) if dt else 1.0
         self.cus_ff = max(0.0, self.cus_ff + weight * (max(-.10, min(.10, ratio - 1)) - self.FF_DRIFT))
         self.cus_egt = max(0.0, self.cus_egt + weight * (max(-25, min(25, res)) - self.EGT_DRIFT))
+        # Bound recovery time after prolonged excursions. At exact baseline
+        # the integrators clear their thresholds in at most 16 full periods.
+        self.cus_ff = min(self.cus_ff, 2 * self.FF_H)
+        self.cus_egt = min(self.cus_egt, 2 * self.EGT_H)
         above = self.cus_ff > self.FF_H or self.cus_egt > self.EGT_H
         if above and self.alarm_at is None:
             self.alarm_at = ts
@@ -567,11 +599,11 @@ class Twin:
         # In this synthetic model, both channels estimate the same excess 1/eta - 1.
         # A one-channel excursion remains a warning, not a diagnosis.
         from statistics import median
-        self.residuals.append((ratio - 1, res / 300.0))
+        self.residuals.append((ratio - 1, res / 300.0, ts))
         self.residuals = self.residuals[-20:]
         loss = None
         diagnosis = "warning" if above else "nominal"
-        if len(self.residuals) == 20:
+        if len(self.residuals) == 20 and ts - self.residuals[0][2] <= 1.25:
             fuel, thermal = (median(row[i] for row in self.residuals) for i in (0, 1))
             if abs(fuel - thermal) > .015:
                 diagnosis = "channel_disagreement"

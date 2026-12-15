@@ -19,16 +19,21 @@ int main(void)
     CHECK(src.events_fp && src.batches_fp && src.windows_fp);
     strcpy(src.run_id, "async");
     CHECK(cg_async_start(&writer, &src) == 0);
+    writer.profile = 1;
     for (unsigned i = 1; i <= 20000; i++) {
         b.batch_id = i;
         cg_log_batch(&src, &b);
         cg_log_event_sink(&src, &ev);
         cg_log_window_sink(&src, &w);
-        CHECK(cg_async_submit(&writer, &src, 0) == 0);
+        CHECK(cg_async_accumulate(&writer, &src) == 0);
+        if (i == 7) CHECK(src.w_count == 7 && writer.coalesced == 7);
+        if (i == 8) CHECK(src.w_count == 0);
+        if (i % 31 == 0) CHECK(cg_async_submit(&writer, &src, 0) == 0);
     }
     CHECK(cg_async_submit(&writer, &src, 1) == 0);
     CHECK(ftell(src.windows_fp) > 0 && ftell(src.events_fp) > 0 && ftell(src.batches_fp) > 0);
     CHECK(cg_async_stop(&writer, &src) == 0);
+    CHECK(writer.writes < 4000 && writer.copy_ns && writer.flush_ns);
     CHECK(src.b_written == 20000 && src.ev_written == 20000 && src.w_written == 20000);
     CHECK(!src.ev_dropped && !src.w_dropped && !src.b_dropped);
     CHECK(cg_log_close(&src, 0) == 0);
