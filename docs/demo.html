@@ -1,195 +1,640 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHRONOGATE • Engine replay</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CHRONOGATE</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--ink:#f2f6fd;--muted:#acc0d6;--mint:#54e4c2;--gold:#ffcb73;--line:#304259}
-body{margin:0;background:#09121f;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{width:min(1080px,94%);margin:auto;padding:22px 0 40px}
-header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{border-bottom:1px solid var(--line);padding-bottom:14px}
-header b{letter-spacing:3px}header b:before{content:"◫ ";color:var(--mint)}
-small,footer,p,details{color:var(--muted)}small{font-size:14px}
-h1{font-size:clamp(26px,4vw,42px);line-height:1.16;letter-spacing:-.03em;margin:24px 0 8px}
-p{margin:6px 0 14px}
-button,summary,input{cursor:pointer}
-button{font:inherit;background:#132237;color:var(--ink);border:1px solid #40546b;border-radius:8px;padding:9px 15px;min-height:44px}
-button:hover,button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#113336}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 12px}
-nav button{text-align:left;height:100%;line-height:1.35}
-nav small{display:block;font:14px monospace;margin-bottom:4px}
-section,article{border:1px solid var(--line);background:#101d2e;border-radius:14px;padding:18px}
-section{background:linear-gradient(135deg,#14253a,#0d1929)}
-#clock,strong,output{font-variant-numeric:tabular-nums}
-#clock{font:600 24px monospace}
-#play{background:var(--mint);color:#082621;font-weight:700;min-width:126px}
-svg{display:block;width:100%;height:118px;margin-top:12px;cursor:crosshair}
-input{width:100%;accent-color:var(--mint);height:28px;margin:0}
-.scale{color:var(--muted);font:13px monospace;display:flex;justify-content:space-between}
-.metrics{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-strong{display:block;font-size:21px;margin-top:5px}
-article p{margin-bottom:0}
-.gold{color:var(--gold)}.mint,a{color:var(--mint)}
-details,footer{margin-top:16px;font-size:14px}summary{color:var(--ink);padding:8px 0}
-a{overflow-wrap:anywhere}
-@media(max-width:660px){nav{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}section,article,button{padding:12px}header small{order:3;width:100%}nav button{font-size:14px}.metrics{display:grid;gap:4px}#clock{font-size:20px}}
-
-main{width:min(1120px,94%);padding-top:14px}
-header{padding-bottom:10px}
-h1{font-size:clamp(24px,3vw,34px);margin-top:16px}
-nav{margin:14px 0}
-nav button{padding:10px 14px}
-nav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--mint)}
-#story{border-left:4px solid var(--mint);background:#112332;border-radius:0 10px 10px 0;padding:12px 20px}
-#story p{margin:3px 0 0;color:var(--ink)}
-#story strong{font-size:23px;margin:0}
-#story.gap{border-color:var(--gold);background:#28242a}
-#story.gap strong{color:var(--gold)}
-#story:not(.gap) strong{color:var(--mint)}
-article{padding:13px 18px}
-article p{margin-top:3px;line-height:1.4}
-article small{font-weight:600}
-.cards{margin:12px 0;align-items:stretch}
-section{padding:12px 18px}
-#clock{font-size:21px}
-#controls{display:flex;align-items:center;gap:6px}
-#controls button{padding:8px 12px}
-#controls button:disabled{opacity:.4;cursor:default}
-#chart{height:82px;margin-top:5px}
-.metrics{margin-top:6px;padding-top:8px}
-#key{display:block}
-#more{font-weight:600}
-details{margin-top:7px}
-#jump{margin-top:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-#jump input{width:7em;height:43px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px;background:#081222}
-#intro{margin:5px 0}
-@media(max-width:660px){#story strong{font-size:19px}header small{display:none}nav button{padding:9px}#controls{order:3;width:100%}#play{flex:1}article{padding:12px}#story{padding:10px 14px}main{width:92%}.row{gap:6px}}
-</style></head>
-<body><main>
-<header><b>CHRONOGATE</b><small id="source"></small><button id="lang">Русский</button></header>
-<h1 id="headline"></h1><p id="intro"></p>
-<nav id="chapters"></nav>
-<div id="story"><strong id="event"></strong><p id="reason"></p></div>
-<div class="cards">
-<article><small id="left"></small><strong id="latest"></strong><p id="cause"></p></article>
-<article><small id="right"></small><strong id="gate" class="mint"></strong><p id="effect"></p></article>
-</div>
-<section>
-<div class="row"><div id="controls"><button id="restart">↺</button><button id="prev">−</button><button id="play"></button><button id="next">+</button></div><output id="clock" aria-live="off"></output><small id="window"></small></div>
-<svg id="chart" viewBox="0 0 1200 118" preserveAspectRatio="none" role="img">
-<path stroke="#304259" d="M0 23H1200M0 48H1200M0 73H1200"/>
-<rect x="800" width="200" height="88" fill="#ba9fff" opacity=".14"/>
-<path id="curve" stroke="#95bcff" stroke-width="1.6" fill="none"/>
-<g id="strip"></g><path id="cursor" stroke="#fff" stroke-width="3" d="M0 0V118"/>
-</svg>
-<input id="seek" type="range" min="0" max="1199" step="1" value="242">
-<div class="scale"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60 s</span></div>
-<div class="row metrics"><b id="verdict"></b><span id="lag"></span><span id="skew"></span></div>
-<div class="row"><small id="key"></small><small><span class="mint">1,040 PASS</span> · <span class="gold">160 INDETERMINATE</span> · 0 FAIL</small></div>
-</section>
-<details><summary id="more"></summary><form id="jump"><label for="number" id="prompt"></label><input type="number" id="number" min="1" max="1200" required><button id="go"></button></form><p id="notes"></p><a id="csv" href="https://github.com/olmos2007/CHRONOGATE/blob/0cccfa2bac0ee5093bab4fa80d4f747cdcc7bc43/docs/qnx_evidence/2026-12-14_catch_up/avionics/twin/windows.csv">windows.csv ↗</a> · <a href="https://github.com/olmos2007/CHRONOGATE/blob/0cccfa2bac0ee5093bab4fa80d4f747cdcc7bc43/docs/avionics.md">avionics.md ↗</a></details>
-<footer><span id="scope"></span><span>QNX 8.0 / x86_64 / QEMU TCG</span></footer>
-<noscript>Enable JavaScript to explore the recording. First alarms in event time: latest 12.10 s, gated 44.55 s.</noscript>
-</main>
-<script>
-// Milliseconds from reference to closure, rounded to 0.1 ms. Sign encodes a skipped window.
-const data = [79,78.5,79.1,80.1,79.7,80.7,80.5,79.8,79.8,80.4,79.4,80.1,82.1,81.3,80,79.4,79.5,80.8,79.2,79.1,79.9,80.1,79.1,80,79.6,79.2,79.7,80,80.7,79.9,78.6,80.7,81,79.7,80.2,80.3,81.3,78.5,80.4,81.1,79.2,79.5,81.1,79.6,78,81.1,81.5,80.1,79.9,79.5,79.5,80.9,79.9,81,80.4,80.5,79,79.3,81.3,79.3,80,79.3,79.3,79.2,81.5,80.3,80.4,80.6,79.8,79.8,80.7,80,80.4,80,79.7,80.3,79.2,80.6,80.6,81.1,79.8,80.4,80,80.9,79.2,80.4,80.4,79.3,79.9,82.3,78.7,79.6,79.4,80,80,80.6,78.6,80.4,79.2,80.3,81,80.4,81.2,79.8,78.9,78.5,79.4,80.1,79.7,79.4,79.9,78.1,78.3,79.6,81.6,79.8,81.7,82.2,81,82.4,80,80.4,77.6,81.4,79.5,78.6,79.9,79.8,80.3,79.1,80.1,79.4,78.8,79.8,79.6,80.2,79.6,79.9,81.2,79.7,79.8,81.2,79.9,80,80.3,80.6,80.3,80.7,80.3,80.3,80.7,79,80.4,80.9,79.6,80.1,79.4,80.3,80.1,78.8,79.4,81.5,79.7,79.4,80.5,79.5,80.6,79.4,80,81.1,79.8,80.8,80.2,80.1,80.1,78.8,79.8,79.7,80.2,78.9,79.1,80,82.5,78.8,80,80.4,78.6,79.6,78.9,79.1,79.9,78.4,80.3,79.6,79.8,80.1,79,78.8,79.9,79.2,79.8,80.4,79.9,80.4,80.8,79.2,81.8,80,79.3,79,80.1,78.8,79.8,78.6,79.5,79.2,79.7,79.9,79.9,79.4,79.6,78.9,81.1,78.5,79.4,79.4,80.9,80.5,79.9,79.9,80.4,80,79.4,79.1,80.8,81.1,78.9,80.2,81.1,104.9,-104.6,-104.4,-113.9,-114.7,-114.1,-115.1,-108,-113.2,-114.7,-114.3,-115.2,-103.9,-104.1,-104.3,-114.3,-105.5,-115.8,-103.9,-103.6,-103.3,-105.1,-104.4,-115,-104,-104.4,-105.3,-114,-114.9,-105.2,-104.8,-114.7,-104.9,-104.7,-115.2,-103.7,-104.5,-113.5,-114.4,-103.9,-106.3,-103.9,-114.4,-114,-114.5,-103.6,-103.9,-104.9,-113.6,-114.2,-103.2,-104.9,-104.4,-104.8,-114.6,-115.2,-105.1,-104.4,-114.2,-105.2,-104.5,-115.1,-105.6,-104.4,-113.4,-113.9,-115.4,-105.8,-115.4,-115.1,-105.2,-114,-106,-104.3,-106.8,-114,-113.6,-104.8,-104.7,-115.4,-105.1,-104.2,-105.1,-104.6,-114.6,-103.6,-105.3,-113.9,-113.5,-103.4,-104.2,-114.5,-114.7,-104.3,-104.6,-104.8,-103.7,-113.8,-115.3,-113.4,-104.4,-105.1,-103.4,-104.6,-104.7,-105.4,-114.3,-113.8,-104.6,-107.1,-107,-113.9,-114,-103.7,-104.9,-104.6,-114.3,-104.7,-105.4,-105.1,-80.5,82.7,80,81.3,80.2,79.7,80.8,80.6,80.7,79.7,78.9,80.3,81,80.7,79.6,78.8,79.7,81.7,79.5,79.9,79.4,80.2,80.3,79.9,78.8,81.2,81.1,79.3,79.5,80.6,80.1,80.9,79.6,80.3,79,78.7,80.6,78.9,78.9,80,79.5,79.3,78.9,80,81.3,83.9,78.3,80,78.8,80.2,80,80.1,79.7,80.2,80.5,79,78.3,79.8,79.7,79.3,78.8,80.5,80.7,79.1,81.1,79.3,79.6,80.5,80.8,79.2,79.1,81.1,81.3,79,79.9,81.7,78.6,79.6,80.8,79.1,80.3,79.6,79,78.6,79.5,78.8,81.2,78.3,80.7,79.5,79.9,78.8,79.8,79.9,79.2,78.5,79.1,81.2,79.6,79.7,80,78.3,80.9,79.9,79.4,79.9,79.9,79,81,79.9,79.4,78.9,80.1,81.5,81,79,80,81.2,78.4,78.9,80.9,79.8,80.8,79.9,80.9,78.2,79.6,80.4,79,79.6,80.1,79.7,78.9,80.3,79.2,80.8,79.9,79.1,79.4,78.7,79.2,80.2,80,79.1,78.8,78.8,79.9,79.7,79.8,79.4,79.1,80.4,81.3,80,79.7,80.3,80.6,79.6,79.9,81.3,80.2,80.1,80,80.9,80.1,81.4,81.9,81.1,80.6,81.1,80.9,80,80.9,81.6,79.3,79.1,80.8,79.6,81.1,79.4,80.6,80.1,80.8,79.3,79,78.9,78.8,79.3,78.6,81.2,80.4,79.6,79.2,79.1,79.8,80.4,81.2,78.5,79.5,79.2,79.5,79.2,79,80.2,79.4,79.4,80.5,79.3,80.9,79.3,81.1,79.8,81.2,79.3,80,79.8,78.9,79.8,79.4,81.3,80.3,79.6,80.6,81.8,79.7,80.3,79.9,79.8,79.2,79.1,80.2,81.1,80.5,81.3,79.5,80.2,79.8,79.8,79.1,80.4,105.2,-105,-104.5,-115.1,-114.3,-104.3,-115.1,-113.8,-104.3,-114.4,-114.5,-104.5,-103.8,-102.9,-103.7,-103.3,-104.6,-103.7,-114.7,-104.4,-104.6,-103.9,-113.9,-105.5,-114.1,-114.4,-104.8,-104.5,-116.1,-114.9,-104.8,-103.5,-104.2,-104.6,-114,-114.6,-104.4,-115.1,-103.6,-104.3,-80.9,80.6,80.5,80.4,82.3,80.6,80.8,79.2,79.4,80,81.1,79.8,78.1,78.9,80.1,80.8,79.3,79.1,78.9,78.6,79.8,79,79.6,79,80.1,80,79.9,79,80.8,79.5,79,79.8,81.6,80.3,79.1,80.7,80.3,80.9,80.5,82,85.9,80.1,80.9,80.8,80.2,78.8,80.9,81,78.9,79.9,79.3,80.4,79,81.4,80.5,79.1,80.7,79.3,79.3,80.3,79,80.2,78.9,79.9,79.2,79.7,80.5,79.6,81.3,80.3,79.8,78.9,78.6,79.4,79.8,81.8,79.9,80.5,81.2,80.9,81.6,85.9,80.2,80.2,81.5,80,80.7,80,79.9,80.3,80.2,80.6,79.5,80.4,80.5,79.8,80.3,81,81.1,79.7,79.7,79.8,79.5,80.9,80.5,81.1,81.7,79.8,79.3,78.5,79.5,81.2,81.5,80.9,78.6,79.5,80.3,80.4,78.6,79.6,79.8,78.5,80.1,78.9,79.9,79.3,79,80.3,77.3,80,80.8,81.5,80.6,80.8,80.5,80,79.3,79.5,80.1,80.3,80.4,79.4,78.7,83.6,79.6,81.2,81.6,79.5,79.9,79.9,81.2,80,79.8,81,80.1,81.2,79.8,79.5,80.3,79.1,81.6,80.7,80.1,80.3,80.5,79.4,77.6,80.3,79.8,78.4,79.6,81.4,80,79.8,77.4,79,80,79.4,80.1,80.2,78.8,79.4,79.1,79.4,79.9,79.9,78.6,79.2,79.9,81,79.6,78.4,81.3,80.4,80.5,80.3,81.4,79.8,81.3,78.3,80.3,80.3,80,79.3,79,80.3,80,81.1,78.9,79.5,80.1,79.8,79.6,80.5,79.2,81,79.5,81.1,80.8,79,80.1,81,78.7,80.3,80.4,80.7,79.5,79.5,78.9,79.4,78.5,80.1,80.1,80,80.9,79.7,78.7,78.8,78.4,80.4,79.6,78.7,80.4,79.8,79.9,80.8,80.4,80.1,80.2,80.3,79.4,80.1,79.5,79.5,80.6,79.6,81.1,78.8,79.9,80.1,80.2,81,80.7,80.9,81.1,78.8,80.1,78.9,79.9,80.4,80,79.4,80.3,78.9,79.8,80.2,79.2,81.1,80.7,78.9,80.1,80,80.1,79,80.1,78.7,79.9,79.5,78.4,80,80,78.8,80.7,78.5,79.2,81.4,79.7,79.6,82.1,80.4,79.9,80.6,81.1,80.1,80.3,79.6,81.9,79.9,82.1,80.6,80.4,79.8,80,79.9,79.9,80,80.5,80.6,81,79.2,79.6,78.6,79.5,80.7,79.7,78.7,79.8,79.5,80.6,78.6,80,80.2,78.9,78.6,79.6,79.5,78.8,80.8,78.8,79.4,79,79.1,79.7,79.4,80,79.5,79.1,79.6,80.1,79.2,81.5,80.7,80.1,80.1,78.9,81.8,80,80.6,81.7,79.9,78.7,79.9,80,80.2,79.6,80.4,79.3,78.9,81.5,78.9,80.1,79.1,78.8,79.8,79.9,78.8,80.1,80.3,78.9,80.9,80,82.5,80.1,81.1,80.7,79.7,80.2,80,79.3,81.1,79.1,80.5,78.9,80.3,80.5,78.4,80.8,78.9,79.7,80,80,79.9,78.3,79.1,79.4,79.9,80.5,81.1,79.2,79.8,79.7,79,79.5,81.5,80.8,79.3,79,79.7,80.3,80.3,81,81.3,80.4,81,80,79.1,79.4,80,79.3,80,78.8,79.5,80.2,78.5,79.6,79.5,80.4,79.4,80.1,79.9,79.6,79.5,79.6,81.2,79.8,80.6,78.4,80.1,79.1,79.9,80,80.9,79.2,78.3,80.6,80.2,80.9,78.4,80.4,79.5,79.3,78.4,78,78.4,79.6,80.7,79.3,80.5,81.2,80.7,80.7,79.6,80.6,81.2,80.8,79.6,78.9,80.2,80,79.7,79.6,80.6,81.5,80.3,78.4,79.8,79.8,78.8,81.3,79.7,81,78.7,79.6,80.6,80.2,80.1,80.3,80.5,80.2,78.5,80.5,80.8,80.8,79.8,78.5,79.4,80.2,80.7,78.4,80.3,80.4,79.8,80.6,80.2,81.3,80.2,80.1,78.8,80.1,79.6,80.8,80.3,80.7,80.6,79.1,79.5,82.5,79.9,81.5,78.6,79.5,80.6,80.2,80.2,80.5,81.3,80.6,80.1,79.5,79.5,80.7,79.9,80,80.4,78.8,79.8,79.4,78.6,81.4,79.1,80.6,82.6,81.5,79.7,80.5,79.3,81.4,78.7,80.7,80.3,31.6];
-const $=id=>document.getElementById(id);
-let ru=false, timer=null;
-const t=(en,rus)=>ru?rus:en;
-const put=(id,value)=>$(id).textContent=value;
-const seconds=i=>(i/20).toFixed(2)+t(' s',' с');
-const stops=[242,610,800,891];
-const seek=$('seek');
-const max=Math.max(...data.map(Math.abs));
-$('curve').setAttribute('d',data.map((v,i)=>(i?'L':'M')+i+' '+(86-82*Math.abs(v)/max).toFixed(1)).join(''));
-for(let i=0,j;i<data.length;i=j){
- j=i+1;
- while(j<data.length && (data[j]<0)===(data[i]<0)) j++;
- const bar=document.createElementNS('http://www.w3.org/2000/svg','rect');
- for(const [k,v] of Object.entries({x:i,y:95,width:j-i,height:17,fill:data[i]<0?'#ffcb73':'#54e4c2'}))bar.setAttribute(k,v);
- $('strip').append(bar);
+:root{color-scheme:dark;--bg:#080f19;--card:#0f1b2a;--line:#233448;--dim:#9fb1c7;--mint:#52e3c5;--gold:#ffbf68;--red:#ff8990;--blue:#69baff;--text:#edf4fc;--mono:'Cascadia Mono',Consolas,monospace}
+body{margin:0;background:radial-gradient(ellipse 80% 44% at 45% 13%,#10203666,transparent),var(--bg);color:var(--text);font:15px/1.45 'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;cursor:pointer;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;padding:0;border-radius:8px;font-weight:550}
+select,input[type=number],.soft{height:36px;background:#132235;border:1px solid #304258;border-radius:8px;padding:0 12px;font-size:14px}
+select{height:32px;padding:0 6px}
+input[type=number]{width:84px;cursor:text}
+.plain,.player button{height:36px;width:36px;color:#bbcadc}
+button:hover:not(:disabled),select:hover,button[aria-pressed=true]{background:#20344b;color:#fff}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid #85dbff;outline-offset:3px}
+i{display:inline-flex;flex:none}
+i svg,button>svg:not(.brand svg){width:19px;height:19px;display:block}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(26px,2.25vw,36px);letter-spacing:-.035em;line-height:1.24;font-weight:650}
+h2{font-size:16px;line-height:1.3;font-weight:600;display:flex;align-items:center;gap:10px}
+h2 i{color:#85a7c8}
+h3{font-size:clamp(21px,1.67vw,26px);line-height:1.22;letter-spacing:-.025em;font-weight:620}
+p{color:#b1c1d5;line-height:1.5;font-size:14px}
+a,.bare{color:var(--blue)}
+a:hover,.bare:hover:not(:disabled){background:none;color:#ace5ff}
+.wrap{width:min(92%,1260px);margin:auto}
+header{background:#0b1421;border-bottom:1px solid var(--line)}
+.bar,.right,nav,.heading,.metrics,.cap,.player,.key,.choice,footer,.pages,.tabletools,form,.twinline,.eyebrow{display:flex;align-items:center}
+.bar{height:66px;gap:clamp(24px,6vw,106px)}
+.brand,.brand:hover:not(:disabled){color:#f5f8ff;background:transparent;gap:0;font:bold 19px/1 Arial,sans-serif;letter-spacing:1.2px}
+.brand svg,.brand span,.mint{color:var(--mint)}
+.brand svg{margin-right:10px}
+nav{align-self:stretch;gap:26px}
+nav button{border-radius:0;height:100%;padding:0 4px;position:relative;font-size:15px;color:var(--dim)}
+nav button[aria-current],nav button:hover:not(:disabled){color:var(--mint);background:none}
+nav button[aria-current]:after{content:'';position:absolute;inset:auto 0 -1px;height:3px;background:var(--mint);border-radius:6px}
+.right{gap:10px;margin-left:auto}
+#lang{background:transparent}
+#lang:hover{background:var(--line)}
+.heading,.cap,footer{justify-content:space-between;gap:12px}
+.heading{padding:24px 0 22px}
+.eyebrow{color:#a4b8cd;gap:9px;margin-bottom:6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.led{width:7px;height:7px;background:var(--blue);border-radius:50%;box-shadow:0 0 0 4px #69baff14}
+.metrics button{padding:0 24px;display:grid;justify-items:start;gap:0;border-radius:0;border-left:1px solid #2a3d52;color:var(--dim);font-size:13px;font-weight:450}
+.metrics button:first-child{border:none}
+.metrics button:last-child{padding-right:4px}
+.metrics button:hover:not(:disabled){background:none;color:var(--text)}
+.metrics button:hover span{text-decoration:underline}
+.metrics strong{font-size:24px;font-weight:600;line-height:1.32;font-variant-numeric:tabular-nums}
+.metrics button:first-child strong{color:var(--text)}
+.split{display:grid;grid-template-columns:1.54fr 1fr;gap:16px}
+.panel,dialog{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px #00000015;min-width:0}
+.machine,.compare,.twinResult{display:flex;flex-direction:column;overflow:hidden}
+.panel>.cap{padding:17px 21px 0;min-height:43px}
+.code,.pill,.time,#values dd,.bars,.axis,#ticks,#peek,#cursorTime,.stamp,td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.code{font-size:14px}
+.machine{background:radial-gradient(ellipse 60% 52% at 50% 43%,#1a3650,transparent 99%),linear-gradient(#101d2e,#0c1826)}
+.schematic{flex:auto;display:grid;place-items:center;position:relative;isolation:isolate}
+.schematic:before{content:'';position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,#84c8ff0f 1px,transparent 1px),linear-gradient(#84c8ff0f 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse,#000 48%,transparent 87%)}
+#drawing{width:97%;height:auto;display:block;max-height:330px}
+.leader{stroke:currentColor;stroke-width:1.9;fill:none;color:var(--mint)}
+.leader text{fill:currentColor;font:bold 21px var(--mono);stroke:none;letter-spacing:.06em}
+.leader circle{fill:#0d2336}
+.leader circle+circle{fill:currentColor;stroke:none}
+#sensors{display:grid;grid-template-columns:1fr 1.36fr 1fr;margin:0 20px 16px;border-top:1px solid var(--line);padding-top:12px;gap:4px}
+#sensors button{gap:4px 10px;flex-wrap:wrap;font-size:14px;padding:5px 2px}
+#sensors b{display:inline-flex;align-items:center;gap:6px;color:var(--mint);font-size:13px;font-weight:500}
+#sensors b:before,.key span:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+.gold,#sensors .gold{color:var(--gold)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.pill{display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;font-size:12px;font-weight:600;line-height:1.4;border-radius:6px;background:color-mix(in srgb,currentColor 10%,transparent);border:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.diagnosis{padding:20px 21px 15px}
+.diagnosis h3{margin-bottom:7px}
+.compare .diagnosis{flex:1}
+.choice{gap:13px;margin:0 21px;border-top:1px solid var(--line);padding:12px 0}
+.label{font-size:13px;color:var(--dim);margin-bottom:1px}
+.choice strong{font-size:17px;font-weight:600;line-height:1.28}
+.choice i{height:37px;width:37px;align-items:center;justify-content:center;border-radius:11px;background:color-mix(in srgb,currentColor 10%,transparent)}
+.choice svg{width:21px;height:21px}
+.explain{color:var(--mint);font-size:14px;border-top:1px solid var(--line);border-radius:0;justify-content:space-between;padding:13px 21px;background:#142439}
+.timeline{margin-top:16px;padding-bottom:16px}
+.timeline>.cap{padding-top:15px;flex-wrap:wrap}
+.player{gap:3px}
+#play{background:var(--mint);color:#071e23;width:40px;height:40px;margin-right:8px;border-radius:50%}
+#play:hover{background:#87ffe6}
+.time{font-size:17px;color:#8095ae;margin:0 14px 0 9px}
+.time strong{font-size:21px;color:white;font-weight:500}
+.key{gap:18px;font-size:13px;color:#b5c6d9}
+.key span{display:flex;gap:7px;align-items:center}
+.key span:before{width:16px;height:3px;border-radius:2px;background:var(--blue)}
+.key span+span:before{width:10px;height:10px;background:var(--gold)}
+.key span:last-child:before{background:#a997fa}
+.plot{position:relative;margin:22px 36px 34px 58px;height:clamp(80px,10vh,110px)}
+.track{position:relative;width:100%;height:100%}
+.axis{position:absolute;right:calc(100% + 12px);top:-8px;bottom:-8px;display:flex;flex-direction:column;justify-content:space-between}
+#chart{display:block;height:100%;width:100%;overflow:visible}
+#ticks{position:absolute;left:0;right:0;top:calc(100% + 6px);display:flex;justify-content:space-between}
+.axis,#ticks{font-size:12px;color:#93a9c1}
+#ticks span{position:absolute;transform:translateX(-50%)}
+#cursor{position:absolute;top:-5px;bottom:-3px;pointer-events:none;width:2px;transform:translateX(-1px);background:#fff;box-shadow:0 0 7px #fff3}
+#cursor:before{content:'';position:absolute;bottom:-1px;left:-4px;width:10px;height:10px;border-radius:50%;background:#fff}
+#cursorTime,#peek{position:absolute;top:-10px;padding:1px 6px;background:#f2f7fc;color:#0d2234;border-radius:4px;font-weight:bold;font-size:12px;white-space:nowrap;transform:translateX(-50%)}
+#peek{top:32%;background:#07111eee;color:white;pointer-events:none;border:1px solid #41678a;font-weight:500}
+#seek{margin:0;appearance:none;position:absolute;inset:0;background:transparent;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+#seek::-webkit-slider-thumb{appearance:none;width:1px;height:40px;background:none}
+#seek::-moz-range-thumb{width:1px;height:40px;border:none;background:none}
+#chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 18px}
+#chapters button{padding:11px 13px;gap:12px;border:1px solid #2a3c51;background:#142235;justify-content:start;text-align:left;line-height:1.32}
+#chapters button:hover{border-color:#77aac9}
+#chapters button[aria-pressed=true]{background:#113234;border-color:#3db49f}
+#chapters .num{font:600 14px var(--mono);width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#20364d;color:#b0c6dd;flex:none}
+#chapters button[aria-pressed=true] .num{color:#0d2c2e;background:var(--mint)}
+.stamp{display:block;font-size:13px;color:var(--dim);font-weight:400;margin-bottom:2px}
+#chapters [aria-pressed=true] .stamp{color:var(--mint)}
+footer,.footnote{font-size:13px;color:#8fa4bd}
+footer{padding:18px 2px 24px}
+footer .bare{font-weight:500;flex-shrink:0}
+.log{overflow:hidden}
+.tabletools,.pages{padding:16px 20px;gap:14px;flex-wrap:wrap}
+.tabletools form,.pages #back{margin-left:auto;gap:8px}
+.tabletools label{font-size:14px;color:#bbc9d8}
+#filters,.switcher{display:flex;align-items:stretch;background:#09131f;padding:4px;border:1px solid var(--line);border-radius:10px}
+#filters button,.switcher button{padding:7px 12px;line-height:1.35;font-size:14px;color:var(--dim)}
+#filters button[aria-pressed=true],.switcher button[aria-pressed=true]{color:var(--mint);background:#153638}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:14px}
+th,td{padding:9px 18px;border-block:1px solid var(--line)}
+th{background:#122135;color:var(--dim);font-size:13px;font-weight:550}
+tr{cursor:pointer}
+thead tr{cursor:auto}
+tbody tr:hover,tr.current{background:#162c40}
+.pages{color:var(--dim);font-size:14px}
+.switcher{width:fit-content;margin-bottom:18px}
+.blocks p{margin:15px 22px 22px}
+#interval,#frame{color:var(--dim)}
+#bars{margin:22px 22px 0}
+.bars{display:grid;grid-template-columns:28px 1fr 78px;gap:12px;margin:10px 0;font-size:14px;align-items:center;color:var(--dim)}
+.bars span:last-child{text-align:right;color:var(--text)}
+.bars div{height:14px;background:#1a2d41;position:relative;border-radius:3px;overflow:hidden}
+.bars div:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#a4c4df}
+.bars em{display:block;position:absolute;top:0;bottom:0;background:var(--mint)}
+.bars em.warn{background:var(--gold)}
+#fit{margin-bottom:14px}
+dl{margin:0 21px 12px}
+dl div{display:flex;align-items:center;justify-content:space-between;padding:11px 0;gap:10px;border-top:1px solid var(--line)}
+dt{color:var(--dim);font-size:14px}
+dd{text-align:right}
+.twinline{gap:24px;margin:16px 0;padding:18px 22px}
+#ls{flex:1;accent-color:var(--mint)}
+dialog{color:var(--text);width:min(535px,94vw);max-height:88vh;padding:0;box-shadow:0 26px 120px #0009}
+dialog::backdrop{background:#030912b8;backdrop-filter:blur(5px)}
+dialog .cap{position:sticky;top:0;background:#142336;padding:12px 18px;border-bottom:1px solid var(--line)}
+dialog h2{font-size:18px}
+#body{padding:20px}
+#body p{margin-bottom:15px;font-size:15px}
+#body dl{margin:0 0 10px}
+#body b{color:var(--text)}
+#body summary{cursor:pointer;color:var(--blue);font-size:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#081522;color:#b2cde5;padding:12px;font-size:13px;border-radius:6px}
+.actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.actions button:first-child{color:var(--mint)}
+#body a{display:inline-block;margin:4px 18px 3px 0}
+@media(min-width:1021px) and (max-height:810px){
+ .bar{height:56px}.heading{padding:14px 0}h1{font-size:27px}#drawing{max-height:252px}.diagnosis{padding:14px 20px 10px}.choice{padding:9px 0}.explain{padding-block:10px}.panel>.cap{padding-top:12px;min-height:36px}.timeline{margin-top:12px;padding-bottom:12px}.plot{height:70px;margin-top:18px;margin-bottom:31px}#chapters button{padding:8px 12px}#sensors{padding-top:8px;margin-bottom:10px}footer{padding:12px 0}
 }
-function render(){
- const i=Number(seek.value), skip=data[i]<0;
- put('clock',seconds(i));
- put('window',t('Window ','Окно ')+(i+1)+' / 1,200');
- $('cursor').setAttribute('transform','translate('+i+' 0)');
- seek.setAttribute('aria-valuetext',seconds(i)+' '+(skip?'INDETERMINATE':'PASS'));
- put('verdict',skip?'? INDETERMINATE':'✓ PASS');
- $('verdict').className=skip?'gold':'mint';
- put('lag',t('Closed after ','До закрытия ')+Math.abs(data[i]).toFixed(1)+t(' ms',' мс'));
- put('skew',t('Capture skew ','Разброс меток ')+(skip?'—':t('6 ms','6 мс')));
- const fuel=i>=240&&i<360, egt=i>=600&&i<640, degrading=i>=800, alarm=i>=891;
- $('story').className=skip?'gap':'';
- put('event',fuel?t('Fuel measurement delayed by 500 ms','Расход топлива приходит на 500 мс позже'):
- egt?t('Exhaust temperature is missing','Нет показаний температуры выхлопа'):
- alarm?t('Degradation detected at 44.55 s','Деградация обнаружена на 44,55 с'):
- degrading?t('Engine efficiency is falling','КПД двигателя снижается'):
- i<200?t('Learning the healthy baseline','Калибровка на исправном двигателе'):
- t('Sensor readings align in time','Измерения согласованы по времени'));
- put('reason',skip?t('No matching sample. The monitor cannot confirm timing, so the twin skips this window.','Нет подходящего измерения. Проверить время нельзя, поэтому двойник пропускает окно.'):
- degrading?t('PASS confirms timing only. The engine loses 4% efficiency between 40 and 50 s.','PASS подтверждает только согласованность по времени. С 40 по 50 с КПД двигателя падает на 4%.'):
- t('All three measurements fit the timing limit. The twin can use this window.','Все три измерения укладываются в допуск по времени. Двойник использует окно.'));
- put('latest',i<242?t('No alarm yet','Тревог ещё нет'):t('False alarm at 12.10 s','Ложная тревога на 12,10 с'));
- $('latest').className=i<242?'':'gold';
- put('cause',egt?t('The latest available temperature is already stale.','Последнее значение температуры уже устарело.'):
- i<240?t('Uses the last value received from each sensor.','Берёт последнее полученное значение каждого датчика.'):
- t('Old fuel data and fresh engine speed look like a fault.','Старый расход топлива в паре со свежими оборотами выглядит как сбой.'));
- put('gate',skip?t('Window skipped','Окно пропущено'):alarm?t('Fault detected at 44.55 s','Сбой обнаружен на 44,55 с'):t('No alarm yet','Тревог ещё нет'));
- $('gate').className=skip?'gold':'mint';
- put('effect',fuel?t('Skips 120 windows while fuel data is late.','Пропускает 120 окон за время задержки.'):
- egt?t('Skips 40 windows. Checks resume at 32 s.','Пропускает 40 окон. Проверки возобновятся на 32 с.'):
- alarm?t('4.55 s after onset in simulation time.','Через 4,55 с после начала сбоя по времени симуляции.'):
- degrading?t('Enough evidence has not accumulated yet.','Признаков для тревоги пока недостаточно.'):
- t('Uses only readings that pass the timing check.','Берёт только измерения, прошедшие проверку времени.'));
- $('prev').disabled=i===0;$('next').disabled=i===1199;
- if(document.activeElement!==$('number'))$('number').value=i+1;
- [...$('chapters').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i>=[240,600,800,891][j]&&i<[360,640,891,1200][j])));
- put('play',timer?t('Pause','Пауза'):i===1199?t('Replay','Сначала'):t('Play','Пуск'));
+@media(max-width:1140px){
+ .wrap{width:94%}.split{grid-template-columns:1.33fr 1fr}#chapters button{font-size:14px;gap:8px}.metrics button{padding:0 18px}nav{gap:15px}.bar{gap:35px}.key{gap:12px}.panel>.cap{padding-inline:16px}.choice{margin-inline:16px}.diagnosis{padding-inline:16px}.compare h2 i{display:none}
+}
+@media(max-width:950px){
+ .key{font-size:12px;gap:10px}.split{grid-template-columns:1.12fr 1fr}.bar{gap:24px}.brand{font-size:17px}.metrics button{padding:0 14px}#sensors{margin-inline:10px}.choice strong{font-size:16px}.time{margin:0 8px}.player{gap:1px}.tabletools{gap:9px}#filters button{padding:7px 8px}.compare .cap{flex-wrap:wrap;gap:6px}.log .tabletools form{margin-left:0}#chapters button{padding:10px}.key{width:100%;justify-content:flex-end;margin-top:-2px}
+}
+@media(max-width:820px){
+ .bar{height:auto;flex-wrap:wrap;gap:0;padding-top:9px}.right{gap:5px}nav{order:3;flex-basis:100%;height:48px;gap:27px;margin-top:4px}nav button{font-size:14px}.heading{padding:18px 0;flex-wrap:wrap;gap:15px}.split{grid-template-columns:1fr;gap:12px}.metrics button{padding:0 14px}.metrics button:first-child{padding-left:0}.metrics strong{font-size:20px}.eyebrow{font-size:11px}.diagnosis{padding-block:12px}.choice{padding:10px 0}.choice strong{font-size:17px}.timeline{margin-top:12px}#chapters{grid-template-columns:repeat(2,1fr);gap:8px;margin:0 12px}.key{justify-content:flex-start;gap:16px}.tabletools,.pages{padding:13px}.machine .cap,.compare .cap,.blocks .cap{padding-top:12px;min-height:35px}#sensors{padding-top:7px;margin-bottom:9px}footer{flex-wrap:wrap}
+}
+@media(max-width:550px){
+ .wrap{width:calc(100% - 24px)}.brand{font-size:16px}.brand svg{width:30px;height:30px;margin-right:6px}nav{justify-content:space-between;gap:0}nav button{font-size:13px;gap:6px}nav i svg{width:16px}#lang{height:32px;padding:0 9px;font-size:13px}.heading{padding:15px 0 14px;gap:13px}.metrics{width:100%;justify-content:space-between}.metrics button{display:flex;flex-direction:column;align-items:start;gap:0;flex:1;padding:0 0 0 14px;font-size:12px}.metrics strong{font-size:18px}.machine .cap,.compare .cap,.blocks .cap,.twinResult .cap{padding-inline:12px}.machine .cap h2,.compare h2,.blocks h2{font-size:14px}.machine h2 i,.blocks h2 i{display:none}#inspect .code,.code{font-size:12px}.pill{font-size:11px;padding:3px 6px}#inspect{gap:3px}#sensors button{font-size:12px;flex-direction:column;gap:2px}#sensors b{font-size:12px}.choice,.diagnosis{margin:0 13px;padding-inline:0}.choice{padding:9px 0}.choice strong{font-size:16px}.explain{padding:11px 13px}.label{font-size:12px}.choice i{width:33px;height:33px}.player{justify-content:space-between;width:100%}.player button{width:30px}.time,.time strong{font-size:15px}.time{margin:0 3px}.time span{display:none}#play{margin:0;width:34px;height:34px}#speed{font-size:13px}.key{justify-content:space-between;gap:5px;font-size:11px}.key span{gap:5px}.key span:before{width:11px}.plot{margin-left:37px;margin-right:19px}.axis{right:calc(100% + 6px)}.axis,#ticks{font-size:10px}#ticks span:nth-child(even){display:none}#chapters{margin:0 9px}#chapters button{padding:9px 6px;font-size:12px;gap:6px}#chapters .num{width:21px;height:24px;font-size:12px}.stamp{font-size:12px}#filters{width:100%;justify-content:space-between}#filters button{font-size:12px}.tabletools form{flex:1}#number{width:64px;padding:5px}#jump,#csv{gap:5px}#jump label,#csv{font-size:12px}#jump button,#csv{padding:0 7px}.tablebox th:nth-child(n+4):nth-child(-n+6),.tablebox td:nth-child(n+4):nth-child(-n+6){display:none}td,th{padding:11px 5px;font-size:12px}td:first-child,th:first-child{padding-left:10px}.bars{font-size:13px}#bars{margin:18px 14px}.twinline{gap:10px;padding:14px 12px}.switcher button{font-size:13px}.blocks p{margin:10px 14px 14px}.leader text{font-size:25px}footer{font-size:12px}.log .pages{font-size:13px;gap:7px}
+}
+@media(max-width:370px){.key{flex-wrap:wrap}.tabletools,.pages{padding:9px}#sensors{grid-template-columns:1fr 1.5fr 1fr;margin-inline:4px}.machine .cap,.compare .cap{gap:5px;flex-wrap:wrap}.eyebrow{letter-spacing:0}.machine .cap h2{font-size:13px}.choice strong{font-size:15px}#chapters .num{display:none}}
+
+html,body{min-height:100vh}
+#ticks span{white-space:nowrap}
+#timing{display:flex;gap:22px;color:var(--dim);font-size:13px;margin-top:12px}
+#timing b{font:14px var(--mono);color:#dbe9fc;white-space:nowrap}
+#event{text-wrap:balance}
+@media(min-width:1021px) and (min-height:811px){
+ #drawing{max-height:clamp(252px,calc(100vh - 594px),325px)}
+ .compare .diagnosis{display:flex;flex-direction:column;justify-content:center}
+ .choice{padding:11px 0}
+}
+@media(max-height:810px) and (min-width:1021px){
+ #timing{margin-top:8px}
+}
+@media(max-width:1020px) and (min-width:821px){
+ #timing{gap:15px;font-size:12px}
+ .compare .diagnosis{min-height:195px}
+}
+@media(max-width:820px){
+ .compare .diagnosis{min-height:154px}
+ #timing{gap:18px;margin-top:7px}
+}
+@media(max-width:550px){
+ .compare .diagnosis{min-height:172px}
+ .compare h3{font-size:19px;text-wrap:pretty}
+ .compare p{line-height:1.4}
+ #timing,#timing b{font-size:12px}
+}
+@media(max-width:370px){.compare .diagnosis{min-height:198px}}
+
+@media(min-width:1021px){.compare .diagnosis{min-height:175px}}
+@media(min-width:1021px) and (max-height:810px){.compare .diagnosis{min-height:154px}}
+@media(min-width:551px) and (max-width:740px){th,td{padding:9px 7px;font-size:12px}.tablebox :is(th,td):nth-child(6){display:none}}
+@media(max-width:370px){#sensors b{font-size:11px;gap:3px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<button class="brand" data-page="replay" aria-label="CHRONOGATE">
+<svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34 12A16 16 0 1 0 34 28"/><path d="M9 21H15L19 12L23 28L27 19H37"/></svg>CHRONO<span>GATE</span></button>
+<nav id="nav"><button data-page="replay"><i data-icon="pulse"></i><span data-t="Разбор|Replay"></span></button><button data-page="log"><i data-icon="rows"></i><span data-t="Журнал|Windows"></span></button><button data-page="twin"><i data-icon="layers"></i>TwinLive</button></nav>
+<div class="right"><button class="soft" id="lang"><i data-icon="world"></i><span id="langText"></span></button><button class="plain" id="help" data-h="Как читать данные|Reading the data"><i data-icon="help"></i></button></div>
+</div></header>
+<main class="wrap">
+<div class="heading">
+<div><div class="eyebrow"><span class="led"></span><span id="source"></span></div><h1 id="title"></h1></div>
+<div class="metrics" id="metrics"><button data-filter="all"><strong>1 200</strong><span data-t="Всего окон|Windows"></span></button><button data-filter="pass"><strong class="mint">1 040</strong><span data-t="Принято|Accepted"></span></button><button data-filter="skip"><strong class="gold">160</strong><span data-t="Пропущено|Skipped"></span></button></div>
+</div>
+<section id="replay">
+<div class="split">
+<article class="panel machine">
+<div class="cap"><h2><i data-icon="cog"></i><span data-t="Измерительные каналы|Sensor channels"></span></h2><button class="bare code" id="inspect"><span id="windowLabel"></span><i data-icon="arrow"></i></button></div>
+<div class="schematic">
+<svg id="drawing" viewBox="0 0 850 360" role="img" aria-labelledby="drawingName"><title id="drawingName"></title><g id="art"></g>
+<g class="leader" id="n1"><path d="M131 182L55 106V43H92"/><circle cx="131" cy="182" r="12"/><circle cx="131" cy="182" r="5"/><text x="103" y="50">N1</text></g>
+<g class="leader" id="fuel"><path d="M500 132L428 35H382"/><circle cx="500" cy="132" r="12"/><circle cx="500" cy="132" r="5"/><text x="370" y="42" text-anchor="end" id="fuelLabel"></text></g>
+<g class="leader" id="egt"><path d="M660 162L745 70H765"/><circle cx="660" cy="162" r="12"/><circle cx="660" cy="162" r="5"/><text x="774" y="77">EGT</text></g>
+</svg>
+</div>
+<div id="sensors"><button data-sensor="0"><span>N1</span><b></b></button><button data-sensor="1"><span data-t="Расход топлива|Fuel flow"></span><b></b></button><button data-sensor="2"><span>EGT</span><b></b></button></div>
+</article>
+<article class="panel compare">
+<div class="cap"><h2><i data-icon="split"></i><span data-t="Сравнение решений|Decision comparison"></span></h2><button id="verdict" class="pill"></button></div>
+<div class="diagnosis"><h3 id="event"></h3><p id="reason"></p><div id="timing"><span><span data-t="До закрытия|Closure"></span> <b id="elapsed"></b></span><span><span data-t="Разброс|Skew"></span> <b id="offset"></b></span></div></div>
+<div class="choice" id="baseline"><i></i><div><div class="label" data-t="Без проверки времени|Latest readings"></div><strong id="latest"></strong></div></div>
+<div class="choice" id="checked"><i></i><div><div class="label" data-t="С проверкой CHRONOGATE|With CHRONOGATE"></div><strong id="gate"></strong></div></div>
+<button class="explain" id="evidence"><span data-t="Почему принято это решение|How the decision was made"></span><i data-icon="arrow"></i></button>
+</article>
+</div>
+<article class="panel timeline">
+<div class="cap">
+<div class="player">
+<button id="play" data-h="Пуск|Play"></button>
+<button id="restart" data-h="В начало|Start over"><i data-icon="restart"></i></button><button id="prev" data-h="Предыдущее окно|Previous window"><i data-icon="prev"></i></button>
+<button id="next" data-h="Следующее окно|Next window"><i data-icon="next"></i></button>
+<span class="time"><strong id="clock"></strong> <span id="end"></span></span>
+<select id="speed" data-h="Скорость|Speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+</div>
+<div class="key"><span data-t="До закрытия, мс|Closure, ms"></span><span data-t="Пропуск|Skipped"></span><span data-t="Падение КПД|Efficiency drop"></span></div>
+</div>
+<div class="plot">
+<div class="axis"><span>120</span><span>60</span><span>0</span></div>
+<div class="track" id="track"><svg viewBox="0 0 1200 120" id="chart" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="ticks"></div><div id="cursor"><span id="cursorTime"></span></div><input id="seek" data-h="Время события|Event time" type="range" min="0" max="1199" step="1" value="242"><output id="peek" hidden></output></div></div>
+<div id="chapters"></div>
+</article>
+</section>
+<section id="log" hidden>
+<article class="panel log">
+<div class="tabletools"><div id="filters"><button data-filter="all" data-t="Все окна|All windows"></button><button data-filter="pass">PASS</button><button data-filter="skip">INDETERMINATE</button></div>
+<form id="jump"><label for="number" data-t="Окно №|Window #"></label><input id="number" type="number" min="1" max="1200" step="1" required value="243"><button class="soft" data-h="Показать окно|Show window"><i data-icon="arrow"></i></button></form>
+<button id="csv" class="soft"><i data-icon="download"></i><span data-t="Весь CSV|Full CSV"></span></button>
+</div>
+<div class="tablebox"><table><thead><tr><th>№</th><th data-t="Время, с|Time, s"></th><th data-t="Вердикт|Verdict"></th><th data-t="До закрытия, мс|Closure, ms"></th><th data-t="Разброс, мс|Skew, ms"></th><th data-t="Причина закрытия|Closure reason"></th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pages"><span id="count"></span><button class="soft" id="back" data-h="Предыдущая страница|Previous page"><i data-icon="prev"></i></button><button class="soft" id="forward" data-h="Следующая страница|Next page"><i data-icon="next"></i></button></div>
+</article></section>
+<section id="twin" hidden>
+<div class="switcher" id="modes"><button data-mode="loss" data-t="Падение КПД|Efficiency loss"></button><button data-mode="coordinated" data-t="Согласованная ошибка датчиков|Coordinated sensor error"></button></div>
+<div class="split">
+<article class="panel blocks"><div class="cap"><h2><i data-icon="pulse"></i><span data-t="Расхождение по блокам, %|Block differences, %"></span></h2><span id="interval" class="code"></span></div>
+<div id="bars"></div>
+<p data-t="Восемь последовательных интервалов по 0,5 с. Знак показывает направление расхождения.|Eight consecutive half-second intervals. The sign shows the direction of the difference."></p>
+</article>
+<article class="panel twinResult"><div class="cap"><h2><i data-icon="layers"></i><span data-t="Проверка независимым счётчиком|Independent counter check"></span></h2></div>
+<div class="diagnosis"><span id="fit" class="pill"></span><h3 id="conclusion"></h3><p id="interpret"></p></div>
+<dl id="values"></dl></article></div>
+<div class="panel twinline"><b class="code" id="liveTime"></b><input type="range" min="0" max="12" value="12" id="ls" data-h="Срез TwinLive|TwinLive snapshot"><span class="code" id="frame"></span></div>
+<p class="footnote" data-t="Два отдельных синтетических прогона TwinLive. Передвигайте ползунок и меняйте сценарий, чтобы сравнить один и тот же момент.|Two separate synthetic TwinLive runs. Move the slider and switch scenarios to compare the same instant."></p>
+</section>
+<footer><span id="scope"></span><button id="guide" class="bare"><i data-icon="book"></i><span data-t="Методика и источники|Method & sources"></span></button></footer>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="cap"><h2 id="detailTitle"></h2><button id="close" class="plain" data-h="Закрыть|Close"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
+<script>
+'use strict';
+const D={"header":"run_id,session_id,group_id,window_id,ref_source,ref_ns,ref_sequence,ref_boot_id,created_arrival_ns,closed_arrival_ns,status,close_reason,members,matched,skew_ns,skew_lower_ns,skew_upper_ns,pressure,evidence,verdict,evidence_flags","epoch":18663328970049,"live":{"loss":[{"frame":281,"time_s":14,"fast_warning":true,"history":81,"status":"outside_model","reason":null,"loss_pct":null,"primary_fit":"outside_model","margin":0.918089095451613,"start_s":10,"end_s":14,"block_error_pct":[0.01986,0.04732,-0.06771,0.01514,0.01109,0.01383,-0.00578,0.02067],"mass_difference_pct":0.006333220674825668,"compute_us":24128,"received_ms":14009.5512,"emitted_ms":14033.6933},{"frame":291,"time_s":14.5,"fast_warning":true,"history":81,"status":"outside_model","reason":null,"loss_pct":null,"primary_fit":"outside_model","margin":0.7858962343164269,"start_s":10.5,"end_s":14.5,"block_error_pct":[0.04732,-0.06771,0.01514,0.01109,0.01383,-0.00578,0.02067,0.04603],"mass_difference_pct":0.01047083409750904,"compute_us":16564,"received_ms":14504.2741,"emitted_ms":14520.847},{"frame":301,"time_s":15,"fast_warning":true,"history":81,"status":"outside_model","reason":null,"loss_pct":null,"primary_fit":"outside_model","margin":0.6114832423385557,"start_s":11,"end_s":15,"block_error_pct":[-0.06771,0.01514,0.01109,0.01383,-0.00578,0.02067,0.04603,0.00038],"mass_difference_pct":0.003532469652633985,"compute_us":21688,"received_ms":15011.6991,"emitted_ms":15033.4044},{"frame":311,"time_s":15.5,"fast_warning":true,"history":81,"status":"outside_model","reason":null,"loss_pct":null,"primary_fit":"outside_model","margin":0.7654169467632213,"start_s":11.5,"end_s":15.5,"block_error_pct":[0.01514,0.01109,0.01383,-0.00578,0.02067,0.04603,0.00038,-0.01604],"mass_difference_pct":0.011090763236576429,"compute_us":28513,"received_ms":15509.6849,"emitted_ms":15538.258},{"frame":321,"time_s":16,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":4.049126666948291,"primary_fit":"loss","margin":0.6079251724488688,"start_s":12,"end_s":16,"block_error_pct":[0.01109,0.01383,-0.00578,0.02067,0.04603,0.00038,-0.01604,-0.02168],"mass_difference_pct":0.006803148927847502,"compute_us":18180,"received_ms":16004.3706,"emitted_ms":16022.5602},{"frame":331,"time_s":16.5,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":4.01160692672343,"primary_fit":"loss","margin":0.6577665525130967,"start_s":12.5,"end_s":16.5,"block_error_pct":[0.01383,-0.00578,0.02067,0.04603,0.00038,-0.01604,-0.02168,0.07091],"mass_difference_pct":0.012781313982901388,"compute_us":19522,"received_ms":16500.3996,"emitted_ms":16519.9337},{"frame":341,"time_s":17,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":3.9041684833347543,"primary_fit":"loss","margin":0.6499063600613306,"start_s":13,"end_s":17,"block_error_pct":[-0.00578,0.02067,0.04603,0.00038,-0.01604,-0.02168,0.07091,-0.03426],"mass_difference_pct":0.007906352674735828,"compute_us":12574,"received_ms":17011.1648,"emitted_ms":17023.7477},{"frame":351,"time_s":17.5,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":3.9455255578352517,"primary_fit":"loss","margin":0.7976002761951646,"start_s":13.5,"end_s":17.5,"block_error_pct":[0.02067,0.04603,0.00038,-0.01604,-0.02168,0.07091,-0.03426,-0.02114],"mass_difference_pct":0.005936749413315567,"compute_us":21175,"received_ms":17511.001,"emitted_ms":17532.1933},{"frame":361,"time_s":18,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":3.878683578528505,"primary_fit":"loss","margin":0.8147450427412517,"start_s":14,"end_s":18,"block_error_pct":[0.04603,0.00038,-0.01604,-0.02168,0.07091,-0.03426,-0.02114,0.06523],"mass_difference_pct":0.012355822194876076,"compute_us":21326,"received_ms":18006.8581,"emitted_ms":18028.1969},{"frame":371,"time_s":18.5,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":3.929441423119705,"primary_fit":"loss","margin":0.8493674751262075,"start_s":14.5,"end_s":18.5,"block_error_pct":[0.00038,-0.01604,-0.02168,0.07091,-0.03426,-0.02114,0.06523,-0.06426],"mass_difference_pct":-0.004201043604146193,"compute_us":25979,"received_ms":18515.0572,"emitted_ms":18541.0474},{"frame":381,"time_s":19,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":3.9864055002288263,"primary_fit":"loss","margin":0.884788820002222,"start_s":15,"end_s":19,"block_error_pct":[-0.01604,-0.02168,0.07091,-0.03426,-0.02114,0.06523,-0.06426,0.0744],"mass_difference_pct":0.006479527484271053,"compute_us":23610,"received_ms":19011.5625,"emitted_ms":19035.1837},{"frame":391,"time_s":19.5,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":3.939200474660721,"primary_fit":"loss","margin":0.8461017318635059,"start_s":15.5,"end_s":19.5,"block_error_pct":[-0.02168,0.07091,-0.03426,-0.02114,0.06523,-0.06426,0.0744,-0.13924],"mass_difference_pct":-0.008460940204657597,"compute_us":27594,"received_ms":19502.8791,"emitted_ms":19530.4921},{"frame":401,"time_s":20,"fast_warning":true,"history":81,"status":"conditional_loss","reason":"assumes_independent_inventory","loss_pct":3.9864055002288263,"primary_fit":"loss","margin":0.8687482754474026,"start_s":16,"end_s":20,"block_error_pct":[0.07091,-0.03426,-0.02114,0.06523,-0.06426,0.0744,-0.13924,-0.01116],"mass_difference_pct":-0.007209071254399291,"compute_us":22781,"received_ms":20010.0478,"emitted_ms":20032.8437}],"coordinated":[{"frame":281,"time_s":14,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"outside_model","margin":0.918089095451613,"start_s":10,"end_s":14,"block_error_pct":[0.01986,0.04732,-0.06771,0.20328,4.17822,4.18107,4.16065,4.1882],"mass_difference_pct":1.8376290627606373,"compute_us":10901,"received_ms":14001.294,"emitted_ms":14012.2082},{"frame":291,"time_s":14.5,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"outside_model","margin":0.7858962343164269,"start_s":10.5,"end_s":14.5,"block_error_pct":[0.04732,-0.06771,0.20328,4.17822,4.18107,4.16065,4.1882,4.21462],"mass_difference_pct":2.4289374300973776,"compute_us":6429,"received_ms":14503.3693,"emitted_ms":14509.8059},{"frame":301,"time_s":15,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"outside_model","margin":0.6114832423385557,"start_s":11,"end_s":15,"block_error_pct":[-0.06771,0.20328,4.17822,4.18107,4.16065,4.1882,4.21462,4.16706],"mass_difference_pct":3.051548101574819,"compute_us":9659,"received_ms":15003.1466,"emitted_ms":15012.8122},{"frame":311,"time_s":15.5,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"outside_model","margin":0.7654169467632213,"start_s":11.5,"end_s":15.5,"block_error_pct":[0.20328,4.17822,4.18107,4.16065,4.1882,4.21462,4.16706,4.14996],"mass_difference_pct":3.668509357460903,"compute_us":13018,"received_ms":15503.1791,"emitted_ms":15516.2111},{"frame":321,"time_s":16,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.6079251724488688,"start_s":12,"end_s":16,"block_error_pct":[4.17822,4.18107,4.16065,4.1882,4.21462,4.16706,4.14996,4.14409],"mass_difference_pct":4.173753313454331,"compute_us":6715,"received_ms":15997.6312,"emitted_ms":16004.3531},{"frame":331,"time_s":16.5,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.6577665525130967,"start_s":12.5,"end_s":16.5,"block_error_pct":[4.18107,4.16065,4.1882,4.21462,4.16706,4.14996,4.14409,4.24053],"mass_difference_pct":4.179980535398853,"compute_us":5087,"received_ms":16498.0507,"emitted_ms":16503.1445},{"frame":341,"time_s":17,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.6499063600613306,"start_s":13,"end_s":17,"block_error_pct":[4.16065,4.1882,4.21462,4.16706,4.14996,4.14409,4.24053,4.13098],"mass_difference_pct":4.174902417218096,"compute_us":9565,"received_ms":16998.4592,"emitted_ms":17008.0355},{"frame":351,"time_s":17.5,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.7976002761951646,"start_s":13.5,"end_s":17.5,"block_error_pct":[4.1882,4.21462,4.16706,4.14996,4.14409,4.24053,4.13098,4.14464],"mass_difference_pct":4.172850799016414,"compute_us":5690,"received_ms":17497.8395,"emitted_ms":17503.5372},{"frame":361,"time_s":18,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.8147450427412517,"start_s":14,"end_s":18,"block_error_pct":[4.21462,4.16706,4.14996,4.14409,4.24053,4.13098,4.14464,4.23462],"mass_difference_pct":4.179537329279004,"compute_us":26996,"received_ms":18013.6927,"emitted_ms":18040.7047},{"frame":371,"time_s":18.5,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.8493674751262075,"start_s":14.5,"end_s":18.5,"block_error_pct":[4.16706,4.14996,4.14409,4.24053,4.13098,4.14464,4.23462,4.09973],"mass_difference_pct":4.16229059398272,"compute_us":4235,"received_ms":18497.986,"emitted_ms":18502.227},{"frame":381,"time_s":19,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.884788820002222,"start_s":15,"end_s":19,"block_error_pct":[4.14996,4.14409,4.24053,4.13098,4.14464,4.23462,4.09973,4.24416],"mass_difference_pct":4.173416279703845,"compute_us":5636,"received_ms":18999.1735,"emitted_ms":19004.8163},{"frame":391,"time_s":19.5,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.8461017318635059,"start_s":15.5,"end_s":19.5,"block_error_pct":[4.14409,4.24053,4.13098,4.14464,4.23462,4.09973,4.24416,4.02163],"mass_difference_pct":4.157853157827951,"compute_us":5680,"received_ms":19498.4654,"emitted_ms":19504.1533},{"frame":401,"time_s":20,"fast_warning":true,"history":81,"status":"counter_conflict","reason":"independent_mass_disagrees","loss_pct":null,"primary_fit":"loss","margin":0.8687482754474026,"start_s":16,"end_s":20,"block_error_pct":[4.24053,4.13098,4.14464,4.23462,4.09973,4.24416,4.02163,4.15505],"mass_difference_pct":4.159157239788103,"compute_us":5947,"received_ms":19996.6093,"emitted_ms":20002.5629}]}};
+D.tuples=[[3489828,79019176,0],[4005471,78518899,0],[3033716,79064305,0],[3287096,80067074,0],[4442721,79732030,0],[3825705,80660149,0],[4791359,80503733,0],[2656825,79763779,0],[2735313,79756829,0],[4712865,80361889,0],[4128484,79379393,0],[2392454,80133344,0],[4641446,82144010,0],[3606202,81268848,0],[3108318,79959129,0],[3506558,79411534,0],[4873195,79546468,0],[4484669,80780461,0],[5124486,79230499,0],[3297834,79061958,0],[2245693,79858550,0],[3246784,80095655,0],[2637507,79065356,0],[2967717,79964268,0],[6088263,79633689,0],[3916089,79184310,0],[5235099,79721264,0],[3772309,80010930,0],[4366866,80742731,0],[3145688,79889153,0],[4142703,78560024,0],[3391631,80653093,0],[3669753,80964843,0],[2290558,79656197,0],[4361229,80221442,0],[4558129,80258801,0],[3443109,81309100,0],[3792835,78475864,0],[4017413,80446403,0],[3132687,81121131,0],[3331449,79211142,0],[2972608,79462717,0],[3461400,81137648,0],[3968354,79640739,0],[2981852,78017484,0],[4188105,81115787,0],[4233081,81506939,0],[3179630,80127696,0],[5023166,79924428,0],[5103614,79451676,0],[3596486,79464052,0],[4688395,80920584,0],[3079201,79940209,0],[5237176,80962646,0],[4142500,80380506,0],[4608763,80479728,0],[2944886,78963575,0],[3831201,79289282,0],[4513709,81285297,0],[3865278,79265485,0],[4666670,80001672,0],[3140369,79278370,0],[3869028,79270339,0],[4448244,79176358,0],[4943122,81524279,0],[2823428,80288104,0],[4652968,80429279,0],[4392031,80593043,0],[3900199,79833339,0],[3906672,79814231,0],[2709311,80679894,0],[3001729,80004707,0],[4727210,80416479,0],[3345232,79952933,0],[3489344,79686942,0],[3866614,80295171,0],[3946744,79157050,0],[2721144,80576116,0],[3441722,80615602,0],[3535985,81117234,0],[3196281,79849123,0],[3933303,80432270,0],[3454602,80046696,0],[4558856,80944599,0],[5532159,79234788,0],[2914058,80357080,0],[4287744,80405235,0],[3426154,79311487,0],[3285315,79911014,0],[4699519,82285446,0],[3252106,78699422,0],[3789541,79612476,0],[5850324,79386524,0],[5607999,80032769,0],[3979591,79956535,0],[2912369,80575458,0],[6391064,78567882,0],[3841775,80399044,0],[2956420,79209423,0],[4937536,80252224,0],[3839382,80992733,0],[4125420,80401852,0],[5035173,81197500,0],[5500701,79836291,0],[2908837,78922691,0],[4440274,78460831,0],[4566723,79439091,0],[4123645,80089540,0],[3243143,79730835,0],[5058506,79449256,0],[2739460,79862136,0],[3562574,78115606,0],[5082029,78310918,0],[3950463,79585730,0],[3669748,81604689,0],[3792388,79773435,0],[2943369,81665121,0],[5077421,82219163,0],[2576343,80980324,0],[3783875,82373451,0],[3776846,80040219,0],[5145113,80370141,0],[5193737,77609350,0],[3129559,81380330,0],[2776956,79455725,0],[4023483,78626611,0],[4653351,79863387,0],[4458797,79795616,0],[2700676,80270651,0],[3384402,79084083,0],[4094158,80116007,0],[4354280,79372356,0],[4050252,78805869,0],[4488364,79784138,0],[3604431,79572654,0],[5371856,80245830,0],[3809351,79561548,0],[3710715,79869094,0],[3474981,81202628,0],[3974903,79681122,0],[3152118,79827810,0],[2577034,81192483,0],[4006046,79910482,0],[5707339,79995472,0],[5054829,80304198,0],[4196809,80577690,0],[2728606,80300317,0],[4834078,80708774,0],[4615819,80313489,0],[5053868,80311454,0],[3916526,80703967,0],[2873074,79014297,0],[3120369,80423343,0],[4309759,80919170,0],[4632505,79602712,0],[3533169,80116298,0],[2652523,79393056,0],[2848572,80301484,0],[2463861,80120565,0],[4348225,78761940,0],[3748038,79367645,0],[3741513,81548342,0],[3308326,79744279,0],[2820442,79416984,0],[3060945,80536041,0],[4152812,79526839,0],[2797534,80595831,0],[2558553,79358038,0],[2571609,80020856,0],[4309181,81055372,0],[4020405,79842333,0],[5324619,80830818,0],[3967063,80155160,0],[4365125,80143634,0],[4521250,80070686,0],[2446447,78775177,0],[3710122,79839477,0],[4205703,79712287,0],[3691433,80221648,0],[2308327,78945854,0],[4055345,79132138,0],[4327630,79988913,0],[3818292,82505820,0],[5823063,78753386,0],[3996320,80003453,0],[3510857,80385410,0],[4419110,78642175,0],[3618954,79590036,0],[5482948,78908367,0],[4797450,79082916,0],[6082305,79935602,0],[4108190,78445153,0],[4221190,80344374,0],[3749014,79561651,0],[5108492,79817612,0],[3933235,80123917,0],[2593341,79035793,0],[5285391,78766592,0],[3680434,79860387,0],[4910267,79224556,0],[2744543,79771068,0],[4684272,80402435,0],[3423357,79949467,0],[4216216,80391569,0],[5082832,80799203,0],[4803134,79238758,0],[2922304,81797714,0],[3186808,79990750,0],[2860508,79326920,0],[2609302,79046310,0],[4539642,80052585,0],[3149689,78825552,0],[2794788,79807292,0],[4260006,78633444,0],[3621959,79516626,0],[3369290,79150514,0],[4455485,79717938,0],[3344382,79866392,0],[3686511,79859253,0],[4558150,79355730,0],[3056716,79571892,0],[3575160,78878481,0],[4123026,81112244,0],[4192305,78476663,0],[3995255,79428434,0],[5116091,79367102,0],[3642206,80850962,0],[4112990,80475612,0],[3880406,79943406,0],[4373769,79942671,0],[4086096,80430678,0],[2901265,80001735,0],[3063548,79361440,0],[3908647,79052772,0],[4783321,80763466,0],[4629052,81147159,0],[4538886,78949339,0],[3953807,80209251,0],[4033459,81140221,0],[4399604,104882644,1],[3566676,-104585827,1],[3070465,-104444054,1],[5998959,-113916215,1],[5107481,-114696103,1],[4640076,-114125098,1],[5106028,-115104393,1],[4603597,-108043932,1],[3888333,-113218296,1],[8300686,-114718708,1],[3730089,-114325406,1],[5081400,-115234439,1],[3664147,-103907644,1],[3781871,-104090148,1],[4196424,-104297250,1],[4331141,-114331572,1],[4661601,-105502490,1],[4009576,-115766029,1],[3318745,-103926324,1],[3403288,-103590555,1],[2856973,-103328967,1],[3833434,-105117167,1],[3640788,-104446842,1],[5586720,-115043861,1],[2841983,-103980347,1],[3692954,-104419008,1],[5001521,-105283108,1],[5204034,-113966249,1],[5283108,-114891366,1],[4196042,-105202608,1],[4570562,-104753716,1],[5202608,-114716871,1],[3118166,-104864242,1],[3288738,-104749107,1],[5530351,-115194548,1],[2900684,-103677994,1],[3182694,-104524688,1],[4612776,-113503684,1],[5322730,-114440341,1],[3838426,-103887155,1],[4266033,-106255149,1],[3235178,-103907766,1],[6255149,-114350095,1],[4182795,-113950848,1],[4370737,-114517057,1],[3464569,-103564895,1],[3490455,-103861366,1],[4293913,-104896681,1],[4856420,-113619648,1],[5850882,-114242504,1],[2901942,-103152910,1],[4627375,-104883343,1],[3152910,-104418122,1],[3174189,-104830660,1],[5241560,-114566354,1],[5525146,-115173771,1],[4987955,-105105008,1],[3377939,-104397930,1],[5677546,-114215941,1],[5163642,-105198228,1],[3501168,-104547734,1],[4828253,-115101045,1],[5424203,-105631287,1],[4283978,-104379770,1],[6635326,-113401571,1],[4808745,-113894672,1],[4097369,-115353004,1],[3736660,-105767518,1],[3796172,-115380248,1],[7727280,-115080144,1],[3586032,-105173375,1],[4013662,-113977403,1],[5549286,-106013059,1],[3623663,-104259623,1],[6013059,-106792982,1],[5761963,-114015606,1],[7923746,-113583714,1],[4198842,-104776844,1],[4287034,-104665641,1],[5668998,-115401971,1],[4940644,-105071457,1],[3602931,-104163890,1],[3198759,-105112703,1],[4468289,-104622621,1],[5839015,-114571705,1],[2941227,-103638288,1],[2628304,-105315371,1],[4173582,-113910915,1],[6584617,-113517550,1],[2903754,-103423930,1],[3168845,-104215215,1],[3783441,-114500075,1],[5200928,-114659297,1],[3678010,-104277936,1],[3588445,-104575874,1],[4514838,-104813556,1],[2820081,-103738139,1],[5190390,-113821723,1],[3738139,-115269096,1],[4780150,-113438926,1],[3433879,-104445818,1],[4362467,-105096013,1],[2574733,-103397325,1],[3306554,-104610526,1],[3935373,-104697473,1],[5353737,-105432525,1],[5418195,-114250521,1],[6317236,-113793672,1],[4379244,-104612217,1],[4913007,-107148072,1],[6180219,-107017476,1],[9052299,-113916917,1],[8449693,-113954839,1],[3321443,-103673850,1],[4042942,-104852477,1],[4583268,-104618000,1],[4852477,-114297432,1],[4618000,-104711648,1],[4092379,-105405907,1],[4711648,-105079386,1],[7978453,-80526419,0],[5079386,82667163,0],[4067630,80014406,0],[3968927,81316096,0],[2977614,80222828,0],[2749791,79697198,0],[4937672,80841494,0],[3541492,80593504,0],[2810003,80679690,0],[3268460,79695743,0],[4421458,78865407,0],[2950884,80340403,0],[3514011,81026577,0],[4433830,80677355,0],[3092383,79645016,0],[3991994,78812176,0],[2782338,79728518,0],[4929283,81668019,0],[2852977,79497046,0],[4325933,79861285,0],[3732304,79383648,0],[3085117,80193448,0],[4635071,80326366,0],[4464927,79949549,0],[3439002,78827842,0],[4699326,81181112,0],[3866827,81075291,0],[3843202,79274270,0],[4714643,79471379,0],[3224334,80568364,0],[4224714,80144054,0],[5274206,80857491,0],[3962930,79554436,0],[3876257,80348870,0],[5059214,78979541,0],[4996117,78659853,0],[5031088,80586866,0],[4836457,78879850,0],[2905469,78884452,0],[2987468,80020746,0],[3068911,79477321,0],[3599260,79315345,0],[3735880,78858384,0],[4103026,79997168,0],[4915763,81324909,0],[5543196,83876354,0],[4365530,78299330,0],[3657403,80041113,0],[4998007,78849524,0],[4019029,80159541,0],[3866613,80000683,0],[3577745,80105424,0],[3664259,79709194,0],[4127029,80192974,0],[3072402,80472373,0],[4109832,79048281,0],[5496915,78286874,0],[4082678,79783134,0],[5206973,79669106,0],[2468353,79255639,0],[2902694,78800178,0],[4701181,80517257,0],[4616774,80706034,0],[2966882,79121456,0],[3014278,81074575,0],[4206275,79329483,0],[4768521,79575713,0],[3881121,80536928,0],[4907745,80753398,0],[4187539,79212259,0],[4260413,79068945,0],[3059392,81075175,0],[3001477,81314518,0],[5892589,78986565,0],[5047668,79859272,0],[6005888,81710645,0],[3801241,78621633,0],[4646829,79620951,0],[5624796,80754108,0],[5053128,79070856,0],[3114498,80276116,0],[3066913,79590727,0],[2589593,78982887,0],[4240403,78649468,0],[3023452,79490749,0],[3344731,78785451,0],[3395762,81178300,0],[3357524,78320204,0],[4475552,80704624,0],[3083721,79522975,0],[3357789,79880536,0],[4017355,78805417,0],[3196810,79843841,0],[2980457,79944443,0],[3558954,79226974,0],[4791121,78516003,0],[3203005,79050964,0],[3210721,81169614,0],[4144325,79562443,0],[3119432,79726028,0],[4171284,80032562,0],[3860529,78276954,0],[4284457,80905920,0],[3424516,79939890,0],[3117209,79374306,0],[4271529,79877610,0],[3426272,79891488,0],[3640072,78986174,0],[3723876,80989845,0],[3635654,79938333,0],[4122621,79411411,0],[3930653,78850768,0],[3199140,80085066,0],[4648660,81486740,0],[4714066,81003016,0],[4513783,79024208,0],[4747890,80016020,0],[3765931,81184453,0],[3811551,78440261,0],[4714922,78907207,0],[3564270,80871664,0],[3915891,79794465,0],[3959928,80809256,0],[4147259,79876781,0],[3479419,80891578,0],[4496850,78204657,0],[4012639,79589778,0],[3988290,80420165,0],[2813603,79035620,0],[4011815,79563103,0],[3822821,80145871,0],[3653994,79690937,0],[4215474,78891636,0],[3707768,80326572,0],[5421403,79192162,0],[5730598,80772706,0],[5118135,79915770,0],[3729750,79068535,0],[4603744,79358432,0],[3822105,78709440,0],[4149922,79246892,0],[4100457,80162425,0],[2904577,80043207,0],[4280794,79072690,0],[5505408,78786009,0],[3531268,78794191,0],[5201225,79914114,0],[3588991,79703197,0],[3796306,79770144,0],[4844028,79445813,0],[4041241,79121504,0],[5676790,80441845,0],[4416744,81348681,0],[4144522,80017231,0],[4285554,79747493,0],[4974835,80322167,0],[3473504,80557275,0],[2657476,79570695,0],[3287351,79931243,0],[3437906,81301679,0],[4603163,80207897,0],[3373366,80110729,0],[5775180,79996046,0],[4355359,80890795,0],[5511145,80069817,0],[4303248,81367987,0],[4914860,81944435,0],[3591177,81068418,0],[5418957,80573424,0],[2429823,81123090,0],[2729203,80896958,0],[3403031,79983978,0],[2840803,80929582,0],[4699185,81635170,0],[4286661,79255015,0],[4289411,79128871,0],[4182874,80817326,0],[3091763,79565581,0],[3940093,81097655,0],[3442505,79438963,0],[5228896,80628251,0],[4763997,80081640,0],[5038081,80819670,0],[3200329,79321206,0],[4483951,79049845,0],[4182100,78890927,0],[2716492,78779788,0],[2820914,79335426,0],[3654878,78592804,0],[4145236,81183884,0],[2866352,80446820,0],[2600759,79625629,0],[3439147,79234222,0],[5665752,79135824,0],[6386781,79836325,0],[3237247,80418602,0],[4077827,81157429,0],[4126963,78498687,0],[5054607,79499765,0],[2766109,79206792,0],[3029868,79479615,0],[5540719,79212055,0],[3917391,78990736,0],[4387140,80153351,0],[5212062,79354549,0],[3958856,79446187,0],[2418669,80498439,0],[4676840,79254046,0],[3873955,80869987,0],[5219533,79347920,0],[4185323,81112186,0],[2975241,79774372,0],[5019799,81227927,0],[3788578,79330099,0],[3640849,80019160,0],[4281821,79839989,0],[4077216,78859777,0],[3017918,79752590,0],[4580403,79375908,0],[3530531,81321975,0],[4357569,80272768,0],[4073561,79559280,0],[5636338,80617913,0],[3536595,81799034,0],[4545747,79679359,0],[3142350,80288544,0],[4745048,79931518,0],[3621687,79825455,0],[2772895,79164609,0],[4525036,79094738,0],[4190186,80217533,0],[4140207,81065922,0],[4713139,80492711,0],[4929398,81286652,0],[3462692,79485455,0],[5058153,80244423,0],[4308721,79837998,0],[3409348,79783547,0],[3644659,79135566,0],[3345997,80442941,0],[4374710,105241413,1],[3788689,-104982484,1],[2462716,-104501865,1],[5248846,-115125413,1],[4864249,-114316471,1],[4192681,-104262360,1],[4575447,-115121795,1],[5393980,-113817553,1],[3651395,-104325142,1],[4876033,-114385683,1],[5234837,-114466858,1],[3930070,-104494333,1],[3537921,-103812627,1],[2743710,-102866013,1],[3138740,-103728947,1],[2866013,-103281438,1],[3035692,-104621750,1],[3550859,-103703079,1],[5751965,-114726890,1],[3703079,-104366520,1],[3829388,-104608339,1],[3271675,-103862594,1],[5164810,-113927396,1],[4716263,-105491742,1],[4532019,-114101272,1],[6144661,-114415055,1],[4454001,-104837099,1],[4449301,-104459014,1],[5612039,-116099185,1],[4459014,-114870464,1],[4532826,-104828882,1],[2883007,-103541631,1],[2937370,-104240577,1],[3541631,-104636052,1],[5375115,-113951542,1],[5294991,-114640989,1],[3418574,-104403430,1],[4143111,-115129834,1],[3157684,-103564115,1],[3636375,-104260156,1],[3564115,-80856860,0],[5011396,80625363,0],[4511786,80545301,0],[4465786,80428733,0],[3429448,82327855,0],[4359155,80617818,0],[4455536,80768202,0],[5227342,79195868,0],[5862973,79447029,0],[5527414,80041666,0],[5226009,81105758,0],[2965833,79798484,0],[6068257,78081882,0],[5971224,78902870,0],[3855646,80055315,0],[3904781,80818519,0],[3941288,79252472,0],[3419654,79097668,0],[5092450,78880633,0],[3110967,78576330,0],[2673795,79830903,0],[3595680,78959312,0],[5902286,79636748,0],[5648182,79014599,0],[4476152,80057530,0],[4311964,80043163,0],[3789765,79920089,0],[5173023,79000132,0],[3635104,80776831,0],[3924635,79513859,0],[2673690,78992888,0],[4418576,79806519,0],[4011626,81602640,0],[3659235,80290088,0],[4474539,79134108,0],[3335260,80707594,0],[3876134,80270742,0],[4575703,80860019,0],[3516359,80476294,0],[4761647,82027664,0],[3529953,85855033,0],[3472207,80139633,0],[3696716,80851556,0],[5523202,80794403,0],[4470069,80238456,0],[5878234,78780872,0],[4133515,80882020,0],[3055412,80982303,0],[4179846,78905524,0],[3809747,79874972,0],[3052646,79344322,0],[3501080,80372172,0],[3077921,78969079,0],[2945257,81392826,0],[5630078,80493837,0],[3185325,79093822,0],[4203091,80682067,0],[3740470,79257259,0],[3427453,79254513,0],[2677961,80303624,0],[4910261,79030784,0],[4786476,80174170,0],[3205606,78882382,0],[3185954,79866390,0],[4211572,79192369,0],[3654626,79689480,0],[4311494,80482462,0],[3854902,79577923,0],[2542996,81281622,0],[4814860,80326100,0],[4092371,79804171,0],[3166797,78854050,0],[2889107,78639817,0],[6125088,79415364,0],[4379711,79811416,0],[2972457,81767380,0],[3389441,79903898,0],[4611030,80537898,0],[4747953,81209077,0],[4338956,80916066,0],[4325553,81642430,0],[3202199,85941781,0],[3596744,80207942,0],[3449567,80180085,0],[5343353,81494338,0],[4908386,80025092,0],[3107644,80704499,0],[6315484,79969704,0],[4600834,79895081,0],[4394754,80271730,0],[3013098,80248587,0],[4290051,80600547,0],[3243602,79481748,0],[4749194,80422295,0],[4416718,80493361,0],[5074867,79834726,0],[3962389,80257246,0],[4412285,80962170,0],[5265246,81137884,0],[3191160,79737690,0],[4970179,79654029,0],[2798430,79823012,0],[4641392,79527743,0],[4783102,80898508,0],[5210022,80541458,0],[4322515,81085857,0],[3062332,81662079,0],[6659019,79814684,0],[2797967,79344799,0],[3121860,78530737,0],[2804077,79541218,0],[2632949,81231528,0],[3386457,81511497,0],[3764625,80861171,0],[5362951,78629677,0],[2976617,79490621,0],[3677547,80275557,0],[4291879,80422581,0],[3799589,78613390,0],[3846240,79555210,0],[3863117,79824795,0],[5292414,78470755,0],[3775218,80147281,0],[4622150,78935751,0],[2973833,79898801,0],[2897767,79298365,0],[4673632,79041791,0],[4112705,80277787,0],[4907069,77324934,0],[4531418,79979097,0],[5378470,80760332,0],[4166279,81453295,0],[5525250,80588780,0],[6420171,80777506,0],[4904571,80459831,0],[5763282,80017777,0],[4276219,79294371,0],[4119768,79479105,0],[2359177,80072139,0],[4530211,80279153,0],[4108091,80445410,0],[5024976,79445658,0],[3763265,78705251,0],[3618703,83634680,0],[3595722,79554418,0],[3804274,81216880,0],[4826290,81605022,0],[3231713,79462445,0],[5069942,79932527,0],[5289877,79880352,0],[4770068,81200192,0],[4203314,80001472,0],[5282610,79795327,0],[4952263,81027227,0],[3478601,80104459,0],[5216723,81212339,0],[3953160,79818233,0],[3953362,79490062,0],[3761635,80259699,0],[3193549,79069113,0],[3338911,81575970,0],[3690055,80710435,0],[4145945,80106867,0],[4898998,80302482,0],[2865517,80542321,0],[2902099,79448394,0],[3684647,77606038,0],[3375667,80294631,0],[2515911,79849681,0],[3706553,78374201,0],[3033636,79604356,0],[3083392,81376759,0],[3509603,79996306,0],[3116333,79811961,0],[4087234,77377944,0],[2822818,79040760,0],[3594264,80016894,0],[4764646,79385904,0],[3738156,80118796,0],[4197578,80170315,0],[3485275,78808303,0],[4404327,79356245,0],[3901868,79060078,0],[3506905,79407918,0],[2694087,79946038,0],[3568988,79902621,0],[4021237,78617334,0],[4952071,79220022,0],[4708046,79933749,0],[3971937,81040980,0],[2983237,79636140,0],[2974228,78432877,0],[4763842,81253501,0],[3909786,80427082,0],[4237420,80481110,0],[5467347,80294052,0],[5304598,81354477,0],[3512341,79830858,0],[4231536,81305309,0],[4006758,78304806,0],[2368416,80256698,0],[4796145,80250409,0],[3533059,79972519,0],[3594896,79318358,0],[4112485,79026300,0],[4197761,80302166,0],[4261203,80000408,0],[5112165,81063974,0],[4261177,78853989,0],[5159498,79530416,0],[3029528,80136499,0],[4301138,79831922,0],[4291451,79615912,0],[3005224,80540799,0],[5381207,79152352,0],[4484735,81022091,0],[4226036,79526538,0],[4798788,81092913,0],[4276626,80838010,0],[4173394,79005929,0],[3846711,80135234,0],[4662246,81015898,0],[2778362,78693570,0],[2669856,80263036,0],[2476977,80371314,0],[5273760,80658688,0],[4508561,79459806,0],[2587805,79502849,0],[3725595,78896255,0],[2753359,79393761,0],[3804828,78464619,0],[3756724,80084404,0],[4510949,80127516,0],[4119133,79957827,0],[3416825,80855097,0],[3068267,79687587,0],[4047425,78664222,0],[4116137,78806152,0],[4481945,78403513,0],[4120718,80427245,0],[3931076,79590952,0],[3838274,78653316,0],[5155594,80398515,0],[2572325,79821781,0],[4817011,79928941,0],[3753454,80777911,0],[4769659,80370988,0],[3456525,80145997,0],[4701286,80194318,0],[2930872,80284779,0],[3395818,79433169,0],[3039240,80084919,0],[3855463,79497623,0],[4918429,79489962,0],[3897135,80602983,0],[3519407,79557085,0],[3498576,81088629,0],[3526386,78827764,0],[4137795,79885853,0],[3796711,80051921,0],[3067208,80176737,0],[2796449,80965379,0],[4147084,80678579,0],[7087831,80946013,0],[4080502,81050711,0],[3278108,78844839,0],[3745377,80143778,0],[4484906,78880797,0],[3731416,79853350,0],[3781190,80400720,0],[4572768,79966919,0],[4466923,79379362,0],[3899718,80323529,0],[3526852,78886222,0],[4010367,79760139,0],[4910137,80192673,0],[2705101,79198835,0],[4716579,81142747,0],[3993634,80662406,0],[4940401,78904430,0],[4413545,80101899,0],[3868838,80003694,0],[3849844,80147226,0],[4891571,79046607,0],[5558245,80077367,0],[3898339,78709676,0],[4376391,79869619,0],[4737222,79454351,0],[4664596,78350024,0],[2770355,79978114,0],[4503683,79998285,0],[4500365,78780406,0],[4129528,80684139,0],[4185066,78514728,0],[3621363,79237142,0],[3661833,81447706,0],[3544445,79709429,0],[3004624,79586500,0],[3754545,82052883,0],[4707864,80400174,0],[3257631,79916047,0],[3280254,80633334,0],[3647437,81078873,0],[3930736,80071393,0],[4134024,80341527,0],[3268974,79584877,0],[5458967,81921122,0],[3893378,79931573,0],[4735935,82102899,0],[4316234,80649280,0],[3556012,80447291,0],[3338824,79821731,0],[4016254,80034211,0],[3229206,79915163,0],[4280543,79930976,0],[3791816,80022648,0],[5057318,80454951,0],[3493224,80588455,0],[5187177,81012011,0],[2820928,79158998,0],[3746705,79620857,0],[4647781,78608021,0],[3010534,79521531,0],[4461342,80731196,0],[4640329,79739798,0],[3264997,78697063,0],[3912654,79762428,0],[6958467,79544438,0],[3409518,80593284,0],[5177756,78592127,0],[3684217,79988529,0],[5398786,80167660,0],[4297622,78880058,0],[13244455,78625534,0],[3981499,79635958,0],[3152368,79493249,0],[4042457,78760274,0],[5046146,80841760,0],[4785197,78777727,0],[4356365,79378035,0],[5484629,79035128,0],[3616375,79120780,0],[4215018,79675049,0],[4067277,79440040,0],[4670913,80028847,0],[3180175,79456732,0],[4743048,79144700,0],[4457082,79621853,0],[4376416,80071867,0],[3543571,79155392,0],[3618790,81533735,0],[3386797,80709858,0],[3875517,80111953,0],[5046569,80111755,0],[3168536,78931770,0],[4065323,81772250,0],[4037185,80026462,0],[3721847,80644484,0],[5096607,81663486,0],[4904377,79889401,0],[5038951,78706361,0],[2661128,79929126,0],[4332709,80019136,0],[3598346,80232755,0],[4375120,79578954,0],[4358856,80416538,0],[3855572,79333269,0],[3260899,78932820,0],[4653580,81469993,0],[5159602,78927264,0],[4788264,80105986,0],[3373519,79110566,0],[5012379,78821283,0],[4449613,79825257,0],[4696452,79904590,0],[5182990,78816724,0],[3082759,80121611,0],[3658236,80263622,0],[3306741,78896421,0],[4115356,80919006,0],[5260175,79970806,0],[4900810,82469058,0],[5891382,80129741,0],[4120554,81095428,0],[4284883,80659646,0],[4968118,79679128,0],[4608323,80151412,0],[3024636,80039407,0],[4718290,79349704,0],[4166428,81108738,0],[4206407,79054227,0],[3951836,80537339,0],[4706546,78942497,0],[4555542,80308831,0],[3726764,80513309,0],[2703849,78430430,0],[4736818,80806557,0],[3206408,78875353,0],[2920772,79696269,0],[2933370,79960620,0],[4270364,79977679,0],[4022627,79932109,0],[3112080,78268667,0],[3735118,79146924,0],[4814515,79378702,0],[3134497,79876794,0],[5064478,80499452,0],[3487232,81055638,0],[2813299,79165943,0],[3798628,79807910,0],[3772176,79721993,0],[2748317,78981614,0],[3252555,79495291,0],[4075099,81461917,0],[3222412,80842025,0],[5595916,79316787,0],[3887829,78961011,0],[4162384,79653440,0],[2919517,80304081,0],[3537662,80306040,0],[3877893,80978608,0],[4864525,81268603,0],[5358245,80359982,0],[4744615,81005407,0],[5211288,79953024,0],[3993441,79102164,0],[4446243,79439596,0],[4400797,79977040,0],[4348537,79295026,0],[2982652,79991625,0],[5025221,78820244,0],[4139144,79462339,0],[3980908,80162148,0],[3478817,78466424,0],[3398912,79641418,0],[3420765,79529566,0],[3662988,80417816,0],[4084485,79443648,0],[4737626,80106037,0],[2441228,79865196,0],[4035311,79563621,0],[4246939,79465443,0],[3879183,79573976,0],[3425770,81209781,0],[4438323,79798456,0],[5098332,80595716,0],[4063239,78354088,0],[3432841,80121999,0],[4459989,79135581,0],[3486186,79862750,0],[4182007,79975106,0],[2954821,80872174,0],[3645315,79175439,0],[4193189,78335084,0],[2876113,80631467,0],[3394150,80225284,0],[2978946,80944080,0],[4171053,78372551,0],[3991554,80362157,0],[4357931,79540447,0],[3082528,79279216,0],[3635205,78376015,0],[2961048,77979567,0],[3065147,78380991,0],[4833605,79574692,0],[2625234,80655495,0],[3104318,79341016,0],[3716899,80501900,0],[3689979,81210947,0],[5033931,80718767,0],[5078546,80726895,0],[4507643,79625240,0],[3945205,80619690,0],[3663748,81245607,0],[4299994,80805752,0],[3968852,79557341,0],[4120478,78945422,0],[5219302,80213323,0],[6629503,79993516,0],[3071077,79653830,0],[3975755,79631519,0],[4852203,80615668,0],[3775362,81457726,0],[4413088,80320969,0],[4176159,78383054,0],[3723529,79768775,0],[4250566,79762197,0],[4378580,78828708,0],[3888197,81275103,0],[4678609,79680513,0],[3989371,80988914,0],[5214797,78722000,0],[4158985,79617618,0],[3663790,80574814,0],[4418165,80233552,0],[4487234,80121336,0],[4433968,80307111,0],[4619897,80494853,0],[4691255,80235144,0],[3356793,78474334,0],[4654492,80501984,0],[3772416,80761129,0],[4082391,80790076,0],[4196239,79807245,0],[5201243,78489969,0],[3057825,79384933,0],[4152172,80212078,0],[3635705,80670318,0],[5018344,78442968,0],[4864252,80321285,0],[3768206,80412493,0],[5393833,79828422,0],[5423769,80639065,0],[3319217,80177713,0],[4669723,81293278,0],[3079916,80168193,0],[4713600,80082281,0],[5033096,78833319,0],[4292755,80060161,0],[3405748,79593902,0],[4337968,80788003,0],[5466478,80320794,0],[4072002,80717766,0],[5148833,80555894,0],[3335062,79090322,0],[4795999,79499851,0],[5050717,82528280,0],[5130905,79863639,0],[2816442,81536306,0],[3869519,78608379,0],[3841118,79533671,0],[3581383,80626020,0],[3645353,80189475,0],[3303973,80232538,0],[3632192,80472758,0],[5625397,81267396,0],[4296649,80558542,0],[4145771,80057158,0],[3331511,79499299,0],[4583089,79547514,0],[3724505,80686767,0],[5512922,79895936,0],[4772093,79982731,0],[4388401,80382616,0],[4953903,78847396,0],[14404657,79785950,0],[3355866,79353005,0],[2978632,78627506,0],[5366815,81426415,0],[4902764,79089429,0],[3372124,80590310,0],[3321471,82570759,0],[4211233,81494900,0],[6836964,79715413,0],[2682439,80519541,0],[3092762,79300533,0],[2552617,81448812,0],[4138919,78672971,0],[4100593,80667252,0],[2680245,80313972,0],[4277666,31595561,2]];
+// Procedural cutaway, optical projection. The drawing is schematic, not telemetry.
+function turbine(){
+ const TAU=Math.PI*2,q=(n)=>+n.toFixed(2),xy=(x,r,a)=>q(x+.52*r*Math.cos(a))+' '+q(r*Math.sin(a));
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i,n)).join('');
+ const g=(id,stops,x=0,y=1)=>'<linearGradient id="'+id+'" x2="'+x+'" y2="'+y+'">'+stops.split(' ').map((c,i,a)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+c+'"/>').join('')+'</linearGradient>';
+ const path=(d,f='none',s='none',w=.7,extra='')=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" '+extra+'/>';
+ const ellipse=(x,r,f='none',s='none',w=.65)=>'<ellipse cx="'+x+'" rx="'+q(r*.52)+'" ry="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+ const arc=(x,r,from,to)=>repeat(37,i=>(i?'L':'M')+xy(x,r,from+(to-from)*i/36));
+ const grad=id=>'url(#'+id+')';
+ const shell=(x1,r1,x2,r2,f='metal',color='#81a8c5',a=1.57,b=4.71)=>path(arc(x1,r1,a,b)+arc(x2,r2,b,a).replace('M','L')+'Z',grad(f),color,.72);
+ const band=(x,r,w=4)=>shell(x,r,x+w,r,'rim')+path(arc(x,r,1.57,4.71),'none','#c5d9e6',.6);
+ const rivets=(x,r,n=14)=>repeat(n,i=>'<circle transform="translate('+xy(x,r,1.77+2.74*i/(n-1))+')" r="1.25" fill="#b6d5e9" stroke="#142b42" stroke-width=".64"/>');
+ const rotor=(x,r,n,h,fan=false)=>ellipse(x,r,'#05101f','#689bbf',1.3)+
+ '<g transform="translate('+x+' 0) scale(.52 1)">'+repeat(n,i=>{
+ const a=i*360/n,t=fan?1:.67;
+ const curve='M'+h+' 0 Q'+r*.57+' '+(-r*t*.18)+' '+r*.95+' '+(-r*t*.29)+' Q'+r+' '+(-r*.13*t)+' '+r+' '+(-.051*r*t)+' Q'+r*.57+' '+(-r*.092*t)+' '+h+' '+(h*.24)+'Z';
+ return '<g transform="rotate('+a+')">'+path(curve,grad(fan?'blade':'vane'),'#86b7d5',fan?.92:.65)+
+ (fan?path('M'+(h+3)+' 1 Q'+r*.6+' '+(-r*.16)+' '+r*.96+' '+(-r*.23),'none','#b5d5ec',.64):'')+'</g>'
+ })+'</g>'+ellipse(x,h,grad('hub'),'#7998b8');
+ const fins=(x,r,len,r2,count)=>repeat(count,i=>{
+ let a=1.68+2.93*i/(count-1);return path('M'+xy(x,r,a)+'L'+xy(x+len,r2,a),'none',i%3===0?'#486b88':'#2c4864',.62)});
+ let svg='<defs>'+g('metal','132b41 7c9bb5 304e6a 142c46 081427 284662 081828')+g('rim','aac6d6 45617b e5f1fa 466279 1d354c 7c9ab3 1f3d55')+
+ g('dark','243f56 0a2036 233e56 0b2034 06101d 1e384e')+
+ g('blade','1a3349 467896 8bafc2 305670 122438',.8,.35)+g('vane','9abaca 24415e 507696 152b44',.94,.64)+
+ g('steel','324e67 9fb4c8 35516b 627e96 1f3855 0b1c30 314a62')+g('tube','355e74 98b9cc 233e51 102a40 4b758b')+
+ g('liner','263f54 334f63 132239 0e1d31 2c455b')+
+ '<radialGradient id="hub" cx=".28" cy=".24" r=".75"><stop stop-color="#d5e0e7"/><stop offset=".33" stop-color="#6a859c"/><stop offset=".8" stop-color="#1e354a"/><stop offset="1" stop-color="#0c1c2d"/></radialGradient>'+
+ '<radialGradient id="shadow"><stop stop-color="#020710" stop-opacity=".9"/><stop offset="1" stop-color="#010510" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="hot" x2="1" y2=".1"><stop stop-color="#ef8d39"/><stop offset=".28" stop-color="#ffd796"/><stop offset="1" stop-color="#ae3f13" stop-opacity=".22"/></linearGradient></defs>';
+ svg+='<ellipse cx="418" cy="308" rx="303" ry="21" fill="url(#shadow)"/><g transform="translate(0 184)">';
+ svg+=path('M24 0H836','none','#557c98',.7,'stroke-dasharray="12 4 2 4"');
+ // Nozzle, shaft cone, and exhaust petals
+ svg+=shell(641,37,755,7,'steel')+ellipse(755,7,'#39516d','#8da8c0')+band(714,16,3);
+ svg+=shell(578,70,699,53,'dark')+fins(578,70,121,53,23)+band(693,54,7)+band(668,57,3);
+ svg+=shell(555,73,636,70,'metal')+fins(555,73,81,70,28)+band(631,71,6)+rivets(628,71);
+ for(let i=0;i<4;i++){let x=593-i*16,r=61+i*1.3;svg+=rotor(x,r,35,29)+band(x-2,r+1,2.5)}
+ svg+=shell(474,31,577,31,'steel')+band(512,32)+band(529,30,2);
+ // Annular combustor, fuel rails and cutaway turbine
+ for(let dir of [-1,1]){
+  svg+='<g transform="scale(1 '+dir+')">';
+  svg+=path('M437 27L470 37H525L546 28L539 72H457Z',grad('dark'),'#678dab',1);
+  for(let i=0;i<3;i++){
+   let y=32+i*13;
+   svg+=path('M455 '+y+'l24 -2 24 1 30 -2 5 10 -58 2 -25 -3Z',grad('tube'),'#789aae')+
+   path('M477 '+(y+4)+'q16 -8 50 2q-32 4 -50 0',grad('hot'),'none');
+   svg+=repeat(6,k=>'<circle cx="'+(488+k*5)+'" cy="'+(y-1)+'" r=".82" fill="#071521"/>');
+  }
+  svg+=path('M444 58L479 68H526L546 65L552 77H434Z',grad('metal'),'#7096ae');
+  svg+=path('M452 56L483 63H524L540 60','none','#8eafc4',2);
+  svg+='</g>'
+ }
+ svg+=band(464,70,6)+rivets(462,71)+band(535,77,4);
+ // Compressor stages
+ for(let i=0;i<11;i++){
+  let x=438-i*16,r=52+i*2.8;
+  svg+=rotor(x,r,35-i,18+i*.6)+shell(x-13,24+i*.68,x,23+i*.6,'dark')+band(x-1,r,2.6);
+ }
+ svg+=shell(230,25,462,16,'steel')+repeat(8,k=>band(289+k*21,23-k*.72,3.5));
+ // Partial outer casings
+ svg+=path('M215 -103Q300 -98 390 -82L495 -81 541 -85 605 -79 645 -69 639 -56 536 -65 470 -59 393 -59 241 -77Z',grad('metal'),'#7eabc8',1.1);
+ svg+=path('M199 74Q329 47 453 55L532 62L617 55L641 68L570 81L438 79L274 92L211 112Z',grad('metal'),'#88a7bf',1);
+ for(let j=0;j<2;j++){
+  let dir=j?1:-1;
+  svg+='<g transform="scale(1 '+dir+')">';
+  for(let k=0;k<13;k++){let x=280+k*25,y=87-9*Math.sin(k/5);svg+=path('M'+x+' '+(y-21)+'l-4 22 6 0 4 -22Z',grad('rim'),'#698ba0');}
+  for(let i=0;i<4;i++){
+    let y=78+i*4;
+    let d='M252 '+(y+10)+'L305 '+(y+10)+'L330 '+(y-2)+'H422L436 '+(y+1)+'H499L518 '+(y+7)+'H553L574 '+(y-1)+'H609';
+    svg+=path(d,'none','#081829',3.6)+path(d,'none',i%2===0?'#7695ac':'#41617a',1.6);
+  }
+  svg+=repeat(5,i=>path('M'+(320+i*56)+' 71v24h5V71Z',grad('rim'),'#142b43'));
+  svg+='</g>';
+ }
+ svg+=path('M289 -81L333 -113L401 -113L413 -102L392 -92H372L361 -81Z',grad('steel'),'#98b2c9')+path('M316 -95H375L389 -107H339Z','#0e2439','#9eafbc');
+ svg+=path('M294 84L304 106H360L392 96H446L452 85Z',grad('dark'),'#6990ac')+repeat(7,i=>path('M'+(317+i*5)+' 92v11','none','#83a9c0',2));
+ // Fan casing
+ svg+=shell(227,118,304,97,'metal')+fins(227,118,77,97,20)+band(298,99,6)+rivets(296,99,21);
+ svg+=shell(187,132,244,121,'steel')+fins(187,132,57,121,28)+band(236,124,7)+rivets(233,124,24)+band(217,127,3);
+ svg+=shell(153,133,193,132,'metal')+band(191,132,4)+rivets(185,132,28)+ellipse(153,133,grad('rim'),'#accee5',1.4)+ellipse(153,127,grad('dark'),'#0c2134',2)+ellipse(155,121,'#04111d','#718fa7',1);
+ svg+=rotor(159,117,23,31,true)+ellipse(159,116,'none','#536f82',2)+ellipse(158,32,grad('hub'),'#b7cadb');
+ svg+=path('M157 -29Q129 -26 123 -4Q117 14 154 30Q136 5 157 -29',grad('steel'),'#577285')+ellipse(144,26,grad('hub'),'#203853')+ellipse(134,13,grad('hub'),'#8eabbe')+ellipse(129,5,'#203549','#6e95b2');
+ svg+=path(arc(153,130,1.55,4.8),'none','#d1e4ef',1.6);
+ svg+=path('M250 -30H653M257 30H653','none','#83c5ef',.7,'opacity=".5" stroke-dasharray="3 4"');
+ svg+='</g>';
+ return svg;
+}
+const $=id=>document.getElementById(id), all=sel=>[...document.querySelectorAll(sel)];
+const icons={
+ pulse:'M2 12H7L11 3L15 21L18 12H22',
+ rows:'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ world:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2',
+ help:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.1',
+ cog:'M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0M12 3l2 6m-8-3 4 4M3 12l6-2m-3 8 4-4m2 7-2-6m8 3-4-4m7-2-6 2m3-8-4 4',
+ split:'M8 4H4v16h4M16 4h4v16h-4M12 2v20',
+ arrow:'M4 12h16m-6-6 6 6-6 6',play:'M7 4l13 8-13 8z',pause:'M7 5h3v14H7zM14 5h3v14h-3z',
+ prev:'M16 5l-7 7 7 7',next:'M8 5l7 7-7 7',restart:'M3 5v6h6M3.4 11a9 9 0 1 1 1 6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1q4-3 10-1V5q-6-2-10 1v14',close:'M6 6l12 12M18 6 6 18',
+ warning:'M10 4Q12 1 14 4L22 18Q23 21 20 21H4Q1 21 2 18ZM12 9v4m0 4v.1',
+ check:'M3 5l9-3 9 3v6q0 7-9 11-9-4-9-11zM8 12l3 3 5-6',
+ skip:'M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0M8 12h8',
+ download:'M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5'
+};
+const icon=n=>'<svg viewBox="0 0 24 24" fill="'+(['play','pause'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[n]+'"/></svg>';
+all('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+$('art').innerHTML=turbine();
+const opts=new URLSearchParams(location.search);
+let ru=opts.get('lang')!=='en',screenName='replay',idx=242,mode='loss',filter='all',pageNo=0;
+const t=(r,e)=>ru?r:e, tr=s=>t(...s.split('|')),put=(id,s)=>$(id).textContent=s;
+function hint(el,s){el.title=s;el.setAttribute('aria-label',s)}
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',t(',','.')), sec=x=>fmt(x/20)+t(' с',' s'), ms=x=>fmt(x,1)+t(' мс',' ms');
+const stops=[242,610,800,891], reasons=['READY','TIMEOUT','FLUSH'];
+const skipped=i=>D.tuples[i][1]<0, lag=i=>Math.abs(D.tuples[i][1])/1e6, tag=i=>skipped(i)?'INDETERMINATE':'PASS';
+function csvRow(i){
+ const [off,dt,reason]=D.tuples[i],n=D.epoch+50000000*i,pass=dt>0,s=pass?6000000:'';
+ return ['twin',1,1,i+1,1,n,i,1,n+off,n+Math.abs(dt),pass?'OK':'INCOMPLETE',reasons[reason],2,pass?2:1,s,s,s,0,'COMPLETE',tag(i),0].join(',');
+}
+function fullCsv(){return [D.header,...D.tuples.map((_,i)=>csvRow(i))].join('\n')+'\n'}
+$('csv').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([fullCsv()],{type:'text/csv;charset=utf-8'}));
+ a.download='windows.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+function graph(){
+ const curve=D.tuples.map((_,i)=>i+' '+(120-lag(i)).toFixed(3)).join(' L');
+ let svg='<defs><linearGradient id="tint" x2="0" y2="1"><stop stop-color="#46acff" stop-opacity=".26"/><stop offset="1" stop-color="#46acff" stop-opacity=".015"/></linearGradient></defs>';
+ for(let x=0;x<=1200;x+=100)svg+='<path d="M'+x+' 0V120" stroke="#26394f"/>';
+ for(let y=0;y<=120;y+=60)svg+='<path d="M0 '+y+'H1200" stroke="#314459" stroke-dasharray="4 4"/>';
+ svg+='<rect x="800" width="200" height="120" fill="#a78aff" opacity=".14"/><path d="M800 0V120M1000 0V120" stroke="#ae94fe" stroke-dasharray="4 4"/>';
+ for(let i=0;i<1200;){
+  let end=i+1;while(end<1200&&skipped(end)===skipped(i))end++;
+  if(skipped(i))svg+='<rect x="'+i+'" width="'+(end-i)+'" height="120" fill="#ffb54d" opacity=".15"/>';
+  svg+='<rect x="'+i+'" y="118" width="'+(end-i)+'" height="5" fill="'+(skipped(i)?'#ffbf68':'#48cdb7')+'"/>';i=end;
+ }
+ svg+='<path d="M'+curve+'V120H0Z" fill="url(#tint)"/><path d="M'+curve+'" fill="none" stroke="#68baff" stroke-linejoin="round" stroke-width="1.35" vector-effect="non-scaling-stroke"/>';
+ $('chart').innerHTML=svg;
 }
 function labels(){
- document.documentElement.lang=ru?'ru':'en';
- put('lang',t('Русский','English'));
- for(const [id,label] of [['restart',t('Back to start','В начало')],['prev',t('Previous window','Предыдущее окно')],['next',t('Next window','Следующее окно')]]){
-  $(id).title=label;$(id).setAttribute('aria-label',label)
- }
- put('prompt',t('Window number (1–1200)','Номер окна (1–1200)'));put('go',t('Show window','Показать окно'));
- put('source',t('14 Dec • Original detector','14 декабря • Исходный детектор'));
- put('headline',t('Engine fault or late data?','Сбой двигателя или задержка данных?'));
- put('intro',t('Choose an event. Compare what the two twins do with the same sensor data.','Выберите событие и сравните решения двух двойников на одних и тех же данных.'));
- put('key',t('Blue · closing delay   /   Shaded · efficiency drop','Синяя линия · время до закрытия  /  Фон · снижение КПД'));
- put('left',t('A   /   Latest readings','А   /   Последние показания'));
- put('right',t('B   /   CHRONOGATE timing check','Б   /   Проверка CHRONOGATE'));
- put('more',t('How to read this run and verify the data','Как читать график и проверить данные'));
- put('notes',t('QNX evaluated timestamps in QEMU. The blue trace shows closure minus reference time, rounded to 0.1 ms. The strip shows verdicts. The host simulated the engine. The alarm markers refer to the original detector example. The revised calibration can shift both times. The baseline reads at ECU arrival. The gated twin waits for window closure. The clock shows event time. The links below require repository access.','QNX в QEMU проверяла метки времени. Линия показывает разность между закрытием окна и опорным временем с округлением до 0,1 мс. Полоса показывает вердикты. Время тревог взято из исходного примера на хосте. С новой калибровкой оно может измениться. Первый вариант берёт данные при поступлении кадра ECU, второй ждёт закрытия окна. На шкале указано время событий. Для ссылок нужен доступ к репозиторию.'));
- put('scope',t('Synthetic scenario • Hardware timing untested','Синтетические данные • На оборудовании время не проверялось'));
- seek.setAttribute('aria-label',t('Event time','Время события'));
- $('chart').setAttribute('aria-label',$('key').textContent);
- $('chapters').setAttribute('aria-label',t('Jump to event','Перейти к событию'));
- const names=ru?['1. Задержка','2. Пропуск','3. Падение КПД','4. Обнаружение']:['1. Late fuel data','2. Missing data','3. Efficiency loss','4. Detection'];
- $('chapters').replaceChildren(...stops.map((i,j)=>{
-  const b=document.createElement('button'),label=document.createElement('small');
-  label.textContent=seconds(i);b.append(label,names[j]);b.onclick=()=>jump(i);return b;
- }));
- render();
+ document.documentElement.lang=t('ru','en');
+ all('[data-t]').forEach(el=>el.textContent=tr(el.dataset.t));all('[data-h]').forEach(el=>hint(el,tr(el.dataset.h)));
+ put('langText',t('EN','RU'));hint($('lang'),t('Switch to English','Переключить на русский'));
+ put('fuelLabel',t('ТОПЛИВО','FUEL'));put('drawingName',t('Схема двигателя и расположение трёх каналов','Engine schematic with three sensor channels'));
+ put('end','/ '+sec(1199));
+ hint($('verdict'),t('Открыть исходное окно','Open window data'));
+ $('ticks').innerHTML=Array.from({length:7},(_,i)=>'<span style="left:'+i*100/6+'%">'+i*10+t(' с',' s')+'</span>').join('');
+ const titles=ru?['Задержка данных','Пропуск EGT','Падение КПД','Обнаружение']:['Late fuel data','Missing EGT','Efficiency loss','Detection'];
+ $('chapters').innerHTML=stops.map((i,j)=>'<button data-stop="'+i+'"><span class="num">'+(j+1)+'</span><span><span class="stamp">'+sec(i)+'</span>'+titles[j]+'</span></button>').join('');
+ all('[data-stop]').forEach(b=>b.onclick=()=>jump(+b.dataset.stop));
+ showPage(screenName);
 }
-function jump(i){clearInterval(timer);timer=null;seek.value=i;render()}
-$('play').onclick=()=>{
- if(timer)return jump(seek.value);
- if(+seek.value===1199)seek.value=0;
- timer=setInterval(()=>{seek.stepUp();if(+seek.value===1199)jump(1199);else render()},50);
- render();
+function showPage(name){
+ stop();screenName=name;
+ for(let s of ['replay','log','twin'])$(s).hidden=name!==s;
+ all('nav button').forEach(b=>{if(b.dataset.page===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const twin=name==='twin';
+ $('metrics').hidden=twin;
+ put('source',twin?t('TwinLive  ·  Запись QNX  ·  6 каналов','TwinLive  ·  QNX recording  ·  6 channels'):t('Запись QNX 8.0  ·  QEMU  ·  20 Гц','QNX 8.0 recording  ·  QEMU  ·  20 Hz'));
+ put('title',twin?t('Проверка диагноза','Diagnosis check'):name==='log'?t('Журнал окон','Window log'):t('Диагностика двигателя','Engine diagnostics'));
+ document.title=$('title').textContent+' · CHRONOGATE';
+ put('scope',twin?t('Эксперимент TwinLive · Синтетические данные · 15 декабря 2026','TwinLive research · Synthetic data · 15 Dec 2026'):t('Синтетические данные · Исходный детектор · 14 декабря 2026','Synthetic data · Original detector · 14 Dec 2026'));
+ if(twin)live();else if(name==='log')journal();else render();
+}
+function decision(i){
+ const fuel=i>=240&&i<360,egt=i>=600&&i<640,alarm=i>=891,loss=i>=800;
+ let title,why;
+ if(fuel){
+ title=t('Расходомер отстаёт на 500 мс','Fuel data arrived 500 ms late');
+ why=t('При сравнении старого расхода с текущими оборотами возникает ложная тревога. С 12 до 18 с пропущено 120 окон.','Stale fuel flow paired with fresh engine speed looks like a fault. The twin skips 120 windows from 12 to 18 s.');
+ }else if(egt){
+ title=t('Нет показаний температуры выхлопа','Exhaust temperature is missing');
+ why=t('Последнее значение EGT устарело. Двойник пропускает 40 окон и возобновляет проверку на 32-й секунде.','The last EGT reading is stale. The twin skips 40 windows and resumes at 32 s.');
+ }else if(alarm){
+ title=t('Двойник выявил деградацию','The twin detected degradation');
+ why=t('Первая тревога через 4,55 с после начала падения КПД. PASS подтверждает только согласованность измерений по времени.','The first alarm came 4.55 s after the loss began. PASS confirms timing only.');
+ }else if(loss){
+ title=t('КПД двигателя снижается','Engine efficiency is falling');
+ why=t('С 40 до 50 с модель теряет 4% КПД. Измерения согласованы по времени, но признаков для тревоги пока мало.','The model loses 4% efficiency from 40 to 50 s. Timing is valid. The detector needs more evidence.');
+ }else if(i<200){
+ title=t('Калибровка двойника','Calibrating the twin');
+ why=t('Первые 10 с модель использует согласованные измерения исправного двигателя, чтобы определить нормальный расход топлива.','The first 10 s of aligned measurements from the healthy engine establish the fuel-flow baseline.');
+ }else{
+ title=t('Измерения согласованы','Sensor readings align');
+ why=t('Все три канала укладываются в допуск по времени. Двойник использует это окно для оценки состояния двигателя.','All three channels meet the timing limit. The twin can use this window to assess the engine.');
+ }
+ return {fuel,egt,alarm,loss,title,why};
+}
+function choice(id,field,colour,symbol,text){
+ const node=$(id),slot=node.querySelector('i');
+ node.className='choice '+colour;
+ if(slot.dataset.symbol!==symbol){slot.dataset.symbol=symbol;slot.innerHTML=icon(symbol)}
+ put(field,text);
+}
+function render(){
+ const i=idx,d=decision(i),skip=skipped(i),clock=sec(i);
+ put('windowLabel',t('Окно №','Window #')+(i+1));put('event',d.title);put('reason',d.why);put('elapsed',ms(lag(i)));put('offset',skip?'—':ms(6));
+ $('verdict').className='pill '+(skip?'gold':'mint');put('verdict',tag(i));
+ const states=[null,d.fuel?t('+500 мс','+500 ms'):null,d.egt?t('Пропуск','Missing'):null];
+ all('[data-sensor]').forEach((b,j)=>{
+ const el=b.querySelector('b');el.textContent=states[j]||t('Вовремя','On time');el.className=states[j]?'gold':'';
+ $(['n1','fuel','egt'][j]).classList.toggle('gold',Boolean(states[j]));
+ });
+ const quiet=t('Без тревог','No alarms');
+ $('baseline').querySelector('.label').textContent=i>=242?t('Без проверки · первая тревога','Latest readings · first alarm'):t('Без проверки времени','Latest readings');
+ choice('baseline','latest',i>=242?'red':'blue',i>=242?'warning':'pulse',i>=242?t('Ложная тревога на 12,10 с','False alarm at 12.10 s'):quiet);
+ choice('checked','gate',skip?'blue':'mint',skip?'skip':'check',skip?t('Окно пропущено','Window skipped'):d.alarm?t('Сбой выявлен на 44,55 с','Detected at 44.55 s'):quiet);
+ put('clock',clock);put('cursorTime',clock);$('cursor').style.left=i/12+'%';
+ $('cursorTime').style.transform='translateX('+(-Math.max(0,Math.min(100,50+(i<120?(i-120)/2:i>1080?(i-1080)/2:0))))+'%)';
+ $('seek').value=i;$('seek').setAttribute('aria-valuetext',clock+' · '+ms(lag(i))+' · '+tag(i));
+ $('prev').disabled=i===0;$('next').disabled=i===1199;
+ all('[data-stop]').forEach((b,j)=>b.setAttribute('aria-pressed',i>=[240,600,800,891][j]&&i<[360,640,891,1200][j]));
+ const sym=playing?'pause':i===1199?'restart':'play';
+ if($('play').dataset.state!==sym){$('play').innerHTML=icon(sym);$('play').dataset.state=sym}
+ hint($('play'),playing?t('Пауза','Pause'):i===1199?t('Повторить','Replay'):t('Пуск','Play'));
+}
+let playing=false,request,startAt,from;
+function stop(){playing=false;cancelAnimationFrame(request)}
+function jump(n){stop();idx=Math.max(0,Math.min(1199,Math.round(n)));render()}
+function play(){
+ if(playing){jump(idx);return}
+ if(idx===1199)idx=0;
+ playing=true;startAt=performance.now();from=idx;render();request=requestAnimationFrame(step);
+}
+function step(now){
+ if(!playing)return;
+ const n=Math.max(from,from+Math.floor((now-startAt)*Number($('speed').value)/50));
+ if(n>=1199){jump(1199);return}
+ if(n!==idx){idx=n;render()}
+ request=requestAnimationFrame(step);
+}
+$('speed').onchange=()=>{if(playing){startAt=performance.now();from=idx}};
+$('play').onclick=play;$('restart').onclick=()=>jump(0);$('prev').onclick=()=>jump(idx-1);$('next').onclick=()=>jump(idx+1);
+$('seek').oninput=e=>jump(+e.target.value);
+$('seek').onpointermove=e=>{
+ if(e.pointerType==='touch')return;
+ const r=e.target.getBoundingClientRect(),i=Math.max(0,Math.min(1199,Math.floor(1200*(e.clientX-r.left)/r.width)));
+ $('peek').hidden=false;$('peek').style.left='clamp(75px,'+i/12+'%,calc(100% - 75px))';
+ put('peek',sec(i)+' · '+ms(lag(i)));
 };
-$('restart').onclick=()=>jump(0);
-$('prev').onclick=()=>jump(+seek.value-1);
-$('next').onclick=()=>jump(+seek.value+1);
-$('jump').onsubmit=e=>{e.preventDefault();jump(Number($('number').value)-1);$('clock').tabIndex=-1;$('clock').focus()};
-seek.oninput=()=>jump(seek.value);
-$('chart').onclick=e=>{const rect=$('chart').getBoundingClientRect();jump(Math.floor(1200*(e.clientX-rect.left)/rect.width))};
+$('seek').onpointerleave=()=>$('peek').hidden=true;
 $('lang').onclick=()=>{ru=!ru;labels()};
-labels();
-</script></body></html>
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)jump(idx)});
+document.addEventListener('keydown',e=>{
+ if(screenName!=='replay'||$('detail').open||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,select,summary'))return;
+ if(e.key==='ArrowRight')jump(idx+1);else if(e.key==='ArrowLeft')jump(idx-1);
+ else if(/^[1-4]$/.test(e.key))jump(stops[Number(e.key)-1]);
+ else if(e.key===' '&&!e.target.closest('button'))play();else return;e.preventDefault();
+});
+const size=10,ids=D.tuples.map((_,i)=>i);
+function filtered(){return ids.filter(i=>filter==='all'||(filter==='skip')===skipped(i))}
+function openLog(f='all',n=idx){
+ filter=f;const list=filtered();pageNo=Math.max(0,Math.floor(list.indexOf(n)/size));
+ $('number').value=n+1;showPage('log');
+}
+function journal(){
+ const list=filtered(),start=pageNo*size;
+ all('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter));
+ $('rows').innerHTML=list.slice(start,start+size).map(i=>'<tr data-i="'+i+'" class="'+(i===idx?'current':'')+'"><td>'+(i+1)+'</td><td>'+fmt(i/20)+'</td><td><span class="pill '+(skipped(i)?'gold':'mint')+'">'+tag(i)+'</span></td><td>'+fmt(lag(i),1)+'</td><td>'+(skipped(i)?'—':fmt(6,1))+'</td><td>'+reasons[D.tuples[i][2]]+'</td><td><button class="bare" aria-label="'+t('Открыть окно ','Open window ')+(i+1)+'">'+icon('arrow')+'</button></td></tr>').join('');
+ $('back').disabled=pageNo===0;$('forward').disabled=start+size>=list.length;
+ put('count',(start+1)+'–'+Math.min(start+size,list.length)+t(' из ',' of ')+list.length);
+}
+$('rows').onclick=e=>{const row=e.target.closest('tr');if(row)inspect(+row.dataset.i)};
+$('back').onclick=()=>{pageNo--;journal()};$('forward').onclick=()=>{pageNo++;journal()};
+$('jump').onsubmit=e=>{e.preventDefault();const n=Number($('number').value)-1;idx=n;openLog('all',n);inspect(n)};
+all('[data-filter]').forEach(b=>b.onclick=()=>openLog(b.dataset.filter,b.closest('#filters')?0:idx));
+all('[data-page]').forEach(b=>b.onclick=()=>b.dataset.page==='log'?openLog():showPage(b.dataset.page));
+const details=items=>items.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
+function modal(title,html){
+ if(playing)jump(idx);
+ put('detailTitle',title);$('body').innerHTML=html;
+ $('detail').showModal();$('detail').scrollTop=0;
+}
+function inspect(i){
+ const d=decision(i),skip=skipped(i);
+ const items=[[t('Проверка времени','Timing verdict'),'<span class="pill '+(skip?'gold':'mint')+'">'+tag(i)+'</span>'],
+ [t('Время до закрытия','Time to closure'),ms(lag(i))],
+ [t('Разброс меток','Capture skew'),skip?'—':ms(6)],
+ [t('Причина закрытия','Closure reason'),reasons[D.tuples[i][2]]]];
+ const note=skip?t('Из двух каналов к опорному кадру подошёл только один. Разброс меток для всего набора неизвестен. Двойник пропустил это окно.','Only one of the two channels matched the reference frame. The skew of the full set is unknown. The twin skipped this window.'):t('Согласованные измерения поступают в модель. Два детектора CUSUM накапливают отклонения расхода топлива и температуры выхлопа от расчётных значений.','The model receives time-aligned readings. Two CUSUM detectors accumulate deviations from expected fuel flow and exhaust temperature.');
+ const context=d.alarm?t('КПД начал падать на 40-й секунде. Двойник впервые поднял тревогу в окне №892 на 44,55 с. Вердикт PASS относится к меткам времени.','Efficiency started falling at 40 s. The first gated alarm came in window #892 at 44.55 s. PASS refers to timestamp alignment.'):
+ d.egt?t('С 30 до 32 с показания EGT отсутствуют. Повтор последней температуры приводит к ещё одной ложной тревоге у варианта без проверки времени.','EGT readings are missing from 30 to 32 s. Reusing the last temperature causes another false alarm in the baseline.'):
+ d.fuel?t('Задержка равна десяти периодам измерения. Если взять последнюю доступную пару значений, расход топлива будет отставать от оборотов. Первая ложная тревога в записи приходится на окно №243.','The delay spans ten sample periods. Pairing the latest available readings leaves fuel flow behind engine speed. The first false alarm in the recording is in window #243.'):d.why;
+ modal(t('Окно №','Window #')+(i+1)+' · '+sec(i),'<p><b>'+d.title+'</b><br>'+context+'</p><dl>'+details(items)+'</dl><p>'+note+'</p><details><summary>'+t('Исходная строка windows.csv','Original windows.csv row')+'</summary><pre>'+D.header+'\n'+csvRow(i)+'</pre></details><div class="actions"><button id="viewMoment" class="soft">'+t('На графике','Show in replay')+icon('arrow')+'</button><button class="soft" id="viewRow">'+t('В журнале','Show in log')+'</button></div>');
+ $('viewMoment').onclick=()=>{$('detail').close();idx=i;showPage('replay');$('inspect').focus({preventScroll:true});window.scrollTo(0,0)};
+ $('viewRow').onclick=()=>{$('detail').close();idx=i;openLog('all',i);document.querySelector('#rows .current button').focus()};
+}
+$('inspect').onclick=$('verdict').onclick=$('evidence').onclick=()=>inspect(idx);
+$('close').onclick=()=>$('detail').close();
+$('detail').onclick=e=>{if(e.target===$('detail')){const r=e.target.getBoundingClientRect();if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)e.target.close()}};
+all('[data-sensor]').forEach((b,j)=>{
+ b.onmouseenter=b.onfocus=()=>{const node=$(['n1','fuel','egt'][j]);node.style.filter='drop-shadow(0 0 5px currentColor)'};
+ b.onmouseleave=b.onblur=()=>{$(['n1','fuel','egt'][j]).style.filter=''};
+ b.onclick=()=>{
+ const messages=ru?['N1 — относительные обороты ротора низкого давления. Опорный кадр блока управления задаёт время окна каждые 50 мс.','Расход топлива сопоставляется с оборотами. С 12 до 18 с данные приходят с задержкой 500 мс. Это десять периодов измерения.','EGT — температура выхлопных газов. В сценарии с 30 до 32 с показания отсутствуют. Повтор старого значения может исказить диагноз.']:['N1 measures low-pressure spool speed. An engine control frame sets the reference every 50 ms.','Fuel flow is compared with engine speed. Between 12 and 18 s the data arrives 500 ms late, a delay of ten sample periods.','EGT is exhaust gas temperature. Readings are missing from 30 to 32 s. Reusing stale values can bias the diagnosis.'];
+ modal(b.querySelector('span').textContent+' · '+b.querySelector('b').textContent,'<p>'+messages[j]+'</p><p>'+t('Схема иллюстрирует сценарий. Положение меток условное.','The diagram illustrates the scenario. Marker positions are schematic.')+'</p><button class="soft" id="see">'+t('К событию','Jump to event')+' · '+sec([0,242,610][j])+'</button>');
+ $('see').onclick=()=>{$('detail').close();jump([0,242,610][j])};
+ };
+});
+const base='https://github.com/olmos2007/CHRONOGATE/blob/e53c1b8ae91c289e0b7379f2e532442703dcac7f/';
+function guide(){
+ const twin=screenName==='twin';
+ const paras=twin?(ru?[
+ 'TwinLive сравнивает два счётчика израсходованного топлива. Записаны два разных синтетических потока по 401 кадру. Здесь показаны 13 расчётов для каждого потока с 14 до 20 с.',
+ 'В расчёте участвует 81 отсчёт за 4 с. Исследовательский предел расхождения составляет 1% за весь интервал и 1,5% в каждом полусекундном блоке. Общая шкала столбцов от −5% до +5%.',
+ 'При конфликте оценка КПД скрыта. Программа не определяет, какой именно датчик ошибся. Численная оценка требует независимого подтверждения происхождения второго сигнала.'
+ ]:[
+ 'TwinLive compares two fuel inventory counters. Each synthetic stream contains 401 frames. This view shows 13 recorded calculations per run from 14 to 20 s.',
+ 'Each calculation uses 81 samples over 4 s. Research limits are 1% over the whole interval and 1.5% for each half-second block. Bars use a fixed −5% to +5% scale.',
+ 'A conflict blocks the estimate. The software cannot identify which sensor is wrong. A numeric estimate requires external confirmation of independence.'
+ ]):(ru?[
+ 'Выберите одно из четырёх событий на шкале. Стрелки ← и → сдвигают время на 50 мс, клавиши 1–4 открывают события. Нажмите на номер окна для просмотра исходной строки.',
+ 'QNX 8.0 в QEMU проверяет метки времени. Синяя линия показывает, сколько миллисекунд прошло от опорной метки до закрытия окна. Нижняя полоса показывает принятые и пропущенные окна. Фиолетовая область отмечает снижение КПД с 40 до 50 с.',
+ 'Сценарий и тревоги взяты из исходного анализа на хосте. Сравнивается первая тревога каждого варианта. Один берёт последние значения при поступлении кадра ECU, другой ждёт закрытия окна. Время на шкале относится к симуляции. Обновлённая калибровка может дать другой момент тревоги.',
+ 'Запись windows.csv содержит только результаты проверки времени. Схема иллюстрирует сценарий. Работа на физическом оборудовании здесь не проверялась.'
+ ]:[
+ 'Pick an event below the timeline. Use ← or → for 50 ms steps and 1–4 to select events. Click the window number to inspect the CSV row.',
+ 'QNX 8.0 in QEMU checks timestamps. Blue shows elapsed milliseconds from the reference to closure. The strip shows accepted and skipped windows. Purple marks the efficiency drop from 40 to 50 s.',
+ 'The scenario and first alarms come from the original host analysis. The baseline reads latest values at ECU arrival. The gated twin waits for closure. Times refer to the simulation. Revised calibration can change alarm times.',
+ 'The CSV records timing verdicts only. The diagram illustrates the scenario. Hardware timing was not tested here.'
+ ]);
+ const links=twin?[['TwinLive','research/twinlive/INTEGRATION.md'],['loss','research/twinlive/results/verified_loss/events.jsonl'],['coordinated','research/twinlive/results/verified_coordinated/events.jsonl']]:[['windows.csv','docs/qnx_evidence/2026-12-14_catch_up/avionics/twin/windows.csv'],['avionics.md','docs/avionics.md']];
+ modal(t('Методика и источники','Method & sources'),paras.map(p=>'<p>'+p+'</p>').join('')+'<p><b>'+t('Ссылки требуют доступа к репозиторию','Links require repository access')+'</b><br>'+links.map(([label,url])=>'<a href="'+base+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('')+'</p>');
+}
+$('help').onclick=$('guide').onclick=guide;
+function live(){
+ const r=D.live[mode][+$('ls').value],conflict=r.status==='counter_conflict',numeric=r.loss_pct!=null;
+ all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode));
+ put('liveTime',fmt(r.time_s,1)+t(' с',' s'));put('frame',t('Кадр ','Frame ')+r.frame);
+ put('interval',fmt(r.start_s,1)+'–'+fmt(r.end_s,1)+t(' с',' s'));
+ $('bars').innerHTML=r.block_error_pct.map((v,k)=>'<div class="bars"><span>0'+(k+1)+'</span><div><em class="'+(Math.abs(v)>1.5?'warn':'')+'" style="left:'+(50+Math.min(0,v*10))+'%;width:'+Math.abs(v*10)+'%"></em></div><span>'+fmt(v,3)+'%</span></div>').join('');
+ put('fit',r.status);$('fit').className='pill '+(conflict?'gold':numeric?'mint':'blue');
+ put('conclusion',conflict?t('Счётчики расходятся','Counters disagree'):numeric?t('Оценка потери КПД','Estimated efficiency loss'):t('Модель пока не даёт оценки','No estimate yet'));
+ put('interpret',conflict?t('Оценка заблокирована. Расхождение превышает допуск. По двум счётчикам нельзя установить, какой из них ошибается.','The discrepancy exceeds the limit. The estimate is blocked. Two conflicting counters cannot identify the faulty one.'):numeric?t('Счётчики согласуются. Оценка справедлива при подтверждённой независимости второго счётчика.','Counters agree. This estimate assumes that the second counter has been independently verified.'):t('Данные выходят за пределы модели. Перейдите к 16 с, чтобы увидеть первую условную оценку.','Data lies outside the model. Move to 16 s to see the first conditional estimate.'));
+ $('values').innerHTML=details([[t('Расхождение за 4 с','4 s difference'),fmt(r.mass_difference_pct)+'%'],[t('Потеря КПД','Efficiency loss'),numeric?fmt(r.loss_pct)+'%':'—'],[t('Отсчётов','Samples'),r.history],[t('Время расчёта на хосте','Host compute time'),ms(r.compute_us/1000)]]);
+}
+all('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;live()});
+$('ls').oninput=live;
+graph();labels();
+</script>
+</body></html>

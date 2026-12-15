@@ -28,10 +28,6 @@ import window_card  # noqa: E402
 
 VERDICT_STYLE = {"PASS": ("good", "✓"), "FAIL": ("critical", "✕"), "INDETERMINATE": ("warning", "?")}
 CSS = """
-:root{--surface:#ffffff;--page:#f9f9f9;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
---good:#0aac23;--warning:#fbb315;--critical:#dc3c3d;--onwarn:#0b0b0b}
-@media (prefers-color-scheme: dark){:root{--surface:#191919;--page:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;
---grid:#303030;--axis:#474747}}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
 #review{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
 #review input,#review select,#review button,.route{padding:9px 12px;border:1px solid var(--axis);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit;max-width:100%;box-sizing:border-box}
@@ -64,21 +60,103 @@ main{overflow-wrap:anywhere}.tile{min-width:0;flex:1 1 150px}
 border-radius:6px;padding:6px 8px;font-size:12px;display:none;max-width:min(420px,calc(100vw - 16px));white-space:pre-wrap;z-index:9}
 .legend span{margin-right:14px;color:var(--ink2)}
 .warn{border-left:4px solid var(--warning)}.bad{border-left:4px solid var(--critical)}
+
+:root{color-scheme:light dark;--surface:#fff;--page:#f1f6fb;--ink:#122338;--ink2:#4a607a;--axis:#b5c7d9;
+--grid:#dae5ef;--good:#09735f;--warning:#98580b;--critical:#bc2f44;--accent:#1461a3;--bar:#112237}
+@media(prefers-color-scheme:dark){:root{--surface:#0f1b2a;--page:#080f19;--ink:#edf4fc;--ink2:#a6b9cd;
+--grid:#26384c;--axis:#425975;--good:#52e3c5;--critical:#ff8990;--warning:#ffbf68;--accent:#81c4ff;--bar:#101f32}}
+body{font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;padding:24px 4% 42px}
+main>h1:first-child{margin:0 0 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+background:var(--bar);color:#ecf4ff;border-radius:14px;padding:18px 24px;letter-spacing:.02em;font-size:21px}
+main>h1:first-child:before{content:"";box-sizing:border-box;height:25px;width:25px;
+border:3px solid #52e3c5;border-right-color:transparent;border-radius:50%;flex:none}
+main>h1 code{color:#69ead5;font-size:18px;overflow-wrap:anywhere}
+h2{font-size:20px;line-height:1.3;letter-spacing:-.015em;margin-top:26px;scroll-margin-top:16px}
+h3{font-size:16px}p{margin:6px 0 12px}
+.panel,.tile,#review,.source{border-radius:13px;box-shadow:0 3px 12px #04112605}
+.panel{padding:16px 20px}
+.tile{padding:14px 20px}
+.tile b{font-size:29px;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.tile:has(.badge.good) b,.badge.good{color:var(--good)}
+.tile:has(.badge.warning) b,.badge.warning,.badge.warning i{color:var(--warning)}
+.tile:has(.badge.critical) b,.badge.critical{color:var(--critical)}
+.badge{background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid currentColor;
+padding:2px 7px;font-size:12px;font-family:Consolas,monospace;letter-spacing:.025em;border-radius:6px}
+.route{text-decoration:none;color:var(--accent);border:1px solid var(--grid);padding:9px 15px}
+.route.primary{background:#52e3c5;color:#082128;border-color:#52e3c5}
+.route:hover,#review button:hover,.pager button:hover{outline:1px solid var(--accent)}
+.source{margin-top:18px;border:1px solid var(--grid);background:var(--surface);padding:12px 18px}
+.source .panel{padding:0;border:0;box-shadow:none}
+.source summary{font-weight:600;color:var(--accent)}
+#review{padding:14px 16px;background:var(--surface);border:1px solid var(--grid)}
+#review select,#review input,#review button,.pager button{font-size:14px;padding:8px 12px;background:var(--page)}
+#review label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#matches{color:var(--ink2);font-size:14px}
+.pager{display:flex;align-items:center;gap:12px;margin:12px 0 14px;flex-wrap:wrap}
+.pager[hidden]{display:none}
+.pager button{cursor:pointer;border-radius:8px;border:1px solid var(--axis);color:var(--accent);font-weight:600;background:var(--surface)}
+.pager button:disabled{opacity:.45;cursor:default}
+.pager span{font-size:14px;color:var(--ink2)}
+.card b{margin-left:10px}.card .sub{margin-left:6px;font-size:14px}
+.card p{margin:10px 0}.card pre{padding:14px;border-radius:9px;background:var(--page)}
+.legend{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;font-size:14px}
+.legend>span{margin:0}
+.legend .badge{margin:0 2px}
+details>summary{color:var(--accent)}
+th,td{padding:8px 12px}th{font-weight:600}tr:last-child td,tr:last-child th{border-bottom:0}
+tr:hover{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+code,.mono{font-family:Consolas,monospace;font-size:13px}
+svg text{font-size:12px}
+#tip{padding:10px 14px;border-radius:10px;box-shadow:0 10px 25px #0002;font-size:14px}
+@media(max-width:620px){main{padding:12px}main>h1:first-child{padding:16px 13px;gap:8px;font-size:17px}
+main>h1 code{font-size:15px}.panel{padding:12px}.tile{flex:1 1 32%;padding:11px}.tile b{font-size:24px}
+.badge{padding:2px 4px;font-size:11px}.card .sub{display:block;margin:6px 0}.route{font-size:14px;padding:7px 9px}
+h2{font-size:18px}.source{padding:10px 12px}th,td{padding:7px 8px}}
+@media print{.pager,#review,.route{display:none}main{padding:0}.panel,.tile{break-inside:avoid;box-shadow:none}
+main>h1:first-child,main>h1 code{background:white;color:#111}}
 """
 JS = """
+const tableAnchor=document.getElementById('all');
+function revealTable(){
+ if(location.hash==='#all'&&tableAnchor)tableAnchor.nextElementSibling.open=true;
+}
+window.addEventListener('hashchange',revealTable);
+const tableLink=document.querySelector("a[href='#all']");
+if(tableLink)tableLink.addEventListener('click',()=>tableAnchor.nextElementSibling.open=true);
+revealTable();
 const filters=document.getElementById('review');
 if(filters){
  const items=Array.from(document.querySelectorAll('[data-review]'));
+ const pager=document.createElement('div');
+ pager.className='pager';
+ const back=document.createElement('button'),more=document.createElement('button'),label=document.createElement('span');
+ back.textContent='← Previous';more.textContent='Next →';label.setAttribute('aria-live','polite');
+ pager.append(back,label,more);filters.after(pager);
+ let first=0,selected=[];
+ const size=10;
+ const paint=(print=false)=>{
+   const end=Math.min(first+size,selected.length);
+   selected.forEach((card,i)=>{card.hidden=!print&&(i<first||i>=end)});
+   back.disabled=first===0;more.disabled=end===selected.length;
+   label.textContent=(first+1)+'–'+end+' of '+selected.length;
+   pager.hidden=selected.length<=size;
+ };
+ back.onclick=()=>{first=Math.max(0,first-size);paint()};
+ more.onclick=()=>{if(first+size<selected.length)first+=size;paint()};
+ window.addEventListener('beforeprint',()=>paint(true));
+ window.addEventListener('afterprint',()=>paint());
  const apply=()=>{
   const query=filters.elements.namedItem('windowKey').value.trim();
   const kind=filters.elements.namedItem('kind').value;
-  let n=0;
+  let n=0;first=0;selected=[];
   for(const item of items){
    const id=item.dataset.window;
    item.hidden=!!((kind && item.dataset.review!==kind) ||
      (query && id!==query && id.split(':')[1]!==query));
-   if(!item.hidden)n++;
+   if(!item.hidden){n++;selected.push(item)}
   }
+  paint();
   document.getElementById('matches').textContent=n ? n+' of '+items.length+' exceptions' : 'No matching exceptions. Clear filters or check the full table.';
  };
  filters.addEventListener('input',apply);
@@ -202,9 +280,9 @@ def build_html(run, cards, prov, early):
     p.append(f"<h2>{summary}</h2>")
     p.append("<p class='sub'>PASS confirms timing under the configured bounds. FAIL proves excessive skew. "
              "INDETERMINATE means the evidence cannot settle the question. "
-             "</p><nav><a class='route' href='#cards'>Review exceptions</a> "
+             "</p><nav><a class='route primary' href='#cards'>Review exceptions</a> "
              "<a class='route' href='#verdicts'>Inspect timing</a> <a class='route' href='#all'>All windows</a></nav>")
-    p.append("<h2>What produced it, what went in, what it proves</h2><div class='panel'>")
+    p.append("<details class='source'><summary>Run provenance, inputs and verification hashes</summary><div class='panel'>")
     rows = []
     if prov:
         for k in ("git_revision", "git_dirty", "platform", "target", "build_type", "compiler", "command", "created_utc"):
@@ -218,7 +296,7 @@ def build_html(run, cards, prov, early):
              ("manifest sha256", r.get("manifest_sha256")),
              ("receipt schema", r.get("schema")), ("receipt sha256", r.get("sha256")),
              ("execution (supervisor)", r.get("execution"))]
-    p.append(kv_table(rows) + "</div>")
+    p.append(kv_table(rows) + "</div></details>")
     p.append("<h2 id='verdicts'>Window verdicts</h2><div class='legend'>"
              "<span>vertical bar: proven interval [L, U] of the true skew</span><span>dot: nominal skew</span>"
              "<span>triangle: no skew (member missing or window aborted)</span><span>"
