@@ -1,0 +1,12 @@
+monitor exit: hung after 60s (limit 60s, budget 500ms)
+  monitor: cg_monitor: serving /dev/name/local/chronogate (pid 161132567, chid 1), run log_hang in /tmp/cg_hang_before, shutdown disabled, core 167776 B + log 2850984 B static
+FAIL monitor ended within 60s
+FAIL monitor exit status non-zero
+FAIL server_summary.json written
+grep: /tmp/cg_hang_before/server_summary.json: No such file or directory
+FAIL status INCOMPLETE
+grep: /tmp/cg_hang_before/server_summary.json: No such file or directory
+FAIL stop reason log_timeout
+grep: /tmp/cg_hang_before/server_summary.json: No such file or directory
+FAIL log_close_ok false
+LOG HANG TEST: FAIL

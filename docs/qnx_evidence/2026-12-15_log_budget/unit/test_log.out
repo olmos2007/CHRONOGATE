@@ -1,0 +1,2 @@
+test_log: 30000 rows: appender 23.67 us per row, fprintf 128.18 us per row
+test_log: 30027 checks, 0 failures

@@ -1,0 +1,114 @@
+jury_demo: mode qnx, scenario clock_offset, revision 90ac00ba0fbe
+[1] reach the QNX target (root@127.0.0.1 port 2222) ... ok
+    target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[2] copy binaries, config/ and scripts/ to /data/cg on the target ... ok
+[3] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh) ... ok
+[4] copy the sealed run back from the target ... ok
+    status=COMPLETE
+    run_id=jury_clock_offset_20261215T114713Z
+    end_phase=FINALIZE
+[5] write the receipt outside the run directory (tools/run_receipt.py) ... ok
+[6] write the HTML report and JUnit (tools/run_report.py) ... ok
+[7] check the expected verdicts (tools/check_episode.py --mode qnx) ... ok
+[8] re-verify the run against its receipt (tools/run_receipt.py --verify) ... ok
+    verdicts: PASS 80, FAIL 20, INDETERMINATE 0
+jury_demo: all 8 steps passed in 30 s; log: <results>/clock_offset.jury.log
+<results>/clock_offset/report.html
+== clock_offset exit 0
+jury_demo: mode qnx, scenario normal, revision 90ac00ba0fbe
+[1] reach the QNX target (root@127.0.0.1 port 2222) ... ok
+    target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[2] copy binaries, config/ and scripts/ to /data/cg on the target ... ok
+[3] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh) ... ok
+[4] copy the sealed run back from the target ... ok
+    status=COMPLETE
+    run_id=jury_normal_20261215T114744Z
+    end_phase=FINALIZE
+[5] write the receipt outside the run directory (tools/run_receipt.py) ... ok
+[6] write the HTML report and JUnit (tools/run_report.py) ... ok
+[7] check the expected verdicts (tools/check_episode.py --mode qnx) ... ok
+[8] re-verify the run against its receipt (tools/run_receipt.py --verify) ... ok
+    verdicts: PASS 100, FAIL 0, INDETERMINATE 0
+jury_demo: all 8 steps passed in 29 s; log: <results>/normal.jury.log
+<results>/normal/report.html
+== normal exit 0
+jury_demo: mode qnx, scenario lost_candidate, revision 90ac00ba0fbe
+[1] reach the QNX target (root@127.0.0.1 port 2222) ... ok
+    target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[2] copy binaries, config/ and scripts/ to /data/cg on the target ... ok
+[3] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh) ... ok
+[4] copy the sealed run back from the target ... ok
+    status=COMPLETE
+    run_id=jury_lost_candidate_20261215T114814Z
+    end_phase=FINALIZE
+[5] write the receipt outside the run directory (tools/run_receipt.py) ... ok
+[6] write the HTML report and JUnit (tools/run_report.py) ... ok
+[7] check the expected verdicts (tools/check_episode.py --mode qnx) ... ok
+[8] re-verify the run against its receipt (tools/run_receipt.py --verify) ... ok
+    verdicts: PASS 80, FAIL 0, INDETERMINATE 17
+jury_demo: all 8 steps passed in 38 s; log: <results>/lost_candidate.jury.log
+<results>/lost_candidate/report.html
+== lost_candidate exit 0
+jury_demo: mode qnx, scenario distributed_nodes, revision 90ac00ba0fbe
+[1] reach the QNX target (root@127.0.0.1 port 2222) ... ok
+    target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[2] copy binaries, config/ and scripts/ to /data/cg on the target ... ok
+[3] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh) ... ok
+[4] copy the sealed run back from the target ... ok
+    status=COMPLETE
+    run_id=jury_distributed_nodes_20261215T114853Z
+    end_phase=FINALIZE
+[5] write the receipt outside the run directory (tools/run_receipt.py) ... ok
+[6] write the HTML report and JUnit (tools/run_report.py) ... ok
+[7] check the expected verdicts (tools/check_episode.py --mode qnx) ... ok
+[8] re-verify the run against its receipt (tools/run_receipt.py --verify) ... ok
+    verdicts: PASS 119, FAIL 0, INDETERMINATE 41
+jury_demo: all 8 steps passed in 27 s; log: <results>/distributed_nodes.jury.log
+<results>/distributed_nodes/report.html
+== distributed_nodes exit 0
+jury_demo: mode qnx, scenario microgrid, revision 90ac00ba0fbe
+[1] reach the QNX target (root@127.0.0.1 port 2222) ... ok
+    target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[2] copy binaries, config/ and scripts/ to /data/cg on the target ... ok
+[3] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh) ... ok
+[4] copy the sealed run back from the target ... ok
+    status=COMPLETE
+    run_id=jury_microgrid_20261215T114922Z
+    end_phase=FINALIZE
+[5] write the receipt outside the run directory (tools/run_receipt.py) ... ok
+[6] write the HTML report and JUnit (tools/run_report.py) ... ok
+[7] check the expected verdicts (tools/check_episode.py --mode qnx) ... ok
+[8] re-verify the run against its receipt (tools/run_receipt.py --verify) ... ok
+    verdicts: PASS 70, FAIL 10, INDETERMINATE 40
+jury_demo: all 8 steps passed in 26 s; log: <results>/microgrid.jury.log
+<results>/microgrid/report.html
+== microgrid exit 0
+jury_demo: mode qnx, scenario vibration, revision 90ac00ba0fbe
+[1] reach the QNX target (root@127.0.0.1 port 2222) ... ok
+    target: QNX chronogate 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[2] copy binaries, config/ and scripts/ to /data/cg on the target ... ok
+[3] run on QNX: cg_monitor + cg_replay via MsgSend, supervised and sealed (scripts/run_qnx.sh) ... ok
+[4] copy the sealed run back from the target ... ok
+    status=COMPLETE
+    run_id=jury_vibration_20261215T114948Z
+    end_phase=FINALIZE
+[5] write the receipt outside the run directory (tools/run_receipt.py) ... ok
+[6] write the HTML report and JUnit (tools/run_report.py) ... ok
+[7] check the expected verdicts (tools/check_episode.py --mode qnx) ... FAILED (exit 1)
+jury_demo: step 7 failed; full log: <results>/vibration.jury.log
+    | 
+    | === [7] check the expected verdicts (tools/check_episode.py --mode qnx)
+    | $ py <checkout>/tools/check_episode.py <results>/vibration/run --mode qnx --episode vibration
+    | episode vibration: receipt 8de00f349742e0a8…  terminal COMPLETE
+    |   counts PASS 47 (host 47), FAIL 0 (host 0), INDETERMINATE 3 (host 3)
+    |   window 1:20: PASS (expected PASS)
+    |   window 1:21: INDETERMINATE (expected INDETERMINATE)
+    |   window 1:22: INDETERMINATE (expected INDETERMINATE)
+    |   window 1:23: PASS (expected PASS)
+    |   window 1:35: PASS (expected PASS)
+    |   window 1:36: INDETERMINATE (expected INDETERMINATE)
+    |   window 1:37: PASS (expected PASS)
+    |   window 1:50: PASS (expected PASS)
+    |   DIFFERS: AGE_EXCEEDED events: 37810, expected 128
+    | episode vibration: DIFFERS
+== vibration exit 1
