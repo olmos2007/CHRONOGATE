@@ -1,0 +1,874 @@
+--- a/tools/avionics_sim.py
++++ b/tools/avionics_sim.py
+@@ -38,6 +38,7 @@
+ import sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++from engine_health import Twin  # noqa: E402
+ import analyze_run as ar  # noqa: E402
+ from arbiter_client import ArbiterProcess  # noqa: E402
+ 
+@@ -453,170 +454,6 @@
+         return 400.0 + 5.5 * n1 + 300.0 * (1.0 / eta - 1.0)
+ 
+ 
+-class Twin:
+-    """20 Hz synthetic engine. Limits below are for the supplied simulator only."""
+-    K_PRIOR, CAL_END_S = 2470.0, 10.0
+-    FF_DRIFT, FF_H, EGT_DRIFT, EGT_H = 0.01, 0.15, 3.0, 40.0
+-    PERIOD = 0.05
+-    MAX_GAP = 0.25
+-
+-    def __init__(self):
+-        self.k, self.egt_off = self.K_PRIOR, 0.0
+-        self.cal = []
+-        self.quality = {"state": "collecting"}
+-        self.prev = self.last_valid = self.last_time = None
+-        self.cus_ff = self.cus_egt = 0.0
+-        self.alarm_at = None
+-        self.alarms = []
+-        self.used = self.skipped = self.resets = 0
+-        self.reasons = {}
+-        self.confirmed_at = None
+-        self.residuals = []
+-        self.last_reason = None
+-
+-    def skip(self, reason):
+-        self.last_reason = reason
+-        self.skipped += 1
+-        self.reasons[reason] = self.reasons.get(reason, 0) + 1
+-        return None
+-
+-    def finish_calibration(self):
+-        from statistics import median
+-
+-        def reject(reason):
+-            self.quality.update(state="rejected", reason=reason)
+-
+-        self.quality["observations"] = len(self.cal)
+-        if len(self.cal) < 120:
+-            return reject("insufficient_observations")
+-        # Stable samples must span the calibration period. A rapid burst cannot substitute for coverage.
+-        stable = [r for r in self.cal if r[3]]
+-        self.quality["stable"] = len(stable)
+-        if len(stable) < 60:
+-            return reject("unstable_speed")
+-        k0, e0 = (median(r[i] for r in stable) for i in (1, 2))
+-        mad_k, mad_e = (median(abs(r[i] - c) for r in stable) for i, c in ((1, k0), (2, e0)))
+-        self.quality.update(fuel_mad=mad_k, egt_mad=mad_e)
+-        clean = [r for r in stable if abs(r[1] - k0) <= max(36, 5 * mad_k)
+-                 and abs(r[2] - e0) <= max(5, 5 * mad_e)]
+-        self.quality["inliers"] = len(clean)
+-        if len(clean) < 50 or len(clean) < .85 * len(stable):
+-            return reject("too_many_outliers")
+-        # Check drift *before* trimming: a sustained onset must not disappear as an outlier.
+-        early = [r for r in stable if r[0] < 4]
+-        late = [r for r in stable if r[0] >= 6]
+-        if min(len(early), len(late)) < 12 or clean[-1][0] - clean[0][0] < 6:
+-            return reject("insufficient_coverage")
+-        dk, de = (median(r[i] for r in late) - median(r[i] for r in early) for i in (1, 2))
+-        self.quality.update(fuel_shift=dk, egt_shift=de)
+-        if abs(dk) > 36 or abs(de) > 4:
+-            return reject("baseline_drift")
+-        if mad_k > 22 or mad_e > 2.5:
+-            return reject("noisy_baseline")
+-        k, e = (sum(r[i] for r in clean) / len(clean) for i in (1, 2))
+-        if not (2350 <= k <= 2450 and abs(e) <= 5):
+-            return reject("outside_healthy_envelope")
+-        # Validate held-out seconds against the other clean seconds. Report
+-        # worst block bias in coefficient units and degrees, not confidence.
+-        errors = []
+-        for second in range(int(self.CAL_END_S)):
+-            block = [r for r in clean if int(r[0]) == second]
+-            if len(block) < 5:
+-                continue
+-            train = [r for r in clean if int(r[0]) != second]
+-            errors.append(tuple(abs(median(r[i] for r in block) -
+-                                    sum(r[i] for r in train) / len(train)) for i in (1, 2)))
+-        self.quality["validation_blocks"] = len(errors)
+-        if len(errors) < 5:
+-            return reject("insufficient_stable_blocks")
+-        worst_k, worst_e = map(max, zip(*errors))
+-        self.quality.update(block_fuel_error=worst_k, block_egt_error=worst_e)
+-        if worst_k > 36 or worst_e > 4:
+-            return reject("inconsistent_blocks")
+-        # A sustained onset near cutoff can be completely removed by MAD.
+-        # Evaluate the last half-second before trimming, even during acceleration.
+-        tail = [r for r in self.cal if r[0] >= self.CAL_END_S - .5]
+-        self.quality["tail_count"] = len(tail)
+-        if len(tail) < 6:
+-            return reject("missing_tail")
+-        tail_k = median(r[1] for r in tail) - k
+-        tail_e = median(r[2] for r in tail) - e
+-        self.quality.update(tail_fuel_shift=tail_k, tail_egt_shift=tail_e)
+-        if abs(tail_k) > 36 or abs(tail_e) > 4:
+-            return reject("terminal_drift")
+-        self.k, self.egt_off = k, e
+-        self.quality["state"] = "validated"
+-
+-    def observe(self, ts, n1, ff, egt, usable):
+-        self.last_reason = None
+-        if not math.isfinite(ts) or ts < 0 or (self.last_time is not None and ts <= self.last_time):
+-            return self.skip("invalid_time")
+-        self.last_time = ts
+-        if ts >= self.CAL_END_S and self.quality["state"] == "collecting":
+-            self.finish_calibration()
+-        if not usable:
+-            return self.skip("timing")
+-        if any(v is None or not math.isfinite(v) for v in (n1, ff, egt)):
+-            return self.skip("invalid_input")
+-        if not (20 <= n1 <= 110 and 0 <= ff <= 10000 and 0 <= egt <= 1800):
+-            return self.skip("outside_model")
+-        if self.quality["state"] == "rejected":
+-            return self.skip("uncalibrated")
+-        base = (n1 / 100.0) ** 3
+-        dt = ts - self.last_valid if self.last_valid is not None else None
+-        if dt is not None and dt < self.PERIOD * .5:
+-            return self.skip("oversampled")
+-        if dt is not None and dt > self.MAX_GAP:
+-            self.cus_ff = self.cus_egt = 0.0
+-            self.resets += 1
+-            self.residuals.clear()
+-            if self.alarms and self.alarms[-1][1] is None:
+-                self.alarms[-1][1] = self.last_valid
+-        self.used += 1
+-        if ts < self.CAL_END_S:
+-            stable = dt is not None and dt <= .1 and abs(n1 - self.prev) <= 7 * dt
+-            self.cal.append((ts, ff / base, egt - (400 + 5.5 * n1), stable))
+-        self.last_valid, self.prev = ts, n1
+-        ratio = ff / (self.k * base)
+-        res = egt - (400.0 + 5.5 * n1 + self.egt_off)
+-        if ts < self.CAL_END_S:
+-            return {"ratio": ratio, "egt_res": res, "cusum_ff": 0.0, "cusum_egt": 0.0, "phase": "calibration"}
+-        # Limit the influence of a single spike. No integration across unobserved time.
+-        weight = min(1.0, dt / self.PERIOD) if dt else 1.0
+-        self.cus_ff = max(0.0, self.cus_ff + weight * (max(-.10, min(.10, ratio - 1)) - self.FF_DRIFT))
+-        self.cus_egt = max(0.0, self.cus_egt + weight * (max(-25, min(25, res)) - self.EGT_DRIFT))
+-        # Bound recovery time after prolonged excursions. At exact baseline
+-        # the integrators clear their thresholds in at most 16 full periods.
+-        self.cus_ff = min(self.cus_ff, 2 * self.FF_H)
+-        self.cus_egt = min(self.cus_egt, 2 * self.EGT_H)
+-        above = self.cus_ff > self.FF_H or self.cus_egt > self.EGT_H
+-        if above and self.alarm_at is None:
+-            self.alarm_at = ts
+-        if above and (not self.alarms or self.alarms[-1][1] is not None):
+-            self.alarms.append([ts, None])
+-        elif not above and self.alarms and self.alarms[-1][1] is None:
+-            self.alarms[-1][1] = ts
+-        # In this synthetic model, both channels estimate the same excess 1/eta - 1.
+-        # A one-channel excursion remains a warning, not a diagnosis.
+-        from statistics import median
+-        self.residuals.append((ratio - 1, res / 300.0, ts))
+-        self.residuals = self.residuals[-20:]
+-        loss = None
+-        diagnosis = "warning" if above else "nominal"
+-        if len(self.residuals) == 20 and ts - self.residuals[0][2] <= 1.25:
+-            fuel, thermal = (median(row[i] for row in self.residuals) for i in (0, 1))
+-            if abs(fuel - thermal) > .015:
+-                diagnosis = "channel_disagreement"
+-            elif min(fuel, thermal) >= 0:
+-                loss = 100 * (1 - 1 / (1 + (fuel + thermal) / 2))
+-                if min(fuel, thermal) > .01 and self.cus_ff > self.FF_H and self.cus_egt > self.EGT_H:
+-                    diagnosis = "consistent_with_degradation"
+-                    if self.confirmed_at is None:
+-                        self.confirmed_at = ts
+-        return {"ratio": ratio, "egt_res": res, "cusum_ff": self.cus_ff, "cusum_egt": self.cus_egt,
+-                "phase": "watch", "diagnosis": diagnosis, "estimated_loss_pct": loss}
+-
+-
+ def run_twin(args):
+     run = Run(args.run_dir, args.mode)
+     ecu, ff_id, egt_id = run.by_name["ECU"], run.by_name["FUEL_FLOW"], run.by_name["EGT"]
+@@ -674,6 +511,7 @@
+                                "value": f.get("value")} for fid, f in run.faults.items()},
+               "twins": {}}
+     for name, tw in twins.items():
++        tw.finish()
+         valid = tw.quality["state"] == "validated"
+         result["twins"][name] = {"calibration": tw.quality, "skips": tw.reasons,
+                                  "gap_resets": tw.resets, "both_channels_s": tw.confirmed_at,
+@@ -720,3 +558,4 @@
+ 
+ if __name__ == "__main__":
+     sys.exit(main())
++
+--- /dev/null
++++ b/tools/engine_health.py
+@@ -0,0 +1,311 @@
++"""Offline synthetic engine diagnostics. No control outputs or aircraft limits."""
++import math
++from dataclasses import asdict, dataclass
++from statistics import median
++
++
++def finite(value):
++    return type(value) in (float, int) and -1e100 < value < 1e100
++
++
++@dataclass(frozen=True)
++class Reference:
++    """Reviewed coefficients for this simulator, never learned in the watch phase."""
++    fuel_k: float = 2400.0
++    egt_offset: float = 0.0
++    revision: str = "synthetic-v1"
++
++    def __post_init__(self):
++        if (not finite(self.fuel_k) or not 2376 <= self.fuel_k <= 2424
++                or not finite(self.egt_offset) or abs(self.egt_offset) > 3
++                or not isinstance(self.revision, str) or not self.revision.strip()):
++            raise ValueError("invalid synthetic reference")
++
++
++def mad(values, center):
++    return median(abs(v - center) for v in values)
++
++
++def loss_pct(excess):
++    return 100 * excess / (1 + excess)
++
++
++@dataclass(frozen=True)
++class Residual:
++    t: float
++    fuel: float
++    thermal: float
++    n1_from_fuel: float
++    n1_from_egt: float
++    n1_check: float | None
++
++
++def classify(window, warning, both):
++    """Test competing hypotheses on the SAME paired time interval.
++
++    Under pure speed bias, inverse nominal fuel and EGT models recover the
++    same speed correction. Under pure efficiency loss the two fractional
++    excesses agree instead. Ambiguous fits must not produce a loss estimate.
++    """
++    result = dict(diagnosis="warning" if warning else "nominal",
++                  estimated_loss_pct=None, loss_band_pct=None,
++                  evidence="collecting", samples=len(window))
++    if len(window) < 20 or not .80 <= window[-1].t - window[0].t <= 1.25:
++        result.update(diagnosis="insufficient_evidence", evidence="coverage")
++        return result
++    f = [v.fuel for v in window]
++    h = [v.thermal for v in window]
++    a, b = median(f), median(h)
++    df = median(v.n1_from_fuel for v in window)
++    dh = median(v.n1_from_egt for v in window)
++    checks = [v.n1_check for v in window if v.n1_check is not None]
++    cross = median(checks) if len(checks) >= 16 else None
++    sf, sh = mad(f, a), mad(h, b)
++    result.update(evidence="paired", fuel_excess=a, thermal_excess=b,
++                  fuel_mad=sf, thermal_mad=sh, n1_delta_fuel=df,
++                  n1_delta_egt=dh, n1_delta_check=cross)
++
++    def decision(label, reason):
++        result.update(diagnosis=label, evidence=reason)
++        return result
++
++    if cross is not None and abs(cross) > .35:
++        return decision("sensor_fault_suspected", "speed_reference_disagrees")
++    if sf > .012 or sh > .015:
++        return decision("insufficient_evidence", "unstable_residuals")
++    speed_fit = df * dh > 0 and min(abs(df), abs(dh)) > .20 and abs(df - dh) <= .22 + min(.18, 20 * sh)
++    efficiency_fit = abs(a - b) <= .008
++    if speed_fit and cross is None:
++        if efficiency_fit:
++            return decision("insufficient_evidence", "competing_explanations")
++        return decision("sensor_fault_suspected", "common_speed_bias")
++    if abs(a - b) > .015:
++        return decision("channel_disagreement", "fuel_high" if a > b else "egt_high")
++    if min(a, b) < -.012:
++        return decision("channel_disagreement", "negative_residual")
++    if not efficiency_fit and max(a, b) > .01:
++        return decision("insufficient_evidence", "weak_agreement")
++    # Require persistent simultaneous support. Alternating spikes do not count.
++    support = sum(x > .006 and y > .006 for x, y in zip(f, h))
++    result["paired_support"] = support
++    if both and min(a, b) > .010 and support >= 14 and efficiency_fit:
++        excess = (a + b) / 2
++        # Descriptive spread including a floor and channel mismatch, not a CI.
++        spread = max(.002, 2 * sf, 2 * sh, abs(a - b) / 2)
++        result.update(estimated_loss_pct=loss_pct(excess),
++                      loss_band_pct=[loss_pct(max(0, excess - spread)), loss_pct(excess + spread)])
++        return decision("consistent_with_degradation", "persistent_paired_excess")
++    if warning:
++        return decision("warning", "unconfirmed")
++    return result
++
++
++class Twin:
++    """20 Hz synthetic engine. Limits below are for the supplied simulator only."""
++    K_PRIOR, CAL_END_S = 2470.0, 10.0
++    FF_DRIFT, FF_H, EGT_DRIFT, EGT_H = 0.01, 0.15, 3.0, 40.0
++    PERIOD = 0.05
++    MAX_GAP = 0.25
++
++    def __init__(self, reference=None):
++        self.reference = Reference() if reference is None else reference
++        if not isinstance(self.reference, Reference):
++            raise TypeError("expected Reference")
++        self.candidate_start = self.candidate_last = None
++        self.candidate_count = 0
++        self.cal_speed_checks = []
++        self.k, self.egt_off = self.K_PRIOR, 0.0
++        self.cal = []
++        self.quality = {"state": "collecting"}
++        self.prev = self.last_valid = self.last_time = None
++        self.cus_ff = self.cus_egt = 0.0
++        self.alarm_at = None
++        self.alarms = []
++        self.used = self.skipped = self.resets = 0
++        self.reasons = {}
++        self.confirmed_at = None
++        self.residuals = []
++        self.last_reason = None
++        self.gap_open = False
++
++    def advance_time(self, ts):
++        """Expire evidence even if no valid measurement ever follows the gap."""
++        self.last_time = ts
++        if ts >= self.CAL_END_S and self.quality["state"] == "collecting":
++            self.finish_calibration()
++        if self.last_valid is None or self.gap_open or ts - self.last_valid <= self.MAX_GAP:
++            return
++        self.gap_open = True
++        self.cus_ff = self.cus_egt = 0.0
++        self.resets += 1
++        self.residuals.clear()
++        if self.alarms and self.alarms[-1][1] is None:
++            self.alarms[-1][1] = self.last_valid
++
++    def skip(self, reason):
++        self.candidate_start = self.candidate_last = None
++        self.candidate_count = 0
++        self.last_reason = reason
++        self.skipped += 1
++        self.reasons[reason] = self.reasons.get(reason, 0) + 1
++        return None
++
++    def finish_calibration(self):
++
++        def reject(reason):
++            self.quality.update(state="rejected", reason=reason)
++
++        if self.quality["state"] != "collecting":
++            return
++        self.quality["observations"] = len(self.cal)
++        if len(self.cal) < 120:
++            return reject("insufficient_observations")
++        # Stable samples must span the calibration period. A rapid burst cannot substitute for coverage.
++        stable = [r for r in self.cal if r[3]]
++        self.quality["stable"] = len(stable)
++        if len(stable) < 60:
++            return reject("unstable_speed")
++        k0, e0 = (median(r[i] for r in stable) for i in (1, 2))
++        mad_k, mad_e = (median(abs(r[i] - c) for r in stable) for i, c in ((1, k0), (2, e0)))
++        self.quality.update(fuel_mad=mad_k, egt_mad=mad_e)
++        clean = [r for r in stable if abs(r[1] - k0) <= max(36, 5 * mad_k)
++                 and abs(r[2] - e0) <= max(5, 5 * mad_e)]
++        self.quality["inliers"] = len(clean)
++        if len(clean) < 50 or len(clean) < .85 * len(stable):
++            return reject("too_many_outliers")
++        # Check drift *before* trimming: a sustained onset must not disappear as an outlier.
++        early = [r for r in stable if r[0] < 4]
++        late = [r for r in stable if r[0] >= 6]
++        if min(len(early), len(late)) < 12 or clean[-1][0] - clean[0][0] < 6:
++            return reject("insufficient_coverage")
++        dk, de = (median(r[i] for r in late) - median(r[i] for r in early) for i in (1, 2))
++        self.quality.update(fuel_shift=dk, egt_shift=de)
++        if abs(dk) > 36 or abs(de) > 4:
++            return reject("baseline_drift")
++        if mad_k > 22 or mad_e > 2.5:
++            return reject("noisy_baseline")
++        k, e = (sum(r[i] for r in clean) / len(clean) for i in (1, 2))
++        if not (2350 <= k <= 2450 and abs(e) <= 5):
++            return reject("outside_healthy_envelope")
++        # Validate held-out seconds against the other clean seconds. Report
++        # worst block bias in coefficient units and degrees, not confidence.
++        errors = []
++        for second in range(int(self.CAL_END_S)):
++            block = [r for r in clean if int(r[0]) == second]
++            if len(block) < 5:
++                continue
++            train = [r for r in clean if int(r[0]) != second]
++            errors.append(tuple(abs(median(r[i] for r in block) -
++                                    sum(r[i] for r in train) / len(train)) for i in (1, 2)))
++        self.quality["validation_blocks"] = len(errors)
++        if len(errors) < 5:
++            return reject("insufficient_stable_blocks")
++        worst_k, worst_e = map(max, zip(*errors))
++        self.quality.update(block_fuel_error=worst_k, block_egt_error=worst_e)
++        if worst_k > 36 or worst_e > 4:
++            return reject("inconsistent_blocks")
++        # A sustained onset near cutoff can be completely removed by MAD.
++        # Evaluate the last half-second before trimming, even during acceleration.
++        tail = [r for r in self.cal if r[0] >= self.CAL_END_S - .5]
++        self.quality["tail_count"] = len(tail)
++        if len(tail) < 6:
++            return reject("missing_tail")
++        tail_k = median(r[1] for r in tail) - k
++        tail_e = median(r[2] for r in tail) - e
++        self.quality.update(tail_fuel_shift=tail_k, tail_egt_shift=tail_e)
++        if abs(tail_k) > 36 or abs(tail_e) > 4:
++            return reject("terminal_drift")
++        # Compare to an anchor that is independent of this calibration.
++        fk = k / self.reference.fuel_k - 1
++        te = (e - self.reference.egt_offset) / 300
++        self.quality.update(reference=asdict(self.reference), fuel_excess=fk,
++                            thermal_excess=te, reference_checks=len(self.cal_speed_checks))
++        if self.cal_speed_checks and (len(self.cal_speed_checks) < 60 or
++                                      abs(median(self.cal_speed_checks)) > .35):
++            return reject("speed_reference_conflict")
++        if (abs(k - 2400) > 24 or abs(e) > 3 or abs(fk) > .010 or abs(te) > .010
++                or (min(fk, te) > .006 and abs(fk - te) <= .006)):
++            return reject("reference_conflict")
++        self.k, self.egt_off = k, e
++        self.quality["state"] = "validated"
++
++    def observe(self, ts, n1, ff, egt, usable, *, n1_check=None):
++        self.last_reason = None
++        if not finite(ts) or ts < 0 or (self.last_time is not None and ts <= self.last_time):
++            return self.skip("invalid_time")
++        self.advance_time(ts)
++        if usable is not True:
++            return self.skip("timing")
++        if n1_check is not None and (not finite(n1_check) or not 20 <= n1_check <= 110):
++            return self.skip("invalid_speed_check")
++        if not all(finite(v) for v in (n1, ff, egt)):
++            return self.skip("invalid_input")
++        if not (20 <= n1 <= 110 and 0 <= ff <= 10000 and 0 <= egt <= 1800):
++            return self.skip("outside_model")
++        if self.quality["state"] == "rejected":
++            return self.skip("uncalibrated")
++        base = (n1 / 100.0) ** 3
++        dt = ts - self.last_valid if self.last_valid is not None else None
++        if dt is not None and dt < .8 * self.PERIOD - 1e-9:
++            return self.skip("oversampled")
++        self.gap_open = False
++        self.used += 1
++        if ts < self.CAL_END_S:
++            stable = dt is not None and dt <= .1 + 1e-9 and abs(n1 - self.prev) <= 7 * dt
++            if n1_check is not None:
++                self.cal_speed_checks.append(n1_check - n1)
++            self.cal.append((ts, ff / base, egt - (400 + 5.5 * n1), stable))
++        self.last_valid, self.prev = ts, n1
++        ratio = ff / (self.k * base)
++        res = egt - (400.0 + 5.5 * n1 + self.egt_off)
++        if ts < self.CAL_END_S:
++            return {"ratio": ratio, "egt_res": res, "cusum_ff": 0.0, "cusum_egt": 0.0, "phase": "calibration"}
++        # Limit the influence of a single spike. No integration across unobserved time.
++        weight = min(1.0, dt / self.PERIOD) if dt else 1.0
++        self.cus_ff = max(0.0, self.cus_ff + weight * (max(-.10, min(.10, ratio - 1)) - self.FF_DRIFT))
++        self.cus_egt = max(0.0, self.cus_egt + weight * (max(-25, min(25, res)) - self.EGT_DRIFT))
++        # Bound recovery time after prolonged excursions. At exact baseline
++        # the integrators clear their thresholds in at most 16 full periods.
++        self.cus_ff = min(self.cus_ff, 2 * self.FF_H)
++        self.cus_egt = min(self.cus_egt, 2 * self.EGT_H)
++        above = self.cus_ff > self.FF_H or self.cus_egt > self.EGT_H
++        if above and self.alarm_at is None:
++            self.alarm_at = ts
++        if above and (not self.alarms or self.alarms[-1][1] is not None):
++            self.alarms.append([ts, None])
++        elif not above and self.alarms and self.alarms[-1][1] is None:
++            self.alarms[-1][1] = ts
++        self.residuals.append(Residual(ts, ratio - 1, res / 300,
++                                       100 * (ff / self.k) ** (1/3) - n1,
++                                       res / 5.5, None if n1_check is None else n1_check - n1))
++        self.residuals = self.residuals[-20:]
++        outcome = classify(self.residuals, above,
++                           self.cus_ff > self.FF_H and self.cus_egt > self.EGT_H)
++        if outcome["diagnosis"] == "consistent_with_degradation":
++            # Six consecutive supporting windows, at least a quarter second.
++            if self.candidate_last is None or ts - self.candidate_last > .075:
++                self.candidate_start = ts
++                self.candidate_count = 0
++            self.candidate_last = ts
++            self.candidate_count += 1
++            if self.candidate_count < 6 or ts - self.candidate_start < .25 - 1e-9:
++                outcome.update(diagnosis="warning", evidence="awaiting_persistence",
++                               estimated_loss_pct=None, loss_band_pct=None)
++            elif self.confirmed_at is None:
++                self.confirmed_at = ts
++        else:
++            self.candidate_start = self.candidate_last = None
++            self.candidate_count = 0
++        outcome["support_streak"] = self.candidate_count
++        return {"ratio": ratio, "egt_res": res, "cusum_ff": self.cus_ff, "cusum_egt": self.cus_egt,
++                "phase": "watch", "warning_active": above, **outcome}
++
++    def finish(self):
++        """Close an offline analysis. Never extrapolate across missing evidence."""
++        if self.quality["state"] == "collecting":
++            self.quality.update(state="rejected", reason="incomplete_calibration",
++                                observations=len(self.cal))
++        return dict(calibration=self.quality, used=self.used, skipped=self.skipped,
++                    reasons=self.reasons, resets=self.resets, first_warning_s=self.alarm_at,
++                    first_paired_s=self.confirmed_at, alarms=self.alarms)
++
+--- /dev/null
++++ b/tools/engine_stream.py
+@@ -0,0 +1,138 @@
++"""CSV adapter and optional synthetic two-spool observer. Python 3.10+."""
++import argparse
++import csv
++import json
++import math
++from collections import Counter
++from pathlib import Path
++
++from engine_health import Reference, Twin, finite
++
++REQUIRED = {"time_s", "n1_pct", "fuel_kg_h", "egt_c", "verdict"}
++DYNAMIC = {"n2_pct", "inlet_c", "inlet_kpa", "compressor_kpa"}
++
++
++class Observer:
++    """Simple nominal observer for the extended *simulator* fixture only.
++
++    Use measured inlet conditions instead of inferring them from altitude.
++    State is advanced only on valid samples. Missing history requires settling.
++    """
++    def __init__(self, reference=None):
++        self.twin = Twin(reference)
++        self.time = self.n2 = self.egt = None
++        self.settle_until = -1.0
++        self.transients = 0
++
++    def step(self, t, n1, fuel, egt, usable, check, n2, temp, p, p3):
++        twin = self.twin
++        if not finite(t) or t < 0 or (twin.last_time is not None and t <= twin.last_time):
++            return twin.skip("invalid_time")
++        if not usable:
++            return twin.observe(t, None, None, None, False)
++        readings = (n1, fuel, egt, n2, temp, p, p3)
++        if (not all(finite(x) for x in readings) or not 20 <= n1 <= 110
++                or not 0 <= fuel <= 10000 or not 0 <= egt <= 1800
++                or not 15 <= n2 <= 115 or not -65 <= temp <= 55
++                or not 15 <= p <= 110 or not p <= p3 <= 4500
++                or (check is not None and (not finite(check) or not 20 <= check <= 110))):
++            return self._skip(t, "invalid_extended_input")
++        dt = t - self.time if self.time is not None else None
++        if dt is not None and dt < .04 - 1e-9:
++            return self._skip(t, "oversampled")
++        theta = (temp + 273.15) / 288.15
++        demand = 18 + .84 * n1 / math.sqrt(theta)
++        if dt is None or dt > twin.MAX_GAP:
++            self.n2 = demand
++            self.egt = 400 + 5.5 * n1 + .65 * (temp - 15)
++            self.settle_until = t + 1.5
++        else:
++            self.n2 += (demand - self.n2) * -math.expm1(-dt / .60)
++            target = 400 + 5.5 * n1 + .65 * (temp - 15) + 1.2 * (self.n2 - demand)
++            self.egt += (target - self.egt) * -math.expm1(-dt / .85)
++        self.time = t
++        expected_p3 = p * (1 + 12 * (self.n2 / 100) ** 2)
++        if t < self.settle_until:
++            return self._skip(t, "thermal_settling")
++        if abs(n2 - self.n2) > 2 or abs(p3 / expected_p3 - 1) > .045:
++            self.transients += 1
++            return self._skip(t, "spool_or_pressure_mismatch")
++        factor = (p / 101.325) / math.sqrt(theta)
++        row = twin.observe(t, n1, fuel / factor, egt - self.egt + 400 + 5.5 * n1,
++                           True, n1_check=check)
++        if row is not None:
++            row.update(predicted_n2=self.n2, predicted_egt=self.egt,
++                       predicted_pressure_kpa=expected_p3, pressure_ratio=p3 / p)
++        return row
++
++    def _skip(self, t, reason):
++        self.twin.advance_time(t)
++        return self.twin.skip(reason)
++
++
++def number(value):
++    if value is None or not value.strip():
++        return None
++    try:
++        return float(value)
++    except ValueError:
++        return None
++
++
++def analyse_csv(path, reference=None):
++    observer = Observer(reference)
++    twin = observer.twin
++    series = []
++    counts = Counter()
++    with open(path, newline="", encoding="utf-8-sig") as stream:
++        reader = csv.DictReader(stream)
++        fields = reader.fieldnames or []
++        if len(set(fields)) != len(fields) or not REQUIRED.issubset(fields):
++            raise ValueError("missing or duplicate CSV columns")
++        extended = bool(DYNAMIC.intersection(fields))
++        if extended and not DYNAMIC.issubset(fields):
++            raise ValueError("incomplete extended schema")
++        for i, raw in enumerate(reader, 2):
++            if None in raw or raw["verdict"] not in ("PASS", "FAIL", "INDETERMINATE"):
++                raise ValueError(f"invalid row or verdict at line {i}")
++            t, n, f, e, ref = (number(raw.get(k)) for k in
++                               ("time_s", "n1_pct", "fuel_kg_h", "egt_c", "n1_check_pct"))
++            ok = raw["verdict"] == "PASS"
++            if extended:
++                extra = [number(raw[k]) for k in ("n2_pct", "inlet_c", "inlet_kpa", "compressor_kpa")]
++                out = observer.step(t, n, f, e, ok, ref, *extra)
++            else:
++                out = twin.observe(t, n, f, e, ok, n1_check=ref)
++            if out is None:
++                out = {"phase": "skipped", "reason": twin.last_reason}
++            counts[out.get("diagnosis", out["phase"])] += 1
++            series.append({"line": i, "t": t if finite(t) else None, **out})
++    return dict(schema="chronogate.twin.review/1", source="unverified_csv",
++                extended=extended, counts=dict(counts), summary=twin.finish(), series=series)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("csv", type=Path)
++    parser.add_argument("--reference", type=Path, help="reviewed simulation profile JSON")
++    parser.add_argument("-o", required=True, type=Path)
++    args = parser.parse_args()
++    if args.o.resolve() in {p.resolve() for p in (args.csv, args.reference) if p}:
++        parser.error("use a separate output")
++    try:
++        ref = None
++        if args.reference:
++            obj = json.loads(args.reference.read_text(encoding="utf-8"))
++            if not isinstance(obj, dict) or set(obj) != {"fuel_k", "egt_offset", "revision"}:
++                raise ValueError("missing or extra reference keys")
++            ref = Reference(**obj)
++        result = analyse_csv(args.csv, ref)
++        args.o.write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
++        print(json.dumps(result["summary"], indent=2))
++    except (ValueError, OSError, TypeError, csv.Error) as exc:
++        parser.error(str(exc))
++
++
++if __name__ == "__main__":
++    main()
++
+--- /dev/null
++++ b/tools/review_cases.py
+@@ -0,0 +1,71 @@
++"""Deterministic offline review fixtures, including deliberately mismatched plant dynamics."""
++import csv
++import math
++import random
++
++from engine_health import Twin
++
++
++def exercise(case, speed=85., seed=0, noisy=False, cls=Twin):
++    model = cls()
++    rng = random.Random(seed)
++    labels = {}
++    for i in range(600):
++        ts = i / 20
++        active = ts >= 10
++        measured = speed
++        excess = .015 if case == "preexisting" else 0.
++        if active and case in ("loss", "recovery") and (case == "loss" or ts < 20):
++            excess = 1 / .96 - 1
++        if active and case == "speed":
++            measured -= .8
++        fuel = 2400 * (speed / 100) ** 3 * (1 + excess)
++        egt = 400 + 5.5 * speed + 300 * excess
++        if active and case == "fuel":
++            fuel *= 1.05
++        if active and case == "heat":
++            egt += 15
++        if noisy:
++            measured += rng.gauss(0, .05)
++            fuel *= 1 + rng.gauss(0, .004)
++            egt += rng.gauss(0, 1.5)
++        row = model.observe(ts, measured, fuel, egt, True)
++        if row and "diagnosis" in row:
++            label = row["diagnosis"]
++            labels[label] = labels.get(label, 0) + 1
++    return dict(case=case, n1=speed, calibration=model.quality["state"],
++                reason=model.quality.get("reason"), alarm=model.alarm_at, confirmed=model.confirmed_at,
++                final=row.get("diagnosis") if row else "unavailable",
++                loss=row.get("estimated_loss_pct") if row else None, counts=labels)
++
++
++def write_plant(path, degraded=True):
++    # Finer integration grid, perturbed time constants and instrument noise.
++    # Shared static simulator curves mean this is NOT independent validation.
++    rng = random.Random(467)
++    n1, n2, egt = 70., 76.8, 785.
++    with open(path, "w", newline="", encoding="utf-8") as stream:
++        w = csv.writer(stream)
++        w.writerow(["time_s", "n1_pct", "fuel_kg_h", "egt_c", "verdict", "n1_check_pct",
++                    "n2_pct", "inlet_c", "inlet_kpa", "compressor_kpa"])
++        for k in range(4000):
++            t = k / 100
++            delta = max(0, t - 10)
++            temp = 15 - 16 * math.sin(delta / 10)
++            p = 101.325 - 19 * math.sin(delta / 11)
++            theta = (temp + 273.15) / 288.15
++            demand = 70 + 10 * math.sin(delta / 3)
++            n1 += (demand - n1) * .01 / 1.4
++            command = 18 + .84 * n1 / math.sqrt(theta)
++            n2 += (command - n2) * .01 / .64
++            loss = .04 * min(1., max(0, (t - 24) / 5)) if degraded else 0.
++            excess = loss / (1 - loss)
++            hot = 400 + 5.5 * n1 + .65 * (temp - 15) + 1.2 * (n2 - command) + 300 * excess
++            egt += (hot - egt) * .01 / .89
++            if k % 5 == 0:
++                ff = 2400 * (n1 / 100) ** 3 * (p / 101.325) / math.sqrt(theta) / (1 - loss)
++                p3 = p * (1 + 12 * (n2 / 100) ** 2)
++                w.writerow([t, n1 + rng.gauss(0, .03), ff * (1 + rng.gauss(0, .002)),
++                            egt + rng.gauss(0, .65), "PASS", n1 + rng.gauss(0, .04),
++                            n2, temp, p, p3])
++
+--- /dev/null
++++ b/tests/tools/test_twin_review.py
+@@ -0,0 +1,148 @@
++import json
++from pathlib import Path
++import sys
++from tempfile import TemporaryDirectory
++import unittest
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools"))
++from engine_health import Reference, Twin
++from engine_stream import Observer, analyse_csv
++from review_cases import exercise, write_plant
++
++
++def inject(twin, i, scale=1, check=None, valid=True):
++    return twin.observe(i / 20, 85., 2400 * .85**3 * scale,
++                        867.5 + 300 * (scale - 1), valid, n1_check=check)
++
++
++class DiagnosticReview(unittest.TestCase):
++    def test_regression_n1(self):
++        for speed in [30, 55, 70, 85, 100, 110]:
++            r = exercise("speed", speed)
++            self.assertIsNone(r["confirmed"])
++            self.assertIsNone(r["loss"])
++            self.assertIn(r["final"], ("sensor_fault_suspected", "insufficient_evidence"))
++        self.assertEqual(exercise("speed")["final"], "sensor_fault_suspected")
++
++    def test_regression_initial_fault(self):
++        r = exercise("preexisting", 70)
++        self.assertEqual(r["reason"], "reference_conflict")
++        self.assertIsNone(r["loss"])
++
++    def test_confirmation_is_not_instant(self):
++        r = exercise("loss")
++        self.assertGreaterEqual(r["confirmed"], 11.20)
++        self.assertAlmostEqual(r["loss"], 4)
++
++    def test_streak_broken_by_invalid_sample(self):
++        t = Twin()
++        for i in range(360):
++            inject(t, i, 1.04 if i >= 200 else 1, valid=i < 200 or i % 6 != 0)
++        self.assertIsNone(t.confirmed_at)
++        self.assertIsNotNone(t.alarm_at)
++
++    def test_cross_check(self):
++        t = Twin()
++        for i in range(400):
++            r = inject(t, i, 1.04 if i >= 200 else 1, 84 if i >= 200 else 85)
++        self.assertEqual(r["evidence"], "speed_reference_disagrees")
++        self.assertIsNone(t.confirmed_at)
++
++    def test_reference_conflict(self):
++        t = Twin()
++        for i in range(201):
++            inject(t, i, check=86)
++        self.assertEqual(t.quality["reason"], "speed_reference_conflict")
++
++    def test_sensor_faults(self):
++        for case in ["fuel", "heat"]:
++            r = exercise(case)
++            self.assertEqual(r["final"], "channel_disagreement")
++            self.assertIsNone(r["confirmed"])
++            self.assertIsNone(r["loss"])
++
++    def test_recovery(self):
++        r = exercise("recovery")
++        self.assertIsNotNone(r["confirmed"])
++        self.assertEqual(r["final"], "nominal")
++        self.assertIsNone(r["loss"])
++
++    def test_truncated(self):
++        t = Twin()
++        for i in range(190):
++            inject(t, i)
++        self.assertEqual(t.finish()["calibration"]["reason"], "incomplete_calibration")
++
++    def test_trailing_gap(self):
++        t = Twin()
++        for i in range(280):
++            inject(t, i, 1.04 if i >= 200 else 1, valid=i < 250)
++        self.assertEqual(t.resets, 1)
++        self.assertEqual(t.alarms[-1][1], 249/20)
++        self.assertEqual(t.cus_ff, 0.)
++        self.assertEqual(len(t.residuals), 0)
++
++    def test_invalid_profile(self):
++        for k in [float("nan"), 0, 2450, True]:
++            with self.assertRaises(ValueError):
++                Reference(k)
++
++    def test_profile_is_used(self):
++        t = Twin(Reference(2380, 0, "earlier"))
++        for i in range(201):
++            inject(t, i, 1.005)
++        self.assertEqual(t.quality["reason"], "reference_conflict")
++
++    def test_first_noise_seeds(self):
++        for seed in range(5):
++            for speed in [45, 70, 85, 100]:
++                self.assertIsNone(exercise("speed", speed, seed, True)["confirmed"])
++
++    def test_invalid_numeric(self):
++        t = Twin()
++        for i, n in enumerate([False, "85", None, float("nan"), float("inf"), 0]):
++            self.assertIsNone(t.observe(i, n, 1000, 850, True))
++        self.assertEqual(t.used, 0)
++
++    def test_plant(self):
++        with TemporaryDirectory() as directory:
++            path = Path(directory) / "fixture.csv"
++            for loss in [False, True]:
++                write_plant(path, loss)
++                run = analyse_csv(path)
++                self.assertEqual(run["summary"]["calibration"]["state"], "validated")
++                first = run["summary"]["first_paired_s"]
++                if loss:
++                    self.assertTrue(24 < first < 31)
++                    self.assertAlmostEqual(run["series"][-1]["estimated_loss_pct"], 4, delta=.5)
++                else:
++                    self.assertIsNone(run["summary"]["first_warning_s"])
++                json.dumps(run, allow_nan=False)
++
++    def test_pressure_mismatch(self):
++        o = Observer()
++        for i in range(250):
++            o.step(i / 20, 70, 823.2, 785, True, 70, 76.8, 15, 101.325, 200)
++        self.assertEqual(o.twin.last_reason, "spool_or_pressure_mismatch")
++        self.assertEqual(o.twin.used, 0)
++
++    def test_csv_rejects_partial_extension(self):
++        with TemporaryDirectory() as directory:
++            path = Path(directory) / "fixture.csv"
++            path.write_text("time_s,n1_pct,fuel_kg_h,egt_c,verdict,n2_pct\n")
++            with self.assertRaises(ValueError):
++                analyse_csv(path)
++
++    def test_csv_missing_or_invalid(self):
++        with TemporaryDirectory() as directory:
++            path = Path(directory) / "fixture.csv"
++            path.write_text("time_s,n1_pct,fuel_kg_h,egt_c,verdict\n"
++                            "0,85,1000,870,FAIL\n0.05,NaN,1000,870,PASS\n")
++            result = analyse_csv(path)
++            self.assertEqual(result["summary"]["reasons"], {"timing": 1, "invalid_input": 1})
++
++
++if __name__ == "__main__":
++    unittest.main()
++

@@ -1,0 +1,5 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 237772823, chid 1), run six_repro in /data/cg/twinlive/runs_six/six_repro, shutdown disabled, core 168032 B + log 2850984 B static
+handoff_profile coalesced=2041 copy_ns=8220124 wait_ns=10228784 flush_ns=18578293
+async_profile writer_pages=739 csv_ns=150458346 csv_max_ns=31453798 busy_deferrals=7 waits=0 peak_events=20 peak_batches=6 peak_windows=2 worker_bytes=2851152
+batch_profile core_ns=130435520 handler_ns=165019640 replies=2038 reply_ns=85672878 reply_max_ns=691255 close_ns=3124665
+cg_monitor: COMPLETE (stop: signal) batches=2038 frames=2401 rejected=0 anomalies=13 drain_max=21285059ns ticks=1880 late_ticks=4

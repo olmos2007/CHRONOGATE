@@ -1,0 +1,57 @@
+{
+  "schema": "chronogate.live/1",
+  "frames": 401,
+  "evaluations": 13,
+  "expected_missing": 0,
+  "events": {
+    "calibrating": 200,
+    "insufficient_evidence": 80,
+    "outside_model": 4,
+    "pending": 108,
+    "conditional_loss": 9
+  },
+  "fault": null,
+  "inventory_assumed_independent": true,
+  "counter_calibration": {
+    "tank_used_kg": {
+      "state": "accepted",
+      "blocks": 10,
+      "relative_error": -0.00010241747959122138,
+      "worst": 0.0007968088698872
+    },
+    "inventory_used_kg": {
+      "state": "accepted",
+      "blocks": 10,
+      "relative_error": 5.64702461682276e-05,
+      "worst": 0.0012081852630986267
+    }
+  },
+  "calibration": {
+    "state": "validated",
+    "observations": 200,
+    "stable": 199,
+    "fuel_mad": 6.168893828330965,
+    "egt_mad": 0.9093729999999596,
+    "inliers": 199,
+    "fuel_shift": 3.431804023065979,
+    "egt_shift": -0.09797474999993483,
+    "validation_blocks": 10,
+    "block_fuel_error": 4.709512704206645,
+    "block_egt_error": 0.5846095125698176,
+    "tail_count": 10,
+    "tail_fuel_shift": -6.099470932447275,
+    "tail_egt_shift": 0.7618831984925094,
+    "reference": {
+      "fuel_k": 2400.0,
+      "egt_offset": 0.0,
+      "revision": "synthetic-v1"
+    },
+    "fuel_excess": -1.3178917179001992e-05,
+    "thermal_excess": 9.06893383584494e-05,
+    "reference_checks": 200
+  },
+  "skips": {},
+  "first_fast_warning_s": 12.2,
+  "alarms_evicted": 0,
+  "capture_duration_ms": 20070.1491
+}

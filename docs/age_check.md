@@ -1,6 +1,6 @@
 # Age consistency: when a stamp's clock and its arrival disagree (opt-in)
 
-The temporal-baselines benchmark (`benchmarks/temporal_baselines/`) showed CHRONOGATE's main blind spot. A clock that drifts without a new mapping produces stamps that look consistent, and CHRONOGATE passed 66 windows whose samples were not really consistent (claim A6). It only caught a clock that ran *fast*, because those stamps ended up in the future (`FUTURE_TIMESTAMP`). It missed the same clock running *slow*.
+The temporal-baselines benchmark (`benchmarks/temporal_baselines/`) showed CHRONOGATE's main blind spot. A clock that drifts without a new mapping produces stamps that look consistent, and CHRONOGATE passed 66 windows whose samples were not really consistent (claim A7). It only caught a clock that ran *fast*, because those stamps ended up in the future (`FUTURE_TIMESTAMP`). It missed the same clock running *slow*.
 
 The monitor has a second clock it trusts: its own arrival time. `age = arrival - capture` is the transport latency minus the stamp's error. When a stamp clock drifts, the age moves with it. This check uses that, inside the interval model the verdict already uses.
 

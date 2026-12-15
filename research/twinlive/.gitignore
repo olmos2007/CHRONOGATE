@@ -1,0 +1,6 @@
+# QNX binaries built with the SDP are never committed (native/build.sh makes them)
+native/build/
+# raw flight-recorder extracts: regenerate with field/*.py --extract (not distributed here)
+field/engine*.csv
+field/additional/late*.csv
+__pycache__/

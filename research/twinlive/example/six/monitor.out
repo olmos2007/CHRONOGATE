@@ -1,0 +1,5 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 1093654, chid 1), run six in /data/runs/six, shutdown disabled, core 167776 B + log 2850984 B static
+handoff_profile coalesced=1215 copy_ns=10549058 wait_ns=3309167 flush_ns=11694339
+async_profile writer_pages=599 csv_ns=151016082 csv_max_ns=5259440 busy_deferrals=3 waits=0 peak_events=21 peak_batches=4 peak_windows=2 worker_bytes=2851120
+batch_profile core_ns=145302714 handler_ns=180053780 replies=1212 reply_ns=102283255 reply_max_ns=6811997 close_ns=11373015
+cg_monitor: COMPLETE (stop: signal) batches=1212 frames=2401 rejected=0 anomalies=13 drain_max=13390821ns ticks=1341 late_ticks=22

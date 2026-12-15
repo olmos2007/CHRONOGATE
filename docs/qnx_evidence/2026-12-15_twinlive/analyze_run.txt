@@ -1,0 +1,12 @@
+run six_repro (qnx), manifest COMPLETE, VERIFIED
+  frames per OK batch: {1: 1894, 2: 44, 3: 29, 4: 23, 5: 48}
+  core_ns (OK batches): {'n': 2038, 'p50': 42704, 'p95': 136431, 'p99': 270914, 'p99_9': 2627699, 'max': 4570687}
+  handler_ns: {'n': 2038, 'p50': 58062, 'p95': 169996, 'p99': 326494, 'p99_9': 2639557, 'max': 6069966}
+  rtt_ns (OK attempts): {'n': 2038, 'p50': 281694, 'p95': 812820, 'p99': 1443731, 'p99_9': 3674981, 'max': 6972192}
+  windows: 401 closed, {'INCOMPLETE/READY': 1, 'INCOMPLETE/TIMEOUT': 4, 'OK/FLUSH': 1, 'OK/READY': 394, 'OK/TIMEOUT': 1}, pressure-flagged 0
+  evidence: {'COMPLETE': 401}, verdict (max_skew): {'INDETERMINATE': 5, 'PASS': 396}
+  log drain: max 21285059 ns, over the 5000000 ns budget 1 times, histogram {'le_10us': 2375, 'le_100us': 1108, 'le_1ms': 438, 'le_10ms': 1, 'le_100ms': 1, 'gt_100ms': 0}
+  faults matched: 1/1
+    fault 1 drop      source 6: matched by GAP_PENDING, also {'WINDOW_TIMEOUT': 4, 'ALIGN_INCOMPLETE': 5, 'SOURCE_SILENT': 1, 'NO_MATCH_IN_WINDOW': 1, 'GAP_CONFIRMED': 1}
+  explained by configuration: {}
+  unattributed candidates (not confirmed false positives): {}
