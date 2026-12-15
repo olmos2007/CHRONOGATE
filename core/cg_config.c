@@ -63,6 +63,10 @@ void cg_config_digest(const cg_config_t *cfg, uint8_t out[CG_CONFIG_DIGEST_BYTES
                (unsigned long long)x->latency_ns, (unsigned long long)x->jitter_ns);
         dg_put(&h, "source %u start=%llu boot=%llu unc=%u\n", x->id, (unsigned long long)x->start_seq,
                (unsigned long long)x->boot_id, x->timestamp_uncertainty_ns);
+        /* only when set, so that the digest of every configuration without the check is unchanged */
+        if (x->age_band_ns != 0u || x->age_learn != 0u)
+            dg_put(&h, "source %u age_band=%llu age_learn=%u\n", x->id, (unsigned long long)x->age_band_ns,
+                   x->age_learn);
     }
     for (uint32_t i = 0; i < cfg->group_count; ++i) {
         const cg_group_config_t *g = &cfg->groups[i];
@@ -314,6 +318,8 @@ static int apply_key(section_t sec, void *obj, cg_config_t *cfg, const char *key
         if (strcmp(key, "start_seq") == 0) return parse_u64(value, &s->start_seq);
         if (strcmp(key, "boot_id") == 0) return parse_u64(value, &s->boot_id);
         if (strcmp(key, "timestamp_uncertainty") == 0) return parse_u32_duration(value, &s->timestamp_uncertainty_ns);
+        if (strcmp(key, "age_band") == 0) return cg_parse_duration_ns(value, &s->age_band_ns);
+        if (strcmp(key, "age_learn") == 0) return parse_u32(value, &s->age_learn);
         return -2;
     }
     if (sec == SEC_GROUP) {
@@ -617,6 +623,12 @@ int cg_config_validate(const cg_config_t *cfg, char *err, size_t errlen)
             set_err(err, errlen, "[source %u] start_seq does not fit sequence_bits", s->id); return -1;
         }
         if (s->retention_ns == 0u) { set_err(err, errlen, "[source %u] retention must be > 0", s->id); return -1; }
+        if (s->age_band_ns > CG_AGE_BAND_MAX_NS) {
+            set_err(err, errlen, "[source %u] age_band must be <= 10s", s->id); return -1;
+        }
+        if (s->age_learn != 0u && (s->age_band_ns == 0u || s->age_learn > 1000000u)) {
+            set_err(err, errlen, "[source %u] age_learn needs age_band and must be <= 1000000", s->id); return -1;
+        }
     }
     for (uint32_t i = 0; i < cfg->source_count; ++i) used[i] = 0u;
     for (uint32_t gi = 0; gi < cfg->group_count; ++gi) {

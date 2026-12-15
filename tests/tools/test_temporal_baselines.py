@@ -5,8 +5,9 @@
 
 1. Hand-made windows: each baseline and the truth/score rules do what bench.py documents.
 2. The whole benchmark with this build's cg_host_sim gives exactly the scores recorded on QNX
-   (docs/qnx_evidence/2026-12-15_temporal_baselines/bench.json): the same recordings must give the same
-   CHRONOGATE decisions on both platforms, and the baselines must not drift unnoticed.
+   (docs/qnx_evidence/2026-12-15_age_check/bench.json: B0-B5, B5 = the age-consistency check on): the
+   same recordings must give the same CHRONOGATE decisions on both platforms, with the check off and on,
+   and the baselines must not drift unnoticed.
 """
 import json
 import os
@@ -70,8 +71,7 @@ def full(sim, work):
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     got = json.load(open(out))
-    want = json.load(open(os.path.join(ROOT, "docs", "qnx_evidence", "2026-12-15_temporal_baselines",
-                                       "bench.json")))
+    want = json.load(open(os.path.join(ROOT, "docs", "qnx_evidence", "2026-12-15_age_check", "bench.json")))
     bad = []
     for name, t in want["trials"].items():
         g = got["trials"].get(name)
@@ -83,7 +83,8 @@ def full(sim, work):
                 bad.append(f"{name} {key}: host {g[key]} vs QNX {t[key]}")
     assert not bad, "\n".join(bad)
     print(r.stdout.strip().splitlines()[-1])
-    print(f"full benchmark: {len(want['trials'])} trials, scores identical to the QNX record")
+    assert all(t["scores"].get("B5") for t in want["trials"].values()), "the record has no B5 scores"
+    print(f"full benchmark: {len(want['trials'])} trials, B0-B5 scores identical to the QNX record")
 
 
 def main():

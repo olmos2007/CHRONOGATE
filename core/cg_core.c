@@ -83,6 +83,8 @@ void cg_core_begin_session(cg_core_t *c, uint64_t session_id, uint64_t now_ns)
         s->never_seen_reported = 0;
         s->clock_state = CG_CLOCKSTATE_NONE;
         s->gap_confirm_accum = 0;
+        s->age_floor_ns = 0;
+        s->age_learned = 0;
     }
     for (uint32_t g = 0; g < c->group_count; ++g) cg_align_reset_runtime(&c->groups[g]);
     c->session_base_closed = 0;
@@ -258,6 +260,34 @@ static int age_above(int64_t age, uint64_t limit)
     return age > 0 && (uint64_t)age > limit;
 }
 
+/* Age consistency (docs/age_check.md), on when the source has age_band > 0. age = arrival - capture is
+ * the transport latency minus the stamp's error. The first age_learn mapped frames of a session learn
+ * the floor of the age; the floor is then frozen. If the latency of every frame lies within age_band of
+ * its minimum and the stamps were right while learning, a frame's stamp has moved by at most
+ * |age - floor| + age_band since then, whether its clock drifted or its transport changed: the two cannot
+ * be told apart here, so the stamp's uncertainty grows by that much and the interval verdict decides.
+ * Returns the frame's uncertainty, unchanged while learning or when the check is off. */
+static uint32_t age_consistency(cg_source_state_t *src, int64_t age, uint32_t unc)
+{
+    const uint32_t learn = src->cfg->age_learn != 0u ? src->cfg->age_learn : CG_AGE_LEARN_DEFAULT;
+    uint64_t dev;
+    uint64_t wide;
+
+    if (src->cfg->age_band_ns == 0u || age == CG_AGE_UNKNOWN) return unc;
+    if (src->age_learned < learn) {
+        if (src->age_learned == 0u || age < src->age_floor_ns) src->age_floor_ns = age;
+        src->age_learned++;
+        return unc;
+    }
+    /* both are >= -UINT32_MAX and <= INT64_MAX: the difference fits in uint64_t */
+    dev = age >= src->age_floor_ns ? (uint64_t)age - (uint64_t)src->age_floor_ns
+                                   : (uint64_t)src->age_floor_ns - (uint64_t)age;
+    wide = (uint64_t)unc;
+    wide = dev > UINT32_MAX - wide ? UINT32_MAX : wide + dev;
+    wide = src->cfg->age_band_ns > UINT32_MAX - wide ? UINT32_MAX : wide + src->cfg->age_band_ns;
+    return (uint32_t)wide;
+}
+
 static void process_frame(cg_core_t *c, const cg_frame_wire_t *f, uint64_t arrival, cg_ingest_result_t *res,
                           uint64_t refs[CG_MAX_GROUPS][CG_MAX_BATCH], const uint32_t need_ref[CG_MAX_GROUPS])
 {
@@ -271,6 +301,7 @@ static void process_frame(cg_core_t *c, const cg_frame_wire_t *f, uint64_t arriv
     int map_valid = 0;
     int64_t age = CG_AGE_UNKNOWN;
     cg_event_t ev;
+    cg_clock_state_t clock_before;
 
     c->stats.frames_received++;
     if (src == NULL) {
@@ -305,6 +336,7 @@ static void process_frame(cg_core_t *c, const cg_frame_wire_t *f, uint64_t arriv
     src->last_arrival_ns = arrival;
 
     /* clock mapping */
+    clock_before = src->clock_state;
     dom = cg_config_find_domain(&c->cfg, f->clock_domain_id);
     ms = cg_clock_map(dom, f->capture_timestamp_raw, f->timestamp_uncertainty_ns,
                       c->cfg.max_mapping_uncertainty_ns, &capture_ns, &unc);
@@ -335,6 +367,18 @@ static void process_frame(cg_core_t *c, const cg_frame_wire_t *f, uint64_t arriv
             }
         } else if (arrival - capture_ns <= (uint64_t)INT64_MAX) {
             age = (int64_t)(arrival - capture_ns);
+        }
+    }
+    /* the future check above uses the declared uncertainty only; the age check widens it afterwards */
+    if (map_valid && usable) {
+        unc = age_consistency(src, age, unc);
+        if (c->cfg.max_mapping_uncertainty_ns != 0u && unc > c->cfg.max_mapping_uncertainty_ns) {
+            /* the stamp is no longer known well enough to align on: the same rule as a mapping whose
+             * declared uncertainty is over the limit (CG_MAP_UNCERTAIN) */
+            map_valid = 0;
+            age = CG_AGE_UNKNOWN;
+            if (clock_before != CG_CLOCKSTATE_UNCERTAIN) emit_simple(c, CG_EV_CLOCK_MAPPING_UNCERTAIN, f, arrival, unc);
+            src->clock_state = CG_CLOCKSTATE_UNCERTAIN;
         }
     }
 

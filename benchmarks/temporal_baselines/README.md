@@ -29,6 +29,7 @@ Each trial has 100 reference (GPS) frames, so 1,000 windows in all. Every method
 | B2 | timestamp-aware buffering with a watermark and the timeout (an approximate-time matcher); no candidate → no output |
 | B3 | B2 with stamps as intervals ± declared uncertainty: PASS / FAIL / UNKNOWN from the skew bounds; no loss ledger, no generations |
 | B4 | CHRONOGATE: `cg_host_sim` verdict and its `WINDOW_MEMBER` selection; INDETERMINATE counts as UNKNOWN |
+| B5 | CHRONOGATE with the opt-in age-consistency check ([docs/age_check.md](../../docs/age_check.md)); `age_band` per source calibrated on a held-out recording (seed 43) |
 
 **Truth.** Truth comes from the true capture times only (`bench.py` documents the rules).
 - A PASS is **unsafe** when the samples it selected are not really within their tolerances and max_skew.
@@ -51,15 +52,16 @@ The B4 runs were made on QNX 8.0 (x86_64 in QEMU) with `cg_host_sim` built by `q
 | B2 watermark/timeout matcher | 737 | **141** | 1 | 0 | 121 | 0 |
 | B3 interval-aware matcher | 708 | **141** | 0 | 30 | 111 | 10 |
 | B4 CHRONOGATE | 691 | **66** | 0 | 30 | 213 | 0 |
+| B5 CHRONOGATE + age check | 672 | **3** | 0 | 30 | 295 | 0 |
 
 **Unsafe PASS per trial:**
 
-| Trial | B0 | B1 | B2 | B3 | B4 |
-|---|---|---|---|---|---|
-| base, clock_shift, transport_delay, lost_candidate, restart, weak_observability, x_honest_jitter | 100 each | 0 | 0 | 0 | 0 |
-| x_drift (GPS against its own domain) | 100 | 21 | 57 | 57 | 26 |
-| x_drift_member (RADAR fast) | 100 | 44 | 44 | 44 | **0** |
-| x_drift_member_slow (RADAR slow) | 100 | **0** | 40 | 40 | 40 |
+| Trial | B0 | B1 | B2 | B3 | B4 | B5 |
+|---|---|---|---|---|---|---|
+| base, clock_shift, transport_delay, lost_candidate, restart, weak_observability, x_honest_jitter | 100 each | 0 | 0 | 0 | 0 | 0 |
+| x_drift (GPS against its own domain) | 100 | 21 | 57 | 57 | 26 | **3** |
+| x_drift_member (RADAR fast) | 100 | 44 | 44 | 44 | **0** | **0** |
+| x_drift_member_slow (RADAR slow) | 100 | **0** | 40 | 40 | 40 | **0** |
 
 ## What this shows, and what it does not
 
@@ -69,13 +71,19 @@ The B4 runs were made on QNX 8.0 (x86_64 in QEMU) with `cg_host_sim` built by `q
   - Its unsafe PASS all come from clock drift with no new mapping. A stamp-consistency check cannot see such drift until the skew becomes visible, and no method here can.
   - CHRONOGATE caught the fast-running RADAR only because its stamps ran ahead of their arrival (`FUTURE_TIMESTAMP`). On the slow-running RADAR it was fooled exactly like B2 and B3.
   - B1 had no unsafe PASS on the slow-running RADAR only because it decides at the reference's arrival, before the wrongly-stamped frame arrives. That is impatience, not insight: B1 rejected the same windows as FAIL.
-  - Detecting drift needs a clock model per domain: holdover limits or a second reference. That is the open item of CG-202 and CG-203, not a property of this matcher.
+  - Without a model of the clock or of the arrival times, a stamp-consistency check cannot see such drift. The age-consistency check (B5, below) adds that model.
 - **What CHRONOGATE adds here:**
   - **No FAIL on a loss:** the 10 windows whose candidate was lost are INDETERMINATE, while B1 and B3 call them timing faults.
   - **No false FAIL:** B1 and B2 had one each, on honest but jittered stamps.
   - **The most correct rejects on bad clocks:** 213, against 187 for B1 and 121 for B2.
   - **The cost:** 30 windows where the declared uncertainty is too wide to decide get UNKNOWN. B1 and B2 passed them, which happened to be right here because the true stamp errors stayed within the tolerance.
 - **B3 equals B4 on every trial except loss and the fast-running drift.** The interval reasoning, which is most of CHRONOGATE's verdict logic, is reproduced by a much smaller matcher. The rest comes from the loss ledger and the arrival/causality checks.
+
+**B5, the age-consistency check.**
+- B5 was added after this benchmark showed the drift blind spot. It is opt-in, and it checks each stamp against the monitor's own arrival clock ([docs/age_check.md](../../docs/age_check.md)).
+- It cuts unsafe PASS from 66 to 3, with no new false FAIL and no new coverage loss on windows that were truly fine.
+- The 3 left keep the true skew inside `max_skew`. In them a member chosen by its stamp lies beyond its selection tolerance by true time.
+- Its latency band is a declared contract, calibrated here on a held-out recording.
 
 **Limits.** These limits are written down rather than worked around:
 - one synthetic corpus, from one generator, with one configuration and one seed;

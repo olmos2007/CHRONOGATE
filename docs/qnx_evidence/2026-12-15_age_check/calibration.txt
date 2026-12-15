@@ -1,0 +1,8 @@
+Calibration of B5's age_band (benchmarks/temporal_baselines/bench.py AGE_BANDS)
+Run: cg_host_sim -c calib.conf -o calib_run -r calib43 on QNX 8.0 (QEMU), calib.conf = corpus/v1/base/monitor.conf with seed = 43
+(every benchmark trial derives from the seed 42 base recording; seed 43 is not used by any trial).
+Rule, fixed before any trial ran with the check: age_band = (max age - min age) x 1.25, rounded up to 0.5 ms.
+
+source 1: 1000 mapped frames, age min 800518 ns, max 1199542 ns, spread 399024 ns -> age_band 500000 ns
+source 2: 200 mapped frames, age min 4002763 ns, max 5996715 ns, spread 1993952 ns -> age_band 2500000 ns
+source 3: 100 mapped frames, age min 38130093 ns, max 41906888 ns, spread 3776795 ns -> age_band 5000000 ns

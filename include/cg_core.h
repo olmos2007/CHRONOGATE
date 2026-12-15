@@ -41,6 +41,8 @@ typedef struct {
     cg_clock_state_t clock_state;
     uint64_t frames;
     uint64_t gap_confirm_accum; /* confirmations are reported once per run, not once per frame */
+    int64_t  age_floor_ns;      /* age consistency: smallest age of the learning frames */
+    uint32_t age_learned;       /* learning frames seen so far in this session */
 } cg_source_state_t;
 
 typedef struct cg_core_stats_s {

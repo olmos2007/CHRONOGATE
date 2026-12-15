@@ -10,6 +10,7 @@ current state.
 |---|---|
 | [codelab-temporal-debugging.md](codelab-temporal-debugging.md) | 15-minute codelab: find, prove and reproduce a timing fault with `scripts/jury_demo.sh`, on a host and on QNX |
 | [../benchmarks/temporal_baselines/README.md](../benchmarks/temporal_baselines/README.md) | CHRONOGATE against four honest baselines, judged against hidden true times |
+| [age_check.md](age_check.md) | opt-in check of each stamp against the monitor's arrival clock: catches clock drift (unsafe PASS 66 → 3 on the benchmark) |
 | [fault_campaign.md](fault_campaign.md) | producer and monitor killed or frozen mid-run on QNX, judged by an independent oracle (50 runs) |
 | [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md) | every claim bound to its revision, platform, command and artefact; what is current, recorded or not available |
 | [demo.html](demo.html) | Start here. Download and open locally to inspect 1,200 QNX windows (English / Russian). |
