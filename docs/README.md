@@ -8,6 +8,8 @@ current state.
 
 | Document | Contents |
 |---|---|
+| [demo.html](demo.html) | Start here. Download and open locally to inspect 1,200 QNX windows (English / Russian). |
+| [DEMO_GUIDE.md](DEMO_GUIDE.md) | reproduce the result, verify individual windows and record a walkthrough |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | components, QNX process model, window lifecycle, evidence chain, what runs where |
 | [RESULTS.md](RESULTS.md) | every test result with its environment and evidence |
 | [TEST_REPORT.md](TEST_REPORT.md) | full pass on host and QNX 8.0 in QEMU, every difference explained, risks for reviewers |
@@ -53,7 +55,7 @@ current state.
 |---|---|
 | [history/README_previous.md](history/README_previous.md) | the README before the judge-facing rewrite (V3.3 preview, 10 December Linux evidence) |
 | [history/AUDIT_RESOLUTION.md](history/AUDIT_RESOLUTION.md) | V2 audit and "Swiss clock" review findings, item by item |
-| [CHRONOGATE.html](CHRONOGATE.html) | offline walkthrough of the 10 December Linux preview (Russian) |
+| [CHRONOGATE.html](CHRONOGATE.html) | historical Linux preview, 10 December (Russian) |
 | `V3_1_HARDENING_RU.md`, `V3_2_REWORK_RU.md`, `SWISS_CLOCK_R2_REWORK_RU.md`, `DUAL_ENGINE_RU.md`, `CHRONOGATE_PROJECT_STATE_RU.md` | rework notes of earlier versions (Russian) |
 | `commit_log_swiss.txt`, `host_test_log.txt`, `baseline/`, `r2_evidence/`, `v31_evidence/`, `v32_evidence/`, `dual_evidence/` | test logs of earlier versions, including logs taken before each fix |
 | `history/CODEX_HANDOFF_RU.md`, `history/GIT_LOG.txt`, `history/WIP_b2_lifecycle.patch` | internal handoff notes and a work-in-progress patch from 12 December |

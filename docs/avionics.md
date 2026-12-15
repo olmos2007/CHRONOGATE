@@ -129,7 +129,10 @@ fuel-flow stream is delayed by 500 ms from 12 s to 18 s (stale data looks fresh 
 EGT is lost from 30 s to 32 s. The engine model (spool lag, throttle steps every 3 s, fuel flow ∝ N1³/η,
 EGT rising as efficiency η falls) loses 4 % efficiency from 40 s.
 
-The twin calibrates its fuel constant on the first 10 s (prior 2,470, truth 2,400, calibrated 2,399.9) and
+**Revised detector.** See [engine diagnostics and logging](engine_logging.md) for the current calibration
+checks, two-channel evidence, and new replay results. The numbers below describe the original walkthrough.
+
+The original twin calibrates its fuel constant on the first 10 s (prior 2,470, truth 2,400, calibrated 2,399.9) and
 runs two CUSUM detectors on the residuals (fuel flow and EGT):
 
 | Twin | Data used | First alarm | Outcome |

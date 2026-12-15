@@ -67,6 +67,12 @@ def main():
         lanes = json.load(open(a.lane_counts))
     print("twin:")
     tl, tg = twin["twins"]["latest"], twin["twins"]["gated"]
+    if "calibration" in tg:
+        need(tg["calibration"]["state"] == "validated", "gated calibration accepted")
+        need(tg["both_channels_s"] is not None and twin["degradation_starts_s"] <= tg["both_channels_s"] <= 55,
+             "dual-channel evidence after the injected onset")
+        need(all(start >= twin["degradation_starts_s"] for start, _ in tg["alarm_intervals_s"]),
+             "no pre-onset gated alarm interval")
     need(tl["false_alarm"], f"latest-value twin alarms before the degradation (first alarm {tl['first_alarm_s']} s)")
     need(not tg["false_alarm"] and tg["detection_delay_s"] is not None and tg["detection_delay_s"] <= 10.0,
          f"gated twin: no false alarm, detection {tg['detection_delay_s']} s after the degradation began")

@@ -54,6 +54,7 @@
 #include "cg_core.h"
 #include "cg_dispatch.h"
 #include "cg_log.h"
+#include "cg_async_log.h"
 #include "cg_protocol.h"
 #include "cg_ring.h"
 #include "cg_runio.h"
@@ -84,11 +85,26 @@ static volatile sig_atomic_t g_stop = 0;
 
 /* large state lives in static storage, not on the stack */
 static cg_core_t g_core;
+static cg_server_summary_t g_ss;
 static cg_log_t g_log;
+static cg_async_log_t *g_writer;
+static uint64_t g_reply_total, g_reply_max, g_reply_count, g_core_total, g_handler_total;
+static int g_profile, g_coalesce;
+
+static void profile_reply(uint64_t start)
+{
+    uint64_t t;
+    if (!g_profile) return;
+    if (cg_qnx_now(&t) != 0 || t < start) { g_ss.clock_errors++; return; }
+    uint64_t elapsed = t - start;
+    g_reply_total += elapsed;
+    if (elapsed > g_reply_max) g_reply_max = elapsed;
+    g_reply_count++;
+}
 static cg_server_t g_server;
 static cg_receive_buffer_t g_rx;
 static cg_reply_buffer_t g_reply;
-static cg_server_summary_t g_ss;
+
 static cg_tick_stats_t g_ticks;
 static uint64_t g_tick_ns;
 
@@ -136,7 +152,7 @@ static uint64_t clock_cb(void *ctx)
 
 static void usage(void)
 {
-    fprintf(stderr, "usage: cg_monitor -c CONFIG -o RUN_DIR -r RUN_ID [--overwrite] [--fsync] [--shm-ring]\n");
+    fprintf(stderr, "usage: cg_monitor -c CONFIG -o RUN_DIR -r RUN_ID [--overwrite] [--fsync] [--shm-ring] [--async-log] [--coalesce-log] [--profile]\n");
 }
 
 static uint64_t client_id_from_scoid(int scoid)
@@ -145,13 +161,15 @@ static uint64_t client_id_from_scoid(int scoid)
 }
 
 /* drain (or barrier) with its cost measured: it delays the next MsgReceive */
-static int drain_measured(int barrier)
+static int drain_measured(int barrier, int tick)
 {
     uint64_t t0 = 0;
     uint64_t t1 = 0;
     int rc;
     const int c0 = cg_qnx_now(&t0);
-    rc = barrier ? cg_log_barrier(&g_log) : cg_log_drain(&g_log);
+    if (g_coalesce && g_writer && !barrier && !tick)
+        rc = cg_async_accumulate(g_writer, &g_log);
+    else rc = g_writer ? cg_async_submit(g_writer, &g_log, barrier) : barrier ? cg_log_barrier(&g_log) : cg_log_drain(&g_log);
     if (c0 != 0 || cg_qnx_now(&t1) != 0 || t1 < t0) {
         g_ss.clock_errors++;           /* a missing measurement is reported, never recorded as 0 */
     } else {
@@ -181,6 +199,8 @@ static void log_batch(const cg_dispatch_result_t *res, uint64_t arrival, uint64_
     rec.pending_windows = res->pending_windows;
     rec.pending_capacity = res->pending_capacity;
     if (res->pending_windows > g_ss.pending_windows_max) g_ss.pending_windows_max = res->pending_windows;
+    g_core_total += rec.core_ns;
+    g_handler_total += rec.handler_ns;
     cg_log_batch(&g_log, &rec);
 }
 
@@ -305,11 +325,12 @@ static void ring_drain(void)
         else
             e = cg_ring_complete(g_rs.ring, &g_rs.cons, ticket, &g_ring_reply, res.reply_len, 0);
         if (e != 0) { g_ss.reply_errors++; ring_break("complete", e); break; }
+        if (res.is_batch) profile_reply(before_reply);
         g_rs.requests++;
         if (res.is_batch) log_batch(&res, arrival, before_reply);
     }
     if (served > 0u && g_rs.attached && MsgDeliverEvent(g_rs.rcvid, &g_rs.event) == -1) g_rs.deliver_errors++;
-    if (served > 0u) (void)drain_measured(0);
+    if (served > 0u) (void)drain_measured(0, 0);
 }
 
 static void handle_pulse(const struct _pulse *p, uint64_t now)
@@ -323,7 +344,7 @@ static void handle_pulse(const struct _pulse *p, uint64_t now)
         /* all connections of a client are gone (name_close or a crash): close its windows,
          * confirm gaps, push the log to the OS, then release the server connection */
         cg_server_client_disconnected(&g_server, client_id_from_scoid(p->scoid), now);
-        (void)drain_measured(1);
+        (void)drain_measured(1, 0);
         (void)ConnectDetach(p->scoid);
         break;
     case _PULSE_CODE_UNBLOCK:
@@ -335,7 +356,7 @@ static void handle_pulse(const struct _pulse *p, uint64_t now)
         /* the pulse only says "look at the clock": timeouts use `now`, never a pulse count */
         cg_tick_stats_update(&g_ticks, now, g_tick_ns);
         cg_server_tick(&g_server, now);
-        (void)drain_measured(0);
+        (void)drain_measured(0, 1);
         break;
     case CG_PULSE_CODE_RING:
         /* doorbell: only the ring's owner can ring it */
@@ -366,6 +387,7 @@ int main(int argc, char **argv)
     timer_t timer_id = (timer_t)0;
     int timer_created = 0;
     int log_open = 0;
+    int async_log = 0;
     const char *stop_reason = "startup_error";
     unsigned probes = 0;
     uint64_t now = 0;
@@ -376,6 +398,9 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--overwrite") == 0) { overwrite = 1; continue; }
         if (strcmp(argv[i], "--fsync") == 0) { do_fsync = 1; continue; }
+        if (strcmp(argv[i], "--async-log") == 0) { async_log = 1; continue; }
+        if (strcmp(argv[i], "--coalesce-log") == 0) { async_log = g_coalesce = 1; continue; }
+        if (strcmp(argv[i], "--profile") == 0) { g_profile = 1; continue; }
         if (strcmp(argv[i], "--shm-ring") == 0) { g_rs.enabled = 1; continue; }
         if (i + 1 >= argc) { usage(); return 2; }
         if (strcmp(argv[i], "-c") == 0) config_path = argv[++i];
@@ -415,6 +440,22 @@ int main(int argc, char **argv)
         return 1;
     }
     log_open = 1;
+    if (async_log) {
+        sigset_t mask, prior;
+        sigemptyset(&mask);
+        sigaddset(&mask, SIGTERM);
+        sigaddset(&mask, SIGINT);
+        /* Only the receive thread should handle shutdown signals. */
+        if (pthread_sigmask(SIG_BLOCK, &mask, &prior) != 0) goto cleanup;
+        cg_async_log_t *a = calloc(1, sizeof(*a));
+        int error = a ? cg_async_start(a, &g_log) : ENOMEM;
+        if (error == 0) { g_writer = a; a->profile = g_profile; }
+        else free(a);
+        if (pthread_sigmask(SIG_SETMASK, &prior, NULL) != 0 || error != 0) {
+            fprintf(stderr, "cg_monitor: async log startup failed\n");
+            goto cleanup;
+        }
+    }
     if (cg_path_join(path, sizeof(path), run_dir, "config.conf") != 0 || cg_copy_file(config_path, path) != 0) {
         fprintf(stderr, "cg_monitor: cannot copy the config into %s\n", run_dir);
         goto cleanup;
@@ -542,7 +583,7 @@ int main(int argc, char **argv)
         cg_server_dispatch(&g_server, g_rx.raw, (size_t)msglen, client_id_from_scoid(info.scoid), now, &g_reply, &res);
         if (res.flush_barrier) {
             /* FLUSH: logs reach the OS before the ACK claims LOGS_DRAINED */
-            cg_server_finish_flush(&g_reply, drain_measured(1) == 0);
+            cg_server_finish_flush(&g_reply, drain_measured(1, 0) == 0);
         }
         if (cg_qnx_now(&before_reply) != 0) { g_ss.clock_errors++; before_reply = now; }
         if (res.kind == CG_DISPATCH_ERROR) {
@@ -553,9 +594,9 @@ int main(int argc, char **argv)
         }
 
         /* everything below runs after the client was unblocked */
-        if (res.is_batch) log_batch(&res, now, before_reply);
+        if (res.is_batch) { profile_reply(before_reply); log_batch(&res, now, before_reply); }
         if (res.request_type == CG_MSG_HELLO && g_server.session_active) g_ss.sessions = g_server.next_session_id;
-        (void)drain_measured(0);
+        (void)drain_measured(0, 0);
         if (cg_log_failed(&g_log)) { stop_reason = "io_error"; break; }
         if (g_ss.clock_errors != 0u) { stop_reason = "clock_error"; break; }
         if (res.stop) { stop_reason = "shutdown"; break; }
@@ -577,7 +618,31 @@ cleanup:
     g_ss.ticks = g_ticks.ticks;
     g_ss.late_ticks = g_ticks.late;
     g_ss.tick_interval_max_ns = g_ticks.interval_max_ns;
+    if (g_writer) {
+        if (cg_async_stop(g_writer, &g_log) != 0) g_ss.stop_reason = "io_error";
+        if (g_profile) fprintf(stderr, "handoff_profile coalesced=%" PRIu64 " copy_ns=%" PRIu64
+            " wait_ns=%" PRIu64 " flush_ns=%" PRIu64 "\n", g_writer->coalesced,
+            g_writer->copy_ns, g_writer->wait_ns, g_writer->flush_ns);
+        g_ss.clock_errors += g_writer->clock_errors;
+        if (g_profile) fprintf(stderr, "async_profile writer_pages=%" PRIu64 " csv_ns=%" PRIu64
+            " csv_max_ns=%" PRIu64 " busy_deferrals=%" PRIu64 " waits=%" PRIu64
+            " peak_events=%" PRIu64 " peak_batches=%" PRIu64 " peak_windows=%" PRIu64
+            " worker_bytes=%zu\n", g_writer->writes, g_writer->write_ns, g_writer->max_write_ns,
+            g_writer->deferred, g_writer->waits, g_writer->peak_events, g_writer->peak_batches,
+            g_writer->peak_windows, sizeof(*g_writer));
+        free(g_writer);
+        g_writer = NULL;
+    }
+    uint64_t close_start = 0, close_end = 0;
+    if (g_profile && cg_qnx_now(&close_start) != 0) g_ss.clock_errors++;
     if (log_open) g_ss.log_close_ok = cg_log_close(&g_log, do_fsync) == 0;
+    if (g_profile) {
+        if (cg_qnx_now(&close_end) != 0 || close_end < close_start) g_ss.clock_errors++;
+        else fprintf(stderr, "batch_profile core_ns=%" PRIu64 " handler_ns=%" PRIu64
+            " replies=%" PRIu64 " reply_ns=%" PRIu64 " reply_max_ns=%" PRIu64
+            " close_ns=%" PRIu64 "\n", g_core_total, g_handler_total,
+            g_reply_count, g_reply_total, g_reply_max, close_end - close_start);
+    }
     cg_server_summary_from_counters(&g_ss, &g_core.stats, &g_log);
     g_ss.config_mismatches = g_server.config_mismatches;
     g_ss.duplicate_requests = g_server.duplicate_requests;

@@ -454,33 +454,141 @@ class Engine:
 
 
 class Twin:
-    """Calibrates, then watches. The model's prior fuel constant is 3 % off on purpose (2470 vs 2400)."""
+    """20 Hz synthetic engine. Limits below are for the supplied simulator only."""
     K_PRIOR, CAL_END_S = 2470.0, 10.0
     FF_DRIFT, FF_H, EGT_DRIFT, EGT_H = 0.01, 0.15, 3.0, 40.0
+    PERIOD = 0.05
+    MAX_GAP = 0.25
 
     def __init__(self):
-        self.k, self.egt_off, self.cal = self.K_PRIOR, 0.0, []
+        self.k, self.egt_off = self.K_PRIOR, 0.0
+        self.cal = []
+        self.quality = {"state": "collecting"}
+        self.prev = self.last_valid = self.last_time = None
         self.cus_ff = self.cus_egt = 0.0
         self.alarm_at = None
-        self.alarms = []  # [start, end] while a CUSUM is above its threshold
-        self.used = self.skipped = 0
+        self.alarms = []
+        self.used = self.skipped = self.resets = 0
+        self.reasons = {}
+        self.confirmed_at = None
+        self.residuals = []
+        self.last_reason = None
+
+    def skip(self, reason):
+        self.last_reason = reason
+        self.skipped += 1
+        self.reasons[reason] = self.reasons.get(reason, 0) + 1
+        return None
+
+    def finish_calibration(self):
+        from statistics import median
+
+        def reject(reason):
+            self.quality.update(state="rejected", reason=reason)
+
+        self.quality["observations"] = len(self.cal)
+        if len(self.cal) < 120:
+            return reject("insufficient_observations")
+        # Stable samples must span the calibration period. A rapid burst cannot substitute for coverage.
+        stable = [r for r in self.cal if r[3]]
+        self.quality["stable"] = len(stable)
+        if len(stable) < 60:
+            return reject("unstable_speed")
+        k0, e0 = (median(r[i] for r in stable) for i in (1, 2))
+        mad_k, mad_e = (median(abs(r[i] - c) for r in stable) for i, c in ((1, k0), (2, e0)))
+        self.quality.update(fuel_mad=mad_k, egt_mad=mad_e)
+        clean = [r for r in stable if abs(r[1] - k0) <= max(36, 5 * mad_k)
+                 and abs(r[2] - e0) <= max(5, 5 * mad_e)]
+        self.quality["inliers"] = len(clean)
+        if len(clean) < 50 or len(clean) < .85 * len(stable):
+            return reject("too_many_outliers")
+        # Check drift *before* trimming: a sustained onset must not disappear as an outlier.
+        early = [r for r in stable if r[0] < 4]
+        late = [r for r in stable if r[0] >= 6]
+        if min(len(early), len(late)) < 12 or clean[-1][0] - clean[0][0] < 6:
+            return reject("insufficient_coverage")
+        dk, de = (median(r[i] for r in late) - median(r[i] for r in early) for i in (1, 2))
+        self.quality.update(fuel_shift=dk, egt_shift=de)
+        if abs(dk) > 36 or abs(de) > 4:
+            return reject("baseline_drift")
+        if mad_k > 22 or mad_e > 2.5:
+            return reject("noisy_baseline")
+        k, e = (sum(r[i] for r in clean) / len(clean) for i in (1, 2))
+        if not (2350 <= k <= 2450 and abs(e) <= 5):
+            return reject("outside_healthy_envelope")
+        # Validate held-out seconds against the other clean seconds. Report
+        # worst block bias in coefficient units and degrees, not confidence.
+        errors = []
+        for second in range(int(self.CAL_END_S)):
+            block = [r for r in clean if int(r[0]) == second]
+            if len(block) < 5:
+                continue
+            train = [r for r in clean if int(r[0]) != second]
+            errors.append(tuple(abs(median(r[i] for r in block) -
+                                    sum(r[i] for r in train) / len(train)) for i in (1, 2)))
+        self.quality["validation_blocks"] = len(errors)
+        if len(errors) < 5:
+            return reject("insufficient_stable_blocks")
+        worst_k, worst_e = map(max, zip(*errors))
+        self.quality.update(block_fuel_error=worst_k, block_egt_error=worst_e)
+        if worst_k > 36 or worst_e > 4:
+            return reject("inconsistent_blocks")
+        # A sustained onset near cutoff can be completely removed by MAD.
+        # Evaluate the last half-second before trimming, even during acceleration.
+        tail = [r for r in self.cal if r[0] >= self.CAL_END_S - .5]
+        self.quality["tail_count"] = len(tail)
+        if len(tail) < 6:
+            return reject("missing_tail")
+        tail_k = median(r[1] for r in tail) - k
+        tail_e = median(r[2] for r in tail) - e
+        self.quality.update(tail_fuel_shift=tail_k, tail_egt_shift=tail_e)
+        if abs(tail_k) > 36 or abs(tail_e) > 4:
+            return reject("terminal_drift")
+        self.k, self.egt_off = k, e
+        self.quality["state"] = "validated"
 
     def observe(self, ts, n1, ff, egt, usable):
-        if not usable or n1 is None or ff is None or egt is None:
-            self.skipped += 1
-            return None
-        self.used += 1
+        self.last_reason = None
+        if not math.isfinite(ts) or ts < 0 or (self.last_time is not None and ts <= self.last_time):
+            return self.skip("invalid_time")
+        self.last_time = ts
+        if ts >= self.CAL_END_S and self.quality["state"] == "collecting":
+            self.finish_calibration()
+        if not usable:
+            return self.skip("timing")
+        if any(v is None or not math.isfinite(v) for v in (n1, ff, egt)):
+            return self.skip("invalid_input")
+        if not (20 <= n1 <= 110 and 0 <= ff <= 10000 and 0 <= egt <= 1800):
+            return self.skip("outside_model")
+        if self.quality["state"] == "rejected":
+            return self.skip("uncalibrated")
         base = (n1 / 100.0) ** 3
+        dt = ts - self.last_valid if self.last_valid is not None else None
+        if dt is not None and dt < self.PERIOD * .5:
+            return self.skip("oversampled")
+        if dt is not None and dt > self.MAX_GAP:
+            self.cus_ff = self.cus_egt = 0.0
+            self.resets += 1
+            self.residuals.clear()
+            if self.alarms and self.alarms[-1][1] is None:
+                self.alarms[-1][1] = self.last_valid
+        self.used += 1
         if ts < self.CAL_END_S:
-            self.cal.append((ff / base, egt - (400.0 + 5.5 * n1)))
-            self.k = sum(c[0] for c in self.cal) / len(self.cal)
-            self.egt_off = sum(c[1] for c in self.cal) / len(self.cal)
-            return {"ratio": ff / (self.k * base), "egt_res": egt - (400.0 + 5.5 * n1 + self.egt_off),
-                    "cusum_ff": 0.0, "cusum_egt": 0.0, "phase": "calibration"}
+            stable = dt is not None and dt <= .1 and abs(n1 - self.prev) <= 7 * dt
+            self.cal.append((ts, ff / base, egt - (400 + 5.5 * n1), stable))
+        self.last_valid, self.prev = ts, n1
         ratio = ff / (self.k * base)
         res = egt - (400.0 + 5.5 * n1 + self.egt_off)
-        self.cus_ff = max(0.0, self.cus_ff + (ratio - 1.0) - self.FF_DRIFT)
-        self.cus_egt = max(0.0, self.cus_egt + res - self.EGT_DRIFT)
+        if ts < self.CAL_END_S:
+            return {"ratio": ratio, "egt_res": res, "cusum_ff": 0.0, "cusum_egt": 0.0, "phase": "calibration"}
+        # Limit the influence of a single spike. No integration across unobserved time.
+        weight = min(1.0, dt / self.PERIOD) if dt else 1.0
+        self.cus_ff = max(0.0, self.cus_ff + weight * (max(-.10, min(.10, ratio - 1)) - self.FF_DRIFT))
+        self.cus_egt = max(0.0, self.cus_egt + weight * (max(-25, min(25, res)) - self.EGT_DRIFT))
+        # Bound recovery time after prolonged excursions. At exact baseline
+        # the integrators clear their thresholds in at most 16 full periods.
+        self.cus_ff = min(self.cus_ff, 2 * self.FF_H)
+        self.cus_egt = min(self.cus_egt, 2 * self.EGT_H)
         above = self.cus_ff > self.FF_H or self.cus_egt > self.EGT_H
         if above and self.alarm_at is None:
             self.alarm_at = ts
@@ -488,7 +596,25 @@ class Twin:
             self.alarms.append([ts, None])
         elif not above and self.alarms and self.alarms[-1][1] is None:
             self.alarms[-1][1] = ts
-        return {"ratio": ratio, "egt_res": res, "cusum_ff": self.cus_ff, "cusum_egt": self.cus_egt, "phase": "watch"}
+        # In this synthetic model, both channels estimate the same excess 1/eta - 1.
+        # A one-channel excursion remains a warning, not a diagnosis.
+        from statistics import median
+        self.residuals.append((ratio - 1, res / 300.0, ts))
+        self.residuals = self.residuals[-20:]
+        loss = None
+        diagnosis = "warning" if above else "nominal"
+        if len(self.residuals) == 20 and ts - self.residuals[0][2] <= 1.25:
+            fuel, thermal = (median(row[i] for row in self.residuals) for i in (0, 1))
+            if abs(fuel - thermal) > .015:
+                diagnosis = "channel_disagreement"
+            elif min(fuel, thermal) >= 0:
+                loss = 100 * (1 - 1 / (1 + (fuel + thermal) / 2))
+                if min(fuel, thermal) > .01 and self.cus_ff > self.FF_H and self.cus_egt > self.EGT_H:
+                    diagnosis = "consistent_with_degradation"
+                    if self.confirmed_at is None:
+                        self.confirmed_at = ts
+        return {"ratio": ratio, "egt_res": res, "cusum_ff": self.cus_ff, "cusum_egt": self.cus_egt,
+                "phase": "watch", "diagnosis": diagnosis, "estimated_loss_pct": loss}
 
 
 def run_twin(args):
@@ -535,6 +661,7 @@ def run_twin(args):
             x = acur[sid].at(tarr)
             lat[ch] = value(x[1], ch) if x is not None else None
         row["latest"] = twins["latest"].observe(ts, lat["n1"], lat["ff"], lat["egt"], True)
+        row["skip_reason"] = twins["gated"].last_reason
         series.append(row)
     deg_start = 40.0
     result = {"schema": "chronogate.avionics_twin/1", "run_id": run.data["receipt"].get("run_id"),
@@ -547,8 +674,11 @@ def run_twin(args):
                                "value": f.get("value")} for fid, f in run.faults.items()},
               "twins": {}}
     for name, tw in twins.items():
-        result["twins"][name] = {"calibrated_fuel_constant": round(tw.k, 1), "prior_fuel_constant": Twin.K_PRIOR,
-                                 "true_fuel_constant": 2400.0, "calibrated_egt_offset": round(tw.egt_off, 2),
+        valid = tw.quality["state"] == "validated"
+        result["twins"][name] = {"calibration": tw.quality, "skips": tw.reasons,
+                                 "gap_resets": tw.resets, "both_channels_s": tw.confirmed_at,
+                                 "calibrated_fuel_constant": round(tw.k, 1) if valid else None, "prior_fuel_constant": Twin.K_PRIOR,
+                                 "true_fuel_constant": 2400.0, "calibrated_egt_offset": round(tw.egt_off, 2) if valid else None,
                                  "windows_used": tw.used, "windows_without_judgement": tw.skipped,
                                  "first_alarm_s": tw.alarm_at, "alarm_intervals_s": tw.alarms,
                                  "false_alarm": tw.alarm_at is not None and tw.alarm_at < deg_start,
