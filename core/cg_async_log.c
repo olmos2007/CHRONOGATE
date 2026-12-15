@@ -32,6 +32,8 @@ static void *writer(void *arg)
         a->busy = 0;
         pthread_cond_broadcast(&a->changed);
     }
+    a->exited = 1;
+    pthread_cond_broadcast(&a->changed);
     pthread_mutex_unlock(&a->lock);
     return NULL;
 }
@@ -45,7 +47,14 @@ int cg_async_start(cg_async_log_t *a, const cg_log_t *src)
     memcpy(a->page.run_id, src->run_id, sizeof(src->run_id));
     int rc = pthread_mutex_init(&a->lock, NULL);
     if (rc != 0) return rc;
-    rc = pthread_cond_init(&a->changed, NULL);
+    pthread_condattr_t attr;
+    rc = pthread_condattr_init(&attr);
+    if (rc == 0) {
+        /* timed waits measure the monotonic clock, never the settable wall clock */
+        rc = pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
+        if (rc == 0) rc = pthread_cond_init(&a->changed, &attr);
+        (void)pthread_condattr_destroy(&attr);
+    }
     if (rc == 0) {
         rc = pthread_create(&a->thread, NULL, writer, a);
         if (rc == 0) return 0;
@@ -55,9 +64,45 @@ int cg_async_start(cg_async_log_t *a, const cg_log_t *src)
     return rc;
 }
 
-static void await_idle(cg_async_log_t *a)
+/* Absolute monotonic deadline for one bounded wait, 0 = no limit. */
+static uint64_t deadline_of(const cg_async_log_t *a)
 {
-    while (a->busy) pthread_cond_wait(&a->changed, &a->lock);
+    if (a->wait_budget_ns == 0) return 0;
+    uint64_t now = stamp();
+    return now ? now + a->wait_budget_ns : 1; /* no clock: an already expired deadline */
+}
+
+/* Wait with the lock held until *flag == want; 0, or ETIMEDOUT at the deadline. */
+static int await_flag(cg_async_log_t *a, const int *flag, int want, uint64_t deadline)
+{
+    while (*flag != want) {
+        if (deadline == 0) {
+            pthread_cond_wait(&a->changed, &a->lock);
+            continue;
+        }
+        struct timespec ts;
+        ts.tv_sec = (time_t)(deadline / UINT64_C(1000000000));
+        ts.tv_nsec = (long)(deadline % UINT64_C(1000000000));
+        int rc = pthread_cond_timedwait(&a->changed, &a->lock, &ts);
+        if (rc == ETIMEDOUT && *flag != want) return ETIMEDOUT;
+        if (rc != 0 && rc != ETIMEDOUT) return rc;
+    }
+    return 0;
+}
+
+static int await_idle(cg_async_log_t *a)
+{
+    return await_flag(a, &a->busy, 0, deadline_of(a));
+}
+
+/* A bounded wait ran out: the writer still owns its page and the streams. */
+static int give_up(cg_async_log_t *a, cg_log_t *src)
+{
+    a->timeouts++;
+    a->timed_out = 1;
+    if (!src->io_errno) src->io_errno = ETIMEDOUT;
+    pthread_mutex_unlock(&a->lock);
+    return -1;
 }
 
 int cg_async_accumulate(cg_async_log_t *a, cg_log_t *src)
@@ -93,8 +138,9 @@ int cg_async_submit(cg_async_log_t *a, cg_log_t *src, int barrier)
     }
     uint64_t start = a->profile ? stamp() : 0;
     if (a->busy) a->waits++;
-    await_idle(a);
+    int waited = await_idle(a);
     if (a->profile) elapsed(a, start, &a->wait_ns);
+    if (waited != 0) return give_up(a, src); /* nothing handed over; src keeps its rows */
     if (p->io_errno && !src->io_errno) src->io_errno = p->io_errno;
     /* Producer heads stay at zero: it only appends. Reuse worker arrays
      * only after its last complete drain, including on the I/O error path. */
@@ -114,8 +160,9 @@ int cg_async_submit(cg_async_log_t *a, cg_log_t *src, int barrier)
     }
     if (barrier || loss) {
         if (a->profile) start = stamp();
-        await_idle(a);
+        waited = await_idle(a);
         if (a->profile) elapsed(a, start, &a->wait_ns);
+        if (waited != 0) return give_up(a, src); /* no barrier: the writer may hold the streams */
     }
     if (!a->busy && p->io_errno && !src->io_errno) src->io_errno = p->io_errno;
     pthread_mutex_unlock(&a->lock);
@@ -132,7 +179,17 @@ int cg_async_stop(cg_async_log_t *a, cg_log_t *src)
     int rc = cg_async_submit(a, src, 1);
     pthread_mutex_lock(&a->lock);
     a->stopping = 1;
-    pthread_cond_signal(&a->changed);
+    pthread_cond_broadcast(&a->changed);
+    if (await_flag(a, &a->exited, 1, deadline_of(a)) != 0) {
+        /* The writer is stuck in I/O. Joining could block for ever and cancelling it inside
+         * stdio is unsafe: leave it detached and keep the object and the streams alive. */
+        a->timeouts++;
+        a->timed_out = 1;
+        if (!src->io_errno) src->io_errno = ETIMEDOUT;
+        pthread_mutex_unlock(&a->lock);
+        (void)pthread_detach(a->thread);
+        return CG_ASYNC_HUNG;
+    }
     pthread_mutex_unlock(&a->lock);
     if (pthread_join(a->thread, NULL) != 0) return -1;
     src->ev_written += a->page.ev_written;
