@@ -646,7 +646,7 @@ cleanup:
         if (g_profile) fprintf(stderr, "handoff_profile coalesced=%" PRIu64 " copy_ns=%" PRIu64
             " wait_ns=%" PRIu64 " flush_ns=%" PRIu64 "\n", g_writer->coalesced,
             g_writer->copy_ns, g_writer->wait_ns, g_writer->flush_ns);
-        g_ss.clock_errors += g_writer->clock_errors;
+        g_ss.clock_errors += g_writer->clock_errors + g_writer->writer_clock_errors;
         if (g_profile) fprintf(stderr, "async_profile writer_pages=%" PRIu64 " csv_ns=%" PRIu64
             " csv_max_ns=%" PRIu64 " busy_deferrals=%" PRIu64 " waits=%" PRIu64
             " peak_events=%" PRIu64 " peak_batches=%" PRIu64 " peak_windows=%" PRIu64
