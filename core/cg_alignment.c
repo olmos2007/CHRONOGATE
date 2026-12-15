@@ -527,6 +527,40 @@ static uint32_t loss_flags(const cg_align_member_t *m, const cg_window_t *w, uin
     return flags;
 }
 
+/* Age check, member selection (docs/age_check.md). With the latency between the learned floor and floor + band,
+ * a = age - floor bounds the stamp's movement: the true capture time lies in [t + a - band - u, t + a + u],
+ * u the uncertainty before the age widened it. A positive a may be a slower transport rather than a clock,
+ * so it is not used on the low side: lo = t + min(a, 0) - band - u. Without the check: [t - unc, t + unc]. */
+static void true_interval(uint64_t t, uint32_t unc, uint32_t band, int64_t a, uint32_t u, uint64_t *lo, uint64_t *hi)
+{
+    if (band == 0u) {
+        *lo = sat_sub(t, unc);
+        *hi = sat_add(t, unc);
+        return;
+    }
+    if (a < 0) {
+        const uint64_t ahead = (uint64_t)0 - (uint64_t)a; /* |a|, also for INT64_MIN */
+        *lo = sat_sub(sat_sub(t, ahead), (uint64_t)band + u);
+        *hi = sat_sub(sat_add(t, u), ahead);
+    } else {
+        *lo = sat_sub(t, (uint64_t)band + u);
+        *hi = sat_add(t, (uint64_t)a + u);
+    }
+}
+
+/* The smallest distance between the true times of the reference and of a member sample that the age check
+ * proves; 0 when neither carries the check (every configuration without age_band is unchanged). */
+static uint64_t age_gap(const cg_window_t *w, const cg_sample_t *s)
+{
+    uint64_t rlo, rhi, mlo, mhi;
+    if (w->ref_age_band_ns == 0u && s->age_band_ns == 0u) return 0u;
+    true_interval(w->t_ref_ns, w->ref_unc_ns, w->ref_age_band_ns, w->ref_age_dev_ns, w->ref_decl_unc_ns, &rlo, &rhi);
+    true_interval(s->t_ns, s->unc_ns, s->age_band_ns, s->age_dev_ns, s->decl_unc_ns, &mlo, &mhi);
+    if (rlo > mhi) return rlo - mhi;
+    if (mlo > rhi) return mlo - rhi;
+    return 0u;
+}
+
 static void close_window(cg_align_group_t *g, const cg_window_t *w, cg_close_reason_t reason,
                          uint64_t now, cg_emitter_t *em, cg_align_poll_result_t *pr)
 {
@@ -567,7 +601,13 @@ static void close_window(cg_align_group_t *g, const cg_window_t *w, cg_close_rea
         const uint64_t win_end = sat_add(w->t_ref_ns, m->tolerance_ns);
         const uint64_t d = found ? absdiff(best->t_ns, w->t_ref_ns) : 0u;
 
-        const int selected = found && d <= m->tolerance_ns;
+        int selected = found && d <= m->tolerance_ns;
+        uint64_t age_out = 0;
+        if (selected) {
+            age_out = age_gap(w, best);
+            if (age_out > m->tolerance_ns) selected = 0; /* proven outside its tolerance: no match */
+            else age_out = 0;
+        }
 
         rec.evidence_flags |= loss_flags(m, w, selected ? d : m->tolerance_ns);
         if ((reason == CG_CLOSE_OVERFLOW || reason == CG_CLOSE_DISCONNECT) && !watermark_passed(m, win_end))
@@ -610,6 +650,8 @@ static void close_window(cg_align_group_t *g, const cg_window_t *w, cg_close_rea
                 ev.capture_ns = best->t_ns;
                 ev.sequence = best->sequence;
                 ev.map_valid = 1;
+                /* d within the tolerance: the age check excluded it; the smallest true distance it proves */
+                ev.uncertainty_ns = age_out > UINT32_MAX ? UINT32_MAX : (uint32_t)age_out;
             }
             ev.source_id = m->source_id;
             ev.group_id = g->group_id;
@@ -789,6 +831,9 @@ void cg_align_add_reference(cg_align_group_t *g, const cg_sample_t *s, cg_emitte
     g->pending[pos].ref_boot_id = s->boot_id;
     g->pending[pos].ref_unc_ns = s->unc_ns;
     g->pending[pos].ref_late = (uint32_t)late;
+    g->pending[pos].ref_age_band_ns = s->age_band_ns;
+    g->pending[pos].ref_age_dev_ns = s->age_dev_ns;
+    g->pending[pos].ref_decl_unc_ns = s->decl_unc_ns;
     g->pending_count++;
 }
 

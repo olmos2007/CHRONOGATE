@@ -267,12 +267,15 @@ static int age_above(int64_t age, uint64_t limit)
  * |age - floor| + age_band since then, whether its clock drifted or its transport changed: the two cannot
  * be told apart here, so the stamp's uncertainty grows by that much and the interval verdict decides.
  * Returns the frame's uncertainty, unchanged while learning or when the check is off. */
-static uint32_t age_consistency(cg_source_state_t *src, int64_t age, uint32_t unc)
+static uint32_t age_consistency(cg_source_state_t *src, int64_t age, uint32_t unc, uint32_t *band_out,
+                                int64_t *dev_out)
 {
     const uint32_t learn = src->cfg->age_learn != 0u ? src->cfg->age_learn : CG_AGE_LEARN_DEFAULT;
     uint64_t dev;
     uint64_t wide;
 
+    *band_out = 0;
+    *dev_out = 0;
     if (src->cfg->age_band_ns == 0u || age == CG_AGE_UNKNOWN) return unc;
     if (src->age_learned < learn) {
         if (src->age_learned == 0u || age < src->age_floor_ns) src->age_floor_ns = age;
@@ -285,6 +288,10 @@ static uint32_t age_consistency(cg_source_state_t *src, int64_t age, uint32_t un
     wide = (uint64_t)unc;
     wide = dev > UINT32_MAX - wide ? UINT32_MAX : wide + dev;
     wide = src->cfg->age_band_ns > UINT32_MAX - wide ? UINT32_MAX : wide + src->cfg->age_band_ns;
+    /* the signed deviation, for member selection (cg_alignment.c age_gap) */
+    *band_out = src->cfg->age_band_ns > UINT32_MAX ? UINT32_MAX : (uint32_t)src->cfg->age_band_ns;
+    *dev_out = dev > (uint64_t)INT64_MAX ? INT64_MAX : (int64_t)dev;
+    if (age < src->age_floor_ns) *dev_out = -*dev_out;
     return (uint32_t)wide;
 }
 
@@ -297,6 +304,9 @@ static void process_frame(cg_core_t *c, const cg_frame_wire_t *f, uint64_t arriv
     cg_map_status_t ms;
     uint64_t capture_ns = 0;
     uint32_t unc = 0;
+    uint32_t decl_unc = 0;   /* age check (age_consistency): the uncertainty before it, its band, a = age - floor */
+    uint32_t age_band = 0;
+    int64_t age_dev = 0;
     int usable = 1;
     int map_valid = 0;
     int64_t age = CG_AGE_UNKNOWN;
@@ -371,7 +381,8 @@ static void process_frame(cg_core_t *c, const cg_frame_wire_t *f, uint64_t arriv
     }
     /* the future check above uses the declared uncertainty only; the age check widens it afterwards */
     if (map_valid && usable) {
-        unc = age_consistency(src, age, unc);
+        decl_unc = unc;
+        unc = age_consistency(src, age, unc, &age_band, &age_dev);
         if (c->cfg.max_mapping_uncertainty_ns != 0u && unc > c->cfg.max_mapping_uncertainty_ns) {
             /* the stamp is no longer known well enough to align on: the same rule as a mapping whose
              * declared uncertainty is over the limit (CG_MAP_UNCERTAIN) */
@@ -455,6 +466,9 @@ static void process_frame(cg_core_t *c, const cg_frame_wire_t *f, uint64_t arriv
         s.boot_id = f->source_boot_id;
         s.arrival_ns = arrival;
         s.unc_ns = unc;
+        s.age_band_ns = age_band;
+        s.age_dev_ns = age_dev;
+        s.decl_unc_ns = decl_unc;
         if (src->member_index < 0) {
             cg_align_add_reference(&c->groups[src->group_index], &s, &c->emitter);
         } else {
