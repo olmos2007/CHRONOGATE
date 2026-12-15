@@ -101,7 +101,8 @@ static int hung_stop_case(void)
         int gone = a.exited;
         pthread_mutex_unlock(&a.lock);
         if (gone) break;
-        usleep(10000);
+        struct timespec pause = {0, 10000000};
+        nanosleep(&pause, NULL);
     }
     CHECK(a.exited);
     (void)fclose(s.events_fp);
