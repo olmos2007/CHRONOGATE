@@ -1,0 +1,69 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<title>CHRONOGATE · TwinLive</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.52 system-ui;color:#142e41;background:#eef3f6}
+main{max-width:1050px;margin:auto;padding:28px 22px 80px}header,footer,.labels,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bbcdd7;padding-bottom:17px}header b{font:700 16px monospace;letter-spacing:1.7px}
+h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.045em;line-height:1.13;margin:30px 0 12px}
+h2{font-size:22px;margin:0 0 10px;line-height:1.25}p{max-width:80ch;margin:10px 0}small,.labels{color:#506575;font-size:14px}
+article,section{border-radius:18px;border:1px solid #d5e0e6;padding:24px;margin:17px 0;background:white;min-width:0}
+article{background:#102d41;color:white}article small,article .labels{color:#c4d8e3}
+button{background:transparent;border:1px solid #84a6ba;border-radius:9px;color:white;font:inherit;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#86e1c8;color:#092d36;border-color:#86e1c8}
+#state{font-size:clamp(23px,3vw,31px);letter-spacing:-.02em;color:#8ce6cf;font-weight:700;margin-top:22px}
+#expl{min-height:3em}canvas{width:100%;height:190px;display:block;margin-top:15px}
+input{width:100%;accent-color:#86e1c8;cursor:pointer}output{display:block;font-size:16px;font-variant-numeric:tabular-nums;padding:12px 0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 9px;text-align:right;border-bottom:1px solid #dbe6eb}th{color:#44647a;background:#f3f7f9;font-weight:600}
+th:first-child,td:first-child{text-align:left}a{color:#125c60}footer{font-size:14px;justify-content:start;gap:20px}
+.note{background:#fff4df;color:#643b00;border-radius:10px;padding:13px 16px;max-width:100%}
+.top>div{display:flex;flex-wrap:wrap;gap:8px}.green{color:#86e1c8}.red{color:#ffbc80}
+@media(max-width:600px){main{padding:18px 12px}article,section{padding:15px}td,th{padding:7px}button{font-size:14px}.labels{font-size:13px}}
+</style></head><body><main>
+<header><b>CHRONOGATE / TwinLive</b><small>Локальный отчёт · QNX 8.0 · x86_64</small></header>
+<h1>Чему можно доверять при сбое датчиков?</h1>
+<p>В двух передачах из эмулятора QNX обороты, температура, расход и основной счётчик совпадают. Меняется только независимое измерение израсходованного топлива. Выберите запись и передвиньте отметку времени.</p>
+<article><div class="top"><small>Повтор записанного потока · 20 Гц</small><div>
+<button id="coordinated" aria-pressed="true">Сбой трёх каналов</button><button id="loss" aria-pressed="false">Потеря 4%</button></div></div>
+<div id="state"></div><p id="expl"></p>
+<div class="labels"><span>Расхождение за каждую половину секунды</span><span id="range"></span></div>
+<canvas aria-label="Расхождение счётчиков по восьми отрезкам в процентах"></canvas>
+<div class="labels"><span class="green">В пределах допуска</span><span class="red">За пределами ±1,5%</span></div>
+<output id="out"></output><input id="cursor" type="range" min="0" max="12" value="12" aria-label="Выбрать момент расчёта">
+<div class="labels"><span>14 с · первый расчёт</span><span>20 с · последний</span></div></article>
+<section><h2>Обработка во время передачи</h2>
+<p>QNX отправляла синтетические значения. Python на компьютере считал результат по мере поступления строк. До конца передачи выполнено несколько проверок. Полный анализ запускается раз в 0,5 с после накопления 4 с пригодных данных.</p>
+<div class="scroll"><table><thead><tr><th>Запись</th><th>Строк</th><th>P99, мс</th><th>Макс., мс</th><th>≥50 мс</th></tr></thead><tbody>__STATS__</tbody></table></div>
+<p><small>Время вычислений на компьютере по всем строкам, включая промежуточные. Сеть, ожидание строки и вывод результата сюда не входят. Эти измерения не гарантируют соблюдения сроков.</small></p>
+<h2>Отдельный прогон монитора с шестью источниками</h2>
+<p>Из 401 окна __PASS__ получили PASS, __WITHHELD__ — INDETERMINATE. Для кадров 300–304 намеренно убран второй счётчик. Повтор обработки исключил эти окна и заново собрал историю. Синтетические значения сопоставлены с проверенными окнами по источнику, сеансу загрузки, номеру и времени отсчёта.</p>
+<a href="results/six.json">Данные прогона</a></section>
+<section><h2>Когда проверка всё ещё ошибается</h2>
+<p>Во всех этих опытах двигатель исправен. Через 12 секунд согласованно искажаются расход, температура и основной счётчик.</p>
+<div class="scroll"><table><thead><tr><th>Условие</th><th>Опытов</th><th>Ложных оценок потери</th><th>Результат</th></tr></thead><tbody>__STRESS__</tbody></table></div>
+<p class="note">Если все четыре канала ошибаются согласованно, записи исправного и деградировавшего двигателя могут совпасть побайтно. Поэтому программа по умолчанию не доверяет новому датчику только по названию столбца. Даже с явным доверием оценка условна.</p></section>
+<section><h2>Проверка на измерениях двух двигателей</h2>
+<p>Два участка одного полёта с разрывом 40 с. На втором участке в 520 полных записях проверена переносимость коэффициентов. Числа ниже — средние абсолютные ошибки. Меньше означает лучше.</p>
+<div class="scroll"><table><thead><tr><th>Метод</th><th>Расход 1, кг/ч</th><th>EGT 1, °C</th><th>Расход 2, кг/ч</th><th>EGT 2, °C</th></tr></thead><tbody>__FIELD__</tbody></table></div>
+<p>Для прогноза на секунду вперёд отдельно проверены __PAIRS__ пар без пропусков. Обучаемая поправка не прошла отбор. Сохранился прогноз по последнему значению. Данных о подтверждённых неисправностях нет.</p>
+<p><small>Архив регистратора DCA22WA102 · 1 Гц. Поток 20 Гц из него не создавался.</small></p>
+<a href="field/README_RU.md">Происхождение данных</a> · <a href="field/additional/results.json">Результаты второго участка</a></section>
+<footer><a href="README_RU.md">Инструкция</a><a href="results/live_tests.txt">Тесты</a><a href="results/live_summary.json">Результаты</a><a href="lab.html">Предыдущий эксперимент</a></footer>
+</main><script>
+const data=__TIMELINES__,el=x=>document.getElementById(x),fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+let mode='coordinated';
+function draw(){
+const r=data[mode][+el('cursor').value],bad=r.status==='counter_conflict',confirmed=r.status==='conditional_loss';
+el('state').textContent=bad?'Счётчики расходятся':confirmed?'Условная оценка потери '+fmt(r.loss_pct)+'%':'Переходный режим';
+el('state').style.color=bad?'#ffbc80':'#86e1c8';
+el('expl').textContent=bad?'Второе измерение противоречит основному. Оценка потери скрыта. Данных для определения неисправного прибора недостаточно.':confirmed?'Два измерения массы согласуются с ростом расхода. Вывод зависит от независимости и исправности второго прибора.':'На этом интервале постоянные коэффициенты не описывают весь переход. Оценка потери скрыта.';
+el('range').textContent=fmt(r.start_s,1)+'–'+fmt(r.end_s,1)+' с';
+el('out').textContent=fmt(r.time_s,1)+' с  ·  расхождение за 4 с '+fmt(r.mass_difference_pct)+'%  ·  расчёт '+fmt(r.compute_us/1000)+' мс';
+const canvas=document.querySelector('canvas'),w=canvas.clientWidth,z=window.devicePixelRatio||1;
+canvas.width=w*z;canvas.height=190*z;const ctx=canvas.getContext('2d');ctx.scale(z,z);
+const y=v=>120-21*v,b=(w-54)/8;ctx.font='12px system-ui';ctx.fillStyle='#24485a';ctx.fillRect(41,y(1.5),w-48,63);
+for(let k of [-1.5,0,1.5,3,4.5]){ctx.fillStyle='#b5c9d6';ctx.fillText(fmt(k,1)+'%',0,y(k)+4);ctx.fillStyle='#54717e';ctx.fillRect(41,y(k),w-48,1)}
+r.block_error_pct.forEach((v,i)=>{let x=45+i*b;ctx.fillStyle=Math.abs(v)>1.5?'#ffbc80':'#86e1c8';ctx.fillRect(x+2,Math.min(y(v),120),b-4,Math.max(2,Math.abs(v*21)));ctx.fillStyle='#b5c9d6';ctx.textAlign='center';ctx.fillText(fmt(r.start_s+(i+1)/2,1),x+b/2,180);ctx.textAlign='left'});
+for(let k of Object.keys(data))el(k).setAttribute('aria-pressed',String(mode===k))}
+for(let k of Object.keys(data))el(k).onclick=()=>{mode=k;draw()};el('cursor').oninput=draw;window.onresize=draw;draw()
+</script></body></html>

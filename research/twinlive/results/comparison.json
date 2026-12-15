@@ -1,0 +1,215 @@
+[
+  {
+    "before": {
+      "case": "healthy",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": null,
+      "confirmed": null,
+      "final": "nominal",
+      "loss": 0.0,
+      "counts": {
+        "nominal": 400
+      }
+    },
+    "after": {
+      "case": "healthy",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": null,
+      "confirmed": null,
+      "final": "nominal",
+      "loss": null,
+      "counts": {
+        "insufficient_evidence": 19,
+        "nominal": 381
+      }
+    }
+  },
+  {
+    "before": {
+      "case": "speed",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.35,
+      "confirmed": 11.4,
+      "final": "consistent_with_degradation",
+      "loss": 2.1259182804434285,
+      "counts": {
+        "nominal": 7,
+        "warning": 21,
+        "consistent_with_degradation": 372
+      }
+    },
+    "after": {
+      "case": "speed",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.35,
+      "confirmed": null,
+      "final": "sensor_fault_suspected",
+      "loss": null,
+      "counts": {
+        "insufficient_evidence": 19,
+        "sensor_fault_suspected": 381
+      }
+    }
+  },
+  {
+    "before": {
+      "case": "preexisting",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": null,
+      "confirmed": null,
+      "final": "nominal",
+      "loss": null,
+      "counts": {
+        "nominal": 400
+      }
+    },
+    "after": {
+      "case": "preexisting",
+      "n1": 85.0,
+      "calibration": "rejected",
+      "reason": "reference_conflict",
+      "alarm": null,
+      "confirmed": null,
+      "final": "unavailable",
+      "loss": null,
+      "counts": {}
+    }
+  },
+  {
+    "before": {
+      "case": "fuel",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.15,
+      "confirmed": null,
+      "final": "channel_disagreement",
+      "loss": null,
+      "counts": {
+        "nominal": 3,
+        "warning": 16,
+        "channel_disagreement": 381
+      }
+    },
+    "after": {
+      "case": "fuel",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.15,
+      "confirmed": null,
+      "final": "channel_disagreement",
+      "loss": null,
+      "counts": {
+        "insufficient_evidence": 19,
+        "channel_disagreement": 381
+      }
+    }
+  },
+  {
+    "before": {
+      "case": "heat",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.15,
+      "confirmed": null,
+      "final": "channel_disagreement",
+      "loss": null,
+      "counts": {
+        "nominal": 3,
+        "warning": 16,
+        "channel_disagreement": 381
+      }
+    },
+    "after": {
+      "case": "heat",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.15,
+      "confirmed": null,
+      "final": "channel_disagreement",
+      "loss": null,
+      "counts": {
+        "insufficient_evidence": 19,
+        "channel_disagreement": 381
+      }
+    }
+  },
+  {
+    "before": {
+      "case": "loss",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.2,
+      "confirmed": 10.95,
+      "final": "consistent_with_degradation",
+      "loss": 4.0000000000000036,
+      "counts": {
+        "nominal": 4,
+        "warning": 15,
+        "consistent_with_degradation": 381
+      }
+    },
+    "after": {
+      "case": "loss",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.2,
+      "confirmed": 11.2,
+      "final": "consistent_with_degradation",
+      "loss": 4.000000000000003,
+      "counts": {
+        "insufficient_evidence": 19,
+        "warning": 5,
+        "consistent_with_degradation": 376
+      }
+    }
+  },
+  {
+    "before": {
+      "case": "recovery",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.2,
+      "confirmed": 10.95,
+      "final": "nominal",
+      "loss": 0.0,
+      "counts": {
+        "nominal": 189,
+        "warning": 20,
+        "consistent_with_degradation": 191
+      }
+    },
+    "after": {
+      "case": "recovery",
+      "n1": 85.0,
+      "calibration": "validated",
+      "reason": null,
+      "alarm": 10.2,
+      "confirmed": 11.2,
+      "final": "nominal",
+      "loss": null,
+      "counts": {
+        "insufficient_evidence": 20,
+        "warning": 13,
+        "consistent_with_degradation": 182,
+        "nominal": 185
+      }
+    }
+  }
+]

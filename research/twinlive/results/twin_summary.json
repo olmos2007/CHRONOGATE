@@ -1,0 +1,132 @@
+{
+ "schema": "chronogate.avionics_twin/1",
+ "run_id": "twin",
+ "receipt_sha256": "c0c2877c00c51f46871726d19add43ea7a674d693176c5200fe26ac482018129",
+ "terminal_status": "COMPLETE",
+ "degradation_starts_s": 40.0,
+ "windows": 1200,
+ "verdicts": {
+  "PASS": 1040,
+  "INDETERMINATE": 160
+ },
+ "faults": {
+  "1": {
+   "type": "delay",
+   "source": "FUEL_FLOW",
+   "from_s": 12.003,
+   "to_s": 18.003,
+   "value": "500ms"
+  },
+  "2": {
+   "type": "drop",
+   "source": "EGT",
+   "from_s": 30.006,
+   "to_s": 32.006,
+   "value": null
+  }
+ },
+ "twins": {
+  "latest": {
+   "calibration": {
+    "state": "validated",
+    "observations": 200,
+    "stable": 131,
+    "fuel_mad": 7.332415128588309,
+    "egt_mad": 0.8995086016286677,
+    "inliers": 131,
+    "fuel_shift": -2.1402359362718926,
+    "egt_shift": -0.18380182876308027,
+    "validation_blocks": 7,
+    "block_fuel_error": 8.556573784054763,
+    "block_egt_error": 0.3141163491695591,
+    "tail_count": 10,
+    "tail_fuel_shift": 2.516105980518205,
+    "tail_egt_shift": -0.27762815929676754,
+    "reference": {
+     "fuel_k": 2400.0,
+     "egt_offset": 0.0,
+     "revision": "synthetic-v1"
+    },
+    "fuel_excess": 0.0003015322903203721,
+    "thermal_excess": 0.0004622623973454165,
+    "reference_checks": 0
+   },
+   "skips": {},
+   "gap_resets": 0,
+   "both_channels_s": 44.9,
+   "calibrated_fuel_constant": 2400.7,
+   "prior_fuel_constant": 2470.0,
+   "true_fuel_constant": 2400.0,
+   "calibrated_egt_offset": 0.14,
+   "windows_used": 1200,
+   "windows_without_judgement": 0,
+   "first_alarm_s": 12.1,
+   "alarm_intervals_s": [
+    [
+     12.1,
+     15.1
+    ],
+    [
+     30.2,
+     32.65
+    ],
+    [
+     32.7,
+     32.75
+    ],
+    [
+     44.65,
+     null
+    ]
+   ],
+   "false_alarm": true,
+   "detection_delay_s": null
+  },
+  "gated": {
+   "calibration": {
+    "state": "validated",
+    "observations": 200,
+    "stable": 132,
+    "fuel_mad": 7.519759776210094,
+    "egt_mad": 0.8728945569136499,
+    "inliers": 132,
+    "fuel_shift": -2.178645675898224,
+    "egt_shift": -0.129388284619381,
+    "validation_blocks": 7,
+    "block_fuel_error": 9.33225365798944,
+    "block_egt_error": 0.40757020354966805,
+    "tail_count": 10,
+    "tail_fuel_shift": 2.4486938913714766,
+    "tail_egt_shift": -0.06171881009655927,
+    "reference": {
+     "fuel_k": 2400.0,
+     "egt_offset": 0.0,
+     "revision": "synthetic-v1"
+    },
+    "fuel_excess": 0.0003296206607983354,
+    "thermal_excess": 0.00045543818366764816,
+    "reference_checks": 0
+   },
+   "skips": {
+    "timing": 160
+   },
+   "gap_resets": 2,
+   "both_channels_s": 44.95,
+   "calibrated_fuel_constant": 2400.8,
+   "prior_fuel_constant": 2470.0,
+   "true_fuel_constant": 2400.0,
+   "calibrated_egt_offset": 0.14,
+   "windows_used": 1040,
+   "windows_without_judgement": 160,
+   "first_alarm_s": 44.65,
+   "alarm_intervals_s": [
+    [
+     44.65,
+     null
+    ]
+   ],
+   "false_alarm": false,
+   "detection_delay_s": 4.65
+  }
+ }
+}

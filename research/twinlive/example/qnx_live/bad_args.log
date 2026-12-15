@@ -1,0 +1,2 @@
+Synthetic experiment only. Usage: twin_source [--case NAME] [--fast] [--seconds 1..3600] [--seed N] [--no-inventory]
+cases: nominal loss coordinated paired_bias n1_bias dropout all_bias loss_and_n1 omit inventory_fault

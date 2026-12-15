@@ -1,0 +1,4 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 5824534, chid 1), run twin in /data/check/runs/twin, shutdown disabled, core 167776 B + log 2850984 B static
+async_profile writer_pages=3658 csv_ns=382199731 csv_max_ns=3772630 busy_deferrals=439 waits=0 peak_events=9 peak_batches=2 peak_windows=2 worker_bytes=2851088
+batch_profile core_ns=255285777 handler_ns=331460546 replies=3554 reply_ns=191961407 reply_max_ns=3267771 close_ns=4734808
+cg_monitor: COMPLETE (stop: signal) batches=3554 frames=3560 rejected=0 anomalies=574 drain_max=9216755ns ticks=3947 late_ticks=25

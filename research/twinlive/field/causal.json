@@ -1,0 +1,48 @@
+{
+  "task": "native one-second prediction only",
+  "fault_labels": false,
+  "engines": [
+    {
+      "engine": 1,
+      "learned_delta_enabled": [
+        false,
+        false
+      ],
+      "order": [
+        "flow_kg_h",
+        "egt_c"
+      ],
+      "evaluated": 199,
+      "eligible_adjacent": 199,
+      "model": {
+        "flow_mae_kg_h": 2.371,
+        "egt_mae_c": 0.116
+      },
+      "persistence": {
+        "flow_mae_kg_h": 2.371,
+        "egt_mae_c": 0.116
+      }
+    },
+    {
+      "engine": 2,
+      "learned_delta_enabled": [
+        false,
+        false
+      ],
+      "order": [
+        "flow_kg_h",
+        "egt_c"
+      ],
+      "evaluated": 239,
+      "eligible_adjacent": 239,
+      "model": {
+        "flow_mae_kg_h": 2.338,
+        "egt_mae_c": 0.13
+      },
+      "persistence": {
+        "flow_mae_kg_h": 2.338,
+        "egt_mae_c": 0.13
+      }
+    }
+  ]
+}

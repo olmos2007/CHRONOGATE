@@ -1,0 +1,59 @@
+{
+  "healthy": {
+    "trials": 40,
+    "warnings": 0,
+    "paired": 0,
+    "final": {
+      "nominal": 40
+    }
+  },
+  "speed": {
+    "trials": 40,
+    "warnings": 40,
+    "paired": 0,
+    "final": {
+      "sensor_fault_suspected": 38,
+      "insufficient_evidence": 2
+    }
+  },
+  "preexisting": {
+    "trials": 40,
+    "warnings": 0,
+    "paired": 0,
+    "final": {
+      "unavailable": 40
+    }
+  },
+  "fuel": {
+    "trials": 40,
+    "warnings": 40,
+    "paired": 0,
+    "final": {
+      "channel_disagreement": 40
+    }
+  },
+  "heat": {
+    "trials": 40,
+    "warnings": 40,
+    "paired": 0,
+    "final": {
+      "channel_disagreement": 40
+    }
+  },
+  "loss": {
+    "trials": 40,
+    "warnings": 40,
+    "paired": 40,
+    "final": {
+      "consistent_with_degradation": 40
+    }
+  },
+  "recovery": {
+    "trials": 40,
+    "warnings": 40,
+    "paired": 40,
+    "final": {
+      "nominal": 40
+    }
+  }
+}

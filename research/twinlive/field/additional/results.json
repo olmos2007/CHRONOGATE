@@ -1,0 +1,126 @@
+{
+  "training_end_exclusive": 288501,
+  "holdout_start": 288541,
+  "holdout_end_exclusive": 288861,
+  "gap_s": 40,
+  "separate_flight": false,
+  "diagnostic_validation": false,
+  "engines": [
+    {
+      "engine": 1,
+      "training": {
+        "complete": 226,
+        "missing": 74,
+        "invalid": 0
+      },
+      "holdout": {
+        "missing": 80,
+        "invalid": 0,
+        "complete": 240
+      },
+      "n1_range": [
+        83.38,
+        84.0
+      ],
+      "max_skew_ms": 375.0,
+      "frozen_local_ridge": {
+        "flow_mae_kg_h": 2.695,
+        "egt_mae_c": 0.754
+      },
+      "frozen_median": {
+        "flow_mae_kg_h": 16.178,
+        "egt_mae_c": 3.546
+      },
+      "previous_available": {
+        "flow_mae_kg_h": 2.48,
+        "egt_mae_c": 0.142
+      },
+      "synthetic_reference": {
+        "flow_mae_kg_h": 221.219,
+        "egt_mae_c": 236.643
+      },
+      "model": {
+        "mean_n": [
+          83.43973451327416,
+          92.35619469026548
+        ],
+        "std_n": [
+          0.4459432881459957,
+          0.24025316140422984
+        ],
+        "mean_targets": [
+          1175.2297320276093,
+          621.5442477876106
+        ],
+        "coefficients": [
+          [
+            14.82111714434836,
+            5.056230726496468
+          ],
+          [
+            4.249165308386053,
+            -0.2812931597840669
+          ]
+        ]
+      }
+    },
+    {
+      "engine": 2,
+      "training": {
+        "complete": 247,
+        "missing": 53,
+        "invalid": 0
+      },
+      "holdout": {
+        "missing": 40,
+        "invalid": 0,
+        "complete": 280
+      },
+      "n1_range": [
+        83.38,
+        84.0
+      ],
+      "max_skew_ms": 375.0,
+      "frozen_local_ridge": {
+        "flow_mae_kg_h": 2.688,
+        "egt_mae_c": 0.616
+      },
+      "frozen_median": {
+        "flow_mae_kg_h": 13.141,
+        "egt_mae_c": 3.193
+      },
+      "previous_available": {
+        "flow_mae_kg_h": 2.411,
+        "egt_mae_c": 0.143
+      },
+      "synthetic_reference": {
+        "flow_mae_kg_h": 230.568,
+        "egt_mae_c": 234.893
+      },
+      "model": {
+        "mean_n": [
+          83.40963562753029,
+          92.32894736842105
+        ],
+        "std_n": [
+          0.4587938208680568,
+          0.2458503899406419
+        ],
+        "mean_targets": [
+          1164.4579248887446,
+          623.0566801619433
+        ],
+        "coefficients": [
+          [
+            14.500517373567112,
+            4.050043812296952
+          ],
+          [
+            4.720049540728555,
+            0.6193997028030376
+          ]
+        ]
+      }
+    }
+  ]
+}

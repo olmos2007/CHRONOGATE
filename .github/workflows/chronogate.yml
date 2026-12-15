@@ -21,6 +21,19 @@ jobs:
         run: python3 tests/tools/test_fault_oracle.py
       - name: Offline log advisor (experimental, outside CTest)
         run: python3 tests/tools/test_log_advisor.py
+      - name: TwinLive research package (experimental, outside CTest; research/twinlive/INTEGRATION.md)
+        working-directory: research/twinlive
+        run: |
+          python3 integration_check.py
+          python3 native/verify_native.py example/qnx_live --strict
+          python3 -m unittest discover -s tests/tools -v
+          TARGET=host sh native/build.sh
+          sh native/collect.sh "$RUNNER_TEMP/twin_host" ./native/build/twin_source_host
+          python3 native/verify_native.py "$RUNNER_TEMP/twin_host" --strict
+          # informational: does the Linux build write the same streams as the recorded QNX run?
+          for f in example/qnx_live/*.csv; do
+            if cmp -s "$f" "$RUNNER_TEMP/twin_host/$(basename "$f")"; then echo "same as QNX: $f"; else echo "differs from QNX: $f"; fi
+          done
       - name: GCC, sanitizers, Release and Clang
         shell: bash
         run: |

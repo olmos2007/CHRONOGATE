@@ -1,0 +1,401 @@
+{"frame": 1, "time_s": 0.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 62, "received_ms": 0.0, "emitted_ms": 0.0718}
+{"frame": 2, "time_s": 0.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 75, "received_ms": 51.2095, "emitted_ms": 51.2929}
+{"frame": 3, "time_s": 0.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 82, "received_ms": 98.7637, "emitted_ms": 98.8595}
+{"frame": 4, "time_s": 0.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 47, "received_ms": 149.5369, "emitted_ms": 149.5889}
+{"frame": 5, "time_s": 0.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 40, "received_ms": 197.6663, "emitted_ms": 197.7105}
+{"frame": 6, "time_s": 0.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 56, "received_ms": 248.7348, "emitted_ms": 248.7965}
+{"frame": 7, "time_s": 0.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 52, "received_ms": 296.7438, "emitted_ms": 296.8013}
+{"frame": 8, "time_s": 0.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 110, "received_ms": 347.915, "emitted_ms": 348.0337}
+{"frame": 9, "time_s": 0.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 58, "received_ms": 398.2838, "emitted_ms": 398.3477}
+{"frame": 10, "time_s": 0.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 56, "received_ms": 447.4535, "emitted_ms": 447.5151}
+{"frame": 11, "time_s": 0.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 44, "received_ms": 498.3323, "emitted_ms": 498.3812}
+{"frame": 12, "time_s": 0.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 46, "received_ms": 547.7003, "emitted_ms": 547.7512}
+{"frame": 13, "time_s": 0.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 96, "received_ms": 599.9572, "emitted_ms": 600.0702}
+{"frame": 14, "time_s": 0.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 48, "received_ms": 648.5907, "emitted_ms": 648.6444}
+{"frame": 15, "time_s": 0.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 70, "received_ms": 699.7074, "emitted_ms": 699.7852}
+{"frame": 16, "time_s": 0.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 69, "received_ms": 750.6032, "emitted_ms": 750.6792}
+{"frame": 17, "time_s": 0.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 96, "received_ms": 800.384, "emitted_ms": 800.491}
+{"frame": 18, "time_s": 0.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 58, "received_ms": 848.8477, "emitted_ms": 848.9118}
+{"frame": 19, "time_s": 0.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 60, "received_ms": 900.1281, "emitted_ms": 900.1946}
+{"frame": 20, "time_s": 0.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 52, "received_ms": 951.5298, "emitted_ms": 951.5869}
+{"frame": 21, "time_s": 1.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 44, "received_ms": 999.2825, "emitted_ms": 999.3315}
+{"frame": 22, "time_s": 1.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 47, "received_ms": 1047.3146, "emitted_ms": 1047.3662}
+{"frame": 23, "time_s": 1.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 53, "received_ms": 1098.6141, "emitted_ms": 1098.6757}
+{"frame": 24, "time_s": 1.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 55, "received_ms": 1148.2124, "emitted_ms": 1148.2754}
+{"frame": 25, "time_s": 1.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 41, "received_ms": 1198.6501, "emitted_ms": 1198.6972}
+{"frame": 26, "time_s": 1.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 39, "received_ms": 1248.1707, "emitted_ms": 1248.2147}
+{"frame": 27, "time_s": 1.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 55, "received_ms": 1297.4267, "emitted_ms": 1297.4891}
+{"frame": 28, "time_s": 1.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 46, "received_ms": 1347.2407, "emitted_ms": 1347.2934}
+{"frame": 29, "time_s": 1.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 75, "received_ms": 1397.6946, "emitted_ms": 1397.7798}
+{"frame": 30, "time_s": 1.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 56, "received_ms": 1448.3907, "emitted_ms": 1448.4537}
+{"frame": 31, "time_s": 1.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 50, "received_ms": 1498.1192, "emitted_ms": 1498.1748}
+{"frame": 32, "time_s": 1.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 75, "received_ms": 1549.1289, "emitted_ms": 1549.2149}
+{"frame": 33, "time_s": 1.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 84, "received_ms": 1600.9715, "emitted_ms": 1601.0801}
+{"frame": 34, "time_s": 1.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 40, "received_ms": 1648.1361, "emitted_ms": 1648.1813}
+{"frame": 35, "time_s": 1.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 54, "received_ms": 1700.4885, "emitted_ms": 1700.5527}
+{"frame": 36, "time_s": 1.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 54, "received_ms": 1749.6699, "emitted_ms": 1749.7313}
+{"frame": 37, "time_s": 1.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 164, "received_ms": 1801.5699, "emitted_ms": 1801.7544}
+{"frame": 38, "time_s": 1.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 49, "received_ms": 1850.8406, "emitted_ms": 1850.8972}
+{"frame": 39, "time_s": 1.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 46, "received_ms": 1899.4886, "emitted_ms": 1899.54}
+{"frame": 40, "time_s": 1.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 41, "received_ms": 1949.0549, "emitted_ms": 1949.1024}
+{"frame": 41, "time_s": 2.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 75, "received_ms": 2000.7801, "emitted_ms": 2000.8637}
+{"frame": 42, "time_s": 2.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 74, "received_ms": 2050.1894, "emitted_ms": 2050.272}
+{"frame": 43, "time_s": 2.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 73, "received_ms": 2100.4512, "emitted_ms": 2100.5329}
+{"frame": 44, "time_s": 2.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 119, "received_ms": 2149.6337, "emitted_ms": 2149.7644}
+{"frame": 45, "time_s": 2.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 53, "received_ms": 2198.6331, "emitted_ms": 2198.6928}
+{"frame": 46, "time_s": 2.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 79, "received_ms": 2250.4029, "emitted_ms": 2250.4915}
+{"frame": 47, "time_s": 2.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 60, "received_ms": 2301.3545, "emitted_ms": 2301.4218}
+{"frame": 48, "time_s": 2.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 54, "received_ms": 2350.7093, "emitted_ms": 2350.7713}
+{"frame": 49, "time_s": 2.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 74, "received_ms": 2397.9933, "emitted_ms": 2398.0806}
+{"frame": 50, "time_s": 2.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 77, "received_ms": 2448.5114, "emitted_ms": 2448.5975}
+{"frame": 51, "time_s": 2.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 61, "received_ms": 2497.4194, "emitted_ms": 2497.4875}
+{"frame": 52, "time_s": 2.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 50, "received_ms": 2547.2681, "emitted_ms": 2547.3236}
+{"frame": 53, "time_s": 2.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 100, "received_ms": 2598.043, "emitted_ms": 2598.1513}
+{"frame": 54, "time_s": 2.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 108, "received_ms": 2648.7286, "emitted_ms": 2648.8461}
+{"frame": 55, "time_s": 2.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 49, "received_ms": 2699.5591, "emitted_ms": 2699.6146}
+{"frame": 56, "time_s": 2.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 64, "received_ms": 2749.9981, "emitted_ms": 2750.0715}
+{"frame": 57, "time_s": 2.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 93, "received_ms": 2800.8896, "emitted_ms": 2800.9909}
+{"frame": 58, "time_s": 2.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 46, "received_ms": 2847.0241, "emitted_ms": 2847.0749}
+{"frame": 59, "time_s": 2.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 56, "received_ms": 2901.93, "emitted_ms": 2901.9936}
+{"frame": 60, "time_s": 2.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 48, "received_ms": 2949.1493, "emitted_ms": 2949.2042}
+{"frame": 61, "time_s": 3.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 63, "received_ms": 2999.3902, "emitted_ms": 2999.4619}
+{"frame": 62, "time_s": 3.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 60, "received_ms": 3049.6164, "emitted_ms": 3049.6845}
+{"frame": 63, "time_s": 3.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 46, "received_ms": 3098.286, "emitted_ms": 3098.3394}
+{"frame": 64, "time_s": 3.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 57, "received_ms": 3149.5999, "emitted_ms": 3149.6656}
+{"frame": 65, "time_s": 3.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 44, "received_ms": 3198.5451, "emitted_ms": 3198.5956}
+{"frame": 66, "time_s": 3.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 40, "received_ms": 3248.3133, "emitted_ms": 3248.3595}
+{"frame": 67, "time_s": 3.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 62, "received_ms": 3298.283, "emitted_ms": 3298.3532}
+{"frame": 68, "time_s": 3.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 52, "received_ms": 3348.2423, "emitted_ms": 3348.3009}
+{"frame": 69, "time_s": 3.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 67, "received_ms": 3397.9933, "emitted_ms": 3398.0672}
+{"frame": 70, "time_s": 3.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 58, "received_ms": 3447.8504, "emitted_ms": 3447.9149}
+{"frame": 71, "time_s": 3.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 78, "received_ms": 3498.1477, "emitted_ms": 3498.2337}
+{"frame": 72, "time_s": 3.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 63, "received_ms": 3552.6075, "emitted_ms": 3552.6792}
+{"frame": 73, "time_s": 3.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 50, "received_ms": 3598.4818, "emitted_ms": 3598.5385}
+{"frame": 74, "time_s": 3.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 40, "received_ms": 3647.0218, "emitted_ms": 3647.0674}
+{"frame": 75, "time_s": 3.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 45, "received_ms": 3697.017, "emitted_ms": 3697.0688}
+{"frame": 76, "time_s": 3.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 62, "received_ms": 3747.5947, "emitted_ms": 3747.6665}
+{"frame": 77, "time_s": 3.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 42, "received_ms": 3797.3252, "emitted_ms": 3797.3722}
+{"frame": 78, "time_s": 3.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 38, "received_ms": 3847.9357, "emitted_ms": 3847.9798}
+{"frame": 79, "time_s": 3.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 41, "received_ms": 3897.5635, "emitted_ms": 3897.6111}
+{"frame": 80, "time_s": 3.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 57, "received_ms": 3950.0548, "emitted_ms": 3950.1174}
+{"frame": 81, "time_s": 4.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 48, "received_ms": 3997.8909, "emitted_ms": 3997.98}
+{"frame": 82, "time_s": 4.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 37, "received_ms": 4048.3019, "emitted_ms": 4048.3439}
+{"frame": 83, "time_s": 4.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 62, "received_ms": 4100.0107, "emitted_ms": 4100.0812}
+{"frame": 84, "time_s": 4.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 139, "received_ms": 4150.5757, "emitted_ms": 4150.7259}
+{"frame": 85, "time_s": 4.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 55, "received_ms": 4199.449, "emitted_ms": 4199.5113}
+{"frame": 86, "time_s": 4.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 40, "received_ms": 4248.3394, "emitted_ms": 4248.3847}
+{"frame": 87, "time_s": 4.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 75, "received_ms": 4300.7672, "emitted_ms": 4300.852}
+{"frame": 88, "time_s": 4.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 90, "received_ms": 4349.7255, "emitted_ms": 4349.8268}
+{"frame": 89, "time_s": 4.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 42, "received_ms": 4398.0955, "emitted_ms": 4398.1437}
+{"frame": 90, "time_s": 4.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 44, "received_ms": 4447.8626, "emitted_ms": 4447.9176}
+{"frame": 91, "time_s": 4.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 61, "received_ms": 4499.3644, "emitted_ms": 4499.4334}
+{"frame": 92, "time_s": 4.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 69, "received_ms": 4548.2493, "emitted_ms": 4548.3282}
+{"frame": 93, "time_s": 4.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 62, "received_ms": 4599.2206, "emitted_ms": 4599.2928}
+{"frame": 94, "time_s": 4.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 42, "received_ms": 4647.4973, "emitted_ms": 4647.5454}
+{"frame": 95, "time_s": 4.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 60, "received_ms": 4699.8313, "emitted_ms": 4699.8988}
+{"frame": 96, "time_s": 4.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 65, "received_ms": 4749.6297, "emitted_ms": 4749.701}
+{"frame": 97, "time_s": 4.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 43, "received_ms": 4798.4191, "emitted_ms": 4798.469}
+{"frame": 98, "time_s": 4.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 55, "received_ms": 4848.4527, "emitted_ms": 4848.5148}
+{"frame": 99, "time_s": 4.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 72, "received_ms": 4900.1207, "emitted_ms": 4900.2021}
+{"frame": 100, "time_s": 4.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 67, "received_ms": 4950.0435, "emitted_ms": 4950.1362}
+{"frame": 101, "time_s": 5.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 68, "received_ms": 4997.2797, "emitted_ms": 4997.365}
+{"frame": 102, "time_s": 5.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 63, "received_ms": 5048.3766, "emitted_ms": 5048.448}
+{"frame": 103, "time_s": 5.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 47, "received_ms": 5098.7572, "emitted_ms": 5098.8104}
+{"frame": 104, "time_s": 5.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 45, "received_ms": 5147.6743, "emitted_ms": 5147.7265}
+{"frame": 105, "time_s": 5.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 51, "received_ms": 5198.6378, "emitted_ms": 5198.6956}
+{"frame": 106, "time_s": 5.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 276, "received_ms": 5249.4956, "emitted_ms": 5249.7804}
+{"frame": 107, "time_s": 5.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 65, "received_ms": 5297.5776, "emitted_ms": 5297.6499}
+{"frame": 108, "time_s": 5.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 83, "received_ms": 5348.3196, "emitted_ms": 5348.4115}
+{"frame": 109, "time_s": 5.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 52, "received_ms": 5398.6007, "emitted_ms": 5398.6593}
+{"frame": 110, "time_s": 5.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 41, "received_ms": 5450.3674, "emitted_ms": 5450.4132}
+{"frame": 111, "time_s": 5.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 65, "received_ms": 5500.0318, "emitted_ms": 5500.1054}
+{"frame": 112, "time_s": 5.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 65, "received_ms": 5549.5768, "emitted_ms": 5549.6505}
+{"frame": 113, "time_s": 5.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 95, "received_ms": 5602.5315, "emitted_ms": 5602.6397}
+{"frame": 114, "time_s": 5.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 51, "received_ms": 5648.6882, "emitted_ms": 5648.7462}
+{"frame": 115, "time_s": 5.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 68, "received_ms": 5700.6238, "emitted_ms": 5700.7018}
+{"frame": 116, "time_s": 5.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 56, "received_ms": 5748.5522, "emitted_ms": 5748.6149}
+{"frame": 117, "time_s": 5.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 60, "received_ms": 5802.3426, "emitted_ms": 5802.4105}
+{"frame": 118, "time_s": 5.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 82, "received_ms": 5849.1185, "emitted_ms": 5849.2112}
+{"frame": 119, "time_s": 5.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 49, "received_ms": 5898.7721, "emitted_ms": 5898.828}
+{"frame": 120, "time_s": 5.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 47, "received_ms": 5949.2734, "emitted_ms": 5949.327}
+{"frame": 121, "time_s": 6.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 69, "received_ms": 5998.0017, "emitted_ms": 5998.0792}
+{"frame": 122, "time_s": 6.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 85, "received_ms": 6050.0612, "emitted_ms": 6050.1558}
+{"frame": 123, "time_s": 6.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 51, "received_ms": 6098.9641, "emitted_ms": 6099.0225}
+{"frame": 124, "time_s": 6.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 55, "received_ms": 6148.7307, "emitted_ms": 6148.7927}
+{"frame": 125, "time_s": 6.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 55, "received_ms": 6199.037, "emitted_ms": 6199.1004}
+{"frame": 126, "time_s": 6.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 54, "received_ms": 6249.2315, "emitted_ms": 6249.2929}
+{"frame": 127, "time_s": 6.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 59, "received_ms": 6299.7657, "emitted_ms": 6299.8331}
+{"frame": 128, "time_s": 6.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 55, "received_ms": 6348.1366, "emitted_ms": 6348.2001}
+{"frame": 129, "time_s": 6.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 46, "received_ms": 6398.747, "emitted_ms": 6398.8003}
+{"frame": 130, "time_s": 6.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 83, "received_ms": 6449.5189, "emitted_ms": 6449.6094}
+{"frame": 131, "time_s": 6.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 46, "received_ms": 6497.5725, "emitted_ms": 6497.625}
+{"frame": 132, "time_s": 6.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 49, "received_ms": 6547.6008, "emitted_ms": 6547.6567}
+{"frame": 133, "time_s": 6.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 72, "received_ms": 6598.6217, "emitted_ms": 6598.704}
+{"frame": 134, "time_s": 6.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 46, "received_ms": 6648.605, "emitted_ms": 6648.6579}
+{"frame": 135, "time_s": 6.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 40, "received_ms": 6696.5182, "emitted_ms": 6696.5638}
+{"frame": 136, "time_s": 6.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 41, "received_ms": 6747.9886, "emitted_ms": 6748.0345}
+{"frame": 137, "time_s": 6.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 58, "received_ms": 6798.1656, "emitted_ms": 6798.2318}
+{"frame": 138, "time_s": 6.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 37, "received_ms": 6848.4562, "emitted_ms": 6848.4982}
+{"frame": 139, "time_s": 6.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 97, "received_ms": 6903.0841, "emitted_ms": 6903.1913}
+{"frame": 140, "time_s": 6.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 54, "received_ms": 6948.2036, "emitted_ms": 6948.265}
+{"frame": 141, "time_s": 7.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 54, "received_ms": 6997.9103, "emitted_ms": 6997.9711}
+{"frame": 142, "time_s": 7.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 63, "received_ms": 7049.3783, "emitted_ms": 7049.4487}
+{"frame": 143, "time_s": 7.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 77, "received_ms": 7100.1313, "emitted_ms": 7100.2183}
+{"frame": 144, "time_s": 7.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 90, "received_ms": 7150.5138, "emitted_ms": 7150.6169}
+{"frame": 145, "time_s": 7.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 72, "received_ms": 7198.347, "emitted_ms": 7198.4237}
+{"frame": 146, "time_s": 7.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 57, "received_ms": 7249.935, "emitted_ms": 7249.9998}
+{"frame": 147, "time_s": 7.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 74, "received_ms": 7298.0259, "emitted_ms": 7298.1073}
+{"frame": 148, "time_s": 7.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 58, "received_ms": 7347.8622, "emitted_ms": 7347.9281}
+{"frame": 149, "time_s": 7.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 107, "received_ms": 7399.1808, "emitted_ms": 7399.2953}
+{"frame": 150, "time_s": 7.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 41, "received_ms": 7448.2225, "emitted_ms": 7448.2691}
+{"frame": 151, "time_s": 7.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 43, "received_ms": 7497.315, "emitted_ms": 7497.3634}
+{"frame": 152, "time_s": 7.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 50, "received_ms": 7548.2713, "emitted_ms": 7548.3277}
+{"frame": 153, "time_s": 7.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 43, "received_ms": 7597.9984, "emitted_ms": 7598.0725}
+{"frame": 154, "time_s": 7.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 45, "received_ms": 7646.9432, "emitted_ms": 7646.9934}
+{"frame": 155, "time_s": 7.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 63, "received_ms": 7698.1202, "emitted_ms": 7698.1909}
+{"frame": 156, "time_s": 7.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 56, "received_ms": 7747.6738, "emitted_ms": 7747.7361}
+{"frame": 157, "time_s": 7.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 44, "received_ms": 7798.7241, "emitted_ms": 7798.774}
+{"frame": 158, "time_s": 7.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 174, "received_ms": 7854.4077, "emitted_ms": 7854.6077}
+{"frame": 159, "time_s": 7.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 145, "received_ms": 7900.8699, "emitted_ms": 7901.0307}
+{"frame": 160, "time_s": 7.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 61, "received_ms": 7947.9089, "emitted_ms": 7947.9803}
+{"frame": 161, "time_s": 8.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 85, "received_ms": 7998.7484, "emitted_ms": 7998.842}
+{"frame": 162, "time_s": 8.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 110, "received_ms": 8051.2018, "emitted_ms": 8051.3292}
+{"frame": 163, "time_s": 8.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 96, "received_ms": 8097.2297, "emitted_ms": 8097.3366}
+{"frame": 164, "time_s": 8.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 60, "received_ms": 8148.1604, "emitted_ms": 8148.2278}
+{"frame": 165, "time_s": 8.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 45, "received_ms": 8198.9345, "emitted_ms": 8198.9863}
+{"frame": 166, "time_s": 8.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 38, "received_ms": 8247.6411, "emitted_ms": 8247.6914}
+{"frame": 167, "time_s": 8.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 49, "received_ms": 8298.6769, "emitted_ms": 8298.7328}
+{"frame": 168, "time_s": 8.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 61, "received_ms": 8347.8365, "emitted_ms": 8347.9054}
+{"frame": 169, "time_s": 8.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 84, "received_ms": 8401.5627, "emitted_ms": 8401.6586}
+{"frame": 170, "time_s": 8.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 90, "received_ms": 8451.1812, "emitted_ms": 8451.2812}
+{"frame": 171, "time_s": 8.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 42, "received_ms": 8498.22, "emitted_ms": 8498.2686}
+{"frame": 172, "time_s": 8.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 90, "received_ms": 8549.7695, "emitted_ms": 8549.8748}
+{"frame": 173, "time_s": 8.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 165, "received_ms": 8602.3084, "emitted_ms": 8602.4867}
+{"frame": 174, "time_s": 8.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 98, "received_ms": 8650.6655, "emitted_ms": 8650.7726}
+{"frame": 175, "time_s": 8.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 67, "received_ms": 8699.4606, "emitted_ms": 8699.5361}
+{"frame": 176, "time_s": 8.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 177, "received_ms": 8753.2697, "emitted_ms": 8753.4738}
+{"frame": 177, "time_s": 8.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 94, "received_ms": 8803.8967, "emitted_ms": 8804.0027}
+{"frame": 178, "time_s": 8.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 90, "received_ms": 8851.4298, "emitted_ms": 8851.5319}
+{"frame": 179, "time_s": 8.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 301, "received_ms": 8901.4325, "emitted_ms": 8901.7475}
+{"frame": 180, "time_s": 8.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 193, "received_ms": 8951.7965, "emitted_ms": 8952.0033}
+{"frame": 181, "time_s": 9.0, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 94, "received_ms": 8997.5689, "emitted_ms": 8997.6701}
+{"frame": 182, "time_s": 9.05, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 94, "received_ms": 9049.2168, "emitted_ms": 9049.3268}
+{"frame": 183, "time_s": 9.1, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 66, "received_ms": 9100.885, "emitted_ms": 9100.9592}
+{"frame": 184, "time_s": 9.15, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 42, "received_ms": 9148.241, "emitted_ms": 9148.2892}
+{"frame": 185, "time_s": 9.2, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 105, "received_ms": 9201.2803, "emitted_ms": 9201.3991}
+{"frame": 186, "time_s": 9.25, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 159, "received_ms": 9251.987, "emitted_ms": 9252.1614}
+{"frame": 187, "time_s": 9.3, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 196, "received_ms": 9303.2307, "emitted_ms": 9303.4469}
+{"frame": 188, "time_s": 9.35, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 123, "received_ms": 9349.7186, "emitted_ms": 9349.8557}
+{"frame": 189, "time_s": 9.4, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 152, "received_ms": 9404.9421, "emitted_ms": 9405.1147}
+{"frame": 190, "time_s": 9.45, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 59, "received_ms": 9451.5797, "emitted_ms": 9451.6468}
+{"frame": 191, "time_s": 9.5, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 181, "received_ms": 9503.4385, "emitted_ms": 9503.6373}
+{"frame": 192, "time_s": 9.55, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 130, "received_ms": 9552.0086, "emitted_ms": 9552.155}
+{"frame": 193, "time_s": 9.6, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 72, "received_ms": 9599.5364, "emitted_ms": 9599.6167}
+{"frame": 194, "time_s": 9.65, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 66, "received_ms": 9648.9712, "emitted_ms": 9649.0463}
+{"frame": 195, "time_s": 9.7, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 55, "received_ms": 9698.4569, "emitted_ms": 9698.5207}
+{"frame": 196, "time_s": 9.75, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 64, "received_ms": 9749.5924, "emitted_ms": 9749.6657}
+{"frame": 197, "time_s": 9.8, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 87, "received_ms": 9801.4471, "emitted_ms": 9801.5454}
+{"frame": 198, "time_s": 9.85, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 54, "received_ms": 9847.5043, "emitted_ms": 9847.5704}
+{"frame": 199, "time_s": 9.9, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 49, "received_ms": 9898.179, "emitted_ms": 9898.238}
+{"frame": 200, "time_s": 9.95, "fast_warning": false, "history": 0, "status": "calibrating", "loss_pct": null, "compute_us": 93, "received_ms": 9950.0832, "emitted_ms": 9950.1859}
+{"frame": 201, "time_s": 10.0, "fast_warning": false, "history": 1, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 20213, "received_ms": 10002.3587, "emitted_ms": 10022.5778}
+{"frame": 202, "time_s": 10.05, "fast_warning": false, "history": 2, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 77, "received_ms": 10050.4939, "emitted_ms": 10050.5771}
+{"frame": 203, "time_s": 10.1, "fast_warning": false, "history": 3, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 93, "received_ms": 10103.2245, "emitted_ms": 10103.3266}
+{"frame": 204, "time_s": 10.15, "fast_warning": false, "history": 4, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 188, "received_ms": 10153.7222, "emitted_ms": 10153.9232}
+{"frame": 205, "time_s": 10.2, "fast_warning": false, "history": 5, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 121, "received_ms": 10203.0633, "emitted_ms": 10203.1962}
+{"frame": 206, "time_s": 10.25, "fast_warning": false, "history": 6, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 214, "received_ms": 10251.416, "emitted_ms": 10251.6409}
+{"frame": 207, "time_s": 10.3, "fast_warning": false, "history": 7, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 125, "received_ms": 10299.5254, "emitted_ms": 10299.6562}
+{"frame": 208, "time_s": 10.35, "fast_warning": false, "history": 8, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 85, "received_ms": 10348.4379, "emitted_ms": 10348.5311}
+{"frame": 209, "time_s": 10.4, "fast_warning": false, "history": 9, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 96, "received_ms": 10403.8096, "emitted_ms": 10403.9128}
+{"frame": 210, "time_s": 10.45, "fast_warning": false, "history": 10, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 71, "received_ms": 10448.9668, "emitted_ms": 10449.0452}
+{"frame": 211, "time_s": 10.5, "fast_warning": false, "history": 11, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 106, "received_ms": 10502.625, "emitted_ms": 10502.7404}
+{"frame": 212, "time_s": 10.55, "fast_warning": false, "history": 12, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 283, "received_ms": 10550.4833, "emitted_ms": 10550.7911}
+{"frame": 213, "time_s": 10.6, "fast_warning": false, "history": 13, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 122, "received_ms": 10601.9763, "emitted_ms": 10602.1109}
+{"frame": 214, "time_s": 10.65, "fast_warning": false, "history": 14, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 69, "received_ms": 10649.1803, "emitted_ms": 10649.2571}
+{"frame": 215, "time_s": 10.7, "fast_warning": false, "history": 15, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 268, "received_ms": 10700.9287, "emitted_ms": 10701.2156}
+{"frame": 216, "time_s": 10.75, "fast_warning": false, "history": 16, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 130, "received_ms": 10751.6036, "emitted_ms": 10751.7452}
+{"frame": 217, "time_s": 10.8, "fast_warning": false, "history": 17, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 205, "received_ms": 10835.2109, "emitted_ms": 10835.4344}
+{"frame": 218, "time_s": 10.85, "fast_warning": false, "history": 18, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 184, "received_ms": 10852.4281, "emitted_ms": 10852.6303}
+{"frame": 219, "time_s": 10.9, "fast_warning": false, "history": 19, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 208, "received_ms": 10902.0659, "emitted_ms": 10902.299}
+{"frame": 220, "time_s": 10.95, "fast_warning": false, "history": 20, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 244, "received_ms": 10950.9966, "emitted_ms": 10951.2533}
+{"frame": 221, "time_s": 11.0, "fast_warning": false, "history": 21, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 155, "received_ms": 10999.2947, "emitted_ms": 10999.462}
+{"frame": 222, "time_s": 11.05, "fast_warning": false, "history": 22, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 223, "received_ms": 11048.1753, "emitted_ms": 11048.4111}
+{"frame": 223, "time_s": 11.1, "fast_warning": false, "history": 23, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 425, "received_ms": 11099.6065, "emitted_ms": 11100.0467}
+{"frame": 224, "time_s": 11.15, "fast_warning": false, "history": 24, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 244, "received_ms": 11151.7444, "emitted_ms": 11152.0027}
+{"frame": 225, "time_s": 11.2, "fast_warning": false, "history": 25, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 354, "received_ms": 11201.5338, "emitted_ms": 11201.906}
+{"frame": 226, "time_s": 11.25, "fast_warning": false, "history": 26, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 112, "received_ms": 11251.2875, "emitted_ms": 11251.4063}
+{"frame": 227, "time_s": 11.3, "fast_warning": false, "history": 27, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 298, "received_ms": 11300.9999, "emitted_ms": 11301.3097}
+{"frame": 228, "time_s": 11.35, "fast_warning": false, "history": 28, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 89, "received_ms": 11348.7444, "emitted_ms": 11348.8422}
+{"frame": 229, "time_s": 11.4, "fast_warning": false, "history": 29, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 136, "received_ms": 11399.864, "emitted_ms": 11400.0092}
+{"frame": 230, "time_s": 11.45, "fast_warning": false, "history": 30, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 311, "received_ms": 11453.0362, "emitted_ms": 11453.3612}
+{"frame": 231, "time_s": 11.5, "fast_warning": false, "history": 31, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 156, "received_ms": 11502.1883, "emitted_ms": 11502.3537}
+{"frame": 232, "time_s": 11.55, "fast_warning": false, "history": 32, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 140, "received_ms": 11547.8566, "emitted_ms": 11548.0058}
+{"frame": 233, "time_s": 11.6, "fast_warning": false, "history": 33, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 85, "received_ms": 11598.8589, "emitted_ms": 11598.9501}
+{"frame": 234, "time_s": 11.65, "fast_warning": false, "history": 34, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 309, "received_ms": 11650.2786, "emitted_ms": 11650.6027}
+{"frame": 235, "time_s": 11.7, "fast_warning": false, "history": 35, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 171, "received_ms": 11701.3911, "emitted_ms": 11701.5725}
+{"frame": 236, "time_s": 11.75, "fast_warning": false, "history": 36, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 235, "received_ms": 11751.5561, "emitted_ms": 11751.8371}
+{"frame": 237, "time_s": 11.8, "fast_warning": false, "history": 37, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 394, "received_ms": 11803.9834, "emitted_ms": 11804.3956}
+{"frame": 238, "time_s": 11.85, "fast_warning": false, "history": 38, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 162, "received_ms": 11854.3307, "emitted_ms": 11854.5028}
+{"frame": 239, "time_s": 11.9, "fast_warning": false, "history": 39, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 411, "received_ms": 11904.1168, "emitted_ms": 11904.5428}
+{"frame": 240, "time_s": 11.95, "fast_warning": false, "history": 40, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 241, "received_ms": 11951.4465, "emitted_ms": 11951.6993}
+{"frame": 241, "time_s": 12.0, "fast_warning": false, "history": 41, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 248, "received_ms": 12000.8879, "emitted_ms": 12001.1514}
+{"frame": 242, "time_s": 12.05, "fast_warning": false, "history": 42, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 111, "received_ms": 12051.3835, "emitted_ms": 12051.5016}
+{"frame": 243, "time_s": 12.1, "fast_warning": false, "history": 43, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 174, "received_ms": 12101.3168, "emitted_ms": 12101.4997}
+{"frame": 244, "time_s": 12.15, "fast_warning": false, "history": 44, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 277, "received_ms": 12152.2313, "emitted_ms": 12152.5236}
+{"frame": 245, "time_s": 12.2, "fast_warning": true, "history": 45, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 183, "received_ms": 12201.1449, "emitted_ms": 12201.3372}
+{"frame": 246, "time_s": 12.25, "fast_warning": true, "history": 46, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 210, "received_ms": 12250.6573, "emitted_ms": 12250.8809}
+{"frame": 247, "time_s": 12.3, "fast_warning": true, "history": 47, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 462, "received_ms": 12302.8251, "emitted_ms": 12303.3093}
+{"frame": 248, "time_s": 12.35, "fast_warning": true, "history": 48, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 404, "received_ms": 12354.1804, "emitted_ms": 12354.6079}
+{"frame": 249, "time_s": 12.4, "fast_warning": true, "history": 49, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 133, "received_ms": 12401.5666, "emitted_ms": 12401.7084}
+{"frame": 250, "time_s": 12.45, "fast_warning": true, "history": 50, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 113, "received_ms": 12448.4157, "emitted_ms": 12448.5364}
+{"frame": 251, "time_s": 12.5, "fast_warning": true, "history": 51, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 142, "received_ms": 12500.2393, "emitted_ms": 12500.3932}
+{"frame": 252, "time_s": 12.55, "fast_warning": true, "history": 52, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 320, "received_ms": 12548.5046, "emitted_ms": 12548.8342}
+{"frame": 253, "time_s": 12.6, "fast_warning": true, "history": 53, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 160, "received_ms": 12598.7314, "emitted_ms": 12598.8992}
+{"frame": 254, "time_s": 12.65, "fast_warning": true, "history": 54, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 239, "received_ms": 12648.2099, "emitted_ms": 12648.461}
+{"frame": 255, "time_s": 12.7, "fast_warning": true, "history": 55, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 101, "received_ms": 12698.6482, "emitted_ms": 12698.7555}
+{"frame": 256, "time_s": 12.75, "fast_warning": true, "history": 56, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 130, "received_ms": 12753.2916, "emitted_ms": 12753.4292}
+{"frame": 257, "time_s": 12.8, "fast_warning": true, "history": 57, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 172, "received_ms": 12801.2875, "emitted_ms": 12801.4674}
+{"frame": 258, "time_s": 12.85, "fast_warning": true, "history": 58, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 531, "received_ms": 12851.1899, "emitted_ms": 12851.7433}
+{"frame": 259, "time_s": 12.9, "fast_warning": true, "history": 59, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 181, "received_ms": 12904.338, "emitted_ms": 12904.5283}
+{"frame": 260, "time_s": 12.95, "fast_warning": true, "history": 60, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 88, "received_ms": 12948.4801, "emitted_ms": 12948.5736}
+{"frame": 261, "time_s": 13.0, "fast_warning": true, "history": 61, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 216, "received_ms": 13001.3452, "emitted_ms": 13001.5718}
+{"frame": 262, "time_s": 13.05, "fast_warning": true, "history": 62, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 112, "received_ms": 13046.5019, "emitted_ms": 13046.6209}
+{"frame": 263, "time_s": 13.1, "fast_warning": true, "history": 63, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 233, "received_ms": 13101.2126, "emitted_ms": 13101.4568}
+{"frame": 264, "time_s": 13.15, "fast_warning": true, "history": 64, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 138, "received_ms": 13150.8169, "emitted_ms": 13150.9629}
+{"frame": 265, "time_s": 13.2, "fast_warning": true, "history": 65, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 179, "received_ms": 13203.4662, "emitted_ms": 13203.6559}
+{"frame": 266, "time_s": 13.25, "fast_warning": true, "history": 66, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 173, "received_ms": 13251.5122, "emitted_ms": 13251.6951}
+{"frame": 267, "time_s": 13.3, "fast_warning": true, "history": 67, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 169, "received_ms": 13308.5955, "emitted_ms": 13308.7739}
+{"frame": 268, "time_s": 13.35, "fast_warning": true, "history": 68, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 103, "received_ms": 13349.0192, "emitted_ms": 13349.1285}
+{"frame": 269, "time_s": 13.4, "fast_warning": true, "history": 69, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 201, "received_ms": 13402.7614, "emitted_ms": 13402.9727}
+{"frame": 270, "time_s": 13.45, "fast_warning": true, "history": 70, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 155, "received_ms": 13452.0675, "emitted_ms": 13452.2307}
+{"frame": 271, "time_s": 13.5, "fast_warning": true, "history": 71, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 237, "received_ms": 13502.2868, "emitted_ms": 13502.5386}
+{"frame": 272, "time_s": 13.55, "fast_warning": true, "history": 72, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 152, "received_ms": 13552.7284, "emitted_ms": 13552.8894}
+{"frame": 273, "time_s": 13.6, "fast_warning": true, "history": 73, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 211, "received_ms": 13604.5096, "emitted_ms": 13604.7952}
+{"frame": 274, "time_s": 13.65, "fast_warning": true, "history": 74, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 154, "received_ms": 13647.731, "emitted_ms": 13647.891}
+{"frame": 275, "time_s": 13.7, "fast_warning": true, "history": 75, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 160, "received_ms": 13702.4079, "emitted_ms": 13702.5771}
+{"frame": 276, "time_s": 13.75, "fast_warning": true, "history": 76, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 186, "received_ms": 13752.1834, "emitted_ms": 13752.3813}
+{"frame": 277, "time_s": 13.8, "fast_warning": true, "history": 77, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 128, "received_ms": 13805.0699, "emitted_ms": 13805.2054}
+{"frame": 278, "time_s": 13.85, "fast_warning": true, "history": 78, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 458, "received_ms": 13855.6803, "emitted_ms": 13856.1562}
+{"frame": 279, "time_s": 13.9, "fast_warning": true, "history": 79, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 134, "received_ms": 13903.4172, "emitted_ms": 13903.5587}
+{"frame": 280, "time_s": 13.95, "fast_warning": true, "history": 80, "status": "insufficient_evidence", "reason": "coverage", "loss_pct": null, "compute_us": 356, "received_ms": 13950.6346, "emitted_ms": 13951.0123}
+{"frame": 281, "time_s": 14.0, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "outside_model", "margin": 0.918089095451613, "start_s": 10.0, "end_s": 14.0, "block_error_pct": [0.01986, 0.04732, -0.06771, 0.20328, 4.17822, 4.18107, 4.16065, 4.1882], "mass_difference_pct": 1.8376290627606373, "compute_us": 10901, "received_ms": 14001.294, "emitted_ms": 14012.2082}
+{"frame": 282, "time_s": 14.05, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 115, "received_ms": 14049.8282, "emitted_ms": 14049.95}
+{"frame": 283, "time_s": 14.1, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 160, "received_ms": 14102.2995, "emitted_ms": 14102.4711}
+{"frame": 284, "time_s": 14.15, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 111, "received_ms": 14148.988, "emitted_ms": 14149.1062}
+{"frame": 285, "time_s": 14.2, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 141, "received_ms": 14199.6347, "emitted_ms": 14199.7811}
+{"frame": 286, "time_s": 14.25, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 222, "received_ms": 14251.9577, "emitted_ms": 14252.1903}
+{"frame": 287, "time_s": 14.3, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 282, "received_ms": 14299.8882, "emitted_ms": 14300.1871}
+{"frame": 288, "time_s": 14.35, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 117, "received_ms": 14349.7721, "emitted_ms": 14349.8963}
+{"frame": 289, "time_s": 14.4, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 410, "received_ms": 14402.0723, "emitted_ms": 14402.4955}
+{"frame": 290, "time_s": 14.45, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 145, "received_ms": 14449.7109, "emitted_ms": 14449.8629}
+{"frame": 291, "time_s": 14.5, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "outside_model", "margin": 0.7858962343164269, "start_s": 10.5, "end_s": 14.5, "block_error_pct": [0.04732, -0.06771, 0.20328, 4.17822, 4.18107, 4.16065, 4.1882, 4.21462], "mass_difference_pct": 2.4289374300973776, "compute_us": 6429, "received_ms": 14503.3693, "emitted_ms": 14509.8059}
+{"frame": 292, "time_s": 14.55, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 224, "received_ms": 14552.4272, "emitted_ms": 14552.6705}
+{"frame": 293, "time_s": 14.6, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 146, "received_ms": 14598.832, "emitted_ms": 14598.9871}
+{"frame": 294, "time_s": 14.65, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 160, "received_ms": 14649.6861, "emitted_ms": 14649.8557}
+{"frame": 295, "time_s": 14.7, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 181, "received_ms": 14700.1972, "emitted_ms": 14700.3878}
+{"frame": 296, "time_s": 14.75, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 189, "received_ms": 14751.3104, "emitted_ms": 14751.5109}
+{"frame": 297, "time_s": 14.8, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 216, "received_ms": 14801.5417, "emitted_ms": 14801.768}
+{"frame": 298, "time_s": 14.85, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 182, "received_ms": 14851.3137, "emitted_ms": 14851.5052}
+{"frame": 299, "time_s": 14.9, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 251, "received_ms": 14902.4255, "emitted_ms": 14902.6903}
+{"frame": 300, "time_s": 14.95, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 146, "received_ms": 14951.1383, "emitted_ms": 14951.2932}
+{"frame": 301, "time_s": 15.0, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "outside_model", "margin": 0.6114832423385557, "start_s": 11.0, "end_s": 15.0, "block_error_pct": [-0.06771, 0.20328, 4.17822, 4.18107, 4.16065, 4.1882, 4.21462, 4.16706], "mass_difference_pct": 3.051548101574819, "compute_us": 9659, "received_ms": 15003.1466, "emitted_ms": 15012.8122}
+{"frame": 302, "time_s": 15.05, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 171, "received_ms": 15052.1974, "emitted_ms": 15052.3801}
+{"frame": 303, "time_s": 15.1, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 215, "received_ms": 15097.6543, "emitted_ms": 15097.8856}
+{"frame": 304, "time_s": 15.15, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 113, "received_ms": 15148.5058, "emitted_ms": 15148.6246}
+{"frame": 305, "time_s": 15.2, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 155, "received_ms": 15201.5034, "emitted_ms": 15201.6667}
+{"frame": 306, "time_s": 15.25, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 449, "received_ms": 15258.2058, "emitted_ms": 15258.674}
+{"frame": 307, "time_s": 15.3, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 327, "received_ms": 15309.9255, "emitted_ms": 15310.2701}
+{"frame": 308, "time_s": 15.35, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 140, "received_ms": 15349.9946, "emitted_ms": 15350.1455}
+{"frame": 309, "time_s": 15.4, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 236, "received_ms": 15399.1518, "emitted_ms": 15399.3999}
+{"frame": 310, "time_s": 15.45, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 309, "received_ms": 15457.6245, "emitted_ms": 15457.948}
+{"frame": 311, "time_s": 15.5, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "outside_model", "margin": 0.7654169467632213, "start_s": 11.5, "end_s": 15.5, "block_error_pct": [0.20328, 4.17822, 4.18107, 4.16065, 4.1882, 4.21462, 4.16706, 4.14996], "mass_difference_pct": 3.668509357460903, "compute_us": 13018, "received_ms": 15503.1791, "emitted_ms": 15516.2111}
+{"frame": 312, "time_s": 15.55, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 201, "received_ms": 15553.6919, "emitted_ms": 15553.9072}
+{"frame": 313, "time_s": 15.6, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 177, "received_ms": 15603.1363, "emitted_ms": 15603.3283}
+{"frame": 314, "time_s": 15.65, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 208, "received_ms": 15652.9563, "emitted_ms": 15653.1753}
+{"frame": 315, "time_s": 15.7, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 144, "received_ms": 15698.1671, "emitted_ms": 15698.3184}
+{"frame": 316, "time_s": 15.75, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 335, "received_ms": 15749.0731, "emitted_ms": 15749.417}
+{"frame": 317, "time_s": 15.8, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 108, "received_ms": 15799.2864, "emitted_ms": 15799.4013}
+{"frame": 318, "time_s": 15.85, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 139, "received_ms": 15849.4049, "emitted_ms": 15849.5599}
+{"frame": 319, "time_s": 15.9, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 471, "received_ms": 15905.4588, "emitted_ms": 15905.9482}
+{"frame": 320, "time_s": 15.95, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 102, "received_ms": 15951.766, "emitted_ms": 15951.8737}
+{"frame": 321, "time_s": 16.0, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.6079251724488688, "start_s": 12.0, "end_s": 16.0, "block_error_pct": [4.17822, 4.18107, 4.16065, 4.1882, 4.21462, 4.16706, 4.14996, 4.14409], "mass_difference_pct": 4.173753313454331, "compute_us": 6715, "received_ms": 15997.6312, "emitted_ms": 16004.3531}
+{"frame": 322, "time_s": 16.05, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 118, "received_ms": 16048.6196, "emitted_ms": 16048.7444}
+{"frame": 323, "time_s": 16.1, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 139, "received_ms": 16098.2482, "emitted_ms": 16098.3932}
+{"frame": 324, "time_s": 16.15, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 96, "received_ms": 16147.2555, "emitted_ms": 16147.3565}
+{"frame": 325, "time_s": 16.2, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 110, "received_ms": 16197.4845, "emitted_ms": 16197.6007}
+{"frame": 326, "time_s": 16.25, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 139, "received_ms": 16248.2143, "emitted_ms": 16248.3625}
+{"frame": 327, "time_s": 16.3, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 204, "received_ms": 16297.9731, "emitted_ms": 16298.1853}
+{"frame": 328, "time_s": 16.35, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 149, "received_ms": 16349.01, "emitted_ms": 16349.1643}
+{"frame": 329, "time_s": 16.4, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 120, "received_ms": 16397.7985, "emitted_ms": 16397.9246}
+{"frame": 330, "time_s": 16.45, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 137, "received_ms": 16448.5864, "emitted_ms": 16448.7517}
+{"frame": 331, "time_s": 16.5, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.6577665525130967, "start_s": 12.5, "end_s": 16.5, "block_error_pct": [4.18107, 4.16065, 4.1882, 4.21462, 4.16706, 4.14996, 4.14409, 4.24053], "mass_difference_pct": 4.179980535398853, "compute_us": 5087, "received_ms": 16498.0507, "emitted_ms": 16503.1445}
+{"frame": 332, "time_s": 16.55, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 95, "received_ms": 16548.1588, "emitted_ms": 16548.2605}
+{"frame": 333, "time_s": 16.6, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 111, "received_ms": 16598.1606, "emitted_ms": 16598.2784}
+{"frame": 334, "time_s": 16.65, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 113, "received_ms": 16647.4735, "emitted_ms": 16647.592}
+{"frame": 335, "time_s": 16.7, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 148, "received_ms": 16698.7841, "emitted_ms": 16698.9431}
+{"frame": 336, "time_s": 16.75, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 112, "received_ms": 16747.6751, "emitted_ms": 16747.794}
+{"frame": 337, "time_s": 16.8, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 97, "received_ms": 16800.03, "emitted_ms": 16800.1328}
+{"frame": 338, "time_s": 16.85, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 158, "received_ms": 16848.1347, "emitted_ms": 16848.3014}
+{"frame": 339, "time_s": 16.9, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 189, "received_ms": 16899.0794, "emitted_ms": 16899.2775}
+{"frame": 340, "time_s": 16.95, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 178, "received_ms": 16950.6978, "emitted_ms": 16950.8859}
+{"frame": 341, "time_s": 17.0, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.6499063600613306, "start_s": 13.0, "end_s": 17.0, "block_error_pct": [4.16065, 4.1882, 4.21462, 4.16706, 4.14996, 4.14409, 4.24053, 4.13098], "mass_difference_pct": 4.174902417218096, "compute_us": 9565, "received_ms": 16998.4592, "emitted_ms": 17008.0355}
+{"frame": 342, "time_s": 17.05, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 96, "received_ms": 17048.845, "emitted_ms": 17048.9472}
+{"frame": 343, "time_s": 17.1, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 162, "received_ms": 17101.7537, "emitted_ms": 17101.9255}
+{"frame": 344, "time_s": 17.15, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 154, "received_ms": 17152.2526, "emitted_ms": 17152.4249}
+{"frame": 345, "time_s": 17.2, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 91, "received_ms": 17198.1838, "emitted_ms": 17198.2797}
+{"frame": 346, "time_s": 17.25, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 139, "received_ms": 17248.4024, "emitted_ms": 17248.548}
+{"frame": 347, "time_s": 17.3, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 145, "received_ms": 17297.2099, "emitted_ms": 17297.3622}
+{"frame": 348, "time_s": 17.35, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 104, "received_ms": 17348.5826, "emitted_ms": 17348.6914}
+{"frame": 349, "time_s": 17.4, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 137, "received_ms": 17398.3659, "emitted_ms": 17398.5101}
+{"frame": 350, "time_s": 17.45, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 211, "received_ms": 17448.271, "emitted_ms": 17448.491}
+{"frame": 351, "time_s": 17.5, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.7976002761951646, "start_s": 13.5, "end_s": 17.5, "block_error_pct": [4.1882, 4.21462, 4.16706, 4.14996, 4.14409, 4.24053, 4.13098, 4.14464], "mass_difference_pct": 4.172850799016414, "compute_us": 5690, "received_ms": 17497.8395, "emitted_ms": 17503.5372}
+{"frame": 352, "time_s": 17.55, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 259, "received_ms": 17553.884, "emitted_ms": 17554.1594}
+{"frame": 353, "time_s": 17.6, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 122, "received_ms": 17598.8557, "emitted_ms": 17598.9848}
+{"frame": 354, "time_s": 17.65, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 183, "received_ms": 17653.344, "emitted_ms": 17653.5376}
+{"frame": 355, "time_s": 17.7, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 217, "received_ms": 17700.1808, "emitted_ms": 17700.4102}
+{"frame": 356, "time_s": 17.75, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 227, "received_ms": 17749.2344, "emitted_ms": 17749.4693}
+{"frame": 357, "time_s": 17.8, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 306, "received_ms": 17801.0055, "emitted_ms": 17801.3283}
+{"frame": 358, "time_s": 17.85, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 292, "received_ms": 17850.6669, "emitted_ms": 17850.9679}
+{"frame": 359, "time_s": 17.9, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 94, "received_ms": 17897.7636, "emitted_ms": 17897.8635}
+{"frame": 360, "time_s": 17.95, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 95, "received_ms": 17949.4818, "emitted_ms": 17949.5814}
+{"frame": 361, "time_s": 18.0, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.8147450427412517, "start_s": 14.0, "end_s": 18.0, "block_error_pct": [4.21462, 4.16706, 4.14996, 4.14409, 4.24053, 4.13098, 4.14464, 4.23462], "mass_difference_pct": 4.179537329279004, "compute_us": 26996, "received_ms": 18013.6927, "emitted_ms": 18040.7047}
+{"frame": 362, "time_s": 18.05, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 261, "received_ms": 18060.7704, "emitted_ms": 18061.0469}
+{"frame": 363, "time_s": 18.1, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 170, "received_ms": 18100.7848, "emitted_ms": 18100.9651}
+{"frame": 364, "time_s": 18.15, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 229, "received_ms": 18150.6533, "emitted_ms": 18150.8944}
+{"frame": 365, "time_s": 18.2, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 284, "received_ms": 18201.4477, "emitted_ms": 18201.745}
+{"frame": 366, "time_s": 18.25, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 131, "received_ms": 18248.3239, "emitted_ms": 18248.463}
+{"frame": 367, "time_s": 18.3, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 196, "received_ms": 18298.0319, "emitted_ms": 18298.2361}
+{"frame": 368, "time_s": 18.35, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 135, "received_ms": 18348.5942, "emitted_ms": 18348.7366}
+{"frame": 369, "time_s": 18.4, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 223, "received_ms": 18400.1474, "emitted_ms": 18400.3817}
+{"frame": 370, "time_s": 18.45, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 87, "received_ms": 18449.6575, "emitted_ms": 18449.7497}
+{"frame": 371, "time_s": 18.5, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.8493674751262075, "start_s": 14.5, "end_s": 18.5, "block_error_pct": [4.16706, 4.14996, 4.14409, 4.24053, 4.13098, 4.14464, 4.23462, 4.09973], "mass_difference_pct": 4.16229059398272, "compute_us": 4235, "received_ms": 18497.986, "emitted_ms": 18502.227}
+{"frame": 372, "time_s": 18.55, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 109, "received_ms": 18547.3334, "emitted_ms": 18547.4482}
+{"frame": 373, "time_s": 18.6, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 88, "received_ms": 18599.5744, "emitted_ms": 18599.6674}
+{"frame": 374, "time_s": 18.65, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 85, "received_ms": 18647.7699, "emitted_ms": 18647.8605}
+{"frame": 375, "time_s": 18.7, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 117, "received_ms": 18698.2565, "emitted_ms": 18698.3794}
+{"frame": 376, "time_s": 18.75, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 202, "received_ms": 18749.0727, "emitted_ms": 18749.2852}
+{"frame": 377, "time_s": 18.8, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 95, "received_ms": 18798.3959, "emitted_ms": 18798.4964}
+{"frame": 378, "time_s": 18.85, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 118, "received_ms": 18849.1845, "emitted_ms": 18849.3082}
+{"frame": 379, "time_s": 18.9, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 144, "received_ms": 18897.6486, "emitted_ms": 18897.8045}
+{"frame": 380, "time_s": 18.95, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 92, "received_ms": 18947.4823, "emitted_ms": 18947.5794}
+{"frame": 381, "time_s": 19.0, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.884788820002222, "start_s": 15.0, "end_s": 19.0, "block_error_pct": [4.14996, 4.14409, 4.24053, 4.13098, 4.14464, 4.23462, 4.09973, 4.24416], "mass_difference_pct": 4.173416279703845, "compute_us": 5636, "received_ms": 18999.1735, "emitted_ms": 19004.8163}
+{"frame": 382, "time_s": 19.05, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 95, "received_ms": 19047.1827, "emitted_ms": 19047.2826}
+{"frame": 383, "time_s": 19.1, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 93, "received_ms": 19099.47, "emitted_ms": 19099.5674}
+{"frame": 384, "time_s": 19.15, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 100, "received_ms": 19148.8956, "emitted_ms": 19149.001}
+{"frame": 385, "time_s": 19.2, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 221, "received_ms": 19200.9242, "emitted_ms": 19201.1674}
+{"frame": 386, "time_s": 19.25, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 171, "received_ms": 19247.6517, "emitted_ms": 19247.8299}
+{"frame": 387, "time_s": 19.3, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 97, "received_ms": 19299.3515, "emitted_ms": 19299.4533}
+{"frame": 388, "time_s": 19.35, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 86, "received_ms": 19347.6806, "emitted_ms": 19347.7718}
+{"frame": 389, "time_s": 19.4, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 95, "received_ms": 19398.1373, "emitted_ms": 19398.2382}
+{"frame": 390, "time_s": 19.45, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 208, "received_ms": 19448.4914, "emitted_ms": 19448.7061}
+{"frame": 391, "time_s": 19.5, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.8461017318635059, "start_s": 15.5, "end_s": 19.5, "block_error_pct": [4.14409, 4.24053, 4.13098, 4.14464, 4.23462, 4.09973, 4.24416, 4.02163], "mass_difference_pct": 4.157853157827951, "compute_us": 5680, "received_ms": 19498.4654, "emitted_ms": 19504.1533}
+{"frame": 392, "time_s": 19.55, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 122, "received_ms": 19549.3328, "emitted_ms": 19549.4627}
+{"frame": 393, "time_s": 19.6, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 137, "received_ms": 19596.6939, "emitted_ms": 19596.8379}
+{"frame": 394, "time_s": 19.65, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 141, "received_ms": 19648.8992, "emitted_ms": 19649.0481}
+{"frame": 395, "time_s": 19.7, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 106, "received_ms": 19697.2377, "emitted_ms": 19697.3496}
+{"frame": 396, "time_s": 19.75, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 85, "received_ms": 19747.2564, "emitted_ms": 19747.3467}
+{"frame": 397, "time_s": 19.8, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 141, "received_ms": 19797.4221, "emitted_ms": 19797.5735}
+{"frame": 398, "time_s": 19.85, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 102, "received_ms": 19847.864, "emitted_ms": 19847.9721}
+{"frame": 399, "time_s": 19.9, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 146, "received_ms": 19897.9106, "emitted_ms": 19898.0647}
+{"frame": 400, "time_s": 19.95, "fast_warning": true, "history": 81, "status": "pending", "loss_pct": null, "compute_us": 130, "received_ms": 19949.9478, "emitted_ms": 19950.0851}
+{"frame": 401, "time_s": 20.0, "fast_warning": true, "history": 81, "status": "counter_conflict", "reason": "independent_mass_disagrees", "loss_pct": null, "primary_fit": "loss", "margin": 0.8687482754474026, "start_s": 16.0, "end_s": 20.0, "block_error_pct": [4.24053, 4.13098, 4.14464, 4.23462, 4.09973, 4.24416, 4.02163, 4.15505], "mass_difference_pct": 4.159157239788103, "compute_us": 5947, "received_ms": 19996.6093, "emitted_ms": 20002.5629}

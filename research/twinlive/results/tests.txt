@@ -1,0 +1,34 @@
+test_degradation (test_twin_health.TestTwin.test_degradation) ... ok
+test_gap (test_twin_health.TestTwin.test_gap) ... ok
+test_invalid_samples (test_twin_health.TestTwin.test_invalid_samples) ... ok
+test_local_bias (test_twin_health.TestTwin.test_local_bias) ... ok
+test_outliers (test_twin_health.TestTwin.test_outliers) ... ok
+test_recovery (test_twin_health.TestTwin.test_recovery) ... ok
+test_rejection (test_twin_health.TestTwin.test_rejection) ... ok
+test_single_sensor (test_twin_health.TestTwin.test_single_sensor) ... ok
+test_sparse_confirmation (test_twin_health.TestTwin.test_sparse_confirmation) ... ok
+test_stable (test_twin_health.TestTwin.test_stable) ... ok
+test_tail (test_twin_health.TestTwin.test_tail) ... ok
+test_confirmation_is_not_instant (test_twin_review.DiagnosticReview.test_confirmation_is_not_instant) ... ok
+test_cross_check (test_twin_review.DiagnosticReview.test_cross_check) ... ok
+test_csv_missing_or_invalid (test_twin_review.DiagnosticReview.test_csv_missing_or_invalid) ... ok
+test_csv_rejects_partial_extension (test_twin_review.DiagnosticReview.test_csv_rejects_partial_extension) ... ok
+test_first_noise_seeds (test_twin_review.DiagnosticReview.test_first_noise_seeds) ... ok
+test_invalid_numeric (test_twin_review.DiagnosticReview.test_invalid_numeric) ... ok
+test_invalid_profile (test_twin_review.DiagnosticReview.test_invalid_profile) ... ok
+test_plant (test_twin_review.DiagnosticReview.test_plant) ... ok
+test_pressure_mismatch (test_twin_review.DiagnosticReview.test_pressure_mismatch) ... ok
+test_profile_is_used (test_twin_review.DiagnosticReview.test_profile_is_used) ... ok
+test_recovery (test_twin_review.DiagnosticReview.test_recovery) ... ok
+test_reference_conflict (test_twin_review.DiagnosticReview.test_reference_conflict) ... ok
+test_regression_initial_fault (test_twin_review.DiagnosticReview.test_regression_initial_fault) ... ok
+test_regression_n1 (test_twin_review.DiagnosticReview.test_regression_n1) ... ok
+test_sensor_faults (test_twin_review.DiagnosticReview.test_sensor_faults) ... ok
+test_streak_broken_by_invalid_sample (test_twin_review.DiagnosticReview.test_streak_broken_by_invalid_sample) ... ok
+test_trailing_gap (test_twin_review.DiagnosticReview.test_trailing_gap) ... ok
+test_truncated (test_twin_review.DiagnosticReview.test_truncated) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.394s
+
+OK

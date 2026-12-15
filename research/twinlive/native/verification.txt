@@ -1,0 +1,25 @@
+QNX 8.0 x86_64 / QEMU. Synthetic fixture integrity only.
+qcc -Vgcc_ntox86_64 -D_QNX_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -Wshadow twin_source.c -o build/twin_source -lm
+python verify_native.py ../example/qnx_live --strict
+OK runs=12 rows=4427 summaries=12 matched_pairs=6
+planned=4432 written=4427 omitted=5 incomplete=0 indeterminate=5 error=0 paced=1
+loss.csv and all_bias.csv are byte-for-byte identical.
+loss.csv and coordinated.csv differ only in inventory_used_kg.
+Paced 1 s fixture: synthetic=1 mode=nominal seed=17 paced=1 inventory=1 planned=21 written=21 omitted=0 incomplete=0 indeterminate=0 late_frames_50ms=0 max_start_late_ns=16305743 error=0
+
+SHA256
+72ad2526e10e1de47803f81b48028e25d1e7b497b38a9143b13afba1594e0757  build/twin_source
+c58dce15fd44157967eae349f849efac065cc9d3385dbc51f4cda2976c6009ea  twin_source.c
+de8fc7f77c6be43f955598400c52fb993ff57d707217560cedd8258c8956f9a6  verify_native.py
+64376af6be168bdbc4d0b75db7d7cbcfcc69844cc889caf4e4ee6d31e8fa3296  ../example/qnx_live/all_bias.csv
+a64394a7b25af1094f3218468171dbe1d87197254687b63f550f0e15e80758c3  ../example/qnx_live/coordinated.csv
+6e3351a2485a6185eff354dfddc03565680dabdec4e15587e8a2b901f4d06bc7  ../example/qnx_live/dropout.csv
+2c8254c114cb5e226fe22b6561e96701f82f8c4c79a54d8cf643908e22b19ccb  ../example/qnx_live/inventory_fault.csv
+64376af6be168bdbc4d0b75db7d7cbcfcc69844cc889caf4e4ee6d31e8fa3296  ../example/qnx_live/loss.csv
+7085cc99bc243bb11185dd57f264c9bb9c8101fcbb006c69bb3ff9c8211887ff  ../example/qnx_live/loss_and_n1.csv
+b3837ce47a741482b8ac39de3315c4a08156aa6d67c0ca8072cd24b4d5e59913  ../example/qnx_live/n1_bias.csv
+c3b2e060bd0f54c4dfbaf5d98d6e107987a12ebf785b546e9bc2afbb7ba1d01b  ../example/qnx_live/no_inventory.csv
+1784a062e8a3a80d1ac5cb84d34e206e07dea166067e49ff8be99a612fd249ca  ../example/qnx_live/nominal.csv
+81e64a3dbe00c47be7889ea2536a1a15503165b63626433343306a492bec71ef  ../example/qnx_live/omit.csv
+82b055e8a4333ff9f487e3901e17ca033852cb95dd0ac7082873a4d75ff39626  ../example/qnx_live/paced.csv
+6cf849deed61bae668f73600b4d5178754bf816a5ae1487bcbc0dd0b3bc2ffee  ../example/qnx_live/paired_bias.csv

@@ -1,0 +1,1865 @@
+--- /dev/null
++++ b/field/additional/holdout.py
+@@ -0,0 +1,133 @@
++"""Longer, chronologically separated holdout with no fit on the second interval."""
++import argparse
++import csv
++import hashlib
++import io
++import json
++from pathlib import Path
++import sys
++
++import numpy as np
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE.parent))
++from validate_fdr import HEADER, INVALID, LB_KG, STOP, Reference, ingest, metrics
++
++START_NEW, STOP_NEW = 288541, 288861
++DIGEST = {
++    1: "a89f7b02564468e42e40a6da248177da4149da491965437b56980ee8b7cf41d4",
++    2: "7c946d959ef3ac173162a0d858fe692fc277399149b105f375592977b88e0ee4",
++}
++
++
++def check(e, raw):
++    if hashlib.sha256(raw).hexdigest() != DIGEST[e]:
++        raise ValueError("unexpected input hash")
++
++
++def extract(path):
++    rows = {e: {i: [""]*8 for i in range(START_NEW, STOP_NEW)} for e in DIGEST}
++    with path.open(encoding="utf-8-sig", errors="replace", newline="") as f:
++        stream = csv.reader(f)
++        names = next(r for r in stream if r and r[0] == "Time")
++        units = next(stream)
++        next(stream)
++        columns = {}
++        for e in DIGEST:
++            columns[e] = [names.index(f"Eng{e} {key}") for key in
++                          ("N1", "N2 Actual", "Fuel Flow", "EGT")]
++            if [units[i] for i in columns[e]] != ["(%RPM)", "(%RPM)", "(pph)", "(degC)"]:
++                raise ValueError("wrong units")
++        for row in stream:
++            second = int(float(row[0]))
++            if second < START_NEW:
++                continue
++            if second >= STOP_NEW:
++                break
++            for e in DIGEST:
++                for j, c in enumerate(columns[e]):
++                    if row[c]:
++                        if rows[e][second][2*j]:
++                            raise ValueError("multiple samples, expected native-rate CSV")
++                        rows[e][second][2*j:2*j+2] = [row[0], row[c]]
++    for e in DIGEST:
++        buf = io.StringIO(newline="")
++        writer = csv.writer(buf, lineterminator="\n")
++        writer.writerow(HEADER)
++        for t, vals in rows[e].items():
++            writer.writerow([t, *vals])
++        raw = buf.getvalue().encode()
++        check(e, raw)
++        (HERE / f"late{e}.csv").write_bytes(raw)
++
++
++def read_test(e):
++    raw = (HERE / f"late{e}.csv").read_bytes()
++    check(e, raw)
++    stream = csv.reader(io.StringIO(raw.decode()))
++    if next(stream) != HEADER:
++        raise ValueError("wrong header")
++    a = []
++    counts = dict(missing=0, invalid=0, complete=0)
++    for i, row in enumerate(stream, START_NEW):
++        if len(row) != 9 or int(row[0]) != i:
++            raise ValueError("unexpected row")
++        if not all(row):
++            counts["missing"] += 1
++            continue
++        t = list(map(float, row[1::2]))
++        y = list(map(float, row[2::2]))
++        if not (all(i <= s < i+1 for s in t) and all(0 < v < m for v, m in zip(y, INVALID))):
++            counts["invalid"] += 1
++            continue
++        a.append([i, t[0], y[0], y[1], y[2]*LB_KG, y[3], max(t)-min(t)])
++        counts["complete"] += 1
++    if sum(counts.values()) != STOP_NEW - START_NEW:
++        raise ValueError("wrong number of rows")
++    return np.asarray(a), counts
++
++
++def evaluate(e):
++    train, train_counts = ingest(e)
++    x, y = train[:, 2:4], train[:, 4:6]
++    mu, sd = x.mean(axis=0), x.std(axis=0)
++    z = (x - mu) / sd
++    center = y.mean(axis=0)
++    median = np.median(y, axis=0)
++    coef = np.linalg.solve(z.T @ z + np.eye(2), z.T @ (y - center))
++    # Model is fixed before the holdout is read.
++    test, counts = read_test(e)
++    t, target = test[:, 2:4], test[:, 4:6]
++    estimate = center + ((t - mu)/sd) @ coef
++    ref = Reference()
++    simulated = np.column_stack((ref.fuel_k*(t[:, 0]/100)**3,
++                                 400 + 5.5*t[:, 0] + ref.egt_offset))
++    prev = np.vstack([y[-1:], target[:-1]])
++    return dict(engine=e, training=train_counts, holdout=counts,
++                n1_range=[float(t[:, 0].min()), float(t[:, 0].max())],
++                max_skew_ms=round(float(test[:, 6].max()*1000), 2),
++                frozen_local_ridge=metrics(target, estimate),
++                frozen_median=metrics(target, median),
++                previous_available=metrics(target, prev),
++                synthetic_reference=metrics(target, simulated),
++                model=dict(mean_n=x.mean(axis=0).tolist(), std_n=sd.tolist(),
++                           mean_targets=center.tolist(), coefficients=coef.tolist()))
++
++
++def main():
++    cli = argparse.ArgumentParser(description=__doc__)
++    cli.add_argument("--extract", type=Path)
++    args = cli.parse_args()
++    if args.extract:
++        extract(args.extract)
++    results = dict(training_end_exclusive=STOP, holdout_start=START_NEW,
++                   holdout_end_exclusive=STOP_NEW, gap_s=START_NEW - STOP,
++                   separate_flight=False, diagnostic_validation=False,
++                   engines=[evaluate(e) for e in DIGEST])
++    text = json.dumps(results, indent=2, allow_nan=False)
++    (HERE / "results.json").write_bytes((text + "\n").encode())
++    print(text)
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/field/causal.py
+@@ -0,0 +1,91 @@
++"""Native 1 Hz companion. Predict an observed channel vector one second ahead.
++No interpolated frames, no 20 Hz thresholds, no physical fault classification.
++"""
++import json
++from pathlib import Path
++
++import numpy as np
++from validate_fdr import ingest, metrics
++from additional.holdout import read_test
++
++HERE = Path(__file__).resolve().parent
++
++
++def pairs(a):
++    # Adjacent complete bins only, never carry an observation over a missing bin.
++    eligible = np.diff(a[:, 0]) == 1
++    return a[:-1][eligible, 2:6], a[1:][eligible, 4:6]
++
++
++def fit(a):
++    x, y = pairs(a)
++    if len(x) < 30:
++        raise ValueError("insufficient adjacent data")
++    center = x.mean(axis=0)
++    scale = x.std(axis=0)
++    z = (x - center) / np.maximum(scale, 1e-6)
++    coef = np.linalg.solve(z.T @ z + 10*np.eye(4), z.T @ (y - x[:, 2:]))
++    return center, scale, coef
++
++
++def candidate(x, weights):
++    center, scale, coef = weights
++    return x[:, 2:] + ((x - center) / np.maximum(scale, 1e-6)) @ coef
++
++
++class Recorder:
++    """Choose whether to use each delta estimate on a chronological validation split."""
++    def __init__(self, train):
++        split = train[0, 0] + 180
++        earlier = train[train[:, 0] < split]
++        later = train[train[:, 0] >= split]
++        x, y = pairs(later)
++        if len(x) < 25:
++            raise ValueError("insufficient validation transitions")
++        errors = np.abs(candidate(x, fit(earlier)) - y)
++        control = np.abs(x[:, 2:] - y)
++        self.enable = errors.mean(axis=0) < .95 * control.mean(axis=0)
++        self.weights = fit(train)
++        self.lo, self.hi = train[:, 2:4].min(axis=0), train[:, 2:4].max(axis=0)
++        self.last = None
++
++    def push(self, t, values):
++        if self.last is not None and t <= self.last:
++            raise ValueError("time must increase")
++        self.last = t
++        x = np.asarray(values, dtype=float)
++        if x.shape != (4,) or not np.isfinite(x).all():
++            return None
++        if np.any(x[:2] < self.lo) or np.any(x[:2] > self.hi):
++            return None
++        return np.where(self.enable, candidate(x[None, :], self.weights)[0], x[2:])
++
++
++def evaluate(engine):
++    train, _ = ingest(engine)
++    model = Recorder(train)
++    holdout, _ = read_test(engine)
++    preds, targets, previous = [], [], []
++    next_prediction = None
++    for r in holdout:
++        if next_prediction is not None and r[0] == next_prediction[0]:
++            preds.append(next_prediction[1])
++            targets.append(r[4:6])
++            previous.append(next_prediction[2])
++        pred = model.push(r[0], r[2:6])
++        next_prediction = (r[0]+1, pred, r[4:6]) if pred is not None else None
++    if not preds:
++        raise ValueError("no comparable pairs")
++    return dict(engine=engine, learned_delta_enabled=model.enable.tolist(),
++                order=["flow_kg_h", "egt_c"], evaluated=len(preds),
++                eligible_adjacent=len(pairs(holdout)[0]), model=metrics(np.array(targets), np.array(preds)),
++                persistence=metrics(np.array(targets), np.array(previous)))
++
++
++if __name__ == "__main__":
++    result = dict(task="native one-second prediction only", fault_labels=False,
++                  engines=[evaluate(i) for i in (1, 2)])
++    data = json.dumps(result, indent=2, allow_nan=False)
++    print(data)
++    (HERE / "causal.json").write_text(data, encoding="utf-8")
++
+--- /dev/null
++++ b/field/validate_fdr.py
+@@ -0,0 +1,159 @@
++"""Offline empirical transfer check on native-rate flight recorder data."""
++import argparse
++import csv
++import hashlib
++import io
++import json
++import math
++from pathlib import Path
++import sys
++
++import numpy as np
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE.parent / "tools"))
++from engine_health import Reference
++from evidence import assess
++
++START, SPLIT, STOP = 288201, 288381, 288501
++HASHES = {
++    1: "d609d009d50554de1c578626cbed181d7205b315cc81f071f2b4c33a28497c9d",
++    2: "04664bfc36747906ef80e02e1cc091ee5317b94595e744be67b12f686c65836e",
++}
++HEADER = "recorder_second,n1_s,n1_pct,n2_s,n2_pct,flow_s,flow_lb_h,egt_s,egt_c".split(",")
++INVALID = (127.88, 127.875, 16368., 1023.)
++LB_KG = .45359237
++
++
++def extract(original):
++    """Reconstruct bundled numeric subsets from the archived ExactSample table."""
++    values = {e: {t: [""] * 8 for t in range(START, STOP)} for e in HASHES}
++    with original.open(encoding="utf-8-sig", errors="replace", newline="") as f:
++        reader = csv.reader(f)
++        names = next(r for r in reader if r and r[0] == "Time")
++        units = next(reader)
++        next(reader)  # CSV conversion metadata
++        selected = {}
++        for e in HASHES:
++            fields = ["N1", "N2 Actual", "Fuel Flow", "EGT"]
++            selected[e] = [names.index(f"Eng{e} {k}") for k in fields]
++            if [units[i] for i in selected[e]] != ["(%RPM)", "(%RPM)", "(pph)", "(degC)"]:
++                raise ValueError("wrong measurement units")
++        for row in reader:
++            t = math.floor(float(row[0]))
++            if t >= STOP:
++                break
++            if t < START:
++                continue
++            for e in HASHES:
++                for j, col in enumerate(selected[e]):
++                    if row[col]:
++                        if values[e][t][2*j]:
++                            raise ValueError("not the sparse native-rate export")
++                        values[e][t][2*j:2*j+2] = [row[0], row[col]]
++    for e in HASHES:
++        buf = io.StringIO(newline="")
++        writer = csv.writer(buf, lineterminator="\n")
++        writer.writerow(HEADER)
++        for t, vals in values[e].items():
++            writer.writerow([t, *vals])
++        content = buf.getvalue().encode()
++        verify(e, content)
++        (HERE / f"engine{e}.csv").write_bytes(content)
++
++
++def verify(engine, content):
++    if hashlib.sha256(content).hexdigest() != HASHES[engine]:
++        raise ValueError(f"engine {engine}: changed measurement subset")
++
++
++def ingest(engine):
++    raw = (HERE / f"engine{engine}.csv").read_bytes()
++    verify(engine, raw)
++    reader = csv.reader(io.StringIO(raw.decode()))
++    if next(reader) != HEADER:
++        raise ValueError("wrong header")
++    counts = dict(complete=0, missing=0, invalid=0)
++    rows = []
++    for i, row in enumerate(reader, START):
++        if len(row) != len(HEADER) or int(row[0]) != i:
++            raise ValueError("unexpected shape or timestamp")
++        if any(not cell for cell in row):
++            counts["missing"] += 1
++            continue
++        stamps = list(map(float, row[1::2]))
++        readings = list(map(float, row[2::2]))
++        if (not all(i <= t < i+1 for t in stamps)
++                or not all(math.isfinite(v) and 0 < v < sentinel
++                           for v, sentinel in zip(readings, INVALID))):
++            counts["invalid"] += 1
++            continue
++        n1, n2, flow, temp = readings
++        rows.append([i, stamps[0], n1, n2, flow * LB_KG, temp, max(stamps)-min(stamps)])
++        counts["complete"] += 1
++    if sum(counts.values()) != STOP - START:
++        raise ValueError("incomplete extract")
++    return np.array(rows), counts
++
++
++def metrics(actual, predicted):
++    mae = np.mean(np.abs(actual - predicted), axis=0)
++    return dict(flow_mae_kg_h=round(float(mae[0]), 3), egt_mae_c=round(float(mae[1]), 3))
++
++
++def evaluate(engine):
++    a, counts = ingest(engine)
++    fit = a[:, 0] < SPLIT
++    test = ~fit
++    if min(fit.sum(), test.sum()) < 30:
++        raise ValueError("insufficient observations")
++    ref = Reference()
++    expected = np.column_stack((ref.fuel_k * (a[:, 2] / 100)**3,
++                                400. + 5.5 * a[:, 2] + ref.egt_offset))
++    # Explicit cadence test on the real N1 clock. No upsampling, no fabricated
++    # timing verdicts, no synthesized independent sensors or diagnosis.
++    records = [[float(x[1]), float(x[2]), float(x[4]/q - 1), float((x[5]-e)/300),
++                float(q), None, None] for x, (q, e) in zip(a, expected)]
++    gate = assess(records[:81])
++    if gate.get("status") != "insufficient_evidence" or gate.get("reason") != "cadence":
++        raise RuntimeError("wrong-rate archive was not rejected")
++    # Estimate simultaneous FF/EGT at the end of each bin. This is a
++    # reconstruction experiment; it does not forecast the next second.
++    x, y = a[:, 2:4], a[:, 4:6]
++    center = x[fit].mean(axis=0)
++    scale = x[fit].std(axis=0)
++    if np.any(scale <= 0):
++        raise ValueError("no training variation")
++    z = (x - center) / scale
++    target_mean = y[fit].mean(axis=0)
++    coeff = np.linalg.solve(z[fit].T @ z[fit] + np.eye(2),
++                            z[fit].T @ (y[fit] - target_mean))
++    estimate = target_mean + z[test] @ coeff
++    baseline = np.median(y[fit], axis=0)
++    # Hold the last available observation across gaps only as a comparator.
++    previous = y[np.flatnonzero(test) - 1]
++    return dict(engine=engine, seconds=counts, training=int(fit.sum()), held_out=int(test.sum()),
++                n1_pct_range=[float(x[:, 0].min()), float(x[:, 0].max())],
++                max_skew_ms=round(float(a[:, 6].max() * 1000), 2),
++                cadence_guard=gate, diagnostic_validation=False,
++                synthetic_reference=metrics(y[test], expected[test]),
++                training_median=metrics(y[test], baseline),
++                previous_available=metrics(y[test], previous),
++                local_ridge_n1_n2=metrics(y[test], estimate))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--extract", type=Path, help="optional archived ExactSample CSV")
++    args = parser.parse_args()
++    if args.extract:
++        extract(args.extract)
++    result = dict(dataset="NTSB DCA22WA102 ExactSample", start_s=START, split_s=SPLIT,
++                  stop_exclusive_s=STOP, native_hz=1, engines=[evaluate(e) for e in HASHES])
++    s = json.dumps(result, indent=2, allow_nan=False)
++    print(s)
++    (HERE / "results.json").write_bytes((s + "\n").encode())
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/native/build.sh
+@@ -0,0 +1,10 @@
++#!/bin/sh
++# QNX SDP host, or Linux with CC=cc TARGET=host.
++set -eu
++cd "$(dirname "$0")"
++mkdir -p build
++if [ "${TARGET:-qnx}" = host ]; then
++    "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror -Wshadow twin_source.c -o build/twin_source_host -lm
++else
++    qcc "-V${VARIANT:-gcc_ntox86_64}" -D_QNX_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -Wshadow twin_source.c -o build/twin_source -lm
++fi
+--- /dev/null
++++ b/native/collect.sh
+@@ -0,0 +1,16 @@
++#!/bin/sh
++# Run on target, passing the path to a NEW directory and the executable.
++set -eu
++dir=${1:?new output directory required}
++exe=${2:-./build/twin_source}
++mkdir "$dir"
++for case_name in nominal loss coordinated paired_bias n1_bias dropout all_bias loss_and_n1 omit inventory_fault
++do
++    "$exe" --case "$case_name" --fast > "$dir/$case_name.csv" 2> "$dir/$case_name.log"
++done
++"$exe" --case loss --fast --no-inventory > "$dir/no_inventory.csv" 2> "$dir/no_inventory.log"
++"$exe" --case nominal --seconds 1 > "$dir/paced.csv" 2> "$dir/paced.log"
++if "$exe" --case invalid > /dev/null 2> "$dir/bad_args.log"; then
++    echo "unexpected success on invalid input" >&2
++    exit 1
++fi
+--- /dev/null
++++ b/native/six.conf
+@@ -0,0 +1,100 @@
++# TwinLive synthetic replay. All six measurements share the same event time.
++[monitor]
++config_schema = 1
++service_name = chronogate
++tick = 10ms
++overflow_policy = backpressure
++max_mapping_uncertainty = 1ms
++
++[scenario]
++duration = 20050ms
++seed = 4242
++
++[domain 1]
++kind = monotonic
++
++[source 1]
++name = ECU
++domain = 1
++rate_hz = 20
++latency = 2ms
++jitter = 200us
++sequence_bits = 32
++max_age = 80ms
++max_lateness = 5ms
++retention = 2s
++silence_timeout = 300ms
++
++[source 2]
++name = FUEL_FLOW
++domain = 1
++rate_hz = 20
++latency = 4ms
++jitter = 200us
++sequence_bits = 32
++max_age = 80ms
++max_lateness = 5ms
++retention = 2s
++silence_timeout = 300ms
++
++[source 3]
++name = EGT
++domain = 1
++rate_hz = 20
++latency = 6ms
++jitter = 200us
++sequence_bits = 32
++max_age = 80ms
++max_lateness = 5ms
++retention = 2s
++silence_timeout = 300ms
++
++[source 4]
++name = N1_CHECK
++domain = 1
++rate_hz = 20
++latency = 8ms
++jitter = 200us
++sequence_bits = 32
++max_age = 80ms
++max_lateness = 5ms
++retention = 2s
++silence_timeout = 300ms
++
++[source 5]
++name = TANK_USED
++domain = 1
++rate_hz = 20
++latency = 10ms
++jitter = 200us
++sequence_bits = 32
++max_age = 80ms
++max_lateness = 5ms
++retention = 2s
++silence_timeout = 300ms
++
++[source 6]
++name = INVENTORY_USED
++domain = 1
++rate_hz = 20
++latency = 12ms
++jitter = 200us
++sequence_bits = 32
++max_age = 80ms
++max_lateness = 5ms
++retention = 2s
++silence_timeout = 300ms
++
++[group 1]
++reference = 1
++members = 2@10ms, 3@10ms, 4@10ms, 5@10ms, 6@10ms
++max_skew = 5ms
++timeout = 100ms
++
++# Lost inventory evidence for frames 300..304, before final four-second window.
++[fault 1]
++type = drop
++source = 6
++at = 300
++count = 5
++
+--- /dev/null
++++ b/native/twin_source.c
+@@ -0,0 +1,155 @@
++/* Synthetic 20 Hz input for CHRONOGATE host diagnostics. No control or acquisition APIs. */
++#define _POSIX_C_SOURCE 200809L
++#include <errno.h>
++#include <inttypes.h>
++#include <math.h>
++#include <signal.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <time.h>
++
++enum scenario { NOMINAL, LOSS, COORDINATED, PAIRED_BIAS, N1_BIAS, DROPOUT,
++                ALL_BIAS, LOSS_AND_N1, OMIT, INVENTORY_FAULT, MODE_COUNT };
++static const char *const names[MODE_COUNT] = {
++    "nominal", "loss", "coordinated", "paired_bias", "n1_bias", "dropout",
++    "all_bias", "loss_and_n1", "omit", "inventory_fault"
++};
++
++static uint32_t rng = UINT32_C(17);
++static double noise(double half_width)
++{
++    rng = rng * UINT32_C(1664525) + UINT32_C(1013904223);
++    return ((double)rng / 2147483648.0 - 1.0) * half_width;
++}
++
++static const uint64_t period = UINT64_C(50000000);
++static const uint64_t sec = UINT64_C(1000000000);
++
++static int read_ns(uint64_t *out)
++{
++    struct timespec t;
++    if (clock_gettime(CLOCK_MONOTONIC, &t) != 0) return -1;
++    *out = (uint64_t)t.tv_sec * sec + (uint64_t)t.tv_nsec;
++    return 0;
++}
++
++static int pace(uint64_t deadline, uint64_t *late)
++{
++    for (;;) {
++        uint64_t now;
++        if (read_ns(&now) != 0) return -1;
++        if (now >= deadline) {
++            *late = now - deadline;
++            return 0;
++        }
++        const uint64_t wait = deadline - now;
++        struct timespec ts = {(time_t)(wait / sec), (long)(wait % sec)};
++        if (nanosleep(&ts, NULL) != 0 && errno != EINTR) return -1;
++    }
++}
++
++static int arg_uint(const char *s, uint32_t max, uint32_t *value)
++{
++    char *end;
++    if (*s < '0' || *s > '9') return -1;
++    errno = 0;
++    unsigned long v = strtoul(s, &end, 10);
++    if (errno || *end || v == 0 || v > max) return -1;
++    *value = (uint32_t)v;
++    return 0;
++}
++
++static int usage(void)
++{
++    fputs("Synthetic experiment only. Usage: twin_source [--case NAME] "
++          "[--fast] [--seconds 1..3600] [--seed N] [--no-inventory]\n"
++          "cases:", stderr);
++    for (int i = 0; i < MODE_COUNT; ++i) fprintf(stderr, " %s", names[i]);
++    fputc('\n', stderr);
++    return 2;
++}
++
++int main(int argc, char **argv)
++{
++    int mode = NOMINAL, fast = 0, inventory_enabled = 1;
++    uint32_t seconds = 20;
++    for (int i = 1; i < argc; ++i) {
++        if (!strcmp(argv[i], "--case") && i + 1 < argc) {
++            ++i;
++            for (mode = 0; mode < MODE_COUNT && strcmp(argv[i], names[mode]); ++mode) {}
++            if (mode == MODE_COUNT) return usage();
++        } else if (!strcmp(argv[i], "--fast")) fast = 1;
++        else if (!strcmp(argv[i], "--no-inventory")) inventory_enabled = 0;
++        else if (!strcmp(argv[i], "--seconds") && i+1 < argc) {
++            if (arg_uint(argv[++i], 3600, &seconds)) return usage();
++        } else if (!strcmp(argv[i], "--seed") && i+1 < argc) {
++            if (arg_uint(argv[++i], UINT32_MAX, &rng)) return usage();
++        } else return usage();
++    }
++    const uint32_t planned = seconds * 20 + 1;
++    const uint32_t seed = rng;
++    uint32_t written = 0, omitted = 0, rejected = 0, late_periods = 0;
++    double tank = 0, inventory = 0, previous_flow = 0, previous_meter = 0;
++    uint64_t start = 0, max_late = 0;
++    int failed = 0;
++    signal(SIGPIPE, SIG_IGN);
++    if (printf("time_s,n1_pct,fuel_kg_h,egt_c,verdict,n1_check_pct,tank_used_kg%s\n",
++               inventory_enabled ? ",inventory_used_kg" : "") < 0 || fflush(stdout)) failed = 1;
++    if (!fast && read_ns(&start)) failed = 1;
++    for (uint32_t k = 0; k < planned && !failed; ++k) {
++        uint64_t late = 0;
++        if (!fast && pace(start + k * period, &late)) {
++            failed = 1;
++            break;
++        }
++        if (late > max_late) max_late = late;
++        if (late >= period) ++late_periods;
++        /* Event time is simulated. Wall-clock lateness is reported separately. */
++        const double t = k / 20.0;
++        const double n = 75 + 6 * sin(fmax(0., t - 10.) * 1.7);
++        const double nfrac = n / 100.;
++        const double nominal = 2400. * nfrac * nfrac * nfrac;
++        const int active = k >= 240;
++        const int physical_loss = active && (mode == LOSS || mode == LOSS_AND_N1);
++        const int bad_meter = active && (mode == COORDINATED || mode == ALL_BIAS);
++        const int bad_inventory = active && (mode == ALL_BIAS || mode == INVENTORY_FAULT);
++        const int apparent_loss = physical_loss || bad_meter || (active && mode == PAIRED_BIAS);
++        const double flow = physical_loss || bad_inventory ? nominal / .96 : nominal;
++        const double meter = physical_loss || bad_meter ? nominal / .96 : nominal;
++        /* Independent simulated sensors. Neither mass channel integrates the
++           reported primary flow. ALL_BIAS and LOSS intentionally alias. */
++        tank += (k ? .025 / 3600. : 0.) * (meter + previous_meter) * (1 + noise(.002));
++        inventory += (k ? .025 / 3600. : 0.) * (flow + previous_flow) * (1 + noise(.003));
++        previous_flow = flow;
++        previous_meter = meter;
++        const double n1_error = active && (mode == N1_BIAS || mode == LOSS_AND_N1) ? -.8 : 0.;
++        const double rpm = n + n1_error + noise(.06);
++        const double fuel = (apparent_loss ? nominal / .96 : nominal) * (1 + noise(.005));
++        const double egt = 400 + 5.5 * n + (apparent_loss ? 12.5 : 0.) + noise(1.8);
++        const double check = n + noise(.06);
++        const int outage = k >= 362 && k <= 366;
++        if (mode == OMIT && outage) {
++            ++omitted;
++            continue;
++        }
++        const int reject = mode == DROPOUT && outage;
++        if (printf("%.2f,%.6f,%.6f,%.6f,%s,%.6f,%.9f", t, rpm, fuel, egt,
++                   reject ? "INDETERMINATE" : "PASS", check, tank) < 0 ||
++            (inventory_enabled && printf(",%.9f", inventory) < 0) ||
++            putchar('\n') == EOF || fflush(stdout)) {
++            failed = 1;
++            break;
++        }
++        ++written;
++        rejected += (uint32_t)reject;
++    }
++    fprintf(stderr, "synthetic=1 mode=%s seed=%" PRIu32 " paced=%d inventory=%d planned=%" PRIu32
++            " written=%" PRIu32 " omitted=%" PRIu32 " incomplete=%" PRIu32
++            " indeterminate=%" PRIu32 " late_frames_50ms=%" PRIu32
++            " max_start_late_ns=%" PRIu64 " error=%d\n", names[mode], seed, !fast,
++            inventory_enabled, planned, written, omitted, planned-written-omitted,
++            rejected, late_periods, max_late, failed);
++    return failed;
++}
+--- /dev/null
++++ b/native/verify_native.py
+@@ -0,0 +1,81 @@
++"""Check the target-produced synthetic CSVs and their accounting, without NumPy."""
++import argparse
++import csv
++import math
++from pathlib import Path
++
++
++FIELDS = "time_s n1_pct fuel_kg_h egt_c verdict n1_check_pct tank_used_kg inventory_used_kg".split()
++CASES = "nominal loss coordinated paired_bias n1_bias dropout all_bias loss_and_n1 omit inventory_fault".split()
++
++
++def require(test, detail):
++    if not test:
++        raise ValueError(detail)
++
++
++def read(directory, name):
++    path = directory / (name + ".csv")
++    with path.open(encoding="utf-8-sig", newline="") as f:
++        reader = csv.DictReader(f)
++        fields = FIELDS[:-1] if name == "no_inventory" else FIELDS
++        require(reader.fieldnames == fields, f"{path} invalid header")
++        values = list(reader)
++    total = 21 if name == "paced" else 401
++    ids = [i for i in range(total) if not (name == "omit" and 362 <= i <= 366)]
++    require(len(values) == len(ids), f"{name} count")
++    prior = None
++    for index, row in zip(ids, values):
++        require(None not in row and None not in row.values(), f"{name} {index} partial")
++        require(all(math.isfinite(float(row[k])) for k in fields if k != "verdict"), f"{name} {index} numeric")
++        require(float(row["time_s"]) == index / 20, f"{name} {index} time")
++        status = "INDETERMINATE" if name == "dropout" and 362 <= index <= 366 else "PASS"
++        require(row["verdict"] == status, f"{name} {index} verdict")
++        if prior:
++            for k in fields[6:]:
++                require(float(row[k]) > float(prior[k]), f"{name} {index} counter {k}")
++        prior = row
++    log = directory / (name + ".log")
++    summary = None
++    if log.exists():
++        summary = dict(item.split("=", 1) for item in log.read_text(encoding="utf-8-sig").split() if "=" in item)
++        for key, value in dict(planned=total, written=len(ids), omitted=total - len(ids),
++                               incomplete=0, error=0, synthetic=1, indeterminate=5 if name == "dropout" else 0,
++                               paced=int(name == "paced"), inventory=int(name != "no_inventory")).items():
++            require(int(summary[key]) == value, f"{log} {key}")
++    return values, summary
++
++
++def verify(directory, names, strict):
++    runs = {}
++    logs = 0
++    for name in names:
++        rows, log = read(directory, name)
++        runs[name] = rows
++        logs += int(log is not None)
++        if strict:
++            require(log is not None, f"{name} missing summary")
++    pairs = 0
++    for a, b, fields in [("loss", "coordinated", FIELDS[:-1]),
++                         ("loss", "all_bias", FIELDS),
++                         ("paired_bias", "loss", FIELDS[:6]),
++                         ("nominal", "coordinated", ["inventory_used_kg"]),
++                         ("nominal", "paired_bias", FIELDS[6:]),
++                         ("loss", "no_inventory", FIELDS[:-1])]:
++        if a in runs and b in runs:
++            require(all(left[k] == right[k] for left, right in zip(runs[a], runs[b]) for k in fields),
++                    f"matched fixtures differ for {a}/{b}")
++            pairs += 1
++    if {"coordinated", "loss"} <= runs.keys():
++        k = "inventory_used_kg"
++        require(float(runs["loss"][-1][k]) > float(runs["coordinated"][-1][k]), "inventory contrast missing")
++    print(f"OK runs={len(runs)} rows={sum(map(len, runs.values()))} summaries={logs} matched_pairs={pairs}")
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("directory", type=Path)
++    parser.add_argument("--cases", nargs="+", default=CASES + ["paced", "no_inventory"])
++    parser.add_argument("--strict", action="store_true", help="require the companion .log files")
++    args = parser.parse_args()
++    verify(args.directory, args.cases, args.strict)
+--- /dev/null
++++ b/run_live.py
+@@ -0,0 +1,45 @@
++"""Reproduce the host-side checks from bundled captures. No network or QNX required."""
++from pathlib import Path
++import os
++import subprocess
++import sys
++import tempfile
++import json
++import numpy as np
++
++ROOT = Path(__file__).resolve().parent
++
++
++def run(*args, stdout=None, stderr=None):
++    subprocess.run([sys.executable, *map(str, args)], cwd=ROOT, check=True,
++                   env=dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1"),
++                   stdout=stdout, stderr=stderr)
++
++
++def main():
++    print("Python", sys.version.split()[0], "NumPy", np.__version__)
++    out = ROOT / "results"
++    run("native/verify_native.py", "example/qnx_live", "--strict")
++    with (out/"live_tests.txt").open("w", encoding="utf8") as log:
++        run("-m", "unittest", "discover", "-s", "tests/tools", "-v", stderr=log)
++    print((out / "live_tests.txt").read_text(encoding="utf8").strip().splitlines()[-3:])
++    with tempfile.TemporaryDirectory() as folder:
++        p = Path(folder) / "selected.csv"
++        run("tools/avionics_sim.py", "twin", "example/twintarget", "--mode", "qnx",
++            "--export-observations", p, "-o", out / "selected.json", stdout=subprocess.DEVNULL)
++        if p.read_bytes() != (ROOT / "example/archive.csv").read_bytes():
++            raise ValueError("archive observations differ")
++    run("tools/six_replay.py")
++    run("tools/live_checks.py")
++    run("tools/live.py", "example/archive.csv", "-o", out/"archive.jsonl", stderr=subprocess.DEVNULL)
++    run("tools/engine_stream.py", "example/qnx_live/coordinated.csv", "--evidence",
++        "-o", out/"coordinated.json", stdout=subprocess.DEVNULL)
++    for script in ("validate_fdr", "additional/holdout", "causal"):
++        run("field/"+script+".py", stdout=subprocess.DEVNULL)
++    run("tools/live_report.py")
++    print(ROOT / "live.html")
++
++
++if __name__ == "__main__":
++    main()
++
+--- /dev/null
++++ b/tests/tools/test_live.py
+@@ -0,0 +1,187 @@
++import csv
++import io
++from pathlib import Path
++import json
++import sys
++import unittest
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools"))
++from live import Live, run
++from engine_health import Twin
++from engine_stream import analyse_csv
++from evidence import validate_meter
++from six_replay import join
++from avionics_sim import Run
++
++DATA = ROOT / "example/qnx_live"
++
++
++def inputs(case):
++    with (DATA / (case + ".csv")).open() as stream:
++        return list(csv.DictReader(stream))
++
++
++def feed(rows, trust=False):
++    live = Live(rows[0], independent=trust)
++    frames = [live.push(r) for r in rows]
++    return frames, live.finish()
++
++
++class LiveChecks(unittest.TestCase):
++    def test_three_channel_alias(self):
++        a, b = inputs("loss"), inputs("coordinated")
++        without = lambda r: {k: v for k, v in r.items() if k != "inventory_used_kg"}
++        self.assertEqual(list(map(without, a)), list(map(without, b)))
++        self.assertNotEqual(a, b)
++        for seq in (a, b):
++            frames, _ = feed(list(map(without, seq)))
++            self.assertFalse(any(x["loss_pct"] is not None for x in frames))
++            self.assertEqual(frames[-1]["reason"], "inventory_missing")
++
++    def test_mass_conflict(self):
++        frames, _ = feed(inputs("coordinated"), True)
++        self.assertFalse(any(f["loss_pct"] is not None for f in frames))
++        self.assertEqual(frames[-1]["status"], "counter_conflict")
++        self.assertAlmostEqual(frames[-1]["mass_difference_pct"], 4.167, delta=.1)
++
++    def test_loss_is_conditional(self):
++        frames, _ = feed(inputs("loss"), True)
++        self.assertEqual(frames[-1]["status"], "conditional_loss")
++        self.assertAlmostEqual(frames[-1]["loss_pct"], 4., delta=.25)
++        self.assertIsNone(frames[-2]["loss_pct"])
++
++    def test_four_channel_alias(self):
++        self.assertEqual((DATA/"loss.csv").read_bytes(), (DATA/"all_bias.csv").read_bytes())
++        frames, _ = feed(inputs("all_bias"))
++        self.assertEqual(frames[-1]["reason"], "inventory_untrusted")
++        self.assertTrue(all(x["loss_pct"] is None for x in frames))
++
++    def test_trust_type(self):
++        with self.assertRaises(TypeError):
++            Live(inputs("loss")[0], independent="false")
++        with self.assertRaises(ValueError):
++            Live(inputs("no_inventory")[0], independent=True)
++
++    def test_duplicate_witness(self):
++        rows = inputs("loss")
++        for r in rows:
++            r["inventory_used_kg"] = str(float(r["tank_used_kg"])+9)
++        frames, _ = feed(rows, True)
++        self.assertEqual(frames[-1]["reason"], "duplicate_inventory")
++        self.assertTrue(all(r["loss_pct"] is None for r in frames))
++
++    def test_counter_boundary(self):
++        rows = [(i/20, 3600, (i%20)/20) for i in range(200)]
++        self.assertEqual(validate_meter(rows)["state"], "rejected")
++        stream = inputs("loss")
++        stream[200]["tank_used_kg"] = "0"
++        frames, summary = feed(stream, True)
++        self.assertIn("reset", summary["fault"])
++        self.assertIsNone(frames[-1]["loss_pct"])
++
++    def test_missing_values(self):
++        for name in ("tank_used_kg", "inventory_used_kg", "n1_check_pct", "n1_pct"):
++            stream = inputs("loss")
++            stream[-2][name] = "nan"
++            frames, _ = feed(stream, True)
++            self.assertEqual(frames[-2]["history"], 0)
++            self.assertIsNone(frames[-1]["loss_pct"])
++
++    def test_lost_and_untrusted(self):
++        frames, summary = feed(inputs("omit"))
++        self.assertEqual(summary["expected_missing"], 5)
++        self.assertEqual(frames[-1]["status"], "insufficient_evidence")
++        frames, summary = feed(inputs("dropout"))
++        self.assertEqual(summary["skips"]["timing"], 5)
++        self.assertEqual(summary["expected_missing"], 0)
++
++    def test_does_not_read_future(self):
++        a, _ = feed(inputs("coordinated")[:240])
++        b, _ = feed(inputs("loss"))
++        for left, right in zip(a, b):
++            left.pop("compute_us")
++            right.pop("compute_us")
++            self.assertEqual(left, right)
++
++    def test_ring_bounded(self):
++        t = Twin(alarm_limit=8)
++        for i in range(3500):
++            x = .04 if i >= 200 and (i//30)%2 else 0
++            t.observe(i/20, 75., 2400*.75**3*(1+x), 812.5 + 300*x, True)
++        self.assertEqual(len(t.alarms), 8)
++        self.assertGreater(t.alarms_evicted, 20)
++
++    def test_fault_before_stream_end(self):
++        stream = inputs("loss")
++        stream[-1]["verdict"] = "FAIL"
++        frames, _ = feed(stream, True)
++        self.assertEqual(frames[-1]["history"], 0)
++        self.assertIsNone(frames[-1]["loss_pct"])
++
++    def test_stdin_emits_before_eof(self):
++        lines = (DATA/"nominal.csv").read_text().splitlines(True)
++        dest = io.StringIO()
++        def source():
++            yield lines[0]
++            yield lines[1]
++            self.assertEqual(json.loads(dest.getvalue())["frame"], 1)
++            yield lines[2]
++        self.assertEqual(run(source(), dest)["frames"], 2)
++
++    def test_batch_and_live(self):
++        obj = analyse_csv(DATA/"coordinated.csv", evidence=True)
++        checked = obj["evidence"]["adjudication"]
++        self.assertEqual(checked["latest_frame"]["status"], "counter_conflict")
++        self.assertIsNone(checked["latest_frame"]["loss_pct"])
++
++    def test_qnx_schedule(self):
++        s = Run(str(ROOT / "example/six"), "qnx")
++        rows = list(join(s, DATA/"coordinated.csv"))
++        self.assertEqual([i for i, row in enumerate(rows) if row["verdict"] != "PASS"], list(range(300,305)))
++        frames, _ = feed(rows, True)
++        self.assertTrue(all(x["loss_pct"] is None for x in frames))
++        self.assertEqual(frames[300]["history"], 0)
++        self.assertEqual(frames[385]["status"], "counter_conflict")
++        s.windows[1][0]["selected"].pop(2)
++        with self.assertRaises(ValueError):
++            list(join(s, DATA/"coordinated.csv"))
++
++    def test_wrong_cadence(self):
++        stream = inputs("loss")
++        for i, r in enumerate(stream):
++            r["time_s"] = str(i)
++        frames, _ = feed(stream)
++        self.assertFalse(any(f["loss_pct"] is not None for f in frames))
++
++    def test_counter_disagreement_at_midpoint(self):
++        stream = inputs("loss")
++        for i in range(321, 360):
++            stream[i]["inventory_used_kg"] = str(float(stream[i]["inventory_used_kg"]) + .006)
++        frames, _ = feed(stream, True)
++        self.assertEqual(frames[-1]["status"], "counter_conflict")
++        self.assertLess(abs(frames[-1]["mass_difference_pct"]), 1.)
++
++    def test_silence_invalidates_session(self):
++        import subprocess
++        proc = subprocess.Popen([sys.executable, str(ROOT/"tools/live.py"), "--timeout-s", ".3"],
++                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++        try:
++            header, row = (DATA/"loss.csv").read_bytes().splitlines()[:2]
++            proc.stdin.write(header + b"\n" + row + b"\n")
++            proc.stdin.flush()
++            self.assertEqual(proc.wait(timeout=12), 2)
++            lines = proc.stdout.read().splitlines()
++            self.assertEqual(json.loads(lines[0])["frame"], 1)
++            self.assertEqual(json.loads(lines[-1])["reason"], "input_timeout")
++        finally:
++            if proc.poll() is None:
++                proc.kill()
++            proc.communicate()
++
++    def test_terminal_audit(self):
++        model = Live(inputs("loss")[0])
++        model.finish()
++        with self.assertRaises(RuntimeError):
++            model.push(inputs("loss")[0])
++
+--- a/tools/avionics_sim.py
++++ b/tools/avionics_sim.py
+@@ -485,6 +485,9 @@
+     acur = {sid: Cursor(run.arrivals.get(sid, []), lambda x: x[0]) for sid in (ecu, ff_id, egt_id)}
+     series = []
+     windows = sorted(run.windows[1], key=lambda w: w["ref"])
++    export = getattr(args, "export_observations", None)
++    if export:
++        observations = []
+     for w in windows:
+         ts = w["ref"] / 1e9
+         row = {"t": round(ts, 3), "verdict": w["verdict"], "status": w["status"],
+@@ -494,6 +497,8 @@
+         n1 = value(sel[ecu], "n1") if ecu in sel else None
+         ff = value(sel[ff_id], "ff") if ff_id in sel else None
+         egt = value(sel[egt_id], "egt") if egt_id in sel else None
++        if export:
++            observations.append((ts, n1, ff, egt, w["verdict"]))
+         row["gated"] = twins["gated"].observe(ts, n1, ff, egt, w["verdict"] == "PASS")
+         if compare:
+             nominal = twins["gated"].k * (n1 / 100) ** 3 if n1 is not None else None
+@@ -507,6 +512,12 @@
+         row["latest"] = twins["latest"].observe(ts, lat["n1"], lat["ff"], lat["egt"], True)
+         row["skip_reason"] = twins["gated"].last_reason
+         series.append(row)
++    if export:
++        import csv
++        with open(export, "x", encoding="utf-8", newline="") as f:
++            writer = csv.writer(f)
++            writer.writerow(("time_s", "n1_pct", "fuel_kg_h", "egt_c", "verdict"))
++            writer.writerows(observations)
+     deg_start = 40.0
+     result = {"schema": "chronogate.avionics_twin/1", "run_id": run.data["receipt"].get("run_id"),
+               "receipt_sha256": run.data["receipt"]["sha256"], "terminal_status": run.data["receipt"]["terminal_status"],
+@@ -547,6 +558,7 @@
+     a.add_argument("-o", "--output", required=True)
+     a.add_argument("--mode", choices=("host", "qnx"), default="host")
+     t = sub.add_parser("twin")
++    t.add_argument("--export-observations", help="new CSV of selected synthetic values at original timing")
+     t.add_argument("--evidence", action="store_true", help="NumPy offline comparison")
+     t.add_argument("run_dir")
+     t.add_argument("-o", "--output", required=True)
+--- /dev/null
++++ b/tools/capture_session.py
+@@ -0,0 +1,54 @@
++"""Capture an actual line-oriented subprocess, e.g. ssh or a local generator.
++Use a new folder for each trial. The transport must flush one CSV line at a time.
++"""
++import argparse
++import csv
++import json
++from pathlib import Path
++import subprocess
++import time
++
++from live import Live
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__)
++    ap.add_argument("--independent-inventory", action="store_true")
++    ap.add_argument("directory", type=Path)
++    ap.add_argument("producer", nargs=argparse.REMAINDER)
++    args = ap.parse_args()
++    if not args.producer:
++        ap.error("missing producer")
++    root = args.directory
++    root.mkdir(exist_ok=False, parents=True)
++    with (root / "producer.log").open("w") as stderr, (root / "input.csv").open("w", newline="") as raw, (
++            root / "events.jsonl").open("w", encoding="utf-8") as dest, subprocess.Popen(
++                args.producer, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
++                stderr=stderr, text=True, encoding="utf-8") as proc:
++        def capture():
++            for line in proc.stdout:
++                raw.write(line)
++                yield line
++
++        reader = csv.DictReader(capture(), strict=True)
++        monitor = Live(reader.fieldnames or [], independent=args.independent_inventory)
++        start = None
++        for row in reader:
++            now = time.perf_counter_ns()
++            if start is None:
++                start = now
++            decision = monitor.push(row)
++            decision["received_ms"] = (now-start)/1e6
++            decision["emitted_ms"] = (time.perf_counter_ns()-start)/1e6
++            print(json.dumps(decision, allow_nan=False), file=dest, flush=True)
++        if proc.wait() or not monitor.frames:
++            raise SystemExit("producer failed or empty input, see producer.log")
++        summary = monitor.finish()
++        summary["capture_duration_ms"] = (time.perf_counter_ns()-start)/1e6
++        (root / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf8")
++        print(summary["events"])
++
++
++if __name__ == "__main__":
++    main()
++
+--- a/tools/engine_health.py
++++ b/tools/engine_health.py
+@@ -107,7 +107,7 @@
+     PERIOD = 0.05
+     MAX_GAP = 0.25
+ 
+-    def __init__(self, reference=None):
++    def __init__(self, reference=None, *, alarm_limit=None):
+         self.reference = Reference() if reference is None else reference
+         if not isinstance(self.reference, Reference):
+             raise TypeError("expected Reference")
+@@ -120,6 +120,10 @@
+         self.prev = self.last_valid = self.last_time = None
+         self.cus_ff = self.cus_egt = 0.0
+         self.alarm_at = None
++        if alarm_limit is not None and (type(alarm_limit) is not int or alarm_limit < 1):
++            raise ValueError("invalid alarm history length")
++        self.alarm_limit = alarm_limit
++        self.alarms_evicted = 0
+         self.alarms = []
+         self.used = self.skipped = self.resets = 0
+         self.reasons = {}
+@@ -272,6 +276,9 @@
+         if above and self.alarm_at is None:
+             self.alarm_at = ts
+         if above and (not self.alarms or self.alarms[-1][1] is not None):
++            if self.alarm_limit is not None and len(self.alarms) >= self.alarm_limit:
++                self.alarms.pop(0)
++                self.alarms_evicted += 1
+             self.alarms.append([ts, None])
+         elif not above and self.alarms and self.alarms[-1][1] is None:
+             self.alarms[-1][1] = ts
+--- a/tools/engine_stream.py
++++ b/tools/engine_stream.py
+@@ -18,8 +18,8 @@
+     Use measured inlet conditions instead of inferring them from altitude.
+     State is advanced only on valid samples. Missing history requires settling.
+     """
+-    def __init__(self, reference=None):
+-        self.twin = Twin(reference)
++    def __init__(self, reference=None, *, alarm_limit=None):
++        self.twin = Twin(reference, alarm_limit=alarm_limit)
+         self.time = self.n2 = self.egt = None
+         self.settle_until = -1.0
+         self.transients = 0
+@@ -79,8 +79,9 @@
+         return None
+ 
+ 
+-def analyse_csv(path, reference=None, *, evidence=False):
++def analyse_csv(path, reference=None, *, evidence=False, independent=False):
+     if evidence:
++        from live import Live
+         from evidence import sample, audit
+         raw_samples = []
+     observer = Observer(reference)
+@@ -96,6 +97,9 @@
+         extended = bool(DYNAMIC.intersection(fields))
+         if extended and not DYNAMIC.issubset(fields):
+             raise ValueError("incomplete extended schema")
++        if evidence:
++            checked = Live(fields, independent=independent, reference=reference)
++            decisions = []
+         for i, raw in enumerate(reader, 2):
+             if None in raw or raw["verdict"] not in ("PASS", "FAIL", "INDETERMINATE"):
+                 raise ValueError(f"invalid row or verdict at line {i}")
+@@ -108,6 +112,10 @@
+             else:
+                 out = twin.observe(t, n, f, e, ok, n1_check=ref)
+             if evidence:
++                decision = checked.push(raw)
++                decision.pop("compute_us")
++                if decision["status"] != "pending":
++                    decisions.append(decision)
+                 mass = number(raw.get("tank_used_kg"))
+                 if "tank_used_kg" in fields and not finite(mass):
+                     mass = float("inf")
+@@ -131,11 +139,18 @@
+                 extended=extended, counts=dict(counts), summary=twin.finish(), series=series)
+     if evidence:
+         result["evidence"] = audit(series, raw_samples, calibration)
++        result["evidence"]["role"] = "legacy_primary_fit_only"
++        result["evidence"]["adjudication"] = dict(summary=checked.finish(), decisions=decisions,
++                                                     latest_frame=decision if series else None,
++                                                     last_evaluation=next((r for r in reversed(decisions)
++                                                                           if "end_s" in r), None))
+     return result
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--independent-inventory", action="store_true",
++                        help="enable evidence and assume a separate inventory instrument")
+     parser.add_argument("--evidence", action="store_true", help="NumPy offline hypothesis comparison")
+     parser.add_argument("csv", type=Path)
+     parser.add_argument("--reference", type=Path, help="reviewed simulation profile JSON")
+@@ -150,9 +165,13 @@
+             if not isinstance(obj, dict) or set(obj) != {"fuel_k", "egt_offset", "revision"}:
+                 raise ValueError("missing or extra reference keys")
+             ref = Reference(**obj)
+-        result = analyse_csv(args.csv, ref, evidence=args.evidence)
++        result = analyse_csv(args.csv, ref, evidence=args.evidence or args.independent_inventory,
++                             independent=args.independent_inventory)
+         args.o.write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
+-        print(json.dumps(result["summary"], indent=2))
++        if "evidence" in result:
++            print(json.dumps(result["evidence"]["adjudication"]["latest_frame"], indent=2))
++        else:
++            print(json.dumps(result["summary"], indent=2))
+     except (ValueError, OSError, TypeError, csv.Error) as exc:
+         parser.error(str(exc))
+ 
+--- a/tools/evidence.py
++++ b/tools/evidence.py
+@@ -145,6 +145,18 @@
+ 
+ def validate_meter(cal):
+     """Compare 1 s mass increments with primary flow before health monitoring."""
++    # Test the sequence before partitioning; a reset exactly at an integer
++    # second is otherwise hidden in a boundary between two accepted blocks.
++    if cal:
++        a = np.asarray(cal, dtype=float)
++        if (not np.isfinite(a).all() or (a[:, 2] < 0).any() or
++                (np.diff(a[:, 0]) <= 0).any() or (np.diff(a[:, 2]) < 0).any()):
++            return dict(state="rejected", reason="invalid_calibration_meter")
++        expected = np.diff(a[:, 0]) * (a[1:, 1]+a[:-1, 1])/7200
++        close = np.diff(a[:, 0]) <= .055
++        step = np.diff(a[:, 2])
++        if np.any(close & ((step < .4 * expected) | (step > 2 * expected))):
++            return dict(state="rejected", reason="counter_resolution_or_jump")
+     increments = []
+     for sec in range(10):
+         block = [r for r in cal if sec <= r[0] < sec+1]
+--- /dev/null
++++ b/tools/live.py
+@@ -0,0 +1,291 @@
++"""Bounded, causal host observer. Read CSV from stdin and flush one JSON object per row.
++The input supplies timing verdicts. This program does not certify them.
++"""
++import argparse
++import csv
++import json
++import math
++import sys
++from collections import Counter, deque
++from contextlib import nullcontext
++from pathlib import Path
++from time import perf_counter_ns
++
++from engine_stream import DYNAMIC, REQUIRED, Observer, number
++from engine_health import finite
++from evidence import sample, assess, validate_meter
++
++METER = "tank_used_kg"
++WITNESS = "inventory_used_kg"
++SPEED = "n1_check_pct"
++PERIOD = .05
++SIZE = 81
++EVERY = 10
++
++
++def reject(reason):
++    return dict(status="insufficient_evidence", reason=reason, loss_pct=None)
++
++
++def reconcile(rows, trusted):
++    """Use a mass budget for every half second. Never silently choose one counter."""
++    samples = [r[0] for r in rows]
++    audit = assess(samples)
++    label = audit["status"]
++    result = dict(status=label, reason=audit.get("reason"), loss_pct=None,
++                  primary_fit=label, margin=audit.get("margin"),
++                  start_s=samples[0][0], end_s=samples[-1][0])
++    if label == "insufficient_evidence":
++        return result
++    present = rows[0][1] is not None
++    if present:
++        offsets = [r[1] - r[0][6] for r in rows]
++        if max(offsets) - min(offsets) < 1e-10:
++            result.update(status="ambiguous", reason="duplicate_inventory")
++            return result
++        # Both measurements are differences of cumulative mass; this is
++        # invariant to their initial values. A whole-window sum can hide
++        # two opposite shifts, so compare all eight subintervals too.
++        errors = []
++        for i in range(0, SIZE-1, 10):
++            tank = samples[i+10][6] - samples[i][6]
++            inventory = rows[i+10][1] - rows[i][1]
++            if min(tank, inventory) <= 0:
++                return reject("mass_not_increasing")
++            errors.append(tank / inventory - 1)
++        result["block_error_pct"] = [round(e * 100, 5) for e in errors]
++        result["mass_difference_pct"] = 100 * ((samples[-1][6]-samples[0][6]) /
++                                                (rows[-1][1]-rows[0][1]) - 1)
++        if max(map(abs, errors)) > .015 or abs(result["mass_difference_pct"]) > 1.0:
++            result.update(status="counter_conflict", reason="independent_mass_disagrees")
++            return result
++    if label in ("loss", "loss_and_n1"):
++        if not present or trusted is not True:
++            result.update(status="ambiguous", reason="inventory_untrusted" if present else "inventory_missing")
++        else:
++            # Agreement is necessary, but a shared failure may still alias
++            # the same trace. Never emit an unconditional physical diagnosis.
++            result.update(status="conditional_" + label, reason="assumes_independent_inventory",
++                          loss_pct=audit["loss_pct"])
++    return result
++
++
++class Live:
++    """One instance per engine and boot. No historical stream is stored."""
++
++    def __init__(self, fields, *, independent=False, reference=None):
++        if type(independent) is not bool:
++            raise TypeError("independent must be an explicit boolean")
++        fields = list(fields)
++        self.fields = set(fields)
++        if len(fields) != len(self.fields) or not REQUIRED <= self.fields:
++            raise ValueError("missing or duplicate CSV columns")
++        self.extended = bool(DYNAMIC & self.fields)
++        if self.extended and not DYNAMIC <= self.fields:
++            raise ValueError("incomplete extended schema")
++        if WITNESS in self.fields and METER not in self.fields:
++            raise ValueError("inventory requires a primary counter")
++        if independent and WITNESS not in self.fields:
++            raise ValueError("independent inventory requested, column missing")
++        self.independent = independent
++        self.observer = Observer(reference, alarm_limit=32)
++        self.twin = self.observer.twin
++        self.cal = {k: [] for k in (METER, WITNESS) if k in self.fields}
++        self.checks = None
++        self.last_mass = {}
++        self.window = deque(maxlen=SIZE)
++        self.frames = self.evaluations = self.since = self.missing = 0
++        self.fault = None
++        self.events = Counter()
++        self.last_t = None
++        self.closed = False
++
++    def _break(self, reason):
++        self.window.clear()
++        self.since = 0
++        return reject(reason)
++
++    def _counter(self, t, key, mass, nominal):
++        if not finite(mass) or mass < 0:
++            return "invalid_counter"
++        prior = self.last_mass.get(key)
++        self.last_mass[key] = (t, mass, nominal)
++        if prior is None:
++            return None
++        dt = t - prior[0]
++        diff = mass - prior[1]
++        if diff < 0:
++            self.fault = "counter_reset_new_session_required"
++            return self.fault
++        if dt <= .055 and nominal and prior[2]:
++            expected = dt * (nominal + prior[2]) / 7200
++            if not .4 * expected < diff < 2 * expected:
++                return "counter_resolution_or_jump"
++        return None
++
++    def _step(self, raw):
++        if set(raw) != self.fields or raw.get("verdict") not in ("PASS", "FAIL", "INDETERMINATE"):
++            raise ValueError("malformed record or verdict")
++        t, n, ff, egt, ref = (number(raw.get(k)) for k in
++                              ("time_s", "n1_pct", "fuel_kg_h", "egt_c", SPEED))
++        if not finite(t) or t < 0 or (self.last_t is not None and t <= self.last_t):
++            self.twin.skip("invalid_time")
++            return self._break("invalid_time")
++        dt = t - self.last_t if self.last_t is not None else 0.
++        gap = self.last_t is not None and abs(dt-PERIOD) > .005
++        if gap:
++            self.missing += max(0, round(dt / PERIOD) - 1)
++        self.last_t = t
++        if t >= 10 and self.checks is None:
++            self.checks = {k: validate_meter(v) for k, v in self.cal.items()}
++            if any(r["state"] != "accepted" for r in self.checks.values()):
++                self.fault = "counter_calibration"
++        ok = raw["verdict"] == "PASS"
++        if SPEED in self.fields and ref is None:
++            ref = float("nan")
++        if self.extended:
++            extra = [number(raw[k]) for k in ("n2_pct", "inlet_c", "inlet_kpa", "compressor_kpa")]
++            out = self.observer.step(t, n, ff, egt, ok, ref, *extra)
++        else:
++            out = self.twin.observe(t, n, ff, egt, ok, n1_check=ref)
++        if out is None:
++            return self._break(self.twin.last_reason)
++        scale = 1.
++        if self.extended:
++            scale = extra[2] / 101.325 / math.sqrt((extra[1]+273.15)/288.15)
++        nominal = self.twin.k * (n/100)**3 * scale
++        masses = {k: number(raw.get(k)) for k in self.cal}
++        for key, mass in masses.items():
++            reason = self._counter(t, key, mass, nominal)
++            if reason:
++                if t < 10:
++                    self.fault = "invalid_counter_calibration"
++                return self._break(reason)
++        if self.fault:
++            return self._break(self.fault)
++        if out["phase"] == "calibration":
++            for k, mass in masses.items():
++                self.cal[k].append((t, ff, mass))
++            return dict(status="calibrating", loss_pct=None)
++        if gap:
++            self._break("cadence")
++        self.window.append((sample(t, n, out, nominal, ref, masses.get(METER)), masses.get(WITNESS)))
++        if gap:
++            return reject("cadence")
++        if len(self.window) < SIZE:
++            return reject("coverage")
++        if self.since:
++            self.since -= 1
++            return dict(status="pending", loss_pct=None)
++        self.since = EVERY - 1
++        self.evaluations += 1
++        return reconcile(list(self.window), self.independent)
++
++    def push(self, raw):
++        if self.closed:
++            raise RuntimeError("new session required")
++        start = perf_counter_ns()
++        self.frames += 1
++        result = self._step(raw)
++        self.events[result["status"]] += 1
++        t = number(raw.get("time_s"))
++        warning = bool(self.twin.alarms and self.twin.alarms[-1][1] is None)
++        return dict(frame=self.frames, time_s=t if finite(t) else None,
++                    fast_warning=warning if self.twin.last_reason is None else None,
++                    history=len(self.window), **result, compute_us=(perf_counter_ns()-start)//1000)
++
++    def finish(self):
++        self.closed = True
++        summary = self.twin.finish()
++        return dict(schema="chronogate.live/1", frames=self.frames, evaluations=self.evaluations,
++                    expected_missing=self.missing, events=dict(self.events), fault=self.fault,
++                    inventory_assumed_independent=self.independent,
++                    counter_calibration=self.checks, calibration=summary["calibration"],
++                    skips=summary["reasons"], first_fast_warning_s=summary["first_warning_s"],
++                    alarms_evicted=self.twin.alarms_evicted)
++
++
++def timed_lines(fd, timeout):
++    """CLI only. Bounded read-ahead. No buffered stdin lock on timeout."""
++    import os
++    from queue import Queue, Empty
++    from threading import Thread
++    q = Queue(maxsize=2)
++
++    def pump():
++        try:
++            buf = b""
++            while True:
++                chunk = os.read(fd, 4096)
++                if not chunk:
++                    if buf:
++                        q.put(buf)
++                    q.put(None)
++                    break
++                *lines, buf = (buf + chunk).split(b"\n")
++                if len(buf) > 4096:
++                    raise ValueError("CSV record too long")
++                for line in lines:
++                    if len(line) > 4096:
++                        raise ValueError("CSV record too long")
++                    q.put(line + b"\n")
++        except Exception as exc:
++            q.put(exc)
++
++    Thread(target=pump, daemon=True).start()
++    while True:
++        try:
++            value = q.get(timeout=timeout)
++        except Empty as exc:
++            raise TimeoutError("input stalled; start a new session") from exc
++        if value is None:
++            break
++        if isinstance(value, Exception):
++            raise value
++        yield value.decode("utf-8-sig")
++
++
++def run(stream, output, independent=False):
++    reader = csv.DictReader(stream, strict=True)
++    live = Live(reader.fieldnames or [], independent=independent)
++    for row in reader:
++        item = live.push(row)
++        print(json.dumps(item, allow_nan=False, separators=(",", ":")), file=output, flush=True)
++    if not live.frames:
++        raise ValueError("no telemetry")
++    return live.finish()
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--timeout-s", type=float, default=0.,
++                        help="stdin silence limit in seconds; zero disables it")
++    parser.add_argument("input", nargs="?", default="-")
++    parser.add_argument("--independent-inventory", action="store_true",
++                        help="explicitly assume a separate, independent inventory instrument")
++    parser.add_argument("-o", "--output", default="-")
++    args = parser.parse_args()
++    if not 0 <= args.timeout_s <= 86400 or (args.timeout_s and args.input != "-"):
++        parser.error("use --timeout-s 0..86400 for stdin only")
++    if args.input != "-" and args.output != "-" and Path(args.input).resolve() == Path(args.output).resolve():
++        parser.error("output would overwrite input")
++    try:
++        with (nullcontext(sys.stdin) if args.input == "-" else
++              open(args.input, encoding="utf-8-sig", newline="")) as src, (
++              nullcontext(sys.stdout) if args.output == "-" else
++              open(args.output, "w", encoding="utf-8")) as dest:
++            stream = timed_lines(sys.stdin.fileno(), args.timeout_s) if args.timeout_s else src
++            try:
++                summary = run(stream, dest, args.independent_inventory)
++            except (ValueError, csv.Error, TimeoutError) as exc:
++                reason = "input_timeout" if isinstance(exc, TimeoutError) else "invalid_stream"
++                print(json.dumps(dict(event="session_invalid", **reject(reason))), file=dest, flush=True)
++                raise
++        print(json.dumps(summary, allow_nan=False), file=sys.stderr)
++    except (ValueError, csv.Error, OSError) as exc:
++        parser.error(str(exc))
++
++
++if __name__ == "__main__":
++    main()
++
+--- /dev/null
++++ b/tools/live_checks.py
+@@ -0,0 +1,118 @@
++"""Replay stored measurements. Include both healthy and corrupted witnesses."""
++from pathlib import Path
++import csv
++from collections import Counter
++import json
++import tempfile
++import random
++from statistics import median
++from math import ceil
++from lab_cases import fixture
++from live import Live
++
++ROOT = Path(__file__).resolve().parents[1]
++OUT = ROOT / "results"
++
++
++def read(path):
++    with path.open() as f:
++        return list(csv.DictReader(f))
++
++
++def evaluate(rows, trust=False):
++    obj = Live(rows[0], independent=trust)
++    arr = [obj.push(r) for r in rows]
++    summary = obj.finish()
++    supported = [r["time_s"] for r in arr if r["loss_pct"] is not None]
++    return dict(final=arr[-1]["status"], first_supported=supported[0] if supported else None,
++                summary=summary, evaluations=[r for r in arr if "end_s" in r])
++
++
++def measured(case):
++    path = OUT / ("verified_" + case)
++    raw = read(path / "input.csv")
++    recorded = [json.loads(s) for s in (path / "events.jsonl").read_text().splitlines()]
++    if raw != read(ROOT / "example/qnx_live" / (case+".csv")):
++        raise ValueError("live and fixture CSV differ")
++    m = Live(raw[0], independent=True)
++    if len(raw) != len(recorded) or len(raw) != 401:
++        raise ValueError("wrong capture length")
++    for row, prior in zip(raw, recorded):
++        decision = m.push(row)
++        if any(prior[k] != v for k, v in decision.items() if k != "compute_us"):
++            raise ValueError("live and replay decision differ")
++    times = sorted(r["compute_us"]/1000 for r in recorded)
++    trials = [r for r in recorded if "end_s" in r]
++    if trials[0]["emitted_ms"] >= recorded[-1]["received_ms"]:
++        raise ValueError("not demonstrated before EOF")
++    return dict(rows=len(raw), duration_ms=recorded[-1]["received_ms"],
++                p99_compute_ms=times[ceil(.99*len(times))-1], max_compute_ms=max(times),
++                median_compute_ms=median(times), host_compute_over_50ms=sum(t >= 50 for t in times),
++                evaluated=trials)
++
++
++def stress():
++    """Repeat TwinLab's same seeds and primary channels. Generate the
++    additional instrument directly from simulated physical state."""
++    from math import sin
++    with tempfile.TemporaryDirectory() as folder:
++        path = Path(folder) / "fixture.csv"
++        runs = []
++        for seed in range(600,610):
++            fixture(path, "paired_bias", seed, 75)
++            rows = read(path)
++            rng = random.Random(32000+seed)
++            previous = total = 0.
++            for i, r in enumerate(rows):
++                t = i/20
++                # Same physical state as lab_cases, no reading from fuel or tank.
++                n = 75 + 6 * sin(max(t-10, 0) * 1.7)
++                q = 2400*(n/100)**3
++                if i:
++                    total += (q+previous)*.025/3600*(1+rng.gauss(0,.003))
++                previous = q
++                r["inventory_used_kg"] = str(total)
++            for case in ("no_inventory", "separate", "shared_default", "shared_trusted"):
++                tested = [r.copy() for r in rows]
++                for k in ("tank_used_kg", "inventory_used_kg"):
++                    if k == "inventory_used_kg" and not case.startswith("shared"):
++                        continue
++                    base = float(tested[240][k])
++                    for r in tested[240:]:
++                        r[k] = str(base + (float(r[k])-base)/.96)
++                if case == "no_inventory":
++                    for r in tested:
++                        del r["inventory_used_kg"]
++                result = evaluate(tested, case in ("separate","shared_trusted"))
++                runs.append(dict(seed=seed, scenario=case, final=result["final"],
++                                 first_supported=result["first_supported"]))
++        return runs
++
++
++def main():
++    captured = {case:measured(case) for case in ("loss","coordinated")}
++    trials = stress()
++    cases = {}
++    for path in sorted((ROOT / "example/qnx_live").glob("*.csv")):
++        if path.stem == "paced":
++            continue
++        rows = read(path)
++        cases[path.stem] = evaluate(rows, "inventory_used_kg" in rows[0] and path.stem!="all_bias")
++    old = evaluate(read(ROOT/"example/archive.csv"))
++    for case in ("no_inventory","separate","shared_default"):
++        selected = [r for r in trials if r["scenario"] == case]
++        if any(r["first_supported"] is not None for r in selected):
++            raise ValueError("unsupported diagnosis: "+case)
++    for k in sorted({r["scenario"] for r in trials}):
++        print(k, dict(Counter(r["final"] for r in trials if r["scenario"]==k)))
++    if old["first_supported"] is not None or cases["coordinated"]["first_supported"] is not None:
++        raise ValueError("missing evidence incorrectly treated as loss")
++    if cases["loss"]["final"]!="conditional_loss":
++        raise ValueError("positive control failed")
++    bundle = dict(captured=captured, stress=trials, qnx=cases, archive=old)
++    (OUT/"live_summary.json").write_text(json.dumps(bundle, indent=2, allow_nan=False), encoding="utf-8")
++
++
++if __name__ == "__main__":
++    main()
++
+--- /dev/null
++++ b/tools/live_report.py
+@@ -0,0 +1,53 @@
++"""Render a file-only viewer from actually captured decisions and field metrics."""
++from pathlib import Path
++import json
++import html
++from collections import Counter
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def load(path):
++    return json.loads((ROOT / path).read_bytes())
++
++
++def main():
++    live = load("results/live_summary.json")
++    six = load("results/six.json")["cases"]
++    ground = load("field/additional/results.json")["engines"]
++    forecast = load("field/causal.json")["engines"]
++    timelines = {k: v["evaluated"] for k,v in live["captured"].items()}
++    template = (ROOT/"tools/live_view.html").read_text(encoding="utf-8")
++    def row(*items):
++        return "<tr>"+"".join("<td>"+html.escape(str(v))+"</td>" for v in items)+"</tr>"
++    stats = []
++    for k, v in live["captured"].items():
++        stats.append(row("Потеря 4%" if k=="loss" else "Сбой трёх каналов",
++                         v["rows"], v["p99_compute_ms"], v["max_compute_ms"], v["host_compute_over_50ms"]))
++    vals = []
++    for metric in ("synthetic_reference","frozen_local_ridge","previous_available"):
++        label = {"synthetic_reference":"Симулятор", "frozen_local_ridge":"Регрессия по N1 и N2",
++                 "previous_available":"Последний отсчёт"}[metric]
++        vals.append(row(label, *(v[metric][key] for v in ground
++                                for key in ("flow_mae_kg_h","egt_mae_c"))))
++    total = sum(x["evaluated"] for x in forecast)
++    status = {"no_inventory":"Нет второго измерения", "separate":"Отдельное измерение",
++              "shared_default":"Общая ошибка, без доверия",
++              "shared_trusted":"Общая ошибка, доверие включено ошибочно"}
++    stress = []
++    for k, label in status.items():
++        cases = [x for x in live["stress"] if x["scenario"]==k]
++        counts = Counter(x["final"] for x in cases)
++        stress.append(row(label,len(cases),sum(x["first_supported"] is not None for x in cases),
++                          ", ".join(counts)))
++    page = template.replace("__TIMELINES__",json.dumps(timelines, allow_nan=False))
++    for k,v in {"__STATS__":"".join(stats),"__FIELD__":"".join(vals),"__STRESS__":"".join(stress),
++                "__PAIRS__":total,"__WITHHELD__":len(six["loss"]["withheld"]),
++                "__PASS__":six["loss"]["by_verdict"]["PASS"]}.items():
++        page = page.replace(k,str(v))
++    (ROOT/"live.html").write_text(page, encoding="utf8")
++
++
++if __name__ == "__main__":
++    main()
++
+--- /dev/null
++++ b/tools/live_view.html
+@@ -0,0 +1,69 @@
++<!doctype html><html lang="ru"><head><meta charset="utf-8">
++<title>CHRONOGATE · TwinLive</title><meta name="viewport" content="width=device-width,initial-scale=1">
++<style>
++*{box-sizing:border-box}body{margin:0;font:16px/1.52 system-ui;color:#142e41;background:#eef3f6}
++main{max-width:1050px;margin:auto;padding:28px 22px 80px}header,footer,.labels,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
++header{border-bottom:1px solid #bbcdd7;padding-bottom:17px}header b{font:700 16px monospace;letter-spacing:1.7px}
++h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.045em;line-height:1.13;margin:30px 0 12px}
++h2{font-size:22px;margin:0 0 10px;line-height:1.25}p{max-width:80ch;margin:10px 0}small,.labels{color:#506575;font-size:14px}
++article,section{border-radius:18px;border:1px solid #d5e0e6;padding:24px;margin:17px 0;background:white;min-width:0}
++article{background:#102d41;color:white}article small,article .labels{color:#c4d8e3}
++button{background:transparent;border:1px solid #84a6ba;border-radius:9px;color:white;font:inherit;padding:8px 14px;cursor:pointer}
++button[aria-pressed=true]{background:#86e1c8;color:#092d36;border-color:#86e1c8}
++#state{font-size:clamp(23px,3vw,31px);letter-spacing:-.02em;color:#8ce6cf;font-weight:700;margin-top:22px}
++#expl{min-height:3em}canvas{width:100%;height:190px;display:block;margin-top:15px}
++input{width:100%;accent-color:#86e1c8;cursor:pointer}output{display:block;font-size:16px;font-variant-numeric:tabular-nums;padding:12px 0}
++.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
++th,td{padding:11px 9px;text-align:right;border-bottom:1px solid #dbe6eb}th{color:#44647a;background:#f3f7f9;font-weight:600}
++th:first-child,td:first-child{text-align:left}a{color:#125c60}footer{font-size:14px;justify-content:start;gap:20px}
++.note{background:#fff4df;color:#643b00;border-radius:10px;padding:13px 16px;max-width:100%}
++.top>div{display:flex;flex-wrap:wrap;gap:8px}.green{color:#86e1c8}.red{color:#ffbc80}
++@media(max-width:600px){main{padding:18px 12px}article,section{padding:15px}td,th{padding:7px}button{font-size:14px}.labels{font-size:13px}}
++</style></head><body><main>
++<header><b>CHRONOGATE / TwinLive</b><small>Локальный отчёт · QNX 8.0 · x86_64</small></header>
++<h1>Чему можно доверять при сбое датчиков?</h1>
++<p>В двух передачах из эмулятора QNX обороты, температура, расход и основной счётчик совпадают. Меняется только независимое измерение израсходованного топлива. Выберите запись и передвиньте отметку времени.</p>
++<article><div class="top"><small>Повтор записанного потока · 20 Гц</small><div>
++<button id="coordinated" aria-pressed="true">Сбой трёх каналов</button><button id="loss" aria-pressed="false">Потеря 4%</button></div></div>
++<div id="state"></div><p id="expl"></p>
++<div class="labels"><span>Расхождение за каждую половину секунды</span><span id="range"></span></div>
++<canvas aria-label="Расхождение счётчиков по восьми отрезкам в процентах"></canvas>
++<div class="labels"><span class="green">В пределах допуска</span><span class="red">За пределами ±1,5%</span></div>
++<output id="out"></output><input id="cursor" type="range" min="0" max="12" value="12" aria-label="Выбрать момент расчёта">
++<div class="labels"><span>14 с · первый расчёт</span><span>20 с · последний</span></div></article>
++<section><h2>Обработка во время передачи</h2>
++<p>QNX отправляла синтетические значения. Python на компьютере считал результат по мере поступления строк. До конца передачи выполнено несколько проверок. Полный анализ запускается раз в 0,5 с после накопления 4 с пригодных данных.</p>
++<div class="scroll"><table><thead><tr><th>Запись</th><th>Строк</th><th>P99, мс</th><th>Макс., мс</th><th>≥50 мс</th></tr></thead><tbody>__STATS__</tbody></table></div>
++<p><small>Время вычислений на компьютере по всем строкам, включая промежуточные. Сеть, ожидание строки и вывод результата сюда не входят. Эти измерения не гарантируют соблюдения сроков.</small></p>
++<h2>Отдельный прогон монитора с шестью источниками</h2>
++<p>Из 401 окна __PASS__ получили PASS, __WITHHELD__ — INDETERMINATE. Для кадров 300–304 намеренно убран второй счётчик. Повтор обработки исключил эти окна и заново собрал историю. Синтетические значения сопоставлены с проверенными окнами по источнику, сеансу загрузки, номеру и времени отсчёта.</p>
++<a href="results/six.json">Данные прогона</a></section>
++<section><h2>Когда проверка всё ещё ошибается</h2>
++<p>Во всех этих опытах двигатель исправен. Через 12 секунд согласованно искажаются расход, температура и основной счётчик.</p>
++<div class="scroll"><table><thead><tr><th>Условие</th><th>Опытов</th><th>Ложных оценок потери</th><th>Результат</th></tr></thead><tbody>__STRESS__</tbody></table></div>
++<p class="note">Если все четыре канала ошибаются согласованно, записи исправного и деградировавшего двигателя могут совпасть побайтно. Поэтому программа по умолчанию не доверяет новому датчику только по названию столбца. Даже с явным доверием оценка условна.</p></section>
++<section><h2>Проверка на измерениях двух двигателей</h2>
++<p>Два участка одного полёта с разрывом 40 с. На втором участке в 520 полных записях проверена переносимость коэффициентов. Числа ниже — средние абсолютные ошибки. Меньше означает лучше.</p>
++<div class="scroll"><table><thead><tr><th>Метод</th><th>Расход 1, кг/ч</th><th>EGT 1, °C</th><th>Расход 2, кг/ч</th><th>EGT 2, °C</th></tr></thead><tbody>__FIELD__</tbody></table></div>
++<p>Для прогноза на секунду вперёд отдельно проверены __PAIRS__ пар без пропусков. Обучаемая поправка не прошла отбор. Сохранился прогноз по последнему значению. Данных о подтверждённых неисправностях нет.</p>
++<p><small>Архив регистратора DCA22WA102 · 1 Гц. Поток 20 Гц из него не создавался.</small></p>
++<a href="field/README_RU.md">Происхождение данных</a> · <a href="field/additional/results.json">Результаты второго участка</a></section>
++<footer><a href="README_RU.md">Инструкция</a><a href="results/live_tests.txt">Тесты</a><a href="results/live_summary.json">Результаты</a><a href="lab.html">Предыдущий эксперимент</a></footer>
++</main><script>
++const data=__TIMELINES__,el=x=>document.getElementById(x),fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
++let mode='coordinated';
++function draw(){
++const r=data[mode][+el('cursor').value],bad=r.status==='counter_conflict',confirmed=r.status==='conditional_loss';
++el('state').textContent=bad?'Счётчики расходятся':confirmed?'Условная оценка потери '+fmt(r.loss_pct)+'%':'Переходный режим';
++el('state').style.color=bad?'#ffbc80':'#86e1c8';
++el('expl').textContent=bad?'Второе измерение противоречит основному. Оценка потери скрыта. Данных для определения неисправного прибора недостаточно.':confirmed?'Два измерения массы согласуются с ростом расхода. Вывод зависит от независимости и исправности второго прибора.':'На этом интервале постоянные коэффициенты не описывают весь переход. Оценка потери скрыта.';
++el('range').textContent=fmt(r.start_s,1)+'–'+fmt(r.end_s,1)+' с';
++el('out').textContent=fmt(r.time_s,1)+' с  ·  расхождение за 4 с '+fmt(r.mass_difference_pct)+'%  ·  расчёт '+fmt(r.compute_us/1000)+' мс';
++const canvas=document.querySelector('canvas'),w=canvas.clientWidth,z=window.devicePixelRatio||1;
++canvas.width=w*z;canvas.height=190*z;const ctx=canvas.getContext('2d');ctx.scale(z,z);
++const y=v=>120-21*v,b=(w-54)/8;ctx.font='12px system-ui';ctx.fillStyle='#24485a';ctx.fillRect(41,y(1.5),w-48,63);
++for(let k of [-1.5,0,1.5,3,4.5]){ctx.fillStyle='#b5c9d6';ctx.fillText(fmt(k,1)+'%',0,y(k)+4);ctx.fillStyle='#54717e';ctx.fillRect(41,y(k),w-48,1)}
++r.block_error_pct.forEach((v,i)=>{let x=45+i*b;ctx.fillStyle=Math.abs(v)>1.5?'#ffbc80':'#86e1c8';ctx.fillRect(x+2,Math.min(y(v),120),b-4,Math.max(2,Math.abs(v*21)));ctx.fillStyle='#b5c9d6';ctx.textAlign='center';ctx.fillText(fmt(r.start_s+(i+1)/2,1),x+b/2,180);ctx.textAlign='left'});
++for(let k of Object.keys(data))el(k).setAttribute('aria-pressed',String(mode===k))}
++for(let k of Object.keys(data))el(k).onclick=()=>{mode=k;draw()};el('cursor').oninput=draw;window.onresize=draw;draw()
++</script></body></html>
+--- /dev/null
++++ b/tools/six_replay.py
+@@ -0,0 +1,80 @@
++"""Join simulated values by exact sample identity with a verified QNX schedule.
++This fixture uses 6 sources at the same phase. No nearest-neighbour substitution.
++"""
++import csv
++import hashlib
++import json
++from collections import Counter
++from pathlib import Path
++
++from avionics_sim import Run
++from live import Live
++
++ROOT = Path(__file__).resolve().parents[1]
++COLUMNS = {"ECU": "n1_pct", "FUEL_FLOW": "fuel_kg_h", "EGT": "egt_c",
++           "N1_CHECK": "n1_check_pct", "TANK_USED": "tank_used_kg", "INVENTORY_USED": "inventory_used_kg"}
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def join(schedule, path):
++    if schedule.data["receipt"]["terminal_status"] != "COMPLETE":
++        raise ValueError("not a complete supervised run")
++    if set(schedule.by_name) != set(COLUMNS) or set(schedule.windows) != {1}:
++        raise ValueError("wrong source layout")
++    windows = sorted(schedule.windows[1], key=lambda w: w["ref_sequence"])
++    with path.open(newline="") as f:
++        rows = list(csv.DictReader(f))
++    if not rows or len(windows) != len(rows) or len(rows) != 401:
++        raise ValueError("sample count")
++    for i, (w, r) in enumerate(zip(windows, rows)):
++        if (w["ref_sequence"] != i or w["ref_boot_id"] != 1 or
++                w["ref"] != i * 50000000 or float(r["time_s"]) != i/20):
++            raise ValueError("reference sequence or timestamp mismatch")
++        if r["verdict"] != "PASS":
++            raise ValueError("use a complete synthetic value fixture")
++        if w["verdict"] == "PASS":
++            for source in COLUMNS:
++                member = w["selected"].get(schedule.by_name[source])
++                if not member or (member["boot_id"], member["sequence"],
++                                  schedule.true_time(member)) != (1, i, w["ref"]):
++                    raise ValueError("wrong window member")
++        else:
++            for field in COLUMNS.values():
++                r[field] = ""
++        r["verdict"] = w["verdict"]
++        yield r
++
++
++def main():
++    directory = ROOT / "example/six"
++    run = Run(str(directory), "qnx")
++    if digest(directory / "config.conf") != digest(ROOT / "native/six.conf"):
++        raise ValueError("unexpected schedule configuration")
++    output = ROOT / "results"
++    report = dict(source="separate synthetic values joined to verified timing",
++                  timing_receipt=run.data["receipt"]["sha256"], cases={})
++    for case in ("coordinated", "loss", "nominal"):
++        path = ROOT / "example/qnx_live" / (case + ".csv")
++        rows = list(join(run, path))
++        monitor = Live(rows[0].keys(), independent=True)
++        dest = output / ("six_" + case + ".csv")
++        with dest.open("w", newline="") as f:
++            writer = csv.DictWriter(f, fieldnames=rows[0].keys())
++            writer.writeheader()
++            writer.writerows(rows)
++        events = [monitor.push(r) for r in rows]
++        evaluated = [r for r in events if "end_s" in r]
++        report["cases"][case] = dict(source_hash=digest(path), joined_hash=digest(dest),
++            by_verdict=Counter(r["verdict"] for r in rows),
++            withheld=[i for i, r in enumerate(rows) if r["verdict"] != "PASS"],
++            summary=monitor.finish(), evaluated=evaluated)
++        print(case, report["cases"][case]["by_verdict"], evaluated[-1]["status"])
++    (output / "six.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
++
++
++if __name__ == "__main__":
++    main()
++

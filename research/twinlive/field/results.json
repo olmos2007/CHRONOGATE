@@ -1,0 +1,81 @@
+{
+  "dataset": "NTSB DCA22WA102 ExactSample",
+  "start_s": 288201,
+  "split_s": 288381,
+  "stop_exclusive_s": 288501,
+  "native_hz": 1,
+  "engines": [
+    {
+      "engine": 1,
+      "seconds": {
+        "complete": 226,
+        "missing": 74,
+        "invalid": 0
+      },
+      "training": 136,
+      "held_out": 90,
+      "n1_pct_range": [
+        83.0,
+        84.88
+      ],
+      "max_skew_ms": 375.0,
+      "cadence_guard": {
+        "status": "insufficient_evidence",
+        "reason": "cadence"
+      },
+      "diagnostic_validation": false,
+      "synthetic_reference": {
+        "flow_mae_kg_h": 219.023,
+        "egt_mae_c": 238.66
+      },
+      "training_median": {
+        "flow_mae_kg_h": 6.532,
+        "egt_mae_c": 1.267
+      },
+      "previous_available": {
+        "flow_mae_kg_h": 2.177,
+        "egt_mae_c": 0.144
+      },
+      "local_ridge_n1_n2": {
+        "flow_mae_kg_h": 2.677,
+        "egt_mae_c": 1.801
+      }
+    },
+    {
+      "engine": 2,
+      "seconds": {
+        "complete": 247,
+        "missing": 53,
+        "invalid": 0
+      },
+      "training": 142,
+      "held_out": 105,
+      "n1_pct_range": [
+        83.0,
+        84.88
+      ],
+      "max_skew_ms": 375.0,
+      "cadence_guard": {
+        "status": "insufficient_evidence",
+        "reason": "cadence"
+      },
+      "diagnostic_validation": false,
+      "synthetic_reference": {
+        "flow_mae_kg_h": 228.865,
+        "egt_mae_c": 236.906
+      },
+      "training_median": {
+        "flow_mae_kg_h": 10.091,
+        "egt_mae_c": 1.305
+      },
+      "previous_available": {
+        "flow_mae_kg_h": 2.557,
+        "egt_mae_c": 0.257
+      },
+      "local_ridge_n1_n2": {
+        "flow_mae_kg_h": 3.029,
+        "egt_mae_c": 1.908
+      }
+    }
+  ]
+}

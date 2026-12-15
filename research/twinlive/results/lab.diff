@@ -1,0 +1,748 @@
+--- /dev/null
++++ b/requirements-lab.txt
+@@ -0,0 +1 @@
++numpy>=1.24,<3
+--- /dev/null
++++ b/run_lab.py
+@@ -0,0 +1,23 @@
++"""Regenerate checks, the scenario matrix and the offline browser report."""
++import os
++from pathlib import Path
++import subprocess
++import sys
++import numpy as np
++
++root = Path(__file__).resolve().parent
++
++
++def run(*args, log=None):
++    subprocess.run([sys.executable, *args], cwd=root, check=True,
++                   stderr=log, env=dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1"))
++
++
++if __name__ == "__main__":
++    print("NumPy", np.__version__)
++    with (root / "results/lab_tests.txt").open("w", encoding="utf-8") as tests:
++        run("-m", "unittest", "discover", "-s", "tests/tools", "-v", log=tests)
++    for tool in ("lab_stress", "lab_benchmark", "lab_report"):
++        run("tools/" + tool + ".py")
++    print(root / "lab.html")
++
+--- /dev/null
++++ b/tests/tools/test_lab.py
+@@ -0,0 +1,123 @@
++"""Run only with the optional NumPy extension installed."""
++from pathlib import Path
++import csv
++import json
++import sys
++import tempfile
++import unittest
++import importlib.util
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools"))
++from engine_stream import analyse_csv
++from lab_cases import fixture, experiment
++
++
++@unittest.skipUnless(importlib.util.find_spec("numpy"), "optional NumPy audit")
++class LabTests(unittest.TestCase):
++    def setUp(self):
++        temp = tempfile.TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.file = Path(temp.name) / "sample.csv"
++
++    def case(self, name, **kw):
++        fixture(self.file, name, **kw)
++        return experiment(self.file)["audit"]
++
++    def test_indistinguishable_pair(self):
++        a = self.case("loss", meter=False)
++        previous = self.file.read_bytes()
++        b = self.case("paired_bias", meter=False)
++        self.assertEqual(previous, self.file.read_bytes())
++        self.assertEqual(a, b)
++        self.assertEqual(a["status"], "ambiguous")
++        self.assertIsNone(a["loss_pct"])
++
++    def test_independent_consumption(self):
++        a = self.case("loss")
++        b = self.case("paired_bias")
++        self.assertEqual(a["status"], "loss")
++        self.assertAlmostEqual(a["loss_pct"], 4., delta=.5)
++        self.assertEqual(b["status"], "paired_bias")
++        self.assertIsNone(b["loss_pct"])
++        self.assertGreater(a["consumed_kg"], b["consumed_kg"])
++        self.assertEqual(a["without_meter"], b["without_meter"])
++
++    def test_mixed(self):
++        result = self.case("loss_and_n1")
++        self.assertEqual(result["status"], "loss_and_n1")
++        self.assertAlmostEqual(result["fits"][0]["correction_pct"], .8, delta=.16)
++        self.assertAlmostEqual(result["loss_pct"], 4., delta=.5)
++
++    def test_single(self):
++        for case in ("n1_bias", "fuel_bias", "egt_bias", "nominal"):
++            with self.subTest(case=case):
++                self.assertEqual(self.case(case)["status"], case)
++
++    def test_transition(self):
++        self.assertEqual(self.case("transient")["status"], "outside_model")
++
++    def test_dropout(self):
++        self.assertEqual(self.case("dropout")["reason"], "coverage")
++
++    def test_meter_gain_at_calibration(self):
++        fixture(self.file, "paired_bias")
++        with self.file.open() as f:
++            rows = list(csv.reader(f))
++        for row in rows[1:]:
++            row[-1] = float(row[-1]) / .96
++        with self.file.open("w", newline="") as f:
++            csv.writer(f).writerows(rows)
++        ev = analyse_csv(self.file, evidence=True)["evidence"]
++        self.assertEqual(ev["meter_check"]["state"], "rejected")
++        self.assertEqual(ev["windows"][-1]["reason"], "meter_calibration")
++
++    def test_reset(self):
++        self.assertEqual(self.case("meter_fault")["reason"], "counter_reset")
++
++    def test_sensor_removal(self):
++        for case in ("loss", "paired_bias", "loss_and_n1"):
++            full = self.case(case)
++            self.assertEqual(self.case(case, check=False)["status"], full["without_speed_check"])
++            self.assertEqual(self.case(case, meter=False)["status"], full["without_meter"])
++
++    def test_counter_corruption(self):
++        fixture(self.file, "nominal")
++        with self.file.open() as stream:
++            rows = list(csv.reader(stream))
++        for value, reason in [("", "partial_reference"), ("nan", "partial_reference"),
++                              ("10000", "counter_resolution_or_jump")]:
++            rows[-1][-1] = value
++            with self.file.open("w", newline="") as stream:
++                csv.writer(stream).writerows(rows)
++            self.assertEqual(experiment(self.file)["audit"]["reason"], reason)
++
++    def test_optional_layer(self):
++        fixture(self.file, "paired_bias")
++        before = analyse_csv(self.file)
++        both = analyse_csv(self.file, evidence=True)
++        audit = both.pop("evidence")
++        self.assertEqual(before, both)
++        self.assertEqual(audit["windows"][-1]["status"], "paired_bias")
++        json.dumps(audit, allow_nan=False)
++
++    def test_out_of_sample(self):
++        # An alteration in the test interval cannot affect fitted parameters.
++        a = self.case("nominal")
++        b = self.case("transient")
++        params = lambda x: {f["model"]: (f["correction_pct"], f["gain_pct"],
++                                         f["loss_pct"], f["egt_offset_c"]) for f in x["fits"]}
++        self.assertEqual(params(a), params(b))
++        self.assertNotEqual(a["status"], b["status"])
++
++    def test_causality(self):
++        fixture(self.file, "transient")
++        x = analyse_csv(self.file, evidence=True)["evidence"]["windows"]
++        fixture(self.file, "nominal")
++        y = analyse_csv(self.file, evidence=True)["evidence"]["windows"]
++        self.assertEqual([r for r in x if r["time_s"] < 18], [r for r in y if r["time_s"] < 18])
++
++
++if __name__ == "__main__":
++    unittest.main()
++
+--- a/tools/avionics_sim.py
++++ b/tools/avionics_sim.py
+@@ -455,6 +455,10 @@
+ 
+ 
+ def run_twin(args):
++    compare = getattr(args, "evidence", False)
++    if compare:
++        from evidence import sample, audit
++        samples = []
+     run = Run(args.run_dir, args.mode)
+     ecu, ff_id, egt_id = run.by_name["ECU"], run.by_name["FUEL_FLOW"], run.by_name["EGT"]
+     eng = Engine()
+@@ -491,6 +495,9 @@
+         ff = value(sel[ff_id], "ff") if ff_id in sel else None
+         egt = value(sel[egt_id], "egt") if egt_id in sel else None
+         row["gated"] = twins["gated"].observe(ts, n1, ff, egt, w["verdict"] == "PASS")
++        if compare:
++            nominal = twins["gated"].k * (n1 / 100) ** 3 if n1 is not None else None
++            samples.append(sample(ts, n1, row["gated"], nominal))
+         # latest: at the ECU frame's arrival, the latest received value of each sensor
+         tarr = sel[ecu]["arrival_ns"] - run.epoch if ecu in sel else w["ref"]
+         lat = {}
+@@ -523,6 +530,8 @@
+                                  "detection_delay_s": None if tw.alarm_at is None or tw.alarm_at < deg_start
+                                  else round(tw.alarm_at - deg_start, 2)}
+     result["series"] = series
++    if compare:
++        result["evidence"] = audit(series, samples)
+     with open(args.output, "w") as fh:
+         json.dump(result, fh, indent=1, default=lambda x: round(x, 5) if isinstance(x, float) else x)
+     return result
+@@ -538,6 +547,7 @@
+     a.add_argument("-o", "--output", required=True)
+     a.add_argument("--mode", choices=("host", "qnx"), default="host")
+     t = sub.add_parser("twin")
++    t.add_argument("--evidence", action="store_true", help="NumPy offline comparison")
+     t.add_argument("run_dir")
+     t.add_argument("-o", "--output", required=True)
+     t.add_argument("--mode", choices=("host", "qnx"), default="host")
+--- a/tools/engine_stream.py
++++ b/tools/engine_stream.py
+@@ -79,7 +79,10 @@
+         return None
+ 
+ 
+-def analyse_csv(path, reference=None):
++def analyse_csv(path, reference=None, *, evidence=False):
++    if evidence:
++        from evidence import sample, audit
++        raw_samples = []
+     observer = Observer(reference)
+     twin = observer.twin
+     series = []
+@@ -89,6 +92,7 @@
+         fields = reader.fieldnames or []
+         if len(set(fields)) != len(fields) or not REQUIRED.issubset(fields):
+             raise ValueError("missing or duplicate CSV columns")
++        calibration = [] if "tank_used_kg" in fields else None
+         extended = bool(DYNAMIC.intersection(fields))
+         if extended and not DYNAMIC.issubset(fields):
+             raise ValueError("incomplete extended schema")
+@@ -103,16 +107,36 @@
+                 out = observer.step(t, n, f, e, ok, ref, *extra)
+             else:
+                 out = twin.observe(t, n, f, e, ok, n1_check=ref)
++            if evidence:
++                mass = number(raw.get("tank_used_kg"))
++                if "tank_used_kg" in fields and not finite(mass):
++                    mass = float("inf")
++                if "n1_check_pct" in fields and ref is None:
++                    ref = float("inf")
++                if calibration is not None and out and out.get("phase") == "calibration":
++                    calibration.append((t, f, mass))
++                if out and out.get("phase") == "watch":
++                    scale = 1.
++                    if extended:
++                        scale = (extra[2] / 101.325) / math.sqrt((extra[1] + 273.15) / 288.15)
++                    nominal = twin.k * (n / 100) ** 3 * scale
++                    raw_samples.append(sample(t, n, out, nominal, ref, mass))
++                else:
++                    raw_samples.append(None)
+             if out is None:
+                 out = {"phase": "skipped", "reason": twin.last_reason}
+             counts[out.get("diagnosis", out["phase"])] += 1
+             series.append({"line": i, "t": t if finite(t) else None, **out})
+-    return dict(schema="chronogate.twin.review/1", source="unverified_csv",
++    result = dict(schema="chronogate.twin.review/1", source="unverified_csv",
+                 extended=extended, counts=dict(counts), summary=twin.finish(), series=series)
++    if evidence:
++        result["evidence"] = audit(series, raw_samples, calibration)
++    return result
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--evidence", action="store_true", help="NumPy offline hypothesis comparison")
+     parser.add_argument("csv", type=Path)
+     parser.add_argument("--reference", type=Path, help="reviewed simulation profile JSON")
+     parser.add_argument("-o", required=True, type=Path)
+@@ -126,7 +150,7 @@
+             if not isinstance(obj, dict) or set(obj) != {"fuel_k", "egt_offset", "revision"}:
+                 raise ValueError("missing or extra reference keys")
+             ref = Reference(**obj)
+-        result = analyse_csv(args.csv, ref)
++        result = analyse_csv(args.csv, ref, evidence=args.evidence)
+         args.o.write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
+         print(json.dumps(result["summary"], indent=2))
+     except (ValueError, OSError, TypeError, csv.Error) as exc:
+--- /dev/null
++++ b/tools/evidence.py
+@@ -0,0 +1,188 @@
++"""Optional offline model comparison. Only consumes accepted observations.
++No truth labels, injection times, generator parameters or controller access.
++"""
++import numpy as np
++
++# Columns: t, N1, relative fuel excess, scaled EGT excess, nominal kg/h,
++# independent speed minus N1, independent cumulative consumption (kg).
++SCALES = np.array([.006, .006, .12, .007])
++MODELS = ("nominal", "n1_bias", "fuel_bias", "egt_bias", "loss",
++          "paired_bias", "loss_and_n1")
++
++
++def sample(t, n, row, nominal, check=None, mass=None):
++    if not row or row.get("phase") != "watch":
++        return None
++    return [t, n, row["ratio"] - 1, row["egt_res"] / 300, nominal,
++            None if check is None else check - n, mass]
++
++
++def relative_mass(block):
++    """Independent total consumption relative to trapezoidal nominal integral."""
++    t, q, m = block[:, 0], block[:, 4], block[:, 6]
++    nominal = np.dot(np.diff(t), q[:-1] + q[1:]) / 7200
++    return (m[-1] - m[0]) / nominal - 1
++
++
++def infer(blocks, with_meter, with_speed):
++    # Eight consecutive half-second blocks. Adjacent blocks share one endpoint
++    # for integration. Level statistics use disjoint, right-closed samples.
++    obs = np.array([[np.median(b[1:, 2]), np.median(b[1:, 3]),
++                     np.median(b[1:, 5]) if with_speed else 0.,
++                     relative_mass(b) if with_meter else 0.] for b in blocks])
++    centers = np.array([np.median(b[1:, 1]) for b in blocks])
++    nominal = np.array([b[:, 4] for b in blocks])
++    rpm = np.array([b[:, 1] for b in blocks])
++    dt = np.array([np.diff(b[:, 0]) for b in blocks])
++    weights = np.zeros_like(nominal)
++    weights[:, :-1] += dt
++    weights[:, 1:] += dt
++    weights *= nominal
++    weights /= weights.sum(axis=1, keepdims=True)
++    use = np.array([True, True, with_speed, with_meter])
++    train = obs[:4]
++    # Estimate free parameters only on the first two seconds. The next two
++    # seconds score each fixed prediction. Absolute loss reduces spike leverage.
++    corrections = np.linspace(-2., 2., 161)
++    ratio = (1 + corrections[:, None] / centers) ** 3
++    mass_ratio = np.sum(weights * (1 + corrections[:, None, None] / rpm) ** 3, axis=2)
++    thermal = corrections[:, None] * (5.5 / 300)
++    ff, heat = np.median(train[:, :2], axis=0)
++    losses = np.median(np.concatenate(((1 + train[:, 0]) / ratio[:, :4] - 1,
++                                        train[:, 1] - thermal), axis=1), axis=1)
++    fits = []
++    for model in MODELS:
++        physical = model in ("loss", "loss_and_n1")
++        speed = model in ("n1_bias", "loss_and_n1")
++        x = np.clip(losses, .012, .12) if physical else np.zeros(len(corrections))
++        gain = float(np.clip(ff, -.15, .15)) if model in ("fuel_bias", "paired_bias") else 0.
++        offset = float(np.clip(heat, -.15, .15)) if model in ("egt_bias", "paired_bias") else 0.
++        pred = np.zeros((len(corrections), 8, 4))
++        pred[:, :, 0] = ratio * (1 + x[:, None]) * (1 + gain) - 1
++        pred[:, :, 1] = thermal + x[:, None] + offset
++        pred[:, :, 2] = corrections[:, None]
++        pred[:, :, 3] = mass_ratio * (1 + x[:, None]) - 1
++        residual = np.abs(pred - obs) / SCALES
++        cost = np.mean(np.minimum(residual[:, :, use], 6), axis=2)
++        allowed = np.abs(corrections) >= .30 - 1e-10 if speed else corrections == 0
++        train_cost = cost[:, :4].mean(axis=1)
++        j = int(np.argmin(np.where(allowed, train_cost, np.inf)))
++        # Require meaningful sensor offsets, avoiding nested near-zero fits.
++        if (model in ("fuel_bias", "paired_bias") and abs(gain) < .009
++                or model in ("egt_bias", "paired_bias") and abs(offset) < .009):
++            continue
++        score = float(cost[j, 4:].mean())
++        worst = float(np.max(np.median(residual[j, 4:, use], axis=1)))
++        fits.append(dict(model=model, score=score, train=float(train_cost[j]),
++                         worst=worst, correction_pct=float(corrections[j]),
++                         loss_pct=float(100 * x[j] / (1 + x[j])),
++                         gain_pct=100 * gain, egt_offset_c=300 * offset,
++                         check_blocks=cost[j, 4:].tolist()))
++    fits.sort(key=lambda r: r["score"])
++    first = fits[0]
++    margin = fits[1]["score"] - first["score"]
++    status = first["model"]
++    if (first["worst"] > 1.75 or first["score"] > 1.1 or first["train"] > 1.1
++            or max(first["check_blocks"]) > 2.0 or abs(first["correction_pct"]) >= 2):
++        status = "outside_model"
++    elif not with_meter and status in ("loss", "loss_and_n1"):
++        # Coordinated fuel/EGT drift can reproduce the same response exactly.
++        status = "ambiguous"
++    elif not with_meter and status == "paired_bias" and abs(ff - heat) < .012 and min(ff, heat) > .009:
++        status = "ambiguous"
++    elif margin < .32:
++        status = "ambiguous"
++    return dict(status=status, margin=margin, fits=fits,
++                loss_pct=first["loss_pct"] if status in ("loss", "loss_and_n1") else None,
++                actual_blocks=[[float(v) if use[i] else None for i, v in enumerate(row)] for row in obs])
++
++
++def assess(rows, ablate=False):
++    """A single decision at the end of an uninterrupted 4 s lookback."""
++    if len(rows) != 81 or any(r is None for r in rows):
++        return {"status": "insufficient_evidence", "reason": "coverage"}
++    a = np.asarray(rows, dtype=float)
++    if a.shape != (81, 7) or not np.isfinite(a[:, :5]).all() or (a[:, [1, 4]] <= 0).any():
++        return {"status": "insufficient_evidence", "reason": "input"}
++    if (np.abs(np.diff(a[:, 0]) - .05) > .005).any() or abs(a[-1, 0] - a[0, 0] - 4) > .05:
++        return {"status": "insufficient_evidence", "reason": "cadence"}
++    speed, meter = [bool(np.isfinite(a[:, i]).all()) for i in (5, 6)]
++    if any(not np.isnan(a[:, i]).all() and not np.isfinite(a[:, i]).all() for i in (5, 6)):
++        return {"status": "insufficient_evidence", "reason": "partial_reference"}
++    if meter and (np.any(np.diff(a[:, 6]) < 0) or np.any(a[:, 6] < 0)):
++        return {"status": "insufficient_evidence", "reason": "counter_reset"}
++    if meter:
++        expected = np.diff(a[:, 0]) * (a[1:, 4] + a[:-1, 4]) / 7200
++        if np.any(np.diff(a[:, 6]) > 2 * expected) or np.any(np.diff(a[:, 6]) < .4 * expected):
++            return {"status": "insufficient_evidence", "reason": "counter_resolution_or_jump"}
++    blocks = [a[i:i+11] for i in range(0, 80, 10)]
++    result = infer(blocks, meter, speed)
++    result.update(start_s=float(a[0, 0]), end_s=float(a[-1, 0]), speed_check=speed, meter=meter)
++    if meter:
++        result["consumed_kg"] = float(a[-1, 6] - a[0, 6])
++        # Refit after perturbing only the incremental counter gain. The
++        # tolerance is a sensitivity experiment, not an instrument spec.
++        tests = []
++        for factor in (.995, 1.005):
++            shifted = a.copy()
++            shifted[:, 6] = (a[:, 6] - a[0, 6]) * factor
++            alt = infer([shifted[i:i+11] for i in range(0, 80, 10)], True, speed)
++            tests.append(alt["status"])
++        result["meter_sensitivity"] = tests
++        if result["status"] not in ("outside_model", "ambiguous") and any(
++                x != result["status"] for x in tests):
++            result.update(status="ambiguous", reason="meter_sensitive", loss_pct=None)
++    if ablate:
++        result["without_meter"] = infer(blocks, False, speed)["status"] if meter else None
++        if speed:
++            # Remove the column entirely, as if no witness was supplied.
++            reduced = [list(r[:5]) + [None, r[6]] for r in a]
++            result["without_speed_check"] = assess(reduced)["status"]
++        else:
++            result["without_speed_check"] = None
++    return result
++
++
++def validate_meter(cal):
++    """Compare 1 s mass increments with primary flow before health monitoring."""
++    increments = []
++    for sec in range(10):
++        block = [r for r in cal if sec <= r[0] < sec+1]
++        if len(block) < 16:
++            continue
++        t, q, m = np.array(block, dtype=float).T
++        if (not np.isfinite(m).all() or (np.diff(m) < 0).any() or m[0] < 0):
++            return dict(state="rejected", reason="invalid_calibration_meter")
++        if (np.abs(np.diff(t)-.05) > .005).any():
++            continue
++        expected = np.dot(np.diff(t), q[:-1]+q[1:])/7200
++        if expected > 0:
++            increments.append((m[-1]-m[0])/expected - 1)
++    if len(increments) < 5:
++        return dict(state="rejected", reason="meter_coverage")
++    offset = float(np.median(increments))
++    worst = max(abs(v) for v in increments)
++    valid = abs(offset) <= .01 and worst < .025
++    return dict(state="accepted" if valid else "rejected", blocks=len(increments),
++                relative_error=offset, worst=float(worst))
++
++
++def audit(series, raw, calibration=None):
++    """Recompute each second. Never bridge a skipped window or reuse a stale result."""
++    if len(raw) != len(series):
++        raise ValueError("inconsistent observations")
++    meter_check = validate_meter(calibration) if calibration is not None else {"state": "absent"}
++    stops = list(range(80, len(raw), 20))
++    if raw and (not stops or stops[-1] != len(raw) - 1):
++        stops.append(len(raw) - 1)
++    windows = []
++    for j in stops:
++        if meter_check["state"] == "rejected":
++            result = {"status": "insufficient_evidence", "reason": "meter_calibration"}
++        else:
++            result = assess(raw[max(0, j-80):j+1], ablate=True)
++        result["index"] = j
++        result["time_s"] = series[j]["t"]
++        windows.append(result)
++    return dict(schema="chronogate.evidence/1", windows=windows, meter_check=meter_check)
++
+--- /dev/null
++++ b/tools/lab_benchmark.py
+@@ -0,0 +1,46 @@
++"""Repeatable static scenario benchmark. No network or training needed."""
++from collections import Counter
++from pathlib import Path
++import csv
++import json
++import subprocess
++import sys
++
++from lab_cases import CASES, experiment, fixture, trials
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def main():
++    demo = {}
++    for case in CASES:
++        p = ROOT / "example" / (case + "_lab.csv")
++        fixture(p, case)
++        demo[case] = experiment(p)
++    out = ROOT / "results"
++    rows = list(trials(range(301, 311)))
++    with (out / "lab_trials.csv").open("w", encoding="utf-8", newline="") as f:
++        w = csv.DictWriter(f, fieldnames=list(rows[0]))
++        w.writeheader()
++        w.writerows(rows)
++    counts = {}
++    for case in CASES:
++        subset = [r for r in rows if r["case"] == case]
++        counts[case] = {k: dict(Counter(str(r[k]) for r in subset)) for k in
++                        ("status", "previous", "without_meter", "without_speed")}
++    with open(out / "qnx_summary.json", "w", encoding="utf-8") as f:
++        subprocess.run([sys.executable, "tools/avionics_sim.py", "twin", "example/twintarget",
++                        "--mode", "qnx", "--evidence", "-o", "results/qnx_evidence.json"],
++                       cwd=ROOT, check=True, stdout=f)
++    q = json.loads((out / "qnx_evidence.json").read_bytes())
++    data = dict(demo=demo, trials=len(rows), counts=counts,
++                replay=Counter(r["status"] for r in q["evidence"]["windows"]))
++    (out / "lab_summary.json").write_text(json.dumps(data, indent=2, allow_nan=False), encoding="utf-8")
++    for k, v in counts.items():
++        print(k, v["status"])
++    print("Archived replay", data["replay"])
++
++
++if __name__ == "__main__":
++    main()
++
+--- /dev/null
++++ b/tools/lab_cases.py
+@@ -0,0 +1,83 @@
++"""Generate adversarial paired CSVs and run the same input through both layers."""
++import csv
++import math
++from pathlib import Path
++import random
++import tempfile
++
++from engine_stream import analyse_csv
++
++CASES = ("nominal", "n1_bias", "fuel_bias", "egt_bias", "loss", "paired_bias",
++         "loss_and_n1", "meter_fault", "transient", "dropout")
++
++
++def fixture(path, case, seed=170, speed=75, meter=True, check=True, loss=.04):
++    """Same seed => identical noise on matched loss/paired-bias counterfactuals."""
++    if case not in CASES:
++        raise ValueError(case)
++    rng = random.Random(seed)
++    total = 0.
++    previous = None
++    with open(path, "w", encoding="utf-8", newline="") as f:
++        writer = csv.writer(f)
++        fields = ["time_s", "n1_pct", "fuel_kg_h", "egt_c", "verdict"]
++        if check:
++            fields.append("n1_check_pct")
++        if meter:
++            fields.append("tank_used_kg")
++        writer.writerow(fields)
++        for k in range(401):
++            t = k / 20
++            live = t >= 12
++            n = speed + 6 * math.sin(max(t-10, 0) * 1.7)
++            bias = -.8 if live and case in ("n1_bias", "loss_and_n1") else 0.
++            level = loss if live and case in ("loss", "loss_and_n1", "paired_bias") else 0.
++            if case == "transient" and t >= 18:
++                level = .065
++            true_loss = 0. if case == "paired_bias" else level
++            expected_flow = 2400 * (n/100)**3
++            physical = expected_flow / (1 - true_loss)
++            # Meter integrates actual flow. Random gain error per interval,
++            # independent of the primary sensor and the reported N1.
++            if previous is not None:
++                total += (physical + previous) * .025 / 3600 * (1 + rng.gauss(0, .002))
++            previous = physical
++            measured = expected_flow / (1 - level)
++            heat = 400 + 5.5*n + 300*level/(1-level)
++            if live and case == "fuel_bias":
++                measured *= 1.05
++            if live and case == "egt_bias":
++                heat += 15
++            ok = not (case == "dropout" and 18.1 <= t <= 18.3)
++            # The CSV contains no injected labels or latent state.
++            row = [t, n+bias+rng.gauss(0,.05), measured*(1+rng.gauss(0,.004)),
++                   heat+rng.gauss(0,1.5), "PASS" if ok else "INDETERMINATE"]
++            independent_n = n + rng.gauss(0,.05)
++            if check:
++                row.append(independent_n)
++            if meter:
++                row.append(round(total if case != "meter_fault" or t < 18 else total * .5, 7))
++            writer.writerow(row)
++
++
++def experiment(path):
++    run = analyse_csv(path, evidence=True)
++    last = run["evidence"]["windows"][-1]
++    return dict(previous=run["series"][-1].get("diagnosis", run["series"][-1]["phase"]),
++                previous_loss=run["series"][-1].get("estimated_loss_pct"),
++                audit=last, history=[(w["time_s"], w["status"]) for w in run["evidence"]["windows"]])
++
++
++def trials(seeds):
++    with tempfile.TemporaryDirectory() as folder:
++        path = Path(folder) / "case.csv"
++        for case in CASES:
++            for seed in seeds:
++                for speed in (48, 70, 95):
++                    fixture(path, case, seed, speed, loss=(.025, .04, .06)[seed % 3])
++                    run = experiment(path)
++                    a = run["audit"]
++                    yield dict(case=case, seed=seed, speed=speed, previous=run["previous"],
++                               status=a["status"], without_meter=a.get("without_meter"),
++                               without_speed=a.get("without_speed_check"), loss_pct=a.get("loss_pct"))
++
+--- /dev/null
++++ b/tools/lab_report.py
+@@ -0,0 +1,33 @@
++"""Render static scenarios and their actual sensor-removal reruns offline."""
++from pathlib import Path
++import tempfile
++import json
++
++from lab_cases import CASES, fixture, experiment
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def build():
++    summary = json.loads((ROOT / "results/lab_summary.json").read_bytes())
++    data = {}
++    with tempfile.TemporaryDirectory() as d:
++        p = Path(d) / "recording.csv"
++        for name in CASES:
++            data[name] = {}
++            for meter in (0, 1):
++                for check in (0, 1):
++                    fixture(p, name, meter=meter, check=check)
++                    data[name][f"{meter}{check}"] = experiment(p)
++            if data[name]["11"] != summary["demo"][name]:
++                # Convert tuples in history to their JSON representation.
++                if json.loads(json.dumps(data[name]["11"])) != summary["demo"][name]:
++                    raise ValueError("refresh lab_benchmark.py results before rendering")
++    page = (ROOT / "tools/lab_template.html").read_text(encoding="utf-8")
++    (ROOT / "lab.html").write_text(page.replace("__DATA__", json.dumps(data, allow_nan=False))
++                                  .replace("__REPLAY__", json.dumps(summary["replay"])), encoding="utf-8")
++
++
++if __name__ == "__main__":
++    build()
++
+--- /dev/null
++++ b/tools/lab_stress.py
+@@ -0,0 +1,37 @@
++"""Deliberately violate the meter trust assumption in the paired-sensor case."""
++import csv
++import tempfile
++from pathlib import Path
++from collections import Counter
++
++from lab_cases import experiment, fixture
++
++
++def main():
++    out = Path(__file__).resolve().parents[1] / "results" / "meter_stress.csv"
++    with tempfile.TemporaryDirectory() as tmp, out.open("w", newline="", encoding="utf-8") as log:
++        writer = csv.writer(log)
++        writer.writerow(["seed", "period", "meter_gain_error_pct", "status", "loss_pct"])
++        p = Path(tmp) / "counter.csv"
++        for period, error in [("all", x) for x in (0., .005, .015, .025, 1/.96 - 1)] + [
++                ("after_12s", 1/.96 - 1)]:
++            counts = Counter()
++            for seed in range(600, 610):
++                fixture(p, "paired_bias", seed, 75)
++                with p.open() as stream:
++                    records = list(csv.reader(stream))
++                anchor = float(records[241][-1]) if period == "after_12s" else 0.
++                for row in records[1:]:
++                    m = float(row[-1])
++                    row[-1] = m + max(0., m-anchor) * error
++                with p.open("w", newline="") as stream:
++                    csv.writer(stream).writerows(records)
++                result = experiment(p)["audit"]
++                counts[result["status"]] += 1
++                writer.writerow([seed, period, error * 100, result["status"], result.get("loss_pct")])
++            print(period, round(error * 100, 3), dict(counts))
++
++
++if __name__ == "__main__":
++    main()
++
+--- /dev/null
++++ b/tools/lab_template.html
+@@ -0,0 +1,78 @@
++<!doctype html><html lang="ru"><head><meta charset="utf-8">
++<meta name="viewport" content="width=device-width,initial-scale=1">
++<title>CHRONOGATE · Проверка гипотез</title>
++<style>
++*{box-sizing:border-box}body{margin:0;background:#f1f4f5;color:#152d3d;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:30px 22px 60px}
++header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
++header{border-bottom:1px solid #ccd8df;padding-bottom:18px}
++header b{font:700 16px monospace;letter-spacing:2px}header span,small{font-size:13px;color:#506578}
++h1{font-size:clamp(30px,4vw,47px);letter-spacing:-.045em;line-height:1.15;margin:32px 0 12px}
++p{margin:10px 0;max-width:78ch}h2{font-size:21px;line-height:1.2;margin:0 0 13px}
++.grid{display:grid;grid-template-columns:minmax(260px,34%) 1fr;gap:14px;margin-top:22px}
++article,aside,section{background:white;border:1px solid #dae2e5;border-radius:16px;padding:22px;min-width:0}
++article{background:#122d3f;color:#f2f9fb}article small{color:#aecad6}article h2{color:#7ae2ce;margin:12px 0;font-size:27px}article p{color:#d1e2ed}
++select{display:block;width:100%;min-width:0;border:1px solid #acc2cc;padding:10px 6px;border-radius:8px;background:white;color:inherit;font-size:15px}
++label{display:block;font-size:15px;font-weight:600;margin-bottom:10px}input{accent-color:#087a70;width:18px;height:18px;vertical-align:middle;margin:0 8px 0 0}
++hr{border:0;border-top:1px solid #dae2e5;margin:18px 0}
++.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:16px}.stats strong{font-size:24px;font-variant-numeric:tabular-nums;display:block}
++section{margin:14px 0}.bar{display:grid;grid-template-columns:220px auto 53px;gap:12px;align-items:center;margin:12px 0;font-size:14px}
++.track{background:#edf1f4;border-radius:5px;height:10px;overflow:hidden}.fill{height:100%;background:#7094b4;border-radius:5px}.bar:first-child .fill{background:#128378}
++.num{text-align:right;font:15px monospace}.legend{font-size:14px;color:#496071}.line{display:flex;gap:3px;margin:20px 0 5px}
++.line i{height:26px;border-radius:3px;flex:1;background:#cfdce3}.axis{display:flex;justify-content:space-between;color:#526875;font-size:13px}
++a{color:#11635f}footer{font-size:14px;margin:23px 0}
++@media(max-width:760px){main{padding:18px 12px}.grid{grid-template-columns:1fr}aside,section,article{padding:17px}.bar{grid-template-columns:1fr 48px;gap:3px}.track{grid-row:2;grid-column:1/3}article h2{font-size:23px}.stats{gap:16px}}
++</style></head>
++<body><main>
++<header><b>CHRONOGATE</b><span>Двойник двигателя · локальный стенд</span></header>
++<h1>Деградация или ошибка датчиков?</h1>
++<p>У двух сценариев одинаковые обороты, расход и температура. Переключите сценарий с потери эффективности на ошибку двух датчиков и сравните массу топлива. Затем отключите счётчик.</p>
++<div class="grid"><aside>
++<label for="case">Синтетический сценарий</label><select id="case">
++<option value="loss">Потеря эффективности 4%</option><option value="paired_bias">Ошибка двух датчиков</option>
++<option value="loss_and_n1">Потеря 4% и смещение N1</option>
++<option value="n1_bias">Смещение N1</option><option value="fuel_bias">Ошибка расходомера</option>
++<option value="egt_bias">Ошибка температуры</option><option value="nominal">Исправный двигатель</option>
++<option value="meter_fault">Сброс счётчика</option><option value="dropout">Пропуск данных</option>
++<option value="transient">Резкая смена режима</option></select>
++<hr><label><input id="meter" type="checkbox" checked>Счётчик топлива</label>
++<label><input id="speed" type="checkbox" checked>Второй канал N1</label>
++<small>Для каждого сочетания выполнен отдельный расчёт на Python. Название сценария в расчёт не поступает.</small>
++</aside><article aria-live="polite"><small>Дополнительная проверка · 16–20 с</small>
++<h2 id="verdict"></h2><p id="reason"></p>
++<div class="stats"><div><small>Масса за 4 с</small><strong id="kg"></strong></div><div><small>Оценка потери</small><strong id="loss"></strong></div></div>
++<p id="prior"></p></article></div>
++<section><h2>Какие объяснения подходят к данным</h2>
++<p class="legend">Первые две секунды использованы для подбора параметров, следующие две — для проверки. Чем короче полоса, тем меньше ошибка прогноза. Баллы показывают отклонение в единицах масштаба модели. Это не вероятности.</p>
++<div id="bars"></div><p id="sensitivity" class="legend"></p></section>
++<section><h2>Как менялся вывод</h2><div class="line" id="timeline"></div><div class="axis"><span>4 с</span><span>12 с</span><span>20 с</span></div>
++<p class="legend">Каждую секунду анализируются четыре предыдущие секунды. Серый цвет обозначает нехватку данных, синий — норму, охра — неоднозначность или переход, зелёный — конкретное отклонение.</p></section>
++<section><h2>Когда проверка тоже ошибается</h2>
++<p>Счётчик должен измерять расход независимо. В 10 опытах его показания с начала записи были завышены на 4,17%. Проверка калибровки отклонила все 10 записей.</p>
++<p>Если тот же сдвиг возникал на 12-й секунде вместе с ошибками расхода и температуры, все 10 опытов имитировали реальную деградацию. Поэтому вывод зависит от исправности счётчика.</p>
++<a href="results/meter_stress.csv">60 испытаний с погрешностью счётчика</a></section>
++<section><h2>Чего не хватило в архиве QNX</h2>
++<p id="archive"></p>
++<p>Независимый счётчик и второй канал оборотов в архиве отсутствуют. Сигнал исходного двойника о возможной деградации сохраняется. Для выяснения причины нужны дополнительные данные.</p>
++<p class="legend">Использованы архивные временные окна и синтетическая физика. Расчёт выполняется на компьютере после записи. Физический двигатель не испытывался.</p></section>
++<footer><a href="README_RU.md">Методика</a><a href="results/lab_trials.csv">300 прогонов</a><a href="results/lab_tests.txt">Тесты</a><a href="report.html">Исходный стенд</a></footer>
++</main>
++<script>
++const data=__DATA__,replay=__REPLAY__,el=id=>document.getElementById(id),fmt=(v,n=2)=>v==null?'—':v.toFixed(n).replace('.',',');
++const names={nominal:'Номинальный режим',loss:'Потеря эффективности',fuel_bias:'Смещение расходомера',egt_bias:'Смещение EGT',n1_bias:'Смещение N1',paired_bias:'Смещение расхода и EGT',loss_and_n1:'Потеря и смещение N1',ambiguous:'Причина неоднозначна',outside_model:'Модель не описывает интервал',insufficient_evidence:'Недостаточно данных'};
++const prev={consistent_with_degradation:'согласуется с деградацией',nominal:'номинальный режим',sensor_fault_suspected:'подозрение на датчик',channel_disagreement:'расхождение каналов',warning:'предупреждение',insufficient_evidence:'мало данных',skipped:'пропуск'};
++const notes={loss:'Независимая масса согласуется с увеличенным расходом. Среди проверенных гипотез лучше всего подходит потеря эффективности.',paired_bias:'Счётчик не подтверждает рост расхода. Совместное смещение расхода и температуры объясняет наблюдения лучше.',loss_and_n1:'Отклонения сохраняются после поправки на обороты. Для объяснения данных нужны два фактора.',nominal:'Отклонения не выходят за допуски симулятора.',outside_model:'Один набор постоянных коэффициентов не выдержал проверку на следующем отрезке.',ambiguous:'Данные не позволяют выбрать единственную причину. Число потери скрыто.',insufficient_evidence:'На отрезке нарушена непрерывность или целостность показаний.'};
++function draw(){
++const r=data[el('case').value][Number(el('meter').checked)+''+Number(el('speed').checked)],a=r.audit;
++el('verdict').textContent=names[a.status];el('reason').textContent=a.reason==='counter_reset'?'Значение накопительного счётчика уменьшилось. Показания до и после сброса не объединяются.':notes[a.status]||'Среди проверенных моделей этот вариант лучше объясняет отклонения. Для подтверждения нужен отдельный источник.';
++el('kg').textContent=a.consumed_kg==null?'—':fmt(a.consumed_kg,4)+' кг';
++el('loss').textContent=a.loss_pct==null?'—':fmt(a.loss_pct)+'%';
++el('prior').textContent='Исходный двойник — '+(prev[r.previous]||r.previous)+'.';
++el('bars').replaceChildren();for(const f of a.fits||[]){
++const row=document.createElement('div');row.className='bar';
++row.innerHTML='<span>'+names[f.model]+'</span><div class="track"><div class="fill" style="width:'+100*f.score/6+'%"></div></div><span class="num">'+fmt(f.score)+'</span>';el('bars').append(row)}
++el('sensitivity').textContent=a.meter_sensitivity?'Проверка при изменении показаний счётчика на ±0,5% — '+(a.meter_sensitivity.every(x=>x===a.status)?'вывод сохранился.':'вывод требует осторожности.'):(a.fits?'Нет независимой проверки массы топлива.':'Оценки не вычислялись.');
++el('timeline').replaceChildren();for(const [t,s] of r.history){let b=document.createElement('i');b.title=t+' с · '+names[s];b.style.background=({nominal:'#587eab',insufficient_evidence:'#d1dde5',ambiguous:'#c28125',outside_model:'#c28125'})[s]||'#0b786d';el('timeline').append(b)}
++}
++el('archive').textContent='Из 57 контрольных точек в '+replay.insufficient_evidence+' не хватило данных, в '+replay.ambiguous+' причина неоднозначна. Ещё '+replay.nominal+' соответствуют норме и '+replay.outside_model+' не укладываются в модель.';
++for(const id of ['case','meter','speed'])el(id).onchange=draw;draw()
++</script></body></html>

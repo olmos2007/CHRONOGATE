@@ -31,6 +31,7 @@ current state.
 | [episodes.md](episodes.md) | the three demonstration episodes, one-command reproduction, window cards |
 | [usecases.md](usecases.md) | distributed nodes, high-rate vibration, microgrid |
 | [avionics.md](avionics.md) | command arbiter, lane reconfiguration, engine twin (synthetic, host and QEMU) |
+| [../research/twinlive/INTEGRATION.md](../research/twinlive/INTEGRATION.md) | experimental engine-twin research (TwinLive): live analysis of QNX streams and a six-source monitor run, reproduced on QNX; outside CTest |
 | [ros2_mcap.md](ros2_mcap.md) | importing two ROS 2 topics from an MCAP recording |
 | [corpus.md](corpus.md) | corpus v1: one synthetic recording, five transforms, expected results |
 
