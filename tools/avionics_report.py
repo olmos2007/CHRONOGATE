@@ -265,15 +265,28 @@ def twin_section(t):
         tile(fmt(gat["first_alarm_s"], 2, " s"), "gated twin: first alarm"),
         tile(fmt(gat["detection_delay_s"], 2, " s"), "after onset in event time"),
         tile(str(gat["windows_without_judgement"]), "windows without judgement"),
-        tile(f"{gat['calibrated_fuel_constant']:.0f}", f"calibrated fuel constant (true 2400, prior {gat['prior_fuel_constant']:.0f})")])
+        tile(fmt(gat['calibrated_fuel_constant'], 0), f"calibrated fuel constant (true 2400, prior {gat['prior_fuel_constant']:.0f})")])
         + "</div>")
+    quality = gat.get("calibration")
+    if quality:
+        status = quality["state"]
+        reason = quality.get("reason", "").replace("_", " ")
+        s.append(f"<div class='panel'><b>Calibration · {esc(status)}</b> {esc(reason)}"
+                 f"<p>Stable observations: {quality.get('stable', 0)} / {quality.get('observations', 0)}. "
+                 f"Retained: {quality.get('inliers', 0)}. Gap resets: {gat['gap_resets']}.</p>")
+        if status != "validated":
+            s.append("<p>Diagnosis unavailable. A missing alarm cannot establish healthy operation.</p>")
+        else:
+            s.append("<p>The first alarm is a warning. Both channels supported degradation at "
+                     + fmt(gat.get("both_channels_s"), 2, " s") + " (event time).</p>")
+        s.append("</div>")
     s.append(table(["", "latest values", "CHRONOGATE PASS windows only"], [
         ["First alarm", fmt(lat["first_alarm_s"], 2, " s"), fmt(gat["first_alarm_s"], 2, " s")],
         ["Alarm before the degradation (false)", "yes" if lat["false_alarm"] else "no", "yes" if gat["false_alarm"] else "no"],
         ["Delay after the degradation began", fmt(lat["detection_delay_s"], 2, " s"), fmt(gat["detection_delay_s"], 2, " s")],
         ["Windows used / without judgement", f"{lat['windows_used']} / {lat['windows_without_judgement']}",
          f"{gat['windows_used']} / {gat['windows_without_judgement']}"],
-        ["Calibrated fuel constant", f"{lat['calibrated_fuel_constant']:.1f}", f"{gat['calibrated_fuel_constant']:.1f}"],
+        ["Calibrated fuel constant", fmt(lat['calibrated_fuel_constant']), fmt(gat['calibrated_fuel_constant'])],
         ["Alarm intervals", alarms(lat), alarms(gat)]],
         num=(1, 2)))
     ser = t["series"]
@@ -287,7 +300,7 @@ def twin_section(t):
          ("PASS windows only", col("gated", "ratio"), "s1", False, True)],
         0.7, 1.3, refs=[(1.0, "model"), (1.04, "4 % loss")], ticks=range(0, 61, 10), yticks=(0.7, 0.85, 1.0, 1.15, 1.3),
         tip_extra=[("verdict", [r["verdict"] for r in ser])]) + "</div>")
-    cmax = math.ceil(max(v for n in ("latest", "gated") for v in col(n, "cusum_ff") if v is not None) * 2) / 2
+    cmax = math.ceil(max([0.15] + [v for n in ("latest", "gated") for v in col(n, "cusum_ff") if v is not None]) * 2) / 2
     s.append("<div class='panel'>" + line_chart(
         "Fuel-flow CUSUM (alarm above 0.15)", xs,
         [("latest values", col("latest", "cusum_ff"), "s2", True, True),

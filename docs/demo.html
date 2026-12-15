@@ -158,14 +158,14 @@ function labels(){
   $(id).title=label;$(id).setAttribute('aria-label',label)
  }
  put('prompt',t('Window number (1–1200)','Номер окна (1–1200)'));put('go',t('Show window','Показать окно'));
- put('source',t('Recorded run • Engine twin','Запись прогона • Двойник двигателя'));
+ put('source',t('14 Dec • Original detector','14 декабря • Исходный детектор'));
  put('headline',t('Engine fault or late data?','Сбой двигателя или задержка данных?'));
  put('intro',t('Choose an event. Compare what the two twins do with the same sensor data.','Выберите событие и сравните решения двух двойников на одних и тех же данных.'));
  put('key',t('Blue · closing delay   /   Shaded · efficiency drop','Синяя линия · время до закрытия  /  Фон · снижение КПД'));
  put('left',t('A   /   Latest readings','А   /   Последние показания'));
  put('right',t('B   /   CHRONOGATE timing check','Б   /   Проверка CHRONOGATE'));
  put('more',t('How to read this run and verify the data','Как читать график и проверить данные'));
- put('notes',t('QNX evaluated timestamps in QEMU. The blue trace shows closure minus reference time, rounded to 0.1 ms. The strip shows verdicts. The host simulated the engine and calculated both alarms. The baseline reads at ECU arrival. The gated twin waits for window closure. The clock shows event time. The links below require repository access.','QNX в QEMU проверяла метки времени. Линия показывает разность между закрытием окна и опорным временем с округлением до 0,1 мс. Полоса показывает вердикты. Обе тревоги рассчитаны на хосте. Первый вариант берёт данные при поступлении кадра ECU, второй ждёт закрытия окна. На шкале указано время событий. Для ссылок нужен доступ к репозиторию.'));
+ put('notes',t('QNX evaluated timestamps in QEMU. The blue trace shows closure minus reference time, rounded to 0.1 ms. The strip shows verdicts. The host simulated the engine. The alarm markers refer to the original detector example. The revised calibration can shift both times. The baseline reads at ECU arrival. The gated twin waits for window closure. The clock shows event time. The links below require repository access.','QNX в QEMU проверяла метки времени. Линия показывает разность между закрытием окна и опорным временем с округлением до 0,1 мс. Полоса показывает вердикты. Время тревог взято из исходного примера на хосте. С новой калибровкой оно может измениться. Первый вариант берёт данные при поступлении кадра ECU, второй ждёт закрытия окна. На шкале указано время событий. Для ссылок нужен доступ к репозиторию.'));
  put('scope',t('Synthetic scenario • Hardware timing untested','Синтетические данные • На оборудовании время не проверялось'));
  seek.setAttribute('aria-label',t('Event time','Время события'));
  $('chart').setAttribute('aria-label',$('key').textContent);

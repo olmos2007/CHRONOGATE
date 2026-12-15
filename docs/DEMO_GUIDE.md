@@ -19,6 +19,10 @@ This comparison uses different decision times. Neither alarm time measures wall-
 
 ## Reproduce the experiment
 
+The markers above illustrate the original detector. The current [detector](engine_logging.md)
+checks calibration quality and limits the contribution of each observation. Compare verdict counts
+and inspect the current first alarm and two-channel time separately.
+
 On Linux or macOS with a C11 compiler, CMake and Python 3, run from the repository root.
 
 ```sh

@@ -2,6 +2,12 @@
 
 **Can these sensor readings be fused right now? A temporal-integrity monitor for multi-sensor systems on QNX 8.0.**
 
+## Engine diagnostics and asynchronous logging
+
+[Reproduce the new checks](docs/engine_logging.md) for calibration quality, sensor disagreement,
+long gaps and the optional QNX writer. The walkthrough below preserves the original detector example.
+The revised detector has separate times for an initial warning and agreement between both channels.
+
 ## Try the recorded QNX run
 
 **A 500 ms fuel sensor delay triggers a false engine alarm at 12.10 s.** Give the same detector only

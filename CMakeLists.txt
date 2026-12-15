@@ -101,6 +101,9 @@ target_include_directories(test_arbiter PRIVATE tests/unit)
 add_test(NAME arbiter COMMAND test_arbiter WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 # Shared-memory request ring of the optional QNX "ring" transport: protocol, hostile peers, two threads
 find_package(Threads REQUIRED)
+add_executable(test_async_log tests/unit/test_async_log.c core/cg_async_log.c)
+target_link_libraries(test_async_log PRIVATE cg_core Threads::Threads)
+add_test(NAME async_log COMMAND test_async_log)
 add_executable(test_ring tests/unit/test_ring.c)
 target_link_libraries(test_ring PRIVATE cg_core Threads::Threads)
 target_include_directories(test_ring PRIVATE tests/unit)
@@ -247,6 +250,7 @@ if(Python3_Interpreter_FOUND)
            stream $<TARGET_FILE:cg_arbiter_host> ${CMAKE_SOURCE_DIR}/config/avionics/arbiter.conf 100)
   set_tests_properties(arbiter_stream PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
   # Avionics demonstrations (docs/avionics.md): arbiter, reconfiguration and engine twin end to end
+  add_test(NAME twin_health COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_twin_health.py)
   add_test(NAME avionics
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_avionics.py
                    ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/avionics
