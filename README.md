@@ -199,6 +199,30 @@ Copy `/tmp/chronogate_runs` back. On the host, seal-check, verify and report eac
 `tools/check_episode.py` and `tools/run_report.py` ([docs/episodes.md](docs/episodes.md)). More options, the
 supervisor and the day-1 IPC probe: [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md).
 
+### Offline log advisor (experimental)
+
+`tools/log_advisor.py` reads a sealed run after the fact. It needs only Python 3 and numpy. It never
+changes a verdict, the arbiter never reads it, and it is not on the QNX path.
+
+It follows seven quantities per time bin: CPU per frame, skew, throughput, accepted share, decided
+share, age budget and verdict latency. It tracks them with an adaptive state model with a gate, so
+it does not learn from anomalies, and an explicit goal. For each incident it gives the quantities
+behind it and the arbiter's verdicts in the same span.
+
+```sh
+python3 tools/log_advisor.py RUN --mode qnx --calibration NORMAL_RUN --json advisor.json
+python3 tests/tools/test_log_advisor.py
+```
+
+On the committed QNX runs:
+
+* 30 pairs of normal runs: no incident;
+* all 19 injected faults outside `vibration` found, in three passes;
+* in `lost_candidate`, the BUSY backpressure is flagged 0.4 to 0.5 s before the first INDETERMINATE
+  window.
+
+Method, results and limits: [docs/log_advisor.md](docs/log_advisor.md).
+
 ## What CHRONOGATE does not claim
 
 * **No certification.** It is not qualified or certified under DO-178C, ISO 26262, IEC 61508 or any other standard.
@@ -243,6 +267,7 @@ research/            isolated experiments with their verdicts, not part of the m
 | [docs/CLAIMS.md](docs/CLAIMS.md) | every claim, its status and the test that backs it |
 | [docs/qnx_qemu_run.md](docs/qnx_qemu_run.md) | the QNX 8.0 target run in QEMU, defects found and fixed |
 | [docs/shm_ring.md](docs/shm_ring.md) | the optional shared-memory transport: how to switch it on, design, security, results |
+| [docs/log_advisor.md](docs/log_advisor.md) | the offline log advisor (experimental): seven quantities, adaptive model, results on the QNX runs |
 | [docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md) | detailed build, run and supervisor guide |
 | [docs/protocol.md](docs/protocol.md), [docs/run_artifacts.md](docs/run_artifacts.md) | wire protocol, run files and their invariants |
 | [docs/IMPROVEMENTS_SINCE_2026-11-02.md](docs/IMPROVEMENTS_SINCE_2026-11-02.md) | what was built during the hackathon window |
