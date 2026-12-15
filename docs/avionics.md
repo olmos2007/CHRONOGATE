@@ -144,6 +144,10 @@ Degradation is flagged only from windows whose evidence was COMPLETE and whose v
 without judgement are skipped, never guessed. The twin runs on the host in Python; "onboard" and "one QNX
 hypervisor" in the original idea are not demonstrated (section 5).
 
+### 3.1 Six sources on QNX (research package)
+
+`research/twinlive` extends the twin to six sources at 20 Hz, all with synthetic values: ECU, fuel flow, EGT, an N1 check channel, a tank gauge and an independent fuel-inventory counter. Its scenario (`native/six.conf`) drops five readings of the inventory counter. On QNX the monitor passes 396 of 401 windows and returns INDETERMINATE for exactly those five, and the twin is given values only for PASS windows (`tools/six_replay.py`). The run was repeated on our QNX VM with the current monitor. All 401 verdicts and the twin's input are identical to the delivered run: claim A9, [evidence](qnx_evidence/2026-12-15_twinlive/README.md). The package's own analysis, including live streaming from QNX and a flight-recorder check, is research: [research/twinlive/INTEGRATION.md](../research/twinlive/INTEGRATION.md).
+
 ## 4. The arbiter as a QNX resource manager (QEMU)
 
 The same core is offered on QNX as a resource manager, `qnx/cg_arbiter/cg_arbiter_rm.c`, at

@@ -28,7 +28,8 @@ LEFT_OUT = {
     "tools/arbiter_client.py": "the repository's tools/arbiter_client.py is used instead",
 }
 SHARED = ("tools/analyze_run.py", "tools/arbiter_client.py")
-ADDED = {"SHA256SUMS.txt", "INTEGRATION.md", "integration_check.py", ".gitattributes", ".gitignore"}
+ADDED = {"SHA256SUMS.txt", "INTEGRATION.md", "integration_check.py", ".gitattributes", ".gitignore",
+         "tests/tools/test_six_repro.py"}
 
 
 def sha256(path):

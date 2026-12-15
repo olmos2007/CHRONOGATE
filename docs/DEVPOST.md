@@ -30,6 +30,8 @@ A dropped sample can change which readings a window selects. We reproduced a cas
 
 All six recorded scenarios produced the same window verdict counts on the host and QNX in QEMU. The vibration test exposed a separate performance problem. QEMU reported 37,809 late frames against 128 in the host reference. Batching cut message count from 37,810 to 1,186, but the late-frame count stayed high. We publish both measurements so developers can distinguish timing agreement at capture from delivery deadlines.
 
+A second engine scenario, with six sources at 20 Hz, ran through the monitor on QNX. Of 401 windows, 396 were PASS. Exactly the five windows with a dropped fuel-inventory reading were held back from the twin. When we repeated it on our QNX VM with the current monitor, every verdict and the twin's input came out identical (`research/twinlive`, claim A9).
+
 ## What we learned
 
 A missing reading can be the most useful result of a test. Showing why the twin skipped a window makes a false alarm easier to investigate. The monitor observes the pipeline. The application decides what to do with the verdict.
