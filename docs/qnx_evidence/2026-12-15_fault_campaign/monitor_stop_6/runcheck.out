@@ -1,0 +1,5 @@
+cg_runcheck: INCOMPLETE /tmp/cg_faults/monitor_stop_6
+  - missing or unreadable file server_summary.json
+  - missing or unreadable file client_summary.json
+  - server_summary.json is not valid JSON
+  - client_summary.json is not valid JSON

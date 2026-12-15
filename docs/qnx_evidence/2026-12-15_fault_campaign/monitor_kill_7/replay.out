@@ -1,0 +1,9 @@
+cg_replay: connected, max_batch 32, 1601 frames to send
+cg_replay: MsgSend(0x4002): Bad file descriptor
+cg_replay: ipc_error
+cg_replay: not_all_frames_sent
+cg_replay: flush_failed
+cg_replay: stats_failed
+cg_replay: automaton outcome UNKNOWN_OUTCOME after 827 state entries
+cg_replay: catch-up on: 93 late batches carried 131 frames ahead of the plain schedule; 0 BUSY replies closed the window, final window 32
+cg_replay: INCOMPLETE sent 542/1601 frames in 412 batches (412 attempts, 0 BUSY replies, 0 retries, 0 dropped)

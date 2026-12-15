@@ -1,0 +1,7 @@
+case           runs  PASS  FAIL  INVALID  max s  statuses
+none             10    10     0        0     17  COMPLETE 10
+replay_kill      10    10     0        0     10  INCOMPLETE 10
+replay_stop      10    10     0        0     35  TIMEOUT 10
+monitor_kill     10    10     0        0      7  INCOMPLETE 10
+monitor_stop     10    10     0        0     46  TIMEOUT 10
+fault oracle: PASS

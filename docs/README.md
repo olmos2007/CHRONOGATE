@@ -9,6 +9,7 @@ current state.
 | Document | Contents |
 |---|---|
 | [codelab-temporal-debugging.md](codelab-temporal-debugging.md) | 15-minute codelab: find, prove and reproduce a timing fault with `scripts/jury_demo.sh`, on a host and on QNX |
+| [fault_campaign.md](fault_campaign.md) | producer and monitor killed or frozen mid-run on QNX, judged by an independent oracle (50 runs) |
 | [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md) | every claim bound to its revision, platform, command and artefact; what is current, recorded or not available |
 | [demo.html](demo.html) | Start here. Download and open locally to inspect 1,200 QNX windows (English / Russian). |
 | [DEMO_GUIDE.md](DEMO_GUIDE.md) | reproduce the result, verify individual windows and record a walkthrough |

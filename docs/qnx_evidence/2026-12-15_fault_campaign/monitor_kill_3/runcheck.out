@@ -1,0 +1,3 @@
+cg_runcheck: INCOMPLETE /tmp/cg_faults/monitor_kill_3
+  - missing or unreadable file server_summary.json
+  - server_summary.json is not valid JSON

@@ -1,0 +1,2 @@
+cg_monitor: serving /dev/name/local/chronogate (pid 185581591, chid 1), run none_8 in /tmp/cg_faults/none_8, shutdown disabled, core 167776 B + log 2850984 B static
+cg_monitor: COMPLETE (stop: signal) batches=1201 frames=1601 rejected=0 anomalies=27 drain_max=8746036ns ticks=224 late_ticks=1
