@@ -351,6 +351,11 @@ if(Python3_Interpreter_FOUND)
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_corpus.py
                    $<TARGET_FILE:cg_host_sim> ${CMAKE_BINARY_DIR}/corpus_work)
   set_tests_properties(corpus PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
+  # CG-201: baselines B0-B3 against CHRONOGATE on the corpus; scores must equal the QNX record
+  add_test(NAME temporal_baselines
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_temporal_baselines.py
+                   $<TARGET_FILE:cg_host_sim> ${CMAKE_BINARY_DIR}/baselines_work)
+  set_tests_properties(temporal_baselines PROPERTIES TIMEOUT 300 ENVIRONMENT "${CG_SAN_ENV}")
   # Research programs 1-3: host scaffolds on synthetic data (docs/research_programs.md)
   add_test(NAME research_programs
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/tools/test_research_programs.py
